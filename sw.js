@@ -1,5 +1,5 @@
 // Junef PWA Service Worker v2 — Network-first with offline app-shell cache for true WebAPK installation
-const CACHE_NAME = 'junef-pwa-v12-trees';
+const CACHE_NAME = 'junef-pwa-v13-watercolor';
 const APP_SHELL = [
   './',
   './index.html',

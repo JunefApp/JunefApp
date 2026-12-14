@@ -1433,6 +1433,73 @@
     }
     .update-ready-banner.show { display: flex; }
 
+
+    /* JUNEF V20 — VOICE MESSAGES, VIDEO/AUDIO/DOC CHAT CARDS & UPDATE GUIDE */
+    .voice-rec-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(196, 69, 54, 0.12), var(--surface-solid));
+    }
+    .voice-rec-bar.active { display: flex; }
+    .rec-dot-pulse {
+      width: 11px; height: 11px; border-radius: 50%; background: #c44536;
+      box-shadow: 0 0 0 4px rgba(196, 69, 54, 0.25);
+      animation: recPulse 1s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes recPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.55; }
+    }
+    .chat-audio-card {
+      display: flex; flex-direction: column; gap: 6px;
+      min-width: 220px; max-width: 290px;
+    }
+    .chat-audio-card audio {
+      width: 100%; height: 36px; border-radius: 10px;
+    }
+    .chat-video-wrap {
+      max-width: 260px; width: 100%; border-radius: 10px; overflow: hidden;
+      background: #0c140f; margin-bottom: 4px;
+    }
+    .chat-video-wrap video {
+      width: 100%; max-height: 280px; display: block; object-fit: contain;
+    }
+    .chat-doc-card {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+      border-radius: 10px; background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22); cursor: pointer;
+      min-width: 200px; max-width: 280px; text-align: left;
+    }
+    .msg-row:not(.own) .chat-doc-card {
+      background: var(--surface-soft); border-color: var(--border-strong); color: var(--ink);
+    }
+    .chat-doc-badge {
+      padding: 4px 7px; border-radius: 7px; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.04em; background: var(--copper); color: #fff; flex-shrink: 0;
+    }
+    [data-theme="dark"] .chat-doc-badge { color: #101d1b; }
+    .up-file-list {
+      display: flex; flex-direction: column; gap: 6px; max-height: 180px;
+      overflow-y: auto; margin-top: 8px;
+    }
+    .up-file-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .guide-step-card {
+      display: flex; gap: 11px; align-items: flex-start; padding: 11px 12px;
+      border-radius: 4px 14px 4px 14px; background: var(--surface-soft);
+      border: 1px solid var(--border); text-align: left;
+    }
+    .guide-step-num {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--pine-deep); color: #fff; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    [data-theme="dark"] .guide-step-num { color: #101d1b; }
+
   </style>
 </head>
 <body>
@@ -1604,18 +1671,34 @@
             <div class="chat-header" id="chatHeader"></div>
             <div class="hotkey-bar" id="chatHotkeyBar"></div>
             <div class="chat-messages" id="chatMessages"></div>
-            <form class="chat-composer" onsubmit="sendChatMessage(event)">
+            <div class="voice-rec-bar" id="voiceRecBar">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <span class="rec-dot-pulse"></span>
+                <div>
+                  <strong style="font-size:13px;">Sprachnachricht läuft</strong>
+                  <div style="font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;" id="voiceRecTimer">0:00</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:7px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="cancelVoiceRecording()">Abbrechen</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="stopAndSendVoiceRecording()">Senden</button>
+              </div>
+            </div>
+            <form class="chat-composer" id="chatComposerForm" onsubmit="sendChatMessage(event)">
               <label class="btn-icon" title="Foto mit Kamera aufnehmen" aria-label="Kamera" style="cursor:pointer;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <input type="file" id="chatDirectCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="sendDirectChatCameraPhoto(event)" />
               </label>
-              <button type="button" class="btn-icon" onclick="openModal('chatUploadModal')" title="Datei / Galerie senden" aria-label="Datei senden">
+              <button type="button" class="btn-icon" onclick="openModal('chatUploadModal')" title="Dateien, Videos, Audios, PDFs & Word senden" aria-label="Dateien senden">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
               </button>
               <button type="button" class="btn-icon" onclick="openModal('pollTemplateModal')" title="Umfrage erstellen" aria-label="Umfrage erstellen">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
               </button>
               <input class="input" id="chatInput" placeholder="Nachricht schreiben..." autocomplete="off" />
+              <button type="button" class="btn-icon" id="voiceRecBtn" onclick="startVoiceRecording()" title="Sprachnachricht aufnehmen" aria-label="Sprachnachricht aufnehmen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
               <button type="submit" class="btn btn-primary btn-sm">Senden</button>
             </form>
           </div>
@@ -1877,9 +1960,9 @@
       <section class="view" id="view-files">
         <div class="page-header">
           <div>
-            <div class="page-kicker">Bilder · Fotos · PDFs · Dokumente</div>
+            <div class="page-kicker">Bilder · Videos · Audio · PDFs · Word &amp; Dateien</div>
             <h1 class="page-title">Medien</h1>
-            <p class="page-subtitle">Alle Bilder und Dateien aus allen Chats, auf die du Zugriff hast — tippe auf ein Bild für Info (Chat, Absender &amp; Zeitpunkt).</p>
+            <p class="page-subtitle">Alle Bilder, Videos, Audios, Sprachnachrichten, PDFs &amp; Word-Dokumente aus deinen Chats — tippe für Wiedergabe, Download &amp; Info.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" onclick="openModal('chatUploadModal')">+ Bild / Datei teilen</button>
@@ -2722,11 +2805,23 @@
   </div></div>
 
   <div class="modal-backdrop" id="chatUploadModal"><div class="modal-box">
-    <div class="modal-head"><div class="modal-title">Datei / PDF hochladen</div><button class="btn-icon" onclick="closeModal('chatUploadModal')">&times;</button></div>
+    <div class="modal-head"><div class="modal-title" style="font-size:23px;">Dateien, Videos &amp; Audio teilen</div><button class="btn-icon" onclick="closeModal('chatUploadModal')">&times;</button></div>
     <form onsubmit="uploadRealChatFile(event)">
       <div class="field-group"><label class="field-label">Ziel-Chat</label><select class="select" id="upChatSelect"></select></div>
-      <div class="field-group"><label class="field-label">Datei auswählen *</label><input class="input" type="file" id="upRealFile" required /></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" class="btn btn-outline" onclick="closeModal('chatUploadModal')">Abbrechen</button><button type="submit" class="btn btn-primary">Hochladen</button></div>
+      <div class="field-group">
+        <label class="field-label">Eine oder mehrere Dateien auswählen * <span class="field-hint">(Fotos, Videos in Originalqualität, Audios, PDF, Word, Excel, PowerPoint, ZIP …)</span></label>
+        <input class="input" type="file" id="upRealFile" multiple required onchange="renderUploadFilePreview()" />
+        <div class="up-file-list" id="upFilePreviewList"></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Nachricht / Beschreibung <span class="field-hint">(optional)</span></label>
+        <input class="input" id="upFileCaption" placeholder="z. B. Hier das Video &amp; das PDF vom Jugendabend" />
+      </div>
+      <div id="upProgressText" style="display:none; font-size:12.5px; font-weight:700; color:var(--copper); margin-bottom:10px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('chatUploadModal')">Abbrechen</button>
+        <button type="submit" class="btn btn-primary" id="upSubmitBtn">Hochladen &amp; teilen</button>
+      </div>
     </form>
   </div></div>
 
@@ -2973,8 +3068,14 @@
         </div>
         <button type="button" class="btn-icon" onclick="dismissWhatsNew()">&times;</button>
       </div>
-      <div id="whatsNewList" style="display:flex; flex-direction:column; gap:8px; margin:10px 0 16px;"></div>
-      <button type="button" class="btn btn-primary" style="width:100%;" onclick="dismissWhatsNew()">Super, los geht’s!</button>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+        Es gibt neue Funktionen in Junef — hier deine kurze Übersicht &amp; Anleitung:
+      </p>
+      <div id="whatsNewList" style="display:flex; flex-direction:column; gap:8px; margin:8px 0 14px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="dismissWhatsNew(); startAppTour(true);">App-Rundgang</button>
+        <button type="button" class="btn btn-primary" style="flex:2;" onclick="dismissWhatsNew()">Verstanden &amp; los geht’s!</button>
+      </div>
     </div>
   </div>
 
@@ -3041,17 +3142,35 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.19-v19';
-    const APP_VERSION_LABEL = 'Update v19';
-    const APP_CHANGELOG = [
-      'Profilbild-Zuschnitt: Beim Hochladen eines Fotos kannst du jetzt per Finger/Zoom genau den Bildausschnitt wählen.',
-      'Kalender & Events komplett repariert: Ein- oder mehrtägige Termine (Von–Bis), Einladungsbilder & Live-Anzeige auf der Startseite.',
-      'Neuer Reiter „Bibel/Lied“ direkt in der unteren Leiste (7 Icons mit Kamera in der Mitte).',
-      'Alle Lieder haben jetzt feste Liednummern (z. B. Nr. 80) — direkt in der Suche findbar.',
-      'Schnell-Chat mit Likes, Emoji-Reaktionen, Kommentaren & flüssigem Kamera-Wechsel (ohne Speichern).',
-      'Gruppenchats mit Kamera-Button, Emoji-Reaktionen & 2 kleinen Junef-Logos als Zustell- & Lesebestätigung.',
-      'Bibel-Challenge: Freunde zum gemeinsamen Bibelleseplan einladen & täglich gegenseitig ermutigen!'
+    const APP_VERSION = '2026.12.20-v20';
+    const APP_VERSION_LABEL = 'Update v20';
+    const APP_UPDATE_GUIDE = [
+      {
+        title: 'Sprachnachrichten & Audios im Chat',
+        howTo: 'Tippe im Gruppenchat rechts neben dem Textfeld auf das Mikrofon, sprich deine Nachricht ein und tippe auf „Senden“. Über die Büroklammer kannst du auch MP3-/Audio-Dateien teilen.',
+        actionLabel: 'Chats öffnen',
+        actionView: 'chats'
+      },
+      {
+        title: 'Videos (Originalqualität), PDF, Word & mehrere Dateien',
+        howTo: 'Über die Büroklammer im Chat oder unter „Medien“ kannst du jetzt mehrere Dateien gleichzeitig hochladen — Videos ohne Qualitätsverlust, Bilder, PDFs, Word (.docx), Excel, PowerPoint & mehr.',
+        actionLabel: 'Zu Medien',
+        actionView: 'files'
+      },
+      {
+        title: 'Profilbild genau zuschneiden',
+        howTo: 'Wenn du im Profil auf „Foto wählen“ tippst, kannst du dein Foto mit dem Finger verschieben, heranzoomen und genau den gewünschten runden Ausschnitt speichern.',
+        actionLabel: 'Profil öffnen',
+        actionView: 'profile'
+      },
+      {
+        title: 'Kalender, Events & Live-Update-Hinweis',
+        howTo: 'Termine (auch mehrtägig Von–Bis) & Events mit Einladungsbild speichern jetzt ohne Reload. Sobald eine neue Version online ist, informiert dich die App automatisch mit einer kurzen Anleitung.',
+        actionLabel: 'Kalender öffnen',
+        actionView: 'calendar'
+      }
     ];
+    const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
     const SB_CONF_KEY = 'junef_supabase_conf_v2';
     // Optional: Trage hier deinen Supabase Publishable Key ein, damit ALLE Geraete automatisch verbunden sind:
     const DEFAULT_SUPABASE_URL = 'https://wvqrzbmoaitkrbvwtqmr.supabase.co';
@@ -3959,7 +4078,10 @@
               mediaFromMsgs.push({
                 id: 'mf_' + m.id,
                 name: mediaPayload.name || m.attachment_name || 'Medium',
-                type: mediaPayload.type || 'image',
+                type: mediaPayload.type || detectMediaType(mediaPayload.name || m.attachment_name || '', ''),
+                extLabel: mediaPayload.extLabel || '',
+                isVoice: !!mediaPayload.isVoice,
+                duration: mediaPayload.duration || '',
                 groupId: m.group_id,
                 sender: m.sender_name,
                 size: mediaPayload.size || '',
@@ -4257,6 +4379,7 @@
       saveState();
       closeModal('installGuideModal');
       checkAuthGate();
+      maybeShowWhatsNewOrTour();
     }
 
     /* =====================================================================
@@ -8217,9 +8340,49 @@ end $$;`;
               <div style="font-size:11px; color:var(--muted); margin-top:4px;">${userHasVoted ? `Gesamt: ${totalVotes} Stimme(n) · Tippe erneut zum Ändern` : 'Stimme zuerst ab, um Ergebnisse & Teilnehmer zu sehen.'}</div>
             </div>${reactsHtml}</div>`;
         }
+        const mediaFid = String(m.id).startsWith('mf_') ? m.id : ('mf_' + m.id);
+        let mediaHtml = '';
+        if (m.media && m.media.url) {
+          if (m.media.type === 'image') {
+            mediaHtml = `<img src="${m.media.url}" alt="${escapeHtml(m.media.name || 'Bild')}" style="max-width:230px; width:100%; border-radius:10px; display:block; margin-bottom:${m.text?'6px':'0'}; cursor:pointer;" onclick="openMediaDetail('${mediaFid}')" />`;
+          } else if (m.media.type === 'video') {
+            mediaHtml = `<div class="chat-video-wrap">
+              <video controls playsinline preload="metadata" src="${m.media.url}"></video>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; opacity:0.9; margin-bottom:${m.text?'6px':'0'};">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.media.name || 'Video')}${m.media.size ? ' · ' + escapeHtml(m.media.size) : ''}</span>
+              <button type="button" onclick="openMediaDetail('${mediaFid}')" style="font-size:11px; text-decoration:underline; flex-shrink:0;">Info / Download</button>
+            </div>`;
+          } else if (m.media.type === 'audio') {
+            const aTitle = m.media.isVoice
+              ? ('Sprachnachricht' + (m.media.duration ? ' · ' + m.media.duration : ''))
+              : (m.media.name || 'Audio');
+            mediaHtml = `<div class="chat-audio-card" style="margin-bottom:${m.text?'6px':'0'};">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:700;">
+                <span style="display:inline-flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${m.media.isVoice ? '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' : '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'}</svg>
+                  ${escapeHtml(aTitle)}
+                </span>
+                <button type="button" onclick="openMediaDetail('${mediaFid}')" style="font-size:11px; opacity:0.85; text-decoration:underline; flex-shrink:0;">Info</button>
+              </div>
+              <audio controls preload="metadata" src="${m.media.url}"></audio>
+            </div>`;
+          } else {
+            const badge = escapeHtml(m.media.extLabel || getFileBadgeLabel(m.media.name || m.attachment || '', m.media.type));
+            mediaHtml = `<div class="chat-doc-card" onclick="openMediaDetail('${mediaFid}')" style="margin-bottom:${m.text?'6px':'0'};">
+              <span class="chat-doc-badge">${badge}</span>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:700; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.media.name || m.attachment || 'Datei')}</div>
+                <div style="font-size:11px; opacity:0.8;">${escapeHtml(m.media.size || 'Antippen zum Öffnen / Laden')}</div>
+              </div>
+            </div>`;
+          }
+        } else if (m.attachment) {
+          mediaHtml = `<div style="margin-top:4px; font-size:12px; opacity:0.85; cursor:pointer; text-decoration:underline;" onclick="openMediaDetail('${mediaFid}')">Datei: ${escapeHtml(m.attachment)}</div>`;
+        }
         return `<div class="msg-row ${m.own?'own':''}">
           <div style="font-size:11px; color:var(--muted); margin-bottom:2px;">${escapeHtml(m.sender)} · ${escapeHtml(m.time)}${receipt}${reactBtn}${delBtn}</div>
-          <div class="msg-bubble">${m.media && m.media.type === 'image' && m.media.url ? `<img src="${m.media.url}" alt="${escapeHtml(m.media.name || 'Bild')}" style="max-width:220px; width:100%; border-radius:10px; display:block; margin-bottom:${m.text?'6px':'0'}; cursor:pointer;" onclick="openMediaDetail('mf_${m.id}')" />` : ''}${escapeHtml(m.text)}${m.attachment && !(m.media && m.media.type === 'image') ? `<div style="margin-top:5px; font-size:12px; opacity:0.85; cursor:pointer; text-decoration:underline;" onclick="openMediaDetail('mf_${m.id}')">Datei: ${escapeHtml(m.attachment)}</div>` : ''}</div>${reactsHtml}</div>`;
+          <div class="msg-bubble">${mediaHtml}${escapeHtml(m.text)}</div>${reactsHtml}</div>`;
       }).join('') : `<div class="empty-state" style="margin:auto;"><p>Noch keine Nachrichten in diesem Chat.</p></div>`;
       const chatMem = viewMemory['chats'];
       if (!(chatMem && (Date.now() - chatMem.leftAt) <= VIEW_MEMORY_MS && typeof chatMem.innerScrolls?.chatMessages === 'number')) {
@@ -8505,7 +8668,7 @@ end $$;`;
         `<button class="chip-tab ${fileChatFilter==='all'?'active':''}" onclick="fileChatFilter='all'; renderFiles();">Alle Chats</button>` +
         
         state.groups.filter(g => myG.includes(g.id)).map(g => `<button class="chip-tab ${fileChatFilter===g.id?'active':''}" onclick="fileChatFilter='${g.id}'; renderFiles();">${escapeHtml(g.name)}</button>`).join('');
-      document.getElementById('filesTypeFilter').innerHTML = [['all','Alle Medien'],['image','Bilder'],['pdf','PDFs'],['doc','Dokumente']].map(([k,l]) => `<button class="chip-tab ${fileTypeFilter===k?'active':''}" style="padding:5px 11px; font-size:12px;" onclick="fileTypeFilter='${k}'; renderFiles();">${l}</button>`).join('');
+      document.getElementById('filesTypeFilter').innerHTML = [['all','Alle Medien'],['image','Bilder'],['video','Videos'],['audio','Audio & Sprache'],['pdf','PDFs'],['doc','Word & Dateien']].map(([k,l]) => `<button class="chip-tab ${fileTypeFilter===k?'active':''}" style="padding:5px 11px; font-size:12px;" onclick="fileTypeFilter='${k}'; renderFiles();">${l}</button>`).join('');
 
       let list = getAllAccessibleMedia();
       if (fileChatFilter !== 'all') list = list.filter(f => f.groupId === fileChatFilter);
@@ -8520,12 +8683,21 @@ end $$;`;
       grid.innerHTML = list.map(f => {
         const grp = f.chatName || (getGroupById(f.groupId)?.name) || 'Gruppenchat';
         const dStr = f.createdAt ? new Date(f.createdAt).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) : '';
+        const extBadge = f.extLabel || getFileBadgeLabel(f.name || '', f.type);
         const thumb = f.type === 'image' && f.dataUrl
           ? `<img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" loading="lazy" />`
-          : `<div style="display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--pine-deep);">
-               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-               <span class="pill" style="font-size:10px;">${escapeHtml((f.type || 'DOC').toUpperCase())}</span>
-             </div>`;
+          : (f.type === 'video' && f.dataUrl
+            ? `<video src="${f.dataUrl}" muted playsinline preload="metadata" style="width:100%; height:100%; object-fit:cover;"></video>
+               <span class="pill" style="position:absolute; bottom:7px; right:7px; background:rgba(15,28,24,0.82); color:#fff; font-size:10px;">▶ VIDEO</span>`
+            : (f.type === 'audio'
+              ? `<div style="display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--pine-deep);">
+                   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${f.isVoice ? '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' : '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'}</svg>
+                   <span class="pill pill-copper" style="font-size:10px;">${escapeHtml(f.isVoice ? ('SPRACHE' + (f.duration ? ' · ' + f.duration : '')) : extBadge)}</span>
+                 </div>`
+              : `<div style="display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--pine-deep);">
+                   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                   <span class="pill" style="font-size:10px;">${escapeHtml(extBadge)}</span>
+                 </div>`));
         return `<div class="media-tile" onclick="openMediaDetail('${f.id}')">
           <div class="media-thumb">${thumb}</div>
           <div class="media-tile-foot">
@@ -8576,7 +8748,22 @@ end $$;`;
     }
 
     function openMediaDetail(fid) {
-      const f = getAllAccessibleMedia().find(x => x.id === fid);
+      const all = getAllAccessibleMedia();
+      let f = all.find(x => x.id === fid || ('mf_' + x.id) === fid || x.id === String(fid).replace(/^mf_/, ''));
+      if (!f) {
+        Object.keys(state.messages || {}).forEach(gid => {
+          if (f) return;
+          const m = (state.messages[gid] || []).find(x => ('mf_' + x.id) === fid || x.id === fid);
+          if (m && m.media) {
+            f = {
+              id: fid, name: m.media.name || m.attachment || 'Datei', type: m.media.type || 'doc',
+              extLabel: m.media.extLabel || '', isVoice: !!m.media.isVoice, duration: m.media.duration || '',
+              groupId: gid, sender: m.sender, senderId: m.senderId || '',
+              size: m.media.size || '', dataUrl: m.media.url || '', createdAt: m.createdAt || Date.now()
+            };
+          }
+        });
+      }
       if (!f) return showToast('Medium nicht gefunden.');
       const grpName = f.chatName || (getGroupById(f.groupId)?.name) || 'Gruppenchat';
       const whenStr = f.createdAt
@@ -8586,10 +8773,19 @@ end $$;`;
       const prev = document.getElementById('mediaDetailPreview');
       if (f.type === 'image' && f.dataUrl) {
         prev.innerHTML = `<img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" style="max-width:100%; max-height:50vh; object-fit:contain; display:block;" />`;
+      } else if (f.type === 'video' && f.dataUrl) {
+        prev.innerHTML = `<video controls playsinline preload="metadata" src="${f.dataUrl}" style="width:100%; max-height:50vh; background:#000; display:block;"></video>`;
+      } else if (f.type === 'audio' && f.dataUrl) {
+        prev.innerHTML = `<div style="padding:24px 18px; width:100%; text-align:center;">
+          <div style="font-weight:700; margin-bottom:10px; color:var(--pine-deep);">${escapeHtml(f.isVoice ? ('Sprachnachricht' + (f.duration ? ' · ' + f.duration : '')) : f.name)}</div>
+          <audio controls preload="metadata" src="${f.dataUrl}" style="width:100%;"></audio>
+        </div>`;
       } else {
-        prev.innerHTML = `<div style="padding:36px 20px; text-align:center;">
+        const badge = f.extLabel || getFileBadgeLabel(f.name || '', f.type);
+        prev.innerHTML = `<div style="padding:32px 20px; text-align:center;">
           <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--pine-deep)" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <div style="margin-top:8px; font-weight:700;">${escapeHtml(f.name)}</div>
+          <div style="margin-top:8px;"><span class="pill pill-copper">${escapeHtml(badge)}</span></div>
+          <div style="margin-top:8px; font-weight:700; word-break:break-word;">${escapeHtml(f.name)}</div>
         </div>`;
       }
       const infoPanel = document.getElementById('mediaInfoPanel');
@@ -8639,71 +8835,368 @@ end $$;`;
       });
     }
 
-    async function uploadRealChatFile(e) {
-      e.preventDefault();
-      const file = document.getElementById('upRealFile').files[0]; if (!file) return;
-      const gid = document.getElementById('upChatSelect').value || activeGroupId;
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const type = ext === 'pdf' ? 'pdf' : ['jpg','jpeg','png','webp','gif'].includes(ext) ? 'image' : 'doc';
+    function detectMediaType(filename, mimeType) {
+      const ext = (String(filename || '').split('.').pop() || '').toLowerCase();
+      const mime = String(mimeType || '').toLowerCase();
+      if (mime.startsWith('image/') || ['jpg','jpeg','png','webp','gif','heic','heif','bmp','svg'].includes(ext)) return 'image';
+      if (mime.startsWith('video/') || ['mp4','mov','m4v','webm','mkv','avi','3gp','ogv'].includes(ext)) return 'video';
+      if (mime.startsWith('audio/') || ['mp3','m4a','wav','ogg','opus','aac','flac','amr','wma'].includes(ext)) return 'audio';
+      if (mime === 'application/pdf' || ext === 'pdf') return 'pdf';
+      return 'doc';
+    }
+
+    function getFileBadgeLabel(filename, type) {
+      const ext = (String(filename || '').split('.').pop() || '').toLowerCase();
+      if (ext === 'pdf' || type === 'pdf') return 'PDF';
+      if (['doc','docx','odt','rtf'].includes(ext)) return 'WORD';
+      if (['xls','xlsx','csv','ods'].includes(ext)) return 'EXCEL';
+      if (['ppt','pptx','key','odp'].includes(ext)) return 'PPT';
+      if (['zip','rar','7z','tar','gz'].includes(ext)) return 'ZIP';
+      if (['txt','md'].includes(ext)) return 'TEXT';
+      if (type === 'video') return ext ? ext.toUpperCase() : 'VIDEO';
+      if (type === 'audio') return ext ? ext.toUpperCase() : 'AUDIO';
+      if (type === 'image') return ext ? ext.toUpperCase() : 'BILD';
+      return ext ? ext.toUpperCase().slice(0, 6) : 'DATEI';
+    }
+
+    function formatFileSizeStr(bytes) {
+      const b = Number(bytes) || 0;
+      if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+      return Math.max(1, Math.round(b / 1024)) + ' KB';
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('Lesefehler'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function renderUploadFilePreview() {
+      const inp = document.getElementById('upRealFile');
+      const box = document.getElementById('upFilePreviewList');
+      if (!inp || !box) return;
+      const files = Array.from(inp.files || []);
+      if (!files.length) { box.innerHTML = ''; return; }
+      box.innerHTML = files.map((f) => {
+        const t = detectMediaType(f.name, f.type);
+        const badge = getFileBadgeLabel(f.name, t);
+        return `<div class="up-file-row">
+          <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <span class="pill pill-copper" style="font-size:10px; padding:2px 6px;">${escapeHtml(badge)}</span>
+            <span style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)}</span>
+          </div>
+          <span style="font-size:11.5px; color:var(--muted); flex-shrink:0;">${escapeHtml(formatFileSizeStr(f.size))}</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function sendChatMediaBlob({ gid, blob, filename, mimeType, caption, isVoice, duration }) {
+      const safeGid = gid || activeGroupId || DEFAULT_MAIN_GROUP_ID;
+      const type = isVoice ? 'audio' : detectMediaType(filename, mimeType || blob.type);
+      const extLabel = isVoice ? 'SPRACHE' : getFileBadgeLabel(filename, type);
       const sender = (state.user && state.user.name) || 'Ich';
-      const now = Date.now();
-      const sizeStr = Math.max(1, Math.round(file.size / 1024)) + ' KB';
+      const senderId = (state.user && state.user.id) || '';
+      const now = Date.now() + Math.floor(Math.random() * 50);
+      const sizeStr = formatFileSizeStr(blob.size);
+      const contentType = mimeType || blob.type || 'application/octet-stream';
 
-      const r = new FileReader();
-      r.onload = async () => {
-        let finalUrl = r.result;
-        if (type === 'image') finalUrl = await compressImageDataUrl(r.result, 1080, 0.78);
+      let finalUrl = '';
+      let uploadedToCloud = false;
 
-        if (sbClient && state.user) {
-          try {
-            const path = `chat/${gid}/${now}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-            const { error: upErr } = await sbClient.storage.from('fast-chats').upload(path, file, { contentType: file.type || 'application/octet-stream' });
-            if (!upErr) {
-              const { data: pub } = sbClient.storage.from('fast-chats').getPublicUrl(path);
-              if (pub && pub.publicUrl) finalUrl = pub.publicUrl;
+      // 1. Upload original file directly to Supabase Storage (ZERO video/PDF/Word/audio/photo quality loss!)
+      if (sbClient && state.user) {
+        try {
+          const cleanName = String(filename || ('datei_' + now)).replace(/[^a-zA-Z0-9._-]/g, '_');
+          const path = `chat/${safeGid}/${now}_${cleanName}`;
+          const { error: upErr } = await sbClient.storage.from('fast-chats').upload(path, blob, {
+            contentType,
+            upsert: true
+          });
+          if (!upErr) {
+            const { data: pub } = sbClient.storage.from('fast-chats').getPublicUrl(path);
+            if (pub && pub.publicUrl) {
+              finalUrl = pub.publicUrl;
+              uploadedToCloud = true;
             }
-          } catch (err) {}
+          }
+        } catch (err) {}
+      }
 
-          // Persist media reference in messages so EVERY member in that chat sees it live in Chat & Medien!
-          const mediaObj = { name: file.name, type, size: sizeStr, url: finalUrl, caption: '' };
-          if (finalUrl.length < 450000 || finalUrl.startsWith('http')) {
-            try {
-              const { error: mErr } = await sbClient.from('messages').insert({
-                group_id: gid,
-                sender_id: state.user.id,
-                sender_name: sender,
-                content: '__MEDIA__:' + JSON.stringify(mediaObj),
-                attachment_name: file.name
-              });
-              if (mErr) {
-                await persistChatMessageFallback(gid, {
-                  id: 'mf_' + now, sender, senderId: state.user.id, text: '',
-                  media: mediaObj, deletedBy: null, time: new Date(now).toTimeString().slice(0,5),
-                  createdAt: now, own: true, attachment: file.name
-                });
-              }
-            } catch (err) {}
+      // 2. Local / Fallback URL if cloud storage wasn't available
+      if (!finalUrl) {
+        if (type === 'image') {
+          const rawData = await readFileAsDataUrl(blob);
+          finalUrl = await compressImageDataUrl(rawData, 1920, 0.88);
+        } else if (blob.size <= 4 * 1024 * 1024) {
+          finalUrl = await readFileAsDataUrl(blob);
+        } else {
+          finalUrl = URL.createObjectURL(blob);
+          showToast('Hinweis: Große Datei lokal geöffnet (für alle Geräte bitte Supabase-Storage aktivieren).');
+        }
+      }
+
+      const mediaObj = {
+        name: filename,
+        type,
+        extLabel,
+        size: sizeStr,
+        url: finalUrl,
+        caption: caption || '',
+        isVoice: !!isVoice,
+        duration: duration || ''
+      };
+
+      const localMsgId = 'mf_' + now;
+      const msgObj = {
+        id: localMsgId,
+        sender,
+        senderId,
+        text: caption || '',
+        media: mediaObj,
+        deletedBy: null,
+        time: new Date(now).toTimeString().slice(0, 5),
+        createdAt: now,
+        own: true,
+        attachment: filename,
+        localPending: true
+      };
+
+      state.messages[safeGid] = state.messages[safeGid] || [];
+      state.messages[safeGid].push(msgObj);
+      state.files.unshift({
+        id: localMsgId,
+        name: filename,
+        type,
+        extLabel,
+        isVoice: !!isVoice,
+        duration: duration || '',
+        groupId: safeGid,
+        sender,
+        senderId,
+        size: sizeStr,
+        dataUrl: finalUrl,
+        createdAt: now
+      });
+
+      try { saveState(); } catch (err) {}
+
+      // 3. Persist message reference in Supabase so everyone sees it live in Chat & Medien!
+      if (sbClient && state.user) {
+        const canEmbedInline = uploadedToCloud || (finalUrl.startsWith('data:') && finalUrl.length < 480000);
+        if (canEmbedInline) {
+          try {
+            const dbGid = isUuid(safeGid) ? safeGid : DEFAULT_MAIN_GROUP_ID;
+            const { data: inserted, error: mErr } = await sbClient.from('messages').insert({
+              group_id: dbGid,
+              sender_id: isUuid(senderId) ? senderId : null,
+              sender_name: sender,
+              content: '__MEDIA__:' + JSON.stringify(mediaObj),
+              attachment_name: filename
+            }).select().single();
+            if (!mErr && inserted && inserted.id) {
+              msgObj.id = inserted.id;
+              msgObj.localPending = false;
+              const fIdx = state.files.findIndex(x => x.id === localMsgId);
+              if (fIdx > -1) state.files[fIdx].id = 'mf_' + inserted.id;
+              saveState();
+            } else if (mErr) {
+              await persistChatMessageFallback(safeGid, msgObj);
+            }
+          } catch (err) {
+            await persistChatMessageFallback(safeGid, msgObj);
           }
         }
+      }
+      return msgObj;
+    }
 
-        state.files.unshift({
-          id: 'f_' + now, name: file.name, type, groupId: gid, sender, size: sizeStr, dataUrl: finalUrl, createdAt: now
-        });
-        saveState();
+    async function uploadRealChatFile(e) {
+      e.preventDefault();
+      const inp = document.getElementById('upRealFile');
+      const files = Array.from((inp && inp.files) || []);
+      if (!files.length) return;
+      const gid = document.getElementById('upChatSelect').value || activeGroupId || DEFAULT_MAIN_GROUP_ID;
+      const caption = (document.getElementById('upFileCaption')?.value || '').trim();
+      const prog = document.getElementById('upProgressText');
+      const btn = document.getElementById('upSubmitBtn');
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Lädt hoch…'; }
+      if (prog) { prog.style.display = 'block'; }
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (prog) prog.textContent = `Lade Datei ${i + 1} von ${files.length} hoch: ${file.name} (${formatFileSizeStr(file.size)})…`;
+          await sendChatMediaBlob({
+            gid,
+            blob: file,
+            filename: file.name,
+            mimeType: file.type,
+            caption: i === 0 ? caption : '',
+            isVoice: false,
+            duration: ''
+          });
+        }
         closeModal('chatUploadModal');
-        document.getElementById('upRealFile').value = '';
-        await syncFromSupabase();
+        if (inp) inp.value = '';
+        const pList = document.getElementById('upFilePreviewList'); if (pList) pList.innerHTML = '';
+        const cap = document.getElementById('upFileCaption'); if (cap) cap.value = '';
+        activeGroupId = gid;
         renderAll();
-        showToast('Medium im Chat und unter Medien geteilt.');
-      };
-      r.readAsDataURL(file);
+        syncFromSupabase(true);
+        showToast(files.length > 1 ? `${files.length} Dateien im Chat & unter Medien geteilt!` : 'Datei im Chat & unter Medien geteilt!');
+      } catch (err) {
+        showToast('Fehler beim Hochladen: ' + (err && err.message ? err.message : 'Bitte erneut versuchen.'));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Hochladen & teilen'; }
+        if (prog) { prog.style.display = 'none'; prog.textContent = ''; }
+      }
+    }
+
+    // ---- VOICE MESSAGES (SPRACHNACHRICHTEN IM GRUPPENCHAT) ----
+    let voiceRecorder = null;
+    let voiceStream = null;
+    let voiceChunks = [];
+    let voiceRecStartTs = 0;
+    let voiceTimerInterval = null;
+    let voiceRecCanceled = false;
+
+    function formatVoiceDuration(sec) {
+      const s = Math.max(1, Math.round(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    }
+
+    function pickBestAudioMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const cands = [
+        'audio/webm;codecs=opus',
+        'audio/mp4',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/ogg'
+      ];
+      for (const c of cands) {
+        try { if (MediaRecorder.isTypeSupported(c)) return c; } catch (e) {}
+      }
+      return '';
+    }
+
+    async function startVoiceRecording() {
+      if (voiceRecorder && voiceRecorder.state === 'recording') return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('Direkte Aufnahme wird hier nicht unterstützt — du kannst Audios über die Büroklammer hochladen.');
+        return;
+      }
+      try {
+        voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = pickBestAudioMime();
+        voiceChunks = [];
+        voiceRecCanceled = false;
+        voiceRecorder = mime ? new MediaRecorder(voiceStream, { mimeType: mime }) : new MediaRecorder(voiceStream);
+        voiceRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) voiceChunks.push(ev.data);
+        };
+        voiceRecorder.onstop = async () => {
+          clearInterval(voiceTimerInterval);
+          const recDuration = formatVoiceDuration((Date.now() - voiceRecStartTs) / 1000);
+          const actualMime = (voiceRecorder && voiceRecorder.mimeType) || mime || 'audio/webm';
+          if (voiceStream) { voiceStream.getTracks().forEach(t => t.stop()); voiceStream = null; }
+          const bar = document.getElementById('voiceRecBar');
+          const form = document.getElementById('chatComposerForm');
+          if (bar) bar.classList.remove('active');
+          if (form) form.style.display = 'flex';
+          if (voiceRecCanceled || !voiceChunks.length) {
+            voiceChunks = [];
+            return;
+          }
+          const blob = new Blob(voiceChunks, { type: actualMime });
+          voiceChunks = [];
+          const ext = actualMime.includes('mp4') ? 'm4a' : (actualMime.includes('ogg') ? 'ogg' : 'webm');
+          const fname = `Sprachnachricht_${new Date().toISOString().slice(11,19).replace(/:/g,'-')}.${ext}`;
+          showToast('Sprachnachricht wird gesendet…');
+          await sendChatMediaBlob({
+            gid: activeGroupId || DEFAULT_MAIN_GROUP_ID,
+            blob,
+            filename: fname,
+            mimeType: actualMime,
+            caption: '',
+            isVoice: true,
+            duration: recDuration
+          });
+          renderActiveChat();
+          renderFiles();
+          syncFromSupabase(true);
+          showToast('Sprachnachricht gesendet!');
+        };
+
+        voiceRecStartTs = Date.now();
+        voiceRecorder.start(250);
+        const bar = document.getElementById('voiceRecBar');
+        const form = document.getElementById('chatComposerForm');
+        const timerEl = document.getElementById('voiceRecTimer');
+        if (timerEl) timerEl.textContent = '0:00';
+        if (bar) bar.classList.add('active');
+        if (form) form.style.display = 'none';
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - voiceRecStartTs) / 1000);
+          const tEl = document.getElementById('voiceRecTimer');
+          if (tEl) tEl.textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+        }, 300);
+      } catch (err) {
+        showToast('Mikrofon-Zugriff nicht erlaubt. Bitte in den Browser-Einstellungen erlauben.');
+      }
+    }
+
+    function cancelVoiceRecording() {
+      voiceRecCanceled = true;
+      clearInterval(voiceTimerInterval);
+      if (voiceRecorder && voiceRecorder.state !== 'inactive') {
+        try { voiceRecorder.stop(); } catch (e) {}
+      } else {
+        if (voiceStream) { voiceStream.getTracks().forEach(t => t.stop()); voiceStream = null; }
+        const bar = document.getElementById('voiceRecBar');
+        const form = document.getElementById('chatComposerForm');
+        if (bar) bar.classList.remove('active');
+        if (form) form.style.display = 'flex';
+      }
+      showToast('Sprachnachricht abgebrochen.');
+    }
+
+    function stopAndSendVoiceRecording() {
+      voiceRecCanceled = false;
+      if (voiceRecorder && voiceRecorder.state !== 'inactive') {
+        try { voiceRecorder.stop(); } catch (e) {}
+      }
     }
 
     let pdfDocProxy=null, pdfOriginalBytes=null, pdfCurrentFileName='Dokument.pdf', pdfCurrentPage=1;
     let pdfPageDrawings={}, pdfTool='view', pdfDrawingActive=false, pdfZoomFactor=1.0, pdfPendingTextPos=null;
 
     function openLocalPdfForEditing(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>loadPdfBytesIntoEditor(new Uint8Array(r.result),f.name); r.readAsArrayBuffer(f); e.target.value=''; }
-    function openStoredPdfForEditing(fid) { const f=state.files.find(x=>x.id===fid); if(!f||!f.dataUrl)return; const bin=atob(f.dataUrl.split(',')[1]); const b=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i); loadPdfBytesIntoEditor(b,f.name); }
+    async function openStoredPdfForEditing(fid) {
+      const f = getAllAccessibleMedia().find(x => x.id === fid || ('mf_' + x.id) === fid) || (state.files || []).find(x => x.id === fid);
+      if (!f || !f.dataUrl) return showToast('PDF konnte nicht geladen werden.');
+      try {
+        if (f.dataUrl.startsWith('http') || f.dataUrl.startsWith('blob:')) {
+          const resp = await fetch(f.dataUrl);
+          const buf = await resp.arrayBuffer();
+          loadPdfBytesIntoEditor(new Uint8Array(buf), f.name || 'Dokument.pdf');
+        } else {
+          const bin = atob(f.dataUrl.split(',')[1]);
+          const b = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+          loadPdfBytesIntoEditor(b, f.name || 'Dokument.pdf');
+        }
+      } catch (err) {
+        showToast('PDF konnte nicht im Editor geöffnet werden — bitte über „Herunterladen“ öffnen.');
+      }
+    }
 
     let pdfPinchStartDist = 0, pdfPinchStartZoom = 1.0;
 
@@ -9679,7 +10172,12 @@ end $$;`;
       if (id === 'pollTemplateModal') renderPollTemplatesModal();
       if (id === 'chatUploadModal') {
         const myG = (state.user && state.user.groups) ? state.user.groups : state.groups.map(g => g.id);
-        document.getElementById('upChatSelect').innerHTML = state.groups.filter(g => myG.includes(g.id)).map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+        const sel = document.getElementById('upChatSelect');
+        sel.innerHTML = state.groups.filter(g => myG.includes(g.id)).map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+        if (activeGroupId && myG.includes(activeGroupId)) sel.value = activeGroupId;
+        const pList = document.getElementById('upFilePreviewList'); if (pList) pList.innerHTML = '';
+        const cap = document.getElementById('upFileCaption'); if (cap) cap.value = '';
+        const prog = document.getElementById('upProgressText'); if (prog) { prog.style.display = 'none'; prog.textContent = ''; }
       }
       if (id === 'driverOfferModal') {
         const todayIso = new Date().toISOString().slice(0,10);
@@ -9874,24 +10372,72 @@ end $$;`;
       if (vp) vp.textContent = APP_VERSION_LABEL || APP_VERSION;
       const list = document.getElementById('whatsNewList');
       if (list) {
-        list.innerHTML = APP_CHANGELOG.map(item =>
-          `<div style="display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:var(--surface-soft); border:1px solid var(--border); font-size:13px; line-height:1.45;">
-            <span style="color:var(--copper); font-weight:800;">✦</span><span>${escapeHtml(item)}</span>
+        list.innerHTML = (APP_UPDATE_GUIDE || []).map((item, idx) =>
+          `<div class="guide-step-card">
+            <div class="guide-step-num">${idx + 1}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:800; font-size:13.5px; color:var(--ink); margin-bottom:2px;">${escapeHtml(item.title)}</div>
+              <div style="font-size:12.5px; color:var(--muted); line-height:1.42;">${escapeHtml(item.howTo)}</div>
+              ${item.actionView ? `<button type="button" class="btn btn-soft btn-xs" style="margin-top:6px;" onclick="dismissWhatsNew(); navigate('${item.actionView}');">${escapeHtml(item.actionLabel || 'Öffnen')} &rarr;</button>` : ''}
+            </div>
           </div>`
         ).join('');
       }
       openModal('whatsNewModal');
       if (!force) {
-        sendDeviceNotification('Neu in Junef (' + APP_VERSION_LABEL + ')', APP_CHANGELOG[0] || 'Neue Funktionen sind jetzt verfügbar!', 'ver-' + APP_VERSION);
+        sendDeviceNotification('Neu in Junef (' + APP_VERSION_LABEL + ')', (APP_UPDATE_GUIDE[0] && APP_UPDATE_GUIDE[0].title) || 'Neue Funktionen sind jetzt verfügbar!', 'ver-' + APP_VERSION);
       }
     }
 
-    function applyPendingAppUpdate() {
+    let remoteUpdateNotifiedVer = '';
+    async function checkForLiveGitHubUpdate() {
+      if (!location.protocol.startsWith('http')) return;
+      try {
+        const res = await fetch('./index.html?vcheck=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const txt = await res.text();
+        const mVer = txt.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+        const mLbl = txt.match(/const APP_VERSION_LABEL\s*=\s*['"]([^'"]+)['"]/);
+        if (mVer && mVer[1] && mVer[1] !== APP_VERSION) {
+          const newVer = mVer[1];
+          const newLbl = (mLbl && mLbl[1]) ? mLbl[1] : newVer;
+          const b = document.getElementById('appUpdateBanner');
+          if (b) {
+            b.innerHTML = `<div style="font-size:12.5px; line-height:1.35;">
+                <strong>Neues Junef-Update verfügbar (${escapeHtml(newLbl)})!</strong><br>
+                <span style="opacity:0.88;">Du bleibst angemeldet — kurz laden für die neuen Funktionen &amp; Anleitung.</span>
+              </div>
+              <button type="button" class="btn btn-copper btn-xs" onclick="applyPendingAppUpdate()">Laden</button>`;
+            b.classList.add('show');
+          }
+          if (remoteUpdateNotifiedVer !== newVer) {
+            remoteUpdateNotifiedVer = newVer;
+            showToast('Neues Junef-Update (' + newLbl + ') online — tippe auf „Laden“!');
+            sendDeviceNotification(
+              'Neues Junef-Update (' + newLbl + ') verfügbar!',
+              'Öffne Junef und tippe auf „Laden“ für die neuen Funktionen & kurze Anleitung.',
+              'gh-update-' + newVer
+            );
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function applyPendingAppUpdate() {
       const b = document.getElementById('appUpdateBanner');
       if (b) b.classList.remove('show');
-      if (window.__pendingSwReg && window.__pendingSwReg.waiting) {
-        window.__pendingSwReg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      try {
+        if (window.__pendingSwReg) {
+          if (window.__pendingSwReg.waiting) window.__pendingSwReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          await window.__pendingSwReg.update().catch(() => {});
+        }
+      } catch (e) {}
       location.reload();
     }
 
@@ -10002,8 +10548,10 @@ end $$;`;
       checkAllReminders();
       setInterval(() => { purgeExpiredSnaps(); purgeExpiredGameInvites().then(ch => { if (ch) renderAll(); }); checkAllReminders(); }, 10000);
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) { checkAllReminders(); syncFromSupabase(true); }
+        if (!document.hidden) { checkAllReminders(); syncFromSupabase(true); checkForLiveGitHubUpdate(); }
       });
+      setTimeout(checkForLiveGitHubUpdate, 3500);
+      setInterval(checkForLiveGitHubUpdate, 240000);
       window.addEventListener('focus', () => syncFromSupabase(true));
       window.addEventListener('online', () => syncFromSupabase(true));
 

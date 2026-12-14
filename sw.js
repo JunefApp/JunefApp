@@ -1,5 +1,5 @@
 // Junef PWA Service Worker v2 — Network-first with offline app-shell cache for true WebAPK installation
-const CACHE_NAME = 'junef-pwa-v21-polish-sync-pickers';
+const CACHE_NAME = 'junef-pwa-v22-final-sync-back-bible';
 const APP_SHELL = [
   './',
   './index.html',

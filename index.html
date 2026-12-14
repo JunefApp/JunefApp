@@ -1624,6 +1624,25 @@
       background: linear-gradient(135deg, var(--surface), var(--copper-tint)) !important;
     }
 
+
+    /* JUNEF V22 — BIBLE STUDY NOTES & TRANSLATION BADGES */
+    .verse-study-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-left: 5px; padding: 1px 6px; border-radius: 99px;
+      font-family: var(--font-sans); font-size: 10px; font-weight: 800;
+      background: var(--copper-tint); color: var(--copper);
+      border: 1px solid rgba(166, 116, 76, 0.35); vertical-align: middle;
+      cursor: pointer;
+    }
+    .verse-study-box {
+      margin: 4px 0 8px 14px; padding: 8px 11px;
+      border-radius: 3px 12px 3px 12px;
+      background: var(--surface-solid); border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--copper);
+      font-family: var(--font-sans); font-size: 12.5px; line-height: 1.48;
+      color: var(--ink);
+    }
+
   </style>
 </head>
 <body>
@@ -2118,8 +2137,15 @@
           <div class="card" style="margin-bottom:14px; padding:12px 14px;">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                <select class="select" id="bibleBookSelect" onchange="onBibleBookChange()" style="width:auto; min-width:170px;"></select>
-                <select class="select" id="bibleChapterSelect" onchange="loadBibleChapter()" style="width:auto; min-width:100px;"></select>
+                <select class="select" id="bibleTransSelect" onchange="onBibleTransChange()" style="width:auto; min-width:165px;">
+                  <option value="S00">Schlachter 2000</option>
+                  <option value="LUT">Lutherbibel</option>
+                  <option value="ELB">Elberfelder (unrev.)</option>
+                  <option value="HFA">Hoffnung für Alle</option>
+                  <option value="MB">Menge-Bibel</option>
+                </select>
+                <select class="select" id="bibleBookSelect" onchange="onBibleBookChange()" style="width:auto; min-width:160px;"></select>
+                <select class="select" id="bibleChapterSelect" onchange="loadBibleChapter()" style="width:auto; min-width:95px;"></select>
                 <div class="segment-bar">
                   <button class="segment-btn active" id="langDE" onclick="setBibleLang('de')">DE</button>
                   <button class="segment-btn" id="langRU" onclick="setBibleLang('ru')">RU</button>
@@ -2127,6 +2153,9 @@
                 </div>
                 <label id="syncScrollWrap" style="display:none; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer;">
                   <input type="checkbox" id="bibleSyncScrollCb" checked /> Synchron scrollen
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer;">
+                  <input type="checkbox" id="bibleStudyModeCb" checked onchange="renderBibleFromCache()" /> Studieneinträge
                 </label>
               </div>
               <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
@@ -3317,30 +3346,30 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.21-v21';
-    const APP_VERSION_LABEL = 'Update v21';
+    const APP_VERSION = '2026.12.22-v22';
+    const APP_VERSION_LABEL = 'Update v22';
     const APP_UPDATE_GUIDE = [
       {
-        title: 'Aufgeräumter Startbildschirm & 48h Neuigkeiten',
-        howTo: 'Auf Start siehst du jetzt nur das Wichtigste: Vers des Tages, Autofahrer-Anfragen, Termine der nächsten 2 Tage und diese Übersicht für 48 Stunden nach jedem Update.',
+        title: 'Mehrere Bibelübersetzungen & Studieneinträge',
+        howTo: 'Wähle in der Bibel oben zwischen Schlachter 2000, Lutherbibel, Elberfelder (unrev.), Hoffnung für Alle und Menge-Bibel — inklusive DE|RU Parallelansicht und eigenen Studieneinträgen zu jedem Vers.',
+        actionLabel: 'Bibel öffnen',
+        actionView: 'bible'
+      },
+      {
+        title: 'Synchronisierte Termine & Events auf allen Geräten',
+        howTo: 'Neu erstellte und gelöschte Termine sowie Einladungsbilder im Originalformat synchronisieren jetzt zuverlässig auf allen Geräten.',
+        actionLabel: 'Kalender öffnen',
+        actionView: 'calendar'
+      },
+      {
+        title: 'Android Zurück-Schutz (immer zuerst auf Start)',
+        howTo: 'Die Zurück-Taste schließt zuerst offene Fenster oder geht zur Chat-Übersicht und landet immer auf dem Startbildschirm, bevor die App beendet wird.',
         actionLabel: 'Start ansehen',
         actionView: 'home'
       },
       {
-        title: 'Junef-eigene Datums-, Uhrzeit- & Listen-Auswahl',
-        howTo: 'Datum, Uhrzeit und Auswahlfelder im Kalender, Profil & Leseplan laufen jetzt komplett im eigenen Junef-Design — ohne fremde Browser-Fenster.',
-        actionLabel: 'Kalender testen',
-        actionView: 'calendar'
-      },
-      {
-        title: 'Unbeschnittene Event-Bilder & synchrones Löschen',
-        howTo: 'Einladungsbilder passen sich jetzt im Originalformat an (nichts wird abgeschnitten oder verzerrt). Gelöschte Termine verschwinden sofort auf allen Geräten.',
-        actionLabel: 'Events öffnen',
-        actionView: 'events'
-      },
-      {
-        title: 'Chat Zurück-Pfeil, Sprachnachrichten & Videos',
-        howTo: 'Im Chat kommst du per Zurück-Pfeil oder Reiter-Wechsel immer sofort zur Chat-Übersicht. Sprachnachrichten, Videos (Originalqualität), PDFs & Word lassen sich direkt teilen.',
+        title: 'Sprachnachrichten, Videos & eigene Junef-Auswahl',
+        howTo: 'Sprachnachrichten, Videos (Originalqualität), PDFs & Word direkt im Chat teilen — und alle Datums-, Uhrzeit- & Listen-Auswahlen laufen im eigenen Junef-Design.',
         actionLabel: 'Chats öffnen',
         actionView: 'chats'
       }
@@ -3620,6 +3649,8 @@
       dismissedHomeUpdateVer: '',
       deletedEventKeys: [],
       notifPromptDismissed: false,
+      bibleTrans: 'S00',
+      verseNotes: {},
       tourSeen: false
     };
 
@@ -3688,6 +3719,8 @@
           if (!Array.isArray(merged.songFavorites)) merged.songFavorites = [];
           if (!Array.isArray(merged.deletedEventKeys)) merged.deletedEventKeys = [];
           if (!merged.versionFirstSeenAt || typeof merged.versionFirstSeenAt !== 'object') merged.versionFirstSeenAt = {};
+          if (!merged.bibleTrans) merged.bibleTrans = 'S00';
+          if (!merged.verseNotes || typeof merged.verseNotes !== 'object') merged.verseNotes = {};
           if (!Array.isArray(merged.recentSongs)) merged.recentSongs = [];
           if (!Array.isArray(merged.events)) merged.events = [];
           if (!merged.chatReceipts || typeof merged.chatReceipts !== 'object') merged.chatReceipts = {};
@@ -4498,12 +4531,17 @@
           const allRemote = remoteEvents.concat(fallbackEvs);
           const dedupMap = new Map();
           allRemote.forEach(e => dedupMap.set(makeEventSig(e), e));
-          // Keep ONLY truly unsynced local drafts (NOT previously synced events that were deleted on another device!)
+          // Keep ONLY truly unsynced local drafts & auto-push them to Supabase so other devices see them!
           (state.events || []).forEach(e => {
             if (!e || isEventDeleted(e)) return;
             if (e.synced === false) {
               const k = makeEventSig(e);
-              if (!dedupMap.has(k)) dedupMap.set(k, e);
+              if (!dedupMap.has(k)) {
+                dedupMap.set(k, e);
+                upsertAppSetting('ev_sync_' + e.id, Object.assign({}, e, { synced: true })).then(ok => {
+                  if (ok) { e.synced = true; saveState(); }
+                }).catch(() => {});
+              }
             }
           });
           state.events = Array.from(dedupMap.values());
@@ -4587,7 +4625,7 @@
             return `${k}:${arr.length}:${last ? last.id : ''}:${delCnt}:${pollsSig}`;
           }),
           fc: (state.fastChats || []).map(s => s.id + (s.deletedBy ? 'd' : '')).slice(0, 12),
-          ev: (state.events || []).map(e => e.id + e.date + e.title).length,
+          ev: (state.events || []).map(e => `${e.id}|${e.date}|${e.endDate||''}|${e.title}|${e.imageUrl?'1':'0'}`).sort().join(','),
           pu: (state.pendingUsers || []).map(p => p.id),
           du: (state.duels || []).map(d => d.id + d.status + d.cScore + d.oScore),
           jr: Object.values(state.jerusalemRooms || {}).map(r => r.code + r.status + (r.players||[]).length),
@@ -5648,39 +5686,13 @@
     }
 
     function upgradeAllSelectsToAppPicker() {
-      document.querySelectorAll('select.select').forEach(sel => {
-        if (sel.dataset.pickerUpgraded === '1') {
-          syncSelectTriggerLabel(sel);
-          return;
-        }
-        sel.dataset.pickerUpgraded = '1';
-        sel.style.display = 'none';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'app-select-trigger';
-        btn.dataset.forSelect = sel.id || '';
-        btn.innerHTML = `<span class="ast-label">Auswählen...</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
-        btn.onclick = () => {
-          const opts = Array.from(sel.options).map(o => ({ value: o.value, label: o.textContent }));
-          const lblEl = sel.closest('.field-group')?.querySelector('.field-label');
-          const title = lblEl ? lblEl.textContent.replace('*', '').trim() : 'Auswählen';
-          openAppPicker(title, opts, sel.value, (val) => {
-            sel.value = val;
-            syncSelectTriggerLabel(sel);
-            sel.dispatchEvent(new Event('change', { bubbles: true }));
-          }, opts.length > 7);
-        };
-        sel.parentNode.insertBefore(btn, sel.nextSibling);
-        sel._triggerBtn = btn;
-        syncSelectTriggerLabel(sel);
-      });
+      upgradeNativeInputsToAppPickers();
+      initAndroidBackButtonGuard();
+      refreshAllCustomPickers();
     }
 
     function syncSelectTriggerLabel(sel) {
-      if (!sel || !sel._triggerBtn) return;
-      const opt = sel.options[sel.selectedIndex];
-      const lbl = sel._triggerBtn.querySelector('.ast-label');
-      if (lbl) lbl.textContent = opt ? opt.textContent : 'Auswählen...';
+      if (sel && sel.id) refreshSingleCustomTrigger(sel.id);
     }
 
     function openChatEntry(mode) {
@@ -5772,7 +5784,77 @@
     function openMoreSheet() { document.getElementById('mobileMoreSheet').classList.add('open'); }
     function closeMoreSheet() { document.getElementById('mobileMoreSheet').classList.remove('open'); }
 
-    function navigate(viewId) {
+
+    /* =====================================================================
+       ANDROID / MOBILE HARDWARE BACK BUTTON GUARD
+       1. Schließt zuerst offene Pop-ups / Sheets / Vollbild-Ansichten
+       2. Geht im Chat zuerst zurück zur Chat-Übersicht
+       3. Landet von jedem anderen Reiter immer zuerst auf dem Startbildschirm
+       4. Beendet erst nach 2x Zurück auf dem Startbildschirm (kein versehentliches Raus-Tappen)
+       ===================================================================== */
+    let __junefBackExitArmedUntil = 0;
+    let __junefHistoryInitialized = false;
+
+    function pushJunefBackGuard(tag) {
+      try {
+        history.pushState({ junefApp: true, tag: tag || currentView || 'home', ts: Date.now() }, '');
+      } catch (e) {}
+    }
+
+    function initAndroidBackButtonGuard() {
+      if (__junefHistoryInitialized) return;
+      __junefHistoryInitialized = true;
+      try {
+        history.replaceState({ junefApp: true, root: true }, '');
+        pushJunefBackGuard('home');
+      } catch (e) {}
+
+      window.addEventListener('popstate', () => {
+        // 1. Fullscreen Song Sheet open?
+        const songModal = document.getElementById('songFullscreenModal');
+        if (songModal && songModal.classList.contains('open')) {
+          closeSongFullscreen();
+          pushJunefBackGuard('songs');
+          return;
+        }
+        // 2. Any modal or bottom sheet open? Close the top-most non-mandatory one
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open, .sheet-backdrop.open'));
+        if (openModals.length) {
+          const topEl = openModals[openModals.length - 1];
+          if (topEl.dataset.mandatory !== 'true') {
+            topEl.classList.remove('open');
+            drainInfoPopupQueue();
+          }
+          pushJunefBackGuard(currentView);
+          return;
+        }
+        // 3. Inside a chat room? Return to Chat Overview
+        if (currentView === 'chats') {
+          const lay = document.getElementById('chatLayout');
+          if (lay && !lay.classList.contains('chat-overview-mode')) {
+            closeActiveChatRoom();
+            pushJunefBackGuard('chats');
+            return;
+          }
+        }
+        // 4. On any view other than Start ('home')? Always land on Start first!
+        if (currentView && currentView !== 'home') {
+          navigate('home', true);
+          pushJunefBackGuard('home');
+          return;
+        }
+        // 5. Already on Start: require a second Back press within 2.5s to exit cleanly
+        const now = Date.now();
+        if (now < __junefBackExitArmedUntil) {
+          return; // Allow native exit
+        }
+        __junefBackExitArmedUntil = now + 2500;
+        showToast('Nochmals Zurück tippen zum Beenden');
+        pushJunefBackGuard('home-exit-guard');
+      });
+    }
+
+    function navigate(viewId, fromPopstate) {
       if (!viewId) return;
       if (currentView && currentView !== viewId) {
         captureViewState(currentView);
@@ -5788,6 +5870,7 @@
       const restoredWithin3s = restoreViewState(viewId);
       renderAll();
 
+      if (!fromPopstate && viewId !== 'home') pushJunefBackGuard(viewId);
       if (viewId === 'chats') { closeActiveChatRoom(); }
       if (viewId === 'fastchat') { purgeExpiredSnaps(); renderFastChatFeed(); }
       if (viewId === 'bible') {
@@ -8436,39 +8519,56 @@ end $$;`;
       if (sbClient) {
         let syncOk = false;
         const dbGroupId = (chosenGroup !== 'public' && isUuid(chosenGroup)) ? chosenGroup : null;
+        // Ensure imageUrl fits cleanly if Storage upload wasn't available
+        let safeMirrorEv = Object.assign({}, ev);
+        if (safeMirrorEv.imageUrl && safeMirrorEv.imageUrl.startsWith('data:') && safeMirrorEv.imageUrl.length > 160000) {
+          try {
+            const smaller = await compressImageDataUrl(safeMirrorEv.imageUrl, 720, 0.68);
+            safeMirrorEv.imageUrl = smaller;
+            safeMirrorEv.rsvps = Object.assign({}, safeMirrorEv.rsvps, { _imageUrl: smaller });
+          } catch (e) {}
+        }
         try {
           const { data, error } = await sbClient.from('events').insert({
-            title: ev.title,
-            event_date: ev.date,
-            event_time: ev.time,
-            location: ev.location,
-            description: ev.desc,
+            title: safeMirrorEv.title,
+            event_date: safeMirrorEv.date,
+            event_time: safeMirrorEv.time,
+            location: safeMirrorEv.location,
+            description: safeMirrorEv.desc,
             source: 'junef',
             group_id: dbGroupId,
-            rsvps: ev.rsvps
+            rsvps: safeMirrorEv.rsvps
           }).select().single();
           if (!error && data && data.id) {
             ev.id = data.id;
+            safeMirrorEv.id = data.id;
             ev.synced = true;
+            safeMirrorEv.synced = true;
             syncOk = true;
-            saveState();
           } else {
             const retry = await sbClient.from('events').insert({
-              title: ev.title, event_date: ev.date, event_time: ev.time, location: ev.location, description: ev.desc, source: 'junef'
+              title: safeMirrorEv.title, event_date: safeMirrorEv.date, event_time: safeMirrorEv.time,
+              location: safeMirrorEv.location, description: safeMirrorEv.desc, source: 'junef'
             }).select().single();
             if (!retry.error && retry.data && retry.data.id) {
               ev.id = retry.data.id;
+              safeMirrorEv.id = retry.data.id;
               ev.synced = true;
+              safeMirrorEv.synced = true;
               syncOk = true;
-              saveState();
             }
           }
         } catch (err) {}
-        if (!syncOk) {
-          syncOk = await upsertAppSetting('ev_sync_' + ev.id, ev);
-          if (syncOk) { ev.synced = true; saveState(); }
+
+        // ALWAYS also mirror to app_settings (ev_sync_<id>) so ALL devices receive full metadata (endDate, flyer, groupId) even if events-table RLS differs!
+        const mirrorOk = await upsertAppSetting('ev_sync_' + safeMirrorEv.id, Object.assign({}, safeMirrorEv, { synced: true }));
+        if (mirrorOk) {
+          ev.synced = true;
+          syncOk = true;
         }
-        if (!syncOk) showToast('Lokal gespeichert — Server-Sync bitte im Profil prüfen.');
+        saveState();
+        renderAll();
+        if (!syncOk) showToast('Lokal gespeichert — Server-Sync wird automatisch wiederholt.');
       }
 
       if (askDrivers && state.user && state.user.isDriver) {
@@ -10008,22 +10108,140 @@ end $$;`;
     function changeBibleFont(d){ bibleFontSize=Math.min(28,Math.max(14,bibleFontSize+d)); renderBibleFromCache(); }
     function setHighlightColor(c){ activeHighlightColor=c; document.querySelectorAll('.hl-swatch').forEach(e=>e.classList.toggle('active',e.dataset.hl===c)); }
     function toggleVerseHighlight(k){ if(activeHighlightColor==='none'||state.highlights[k]===activeHighlightColor) delete state.highlights[k]; else state.highlights[k]=activeHighlightColor; saveState(); renderBibleFromCache(); }
-    async function fetchTrans(t,b,c){ const k=`${t}:${b}:${c}`; if(bibleCache[k])return bibleCache[k]; const r=await fetch(`https://bolls.life/get-text/${t}/${b}/${c}/`); const d=await r.json(); bibleCache[k]=d.map(v=>({n:v.verse,text:String(v.text||'').replace(/<[^>]+>/g,'').trim()})); return bibleCache[k]; }
-    async function loadBibleChapter(){
-      bibleChapter=parseInt(document.getElementById('bibleChapterSelect')?.value||bibleChapter,10);
-      const r=document.getElementById('bibleReader'); r.innerHTML='Lade Kapitel...';
-      try{ if(bibleLang==='de') await fetchTrans('LUT',bibleBook,bibleChapter); else if(bibleLang==='ru') await fetchTrans('SYNOD',bibleBook,bibleChapter); else await Promise.all([fetchTrans('LUT',bibleBook,bibleChapter),fetchTrans('SYNOD',bibleBook,bibleChapter)]); renderBibleFromCache(); }
-      catch(e){ r.innerHTML='<div class="empty-state"><p>Bibel benötigt Internetverbindung.</p></div>'; }
+        const BIBLE_TRANS_LABELS = {
+      S00: 'Schlachter 2000',
+      LUT: 'Lutherbibel',
+      ELB: 'Elberfelder (unrev.)',
+      HFA: 'Hoffnung für Alle',
+      MB: 'Menge-Bibel',
+      LUT2017: 'Luther 2017',
+      ELB2006: 'Elberfelder 2006',
+      NGU: 'Neue Genfer (NGÜ)',
+      SCH: 'Schlachter 1951',
+      SYNOD: 'Russisch (Synodal)'
+    };
+    let activeStudyVerseKey = null;
+
+    function getActiveGermanTrans() {
+      const sel = document.getElementById('bibleTransSelect');
+      return (sel && sel.value) || state.bibleTrans || 'S00';
     }
-    function renderBibleFromCache(){
-      const bk=BIBLE_BOOKS.find(x=>x[0]===bibleBook)||BIBLE_BOOKS[39], r=document.getElementById('bibleReader');
+
+    function onBibleTransChange() {
+      const sel = document.getElementById('bibleTransSelect');
+      if (sel && sel.value) {
+        state.bibleTrans = sel.value;
+        saveState();
+      }
+      loadBibleChapter();
+    }
+
+    async function fetchTrans(t, b, c) {
+      const k = `${t}:${b}:${c}`;
+      if (bibleCache[k]) return bibleCache[k];
+      const r = await fetch(`https://bolls.life/get-text/${t}/${b}/${c}/`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      bibleCache[k] = (Array.isArray(d) ? d : []).map(v => ({
+        n: v.verse,
+        text: String(v.text || '').replace(/<[^>]+>/g, '').trim(),
+        comment: String(v.comment || '').replace(/<[^>]+>/g, '').trim()
+      }));
+      return bibleCache[k];
+    }
+
+    async function loadBibleChapter() {
+      const tSel = document.getElementById('bibleTransSelect');
+      if (tSel && state.bibleTrans && Array.from(tSel.options).some(o => o.value === state.bibleTrans)) {
+        tSel.value = state.bibleTrans;
+        refreshSingleCustomTrigger('bibleTransSelect');
+      }
+      const deTrans = getActiveGermanTrans();
+      bibleChapter = parseInt(document.getElementById('bibleChapterSelect')?.value || bibleChapter, 10);
+      const r = document.getElementById('bibleReader');
+      r.innerHTML = 'Lade Kapitel...';
+      try {
+        if (bibleLang === 'de') await fetchTrans(deTrans, bibleBook, bibleChapter);
+        else if (bibleLang === 'ru') await fetchTrans('SYNOD', bibleBook, bibleChapter);
+        else await Promise.all([fetchTrans(deTrans, bibleBook, bibleChapter), fetchTrans('SYNOD', bibleBook, bibleChapter)]);
+        renderBibleFromCache();
+      } catch (e) {
+        if (deTrans !== 'LUT' && bibleLang !== 'ru') {
+          try {
+            await fetchTrans('LUT', bibleBook, bibleChapter);
+            state.bibleTrans = 'LUT';
+            if (tSel) { tSel.value = 'LUT'; refreshSingleCustomTrigger('bibleTransSelect'); }
+            renderBibleFromCache();
+            showToast('Übersetzung kurzfristig nicht erreichbar — Lutherbibel geladen.');
+            return;
+          } catch (e2) {}
+        }
+        r.innerHTML = '<div class="empty-state"><p>Bibel benötigt Internetverbindung.</p></div>';
+      }
+    }
+
+    function openVerseStudyNote(k, ev) {
+      if (ev) ev.stopPropagation();
+      activeStudyVerseKey = (activeStudyVerseKey === k) ? null : k;
+      renderBibleFromCache();
+    }
+
+    function saveVerseStudyNote(k) {
+      const inp = document.getElementById('studyNoteInput_' + k.replace(/:/g, '_'));
+      if (!inp) return;
+      const val = inp.value.trim();
+      state.verseNotes = state.verseNotes || {};
+      if (val) state.verseNotes[k] = val;
+      else delete state.verseNotes[k];
+      saveState();
+      activeStudyVerseKey = null;
+      renderBibleFromCache();
+      showToast(val ? 'Studieneintrag gespeichert.' : 'Studieneintrag entfernt.');
+    }
+
+    function renderBibleFromCache() {
+      const bk = BIBLE_BOOKS.find(x => x[0] === bibleBook) || BIBLE_BOOKS[39];
+      const r = document.getElementById('bibleReader');
+      const deTrans = getActiveGermanTrans();
+      const deLabel = BIBLE_TRANS_LABELS[deTrans] || deTrans;
+      const showStudy = document.getElementById('bibleStudyModeCb')?.checked !== false;
       r.classList.toggle('parallel-mode', bibleLang === 'both');
-      r.style.fontSize=bibleFontSize+'px';
-      const rv=arr=>arr.map(v=>{ const k=`${bibleBook}:${bibleChapter}:${v.n}`; const hl=state.highlights[k]; return `<div class="verse-item ${hl?'hl-'+hl:''}" onclick="toggleVerseHighlight('${k}')"><span class="verse-num">${v.n}</span>${escapeHtml(v.text)}</div>`; }).join('');
-      if(bibleLang==='both') {
-        r.innerHTML=`<div class="bible-parallel">
-          <div class="bible-col" id="bibleColDE" style="font-size:${Math.max(14,bibleFontSize-2)}px;"><div class="bible-col-head">DE · ${bk[1]} ${bibleChapter}</div>${rv(bibleCache[`LUT:${bibleBook}:${bibleChapter}`]||[])}</div>
-          <div class="bible-col" id="bibleColRU" style="font-size:${Math.max(14,bibleFontSize-2)}px;"><div class="bible-col-head">RU · ${bk[2]} ${bibleChapter}</div>${rv(bibleCache[`SYNOD:${bibleBook}:${bibleChapter}`]||[])}</div>
+      r.style.fontSize = bibleFontSize + 'px';
+
+      const rv = (arr, allowStudy) => (arr || []).map(v => {
+        const k = `${bibleBook}:${bibleChapter}:${v.n}`;
+        const safeK = k.replace(/:/g, '_');
+        const hl = state.highlights[k];
+        const myNote = (state.verseNotes && state.verseNotes[k]) || '';
+        const hasApiComment = !!(v.comment && v.comment.length > 1);
+        const hasAnyStudy = hasApiComment || !!myNote;
+        const isOpen = (activeStudyVerseKey === k);
+        const studyBtn = (allowStudy && showStudy)
+          ? `<button type="button" class="verse-study-badge" onclick="openVerseStudyNote('${k}', event)" title="Studieneintrag / Notiz">${hasAnyStudy ? 'Studie ★' : '+ Notiz'}</button>`
+          : '';
+        const studyBox = (allowStudy && showStudy && isOpen)
+          ? `<div class="verse-study-box" onclick="event.stopPropagation()">
+              ${hasApiComment ? `<div style="margin-bottom:6px;"><strong>Studienhinweis (${escapeHtml(deLabel)}):</strong> ${escapeHtml(v.comment)}</div>` : ''}
+              <div style="font-weight:700; font-size:11.5px; color:var(--muted); margin-bottom:4px;">Dein Studieneintrag zu ${escapeHtml(bk[1])} ${bibleChapter},${v.n}:</div>
+              <textarea class="textarea" id="studyNoteInput_${safeK}" rows="2" placeholder="Eigene Studiennotiz, Querverweis oder Gedanke..." style="font-size:12.5px; padding:7px 9px;">${escapeHtml(myNote)}</textarea>
+              <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
+                <button type="button" class="btn btn-outline btn-xs" onclick="activeStudyVerseKey=null; renderBibleFromCache();">Schließen</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="saveVerseStudyNote('${k}')">Speichern</button>
+              </div>
+            </div>`
+          : (allowStudy && showStudy && hasAnyStudy
+            ? `<div class="verse-study-box" onclick="openVerseStudyNote('${k}', event)" style="cursor:pointer;">
+                ${hasApiComment ? `<div><strong>Studie:</strong> ${escapeHtml(v.comment)}</div>` : ''}
+                ${myNote ? `<div><strong>Notiz:</strong> ${escapeHtml(myNote)}</div>` : ''}
+              </div>`
+            : '');
+        return `<div class="verse-item ${hl ? 'hl-' + hl : ''}" onclick="toggleVerseHighlight('${k}')"><span class="verse-num">${v.n}</span>${escapeHtml(v.text)}${studyBtn}</div>${studyBox}`;
+      }).join('');
+
+      if (bibleLang === 'both') {
+        r.innerHTML = `<div class="bible-parallel">
+          <div class="bible-col" id="bibleColDE" style="font-size:${Math.max(14, bibleFontSize - 2)}px;"><div class="bible-col-head">${escapeHtml(deLabel)} · ${bk[1]} ${bibleChapter}</div>${rv(bibleCache[`${deTrans}:${bibleBook}:${bibleChapter}`] || [], true)}</div>
+          <div class="bible-col" id="bibleColRU" style="font-size:${Math.max(14, bibleFontSize - 2)}px;"><div class="bible-col-head">RU · ${bk[2]} ${bibleChapter}</div>${rv(bibleCache[`SYNOD:${bibleBook}:${bibleChapter}`] || [], false)}</div>
         </div>`;
         const cDe = document.getElementById('bibleColDE'), cRu = document.getElementById('bibleColRU');
         let syncing = false;
@@ -10038,8 +10256,9 @@ end $$;`;
         };
         linkScroll(cDe, cRu); linkScroll(cRu, cDe);
       } else {
-        const tr=bibleLang==='de'?'LUT':'SYNOD';
-        r.innerHTML=`<h2 style="margin-bottom:10px;">${bibleLang==='de'?bk[1]:bk[2]} ${bibleChapter}</h2>${rv(bibleCache[`${tr}:${bibleBook}:${bibleChapter}`]||[])}`;
+        const tr = bibleLang === 'de' ? deTrans : 'SYNOD';
+        const sub = bibleLang === 'de' ? ` <span class="pill" style="font-size:11px; vertical-align:middle;">${escapeHtml(deLabel)}</span>` : '';
+        r.innerHTML = `<h2 style="margin-bottom:10px;">${bibleLang === 'de' ? bk[1] : bk[2]} ${bibleChapter}${sub}</h2>${rv(bibleCache[`${tr}:${bibleBook}:${bibleChapter}`] || [], bibleLang === 'de')}`;
       }
       const refInp = document.getElementById('noteRef');
       const hasDraft = (state.noteDraft && (state.noteDraft.title || state.noteDraft.text || state.noteDraft.ref));
@@ -11284,6 +11503,7 @@ end $$;`;
       mdEventSelect: { title: 'Termin wählen' },
       srvCategory: { title: 'Kategorie wählen' },
       duelModeSelect: { title: 'Spielmodus wählen' },
+      bibleTransSelect: { title: 'Bibelübersetzung wählen' },
       bibleBookSelect: { title: 'Bibelbuch wählen', search: true },
       bibleChapterSelect: { title: 'Kapitel wählen', search: true },
       fbCategory: { title: 'Art des Feedbacks wählen' },
@@ -11329,7 +11549,7 @@ end $$;`;
     function upgradeNativeInputsToAppPickers() {
       // 1. Date & Time inputs
       document.querySelectorAll('input[type="date"], input[type="time"]').forEach(inp => {
-        if (!inp.id || inp.dataset.customUpgraded === '1') return;
+        if (!inp.id || inp.dataset.customUpgraded === '1' || document.getElementById('custTrig_' + inp.id)) return;
         const origType = inp.getAttribute('type');
         inp.dataset.origType = origType;
         inp.dataset.customUpgraded = '1';
@@ -11351,11 +11571,16 @@ end $$;`;
         refreshSingleCustomTrigger(inp.id);
       });
 
-      // 2. Native <select> controls
+      // 2. Native <select> controls (strictly single trigger per select)
       document.querySelectorAll('select.select').forEach(sel => {
-        if (!sel.id || sel.dataset.customUpgraded === '1') return;
-        sel.dataset.customUpgraded = '1';
+        if (!sel.id) return;
+        sel.style.display = 'none';
         sel.classList.add('native-upgraded-hidden');
+        if (sel.dataset.customUpgraded === '1' || document.getElementById('custTrig_' + sel.id)) {
+          refreshSingleCustomTrigger(sel.id);
+          return;
+        }
+        sel.dataset.customUpgraded = '1';
         const trig = document.createElement('button');
         trig.type = 'button';
         trig.id = 'custTrig_' + sel.id;

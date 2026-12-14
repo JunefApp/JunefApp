@@ -2036,7 +2036,7 @@
               <div class="section-head" style="margin-bottom:8px;">
                 <div>
                   <div class="section-title">Mitglieder-Verwaltung</div>
-                  <div style="font-size:12px; color:var(--muted);">Accounts verwalten oder entfernen.</div>
+                  <div style="font-size:12px; color:var(--muted);">Mitglieder zu Admins machen, Rechte entziehen oder Accounts entfernen.</div>
                 </div>
                 <span class="pill" id="membersCountPill">0</span>
               </div>
@@ -4254,6 +4254,33 @@
           showToast('Dein Account wurde gelöscht.');
         }
       );
+    }
+
+    async function toggleUserAdminRole(uid, userName, makeAdmin) {
+      if (!state.user || state.user.role !== 'admin') return showToast('Nur ein Admin darf Admin-Rechte vergeben.');
+      if (uid === state.user.id) return showToast('Du kannst deinen eigenen Admin-Status hier nicht entfernen.');
+      const newRole = makeAdmin ? 'admin' : 'member';
+      const title = makeAdmin ? 'Zum Admin ernennen?' : 'Admin-Rechte entfernen?';
+      const msg = makeAdmin
+        ? `Möchtest du „${userName}“ wirklich zum Admin machen? Damit kann die Person Accounts freigeben, andere zu Admins machen und die App verwalten.`
+        : `Möchtest du „${userName}“ die Admin-Rechte wieder entziehen und auf normales Mitglied zurücksetzen?`;
+      showAppConfirm(title, msg, makeAdmin ? 'Zum Admin machen' : 'Rechte entfernen', async () => {
+        const target = (state.allProfiles || []).find(p => p.id === uid);
+        if (target) { target.role = newRole; if (makeAdmin) target.approvalStatus = 'approved'; }
+        saveState();
+        let ok = true;
+        if (sbClient) {
+          const upd = makeAdmin ? { role: 'admin', approval_status: 'approved' } : { role: 'member' };
+          const { error } = await sbClient.from('profiles').update(upd).eq('id', uid);
+          if (error) ok = false;
+        }
+        renderAll();
+        if (!ok) {
+          showToast('Konnte nicht auf dem Server gespeichert werden — bitte erst SQL-Rechte in Supabase ausführen.');
+        } else {
+          showToast(makeAdmin ? `${userName} ist jetzt Admin.` : `${userName} ist jetzt normales Mitglied.`);
+        }
+      });
     }
 
     function confirmAdminDeleteUser(uid, userName) {
@@ -8561,15 +8588,22 @@ end $$;`;
         document.getElementById('adminMembersList').innerHTML = members.length
           ? members.map(m => {
               const isMe = m.id === u.id;
+              const isAdmMember = m.role === 'admin';
+              const safeName = escapeHtml(m.name).replace(/'/g, "\\'");
               return `<div style="padding:9px 11px; border-radius:11px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div style="display:flex; align-items:center; gap:9px; min-width:0;">
                   ${renderAvatarEl(m.name, m.avatar, 32)}
                   <div style="min-width:0;">
-                    <strong style="font-size:13px;">${escapeHtml(m.name)}</strong> ${m.role==='admin'?'<span class="pill pill-green" style="font-size:10px;">Admin</span>':''}
+                    <strong style="font-size:13px;">${escapeHtml(m.name)}</strong> ${isAdmMember?'<span class="pill pill-green" style="font-size:10px;">Admin</span>':''}
                     <div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.email)}</div>
                   </div>
                 </div>
-                ${isMe ? '<span class="pill" style="font-size:10.5px;">Du</span>' : `<button type="button" class="btn btn-danger btn-xs" onclick="confirmAdminDeleteUser('${m.id}', '${escapeHtml(m.name).replace(/'/g, "\\'")}')">Löschen</button>`}
+                ${isMe
+                  ? '<span class="pill" style="font-size:10.5px;">Du (Admin)</span>'
+                  : `<div style="display:flex; gap:5px; flex-wrap:wrap;">
+                      <button type="button" class="btn ${isAdmMember ? 'btn-outline' : 'btn-soft'} btn-xs" onclick="toggleUserAdminRole('${m.id}', '${safeName}', ${isAdmMember ? 'false' : 'true'})">${isAdmMember ? 'Admin entfernen' : 'Zum Admin'}</button>
+                      <button type="button" class="btn btn-danger btn-xs" onclick="confirmAdminDeleteUser('${m.id}', '${safeName}')">Löschen</button>
+                    </div>`}
               </div>`;
             }).join('')
           : `<div style="font-size:12.5px; color:var(--muted);">Noch keine Mitglieder geladen.</div>`;

@@ -1,5 +1,5 @@
 // Junef PWA Service Worker v2 — Network-first with offline app-shell cache for true WebAPK installation
-const CACHE_NAME = 'junef-pwa-v17-complete';
+const CACHE_NAME = 'junef-pwa-v19-avatar-crop-updates';
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,4 +52,8 @@ self.addEventListener('notificationclick', (event) => {
       return self.clients.openWindow('./');
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });

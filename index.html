@@ -1402,11 +1402,49 @@
       border-left: 2px solid var(--copper);
     }
 
+
+    /* JUNEF V19 — INTERACTIVE CIRCULAR AVATAR CROPPER & LIVE UPDATE BANNER */
+    .av-crop-stage {
+      position: relative; width: 280px; height: 280px; max-width: 100%;
+      margin: 0 auto 14px; border-radius: 16px; overflow: hidden;
+      background: #101916; border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-md); touch-action: none; cursor: grab;
+      user-select: none; -webkit-user-select: none;
+    }
+    .av-crop-stage:active { cursor: grabbing; }
+    .av-crop-stage canvas { width: 100%; height: 100%; display: block; }
+    .av-crop-controls {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .av-crop-controls input[type="range"] {
+      flex: 1; accent-color: var(--copper); cursor: pointer;
+    }
+    .update-ready-banner {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(var(--bottom-nav-h) + 14px + var(--safe-bottom));
+      z-index: 215; width: calc(100% - 24px); max-width: 440px;
+      background: var(--pine-deep); color: #fff;
+      border: 1.5px solid var(--copper); border-radius: 4px 16px 4px 16px;
+      padding: 11px 14px; box-shadow: var(--shadow-lg);
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    [data-theme="dark"] .update-ready-banner {
+      background: #152924; color: #eef2ef;
+    }
+    .update-ready-banner.show { display: flex; }
+
   </style>
 </head>
 <body>
   <div id="appForestBackdrop" aria-hidden="true"></div>
   <div class="toast-stack" id="toastStack"></div>
+  <div class="update-ready-banner" id="appUpdateBanner" role="status">
+    <div style="font-size:12.5px; line-height:1.35;">
+      <strong>Neues Junef-Update verfügbar!</strong><br>
+      <span style="opacity:0.86;">Du bleibst angemeldet — kurz laden für alle Neuerungen.</span>
+    </div>
+    <button type="button" class="btn btn-copper btn-xs" onclick="applyPendingAppUpdate()">Laden</button>
+  </div>
 
   <!-- MOBILE HEADER -->
   <header class="mobile-header">
@@ -2528,7 +2566,7 @@
   <!-- 7. EVENT MODAL (WITH AUTOFAHRER TOGGLE + 24H TERMIN-NOTIZEN TOGGLE) -->
   <div class="modal-backdrop" id="eventModal"><div class="modal-box">
     <div class="modal-head"><div class="modal-title">Termin / Event anlegen</div><button type="button" class="btn-icon" onclick="closeModal('eventModal')">&times;</button></div>
-    <form onsubmit="createEvent(event)" novalidate>
+    <form id="eventCreateForm" onsubmit="saveCalendarEvent(event); return false;" novalidate>
       <div class="field-group"><label class="field-label">Titel *</label><input class="input" id="evTitle" placeholder="z. B. Gebetsstunde, Jugendstunde, Freizeit" /></div>
       <div class="field-row-2">
         <div class="field-group"><label class="field-label">Von Datum *</label><input class="input" type="date" id="evDate" /></div>
@@ -2589,7 +2627,7 @@
       </div>
 
       <div class="field-group"><label class="field-label">Beschreibung</label><textarea class="textarea" id="evDesc" rows="2"></textarea></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" class="btn btn-outline" onclick="closeModal('eventModal')">Abbrechen</button><button type="submit" class="btn btn-primary">Veröffentlichen</button></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" class="btn btn-outline" onclick="closeModal('eventModal')">Abbrechen</button><button type="button" class="btn btn-primary" onclick="saveCalendarEvent(event)">Veröffentlichen</button></div>
     </form>
   </div></div>
 
@@ -2898,13 +2936,40 @@
 
 
 
+
+  <!-- 18b. INTERACTIVE CIRCULAR AVATAR CROPPER MODAL -->
+  <div class="modal-backdrop" id="avatarCropModal" style="z-index:192;">
+    <div class="modal-box" style="max-width:400px; text-align:center;">
+      <div class="modal-head" style="margin-bottom:8px;">
+        <div class="modal-title" style="font-size:23px;">Profilbild zuschneiden</div>
+        <button type="button" class="btn-icon" onclick="closeAvatarCropper()">&times;</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+        Verschiebe das Bild mit dem Finger und zoome hinein, um genau deinen gewünschten Bildausschnitt zu wählen.
+      </p>
+      <div class="av-crop-stage" id="avatarCropStage">
+        <canvas id="avatarCropCanvas" width="280" height="280"></canvas>
+      </div>
+      <div class="av-crop-controls">
+        <button type="button" class="btn btn-outline btn-xs" onclick="nudgeAvatarCropZoom(-0.2)" aria-label="Verkleinern">&minus;</button>
+        <input type="range" id="avCropZoomRange" min="1" max="3.5" step="0.02" value="1" oninput="onAvatarCropZoomInput(this.value)" aria-label="Zoom" />
+        <button type="button" class="btn btn-outline btn-xs" onclick="nudgeAvatarCropZoom(0.2)" aria-label="Vergrößern">+</button>
+        <button type="button" class="btn btn-soft btn-xs" onclick="resetAvatarCropTransform()">Mitte</button>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="closeAvatarCropper()">Abbrechen</button>
+        <button type="button" class="btn btn-primary btn-sm" style="flex:2;" onclick="confirmAvatarCrop()">Ausschnitt speichern</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 19. WHATS NEW / AUTO-UPDATE CHANGELOG MODAL -->
   <div class="modal-backdrop" id="whatsNewModal" style="z-index:185;">
     <div class="modal-box" style="max-width:440px;">
       <div class="modal-head" style="margin-bottom:8px;">
         <div>
           <div class="page-kicker" style="margin-bottom:2px;">App automatisch aktualisiert</div>
-          <div class="modal-title" style="font-size:25px;">Neu in Junef</div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><div class="modal-title" style="font-size:25px;">Neu in Junef</div><span class="pill pill-copper" id="whatsNewVerPill">Update</span></div>
         </div>
         <button type="button" class="btn-icon" onclick="dismissWhatsNew()">&times;</button>
       </div>
@@ -2976,14 +3041,16 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.17-v17';
+    const APP_VERSION = '2026.12.19-v19';
+    const APP_VERSION_LABEL = 'Update v19';
     const APP_CHANGELOG = [
+      'Profilbild-Zuschnitt: Beim Hochladen eines Fotos kannst du jetzt per Finger/Zoom genau den Bildausschnitt wählen.',
+      'Kalender & Events komplett repariert: Ein- oder mehrtägige Termine (Von–Bis), Einladungsbilder & Live-Anzeige auf der Startseite.',
       'Neuer Reiter „Bibel/Lied“ direkt in der unteren Leiste (7 Icons mit Kamera in der Mitte).',
-      'Kalender & Events mit Zeitraum (Von–Bis), Einladungsbildern und Live-Anzeige laufender Events auf der Startseite.',
-      'Alle Lieder haben jetzt feste Liednummern (z. B. Nr. 80) — direkt in der Suche findbar!',
-      'Schnell-Chat jetzt mit Likes, Emoji-Reaktionen & Kommentaren sowie flüssigem Kamera-Wechsel.',
-      'Gruppenchats jetzt mit Kamera-Button, Emoji-Reaktionen und 2 kleinen Junef-Logos als Zustell- & Lesebestätigung.',
-      'Bibel-Challenge: Freunde zum gemeinsamen Bibelleseplan einladen und täglich gegenseitig ermutigen!'
+      'Alle Lieder haben jetzt feste Liednummern (z. B. Nr. 80) — direkt in der Suche findbar.',
+      'Schnell-Chat mit Likes, Emoji-Reaktionen, Kommentaren & flüssigem Kamera-Wechsel (ohne Speichern).',
+      'Gruppenchats mit Kamera-Button, Emoji-Reaktionen & 2 kleinen Junef-Logos als Zustell- & Lesebestätigung.',
+      'Bibel-Challenge: Freunde zum gemeinsamen Bibelleseplan einladen & täglich gegenseitig ermutigen!'
     ];
     const SB_CONF_KEY = 'junef_supabase_conf_v2';
     // Optional: Trage hier deinen Supabase Publishable Key ein, damit ALLE Geraete automatisch verbunden sind:
@@ -2996,14 +3063,22 @@
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(reg => {
+          window.__pendingSwReg = reg;
+          const notifyReady = () => {
+            const b = document.getElementById('appUpdateBanner');
+            if (b) b.classList.add('show');
+            showToast('Neues Junef-Update verfügbar — kurz laden, du bleibst angemeldet!');
+          };
+          if (reg.waiting && navigator.serviceWorker.controller) notifyReady();
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
             if (!nw) return;
             nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                showToast('Update bereit — beim nächsten Öffnen automatisch aktiv (du bleibst angemeldet).');
-              }
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) notifyReady();
             });
+          });
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) reg.update().catch(() => {});
           });
         }).catch(() => {});
       });
@@ -4691,24 +4766,266 @@
       }
     }
 
+    let avCropTarget = 'profile';
+    let avCropImg = null;
+    let avCropBaseScale = 1;
+    let avCropZoom = 1;
+    let avCropX = 0;
+    let avCropY = 0;
+    let avCropDragging = false;
+    let avCropLastX = 0;
+    let avCropLastY = 0;
+    let avCropPinchStartDist = 0;
+    let avCropPinchStartZoom = 1;
+    let avCropBound = false;
+
     function handleAvatarFileUpload(e, target) {
-      const file = e.target.files[0]; if (!file) return;
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
       const r = new FileReader();
       r.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-          const ctx = c.getContext('2d');
-          const side = Math.min(img.width, img.height);
-          const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
-          ctx.drawImage(img, sx, sy, side, side, 0, 0, 256, 256);
-          const dataUrl = c.toDataURL('image/jpeg', 0.82);
-          applyAvatarToTarget(target, dataUrl);
+          openAvatarCropper(img, target);
         };
         img.src = r.result;
       };
       r.readAsDataURL(file);
       e.target.value = '';
+    }
+
+    function openAvatarCropper(img, target) {
+      avCropTarget = target || 'profile';
+      avCropImg = img;
+      const stageSize = 280;
+      const cropDiameter = 236;
+      avCropBaseScale = Math.max(cropDiameter / img.width, cropDiameter / img.height);
+      avCropZoom = 1;
+      avCropX = 0;
+      avCropY = 0;
+      const slider = document.getElementById('avCropZoomRange');
+      if (slider) slider.value = '1';
+      bindAvatarCropEvents();
+      openModal('avatarCropModal');
+      redrawAvatarCropCanvas();
+    }
+
+    function closeAvatarCropper() {
+      avCropImg = null;
+      avCropDragging = false;
+      closeModal('avatarCropModal');
+    }
+
+    function clampAvatarCropOffset() {
+      if (!avCropImg) return;
+      const cropRadius = 118;
+      const scale = avCropBaseScale * avCropZoom;
+      const halfW = (avCropImg.width * scale) / 2;
+      const halfH = (avCropImg.height * scale) / 2;
+      const maxX = Math.max(0, halfW - cropRadius);
+      const maxY = Math.max(0, halfH - cropRadius);
+      avCropX = Math.max(-maxX, Math.min(maxX, avCropX));
+      avCropY = Math.max(-maxY, Math.min(maxY, avCropY));
+    }
+
+    function onAvatarCropZoomInput(val) {
+      avCropZoom = Math.max(1, Math.min(3.5, parseFloat(val) || 1));
+      clampAvatarCropOffset();
+      redrawAvatarCropCanvas();
+    }
+
+    function nudgeAvatarCropZoom(delta) {
+      avCropZoom = Math.max(1, Math.min(3.5, +(avCropZoom + delta).toFixed(2)));
+      const slider = document.getElementById('avCropZoomRange');
+      if (slider) slider.value = String(avCropZoom);
+      clampAvatarCropOffset();
+      redrawAvatarCropCanvas();
+    }
+
+    function resetAvatarCropTransform() {
+      avCropZoom = 1;
+      avCropX = 0;
+      avCropY = 0;
+      const slider = document.getElementById('avCropZoomRange');
+      if (slider) slider.value = '1';
+      redrawAvatarCropCanvas();
+    }
+
+    function redrawAvatarCropCanvas() {
+      const cv = document.getElementById('avatarCropCanvas');
+      if (!cv || !avCropImg) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      const cx = W / 2, cy = H / 2, r = 118;
+      clampAvatarCropOffset();
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#101916';
+      ctx.fillRect(0, 0, W, H);
+
+      const scale = avCropBaseScale * avCropZoom;
+      const dw = avCropImg.width * scale;
+      const dh = avCropImg.height * scale;
+      const dx = cx - dw / 2 + avCropX;
+      const dy = cy - dh / 2 + avCropY;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(avCropImg, dx, dy, dw, dh);
+
+      // Darken area outside the circular profile cutout
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 18, 15, 0.62)';
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle guide ring + crosshair while dragging
+      if (avCropDragging) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+        ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Crisp copper-gold circle border
+      ctx.save();
+      ctx.strokeStyle = '#e2aa78';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function bindAvatarCropEvents() {
+      if (avCropBound) return;
+      const stage = document.getElementById('avatarCropStage');
+      if (!stage) return;
+      avCropBound = true;
+
+      const getStageScale = () => {
+        const rect = stage.getBoundingClientRect();
+        return rect.width > 0 ? (280 / rect.width) : 1;
+      };
+
+      stage.addEventListener('mousedown', (ev) => {
+        if (!avCropImg) return;
+        avCropDragging = true;
+        avCropLastX = ev.clientX;
+        avCropLastY = ev.clientY;
+        redrawAvatarCropCanvas();
+      });
+      window.addEventListener('mousemove', (ev) => {
+        if (!avCropDragging || !avCropImg) return;
+        const k = getStageScale();
+        avCropX += (ev.clientX - avCropLastX) * k;
+        avCropY += (ev.clientY - avCropLastY) * k;
+        avCropLastX = ev.clientX;
+        avCropLastY = ev.clientY;
+        redrawAvatarCropCanvas();
+      });
+      window.addEventListener('mouseup', () => {
+        if (!avCropDragging) return;
+        avCropDragging = false;
+        redrawAvatarCropCanvas();
+      });
+
+      stage.addEventListener('wheel', (ev) => {
+        if (!avCropImg) return;
+        ev.preventDefault();
+        nudgeAvatarCropZoom(ev.deltaY < 0 ? 0.12 : -0.12);
+      }, { passive: false });
+
+      stage.addEventListener('touchstart', (ev) => {
+        if (!avCropImg) return;
+        ev.preventDefault();
+        if (ev.touches.length === 1) {
+          avCropDragging = true;
+          avCropPinchStartDist = 0;
+          avCropLastX = ev.touches[0].clientX;
+          avCropLastY = ev.touches[0].clientY;
+          redrawAvatarCropCanvas();
+        } else if (ev.touches.length === 2) {
+          avCropDragging = false;
+          avCropPinchStartDist = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          avCropPinchStartZoom = avCropZoom;
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchmove', (ev) => {
+        if (!avCropImg) return;
+        ev.preventDefault();
+        if (ev.touches.length === 1 && avCropDragging) {
+          const k = getStageScale();
+          avCropX += (ev.touches[0].clientX - avCropLastX) * k;
+          avCropY += (ev.touches[0].clientY - avCropLastY) * k;
+          avCropLastX = ev.touches[0].clientX;
+          avCropLastY = ev.touches[0].clientY;
+          redrawAvatarCropCanvas();
+        } else if (ev.touches.length === 2 && avCropPinchStartDist > 0) {
+          const dist = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          avCropZoom = Math.max(1, Math.min(3.5, avCropPinchStartZoom * (dist / avCropPinchStartDist)));
+          const slider = document.getElementById('avCropZoomRange');
+          if (slider) slider.value = String(+avCropZoom.toFixed(2));
+          redrawAvatarCropCanvas();
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', (ev) => {
+        if (ev.touches.length === 0) {
+          avCropDragging = false;
+          avCropPinchStartDist = 0;
+          redrawAvatarCropCanvas();
+        } else if (ev.touches.length === 1) {
+          avCropDragging = true;
+          avCropPinchStartDist = 0;
+          avCropLastX = ev.touches[0].clientX;
+          avCropLastY = ev.touches[0].clientY;
+        }
+      });
+    }
+
+    function confirmAvatarCrop() {
+      if (!avCropImg) return closeAvatarCropper();
+      const outSize = 384;
+      const cropDiameter = 236;
+      const scale = avCropBaseScale * avCropZoom;
+      const dw = avCropImg.width * scale;
+      const dh = avCropImg.height * scale;
+      const cx = 140, cy = 140;
+      const dx = cx - dw / 2 + avCropX;
+      const dy = cy - dh / 2 + avCropY;
+      // Map the circular crop square [cx-118 .. cx+118] back to original image pixels
+      const sx = ((cx - cropDiameter / 2) - dx) / scale;
+      const sy = ((cy - cropDiameter / 2) - dy) / scale;
+      const sSide = cropDiameter / scale;
+
+      const out = document.createElement('canvas');
+      out.width = outSize;
+      out.height = outSize;
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.fillStyle = '#1d352a';
+      octx.fillRect(0, 0, outSize, outSize);
+      octx.drawImage(avCropImg, sx, sy, sSide, sSide, 0, 0, outSize, outSize);
+      const dataUrl = out.toDataURL('image/jpeg', 0.88);
+      const target = avCropTarget;
+      closeAvatarCropper();
+      applyAvatarToTarget(target, dataUrl);
     }
 
     function openAvatarCreator(target) {
@@ -7438,7 +7755,7 @@ end $$;`;
       }).join('');
     }
 
-    async function createEvent(e) {
+    async function saveCalendarEvent(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
       const titleVal = (document.getElementById('evTitle')?.value || '').trim();
       const dateVal = normalizeIsoDate(document.getElementById('evDate')?.value || calSelectedDate || new Date().toISOString().slice(0,10));
@@ -9553,6 +9870,8 @@ end $$;`;
        ===================================================================== */
     function showWhatsNewModal(force) {
       if (!force && state.lastSeenVersion === APP_VERSION) return;
+      const vp = document.getElementById('whatsNewVerPill');
+      if (vp) vp.textContent = APP_VERSION_LABEL || APP_VERSION;
       const list = document.getElementById('whatsNewList');
       if (list) {
         list.innerHTML = APP_CHANGELOG.map(item =>
@@ -9562,6 +9881,27 @@ end $$;`;
         ).join('');
       }
       openModal('whatsNewModal');
+      if (!force) {
+        sendDeviceNotification('Neu in Junef (' + APP_VERSION_LABEL + ')', APP_CHANGELOG[0] || 'Neue Funktionen sind jetzt verfügbar!', 'ver-' + APP_VERSION);
+      }
+    }
+
+    function applyPendingAppUpdate() {
+      const b = document.getElementById('appUpdateBanner');
+      if (b) b.classList.remove('show');
+      if (window.__pendingSwReg && window.__pendingSwReg.waiting) {
+        window.__pendingSwReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      location.reload();
+    }
+
+    function maybeShowWhatsNewOrTour() {
+      if (!state.user || state.user.approvalStatus !== 'approved') return;
+      if (state.lastSeenVersion !== APP_VERSION) {
+        setTimeout(() => showWhatsNewModal(false), 380);
+      } else if (!state.tourSeen) {
+        setTimeout(() => startAppTour(false), 380);
+      }
     }
 
     function dismissWhatsNew() {
@@ -9687,10 +10027,8 @@ end $$;`;
         if (state.user && state.user.approvalStatus === 'approved') {
           if (pendingJoinJerusalemCode) { const c = pendingJoinJerusalemCode; pendingJoinJerusalemCode = null; joinJerusalemOnlineRoom(c); }
           else if (pendingJoinDuelCode) { const c = pendingJoinDuelCode; pendingJoinDuelCode = null; openDuelFromInvite(c); }
-          else if (!state.tourSeen && !state.lastSeenVersion) {
-            setTimeout(() => startAppTour(false), 450);
-          } else if (state.lastSeenVersion !== APP_VERSION) {
-            setTimeout(() => showWhatsNewModal(false), 450);
+          else {
+            maybeShowWhatsNewOrTour();
           }
         }
       }

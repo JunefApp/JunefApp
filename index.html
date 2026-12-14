@@ -1500,17 +1500,143 @@
     }
     [data-theme="dark"] .guide-step-num { color: #101d1b; }
 
+
+    /* =====================================================================
+       JUNEF V21 — UNCROPPED ADAPTIVE FLYERS, STACKED POP-UPS, CHAT BACK NAV,
+       CUSTOM IN-APP DATE/TIME/SELECT PICKERS
+       ===================================================================== */
+
+    /* 1. Uncropped, aspect-ratio-preserving event flyers (works for 9:16, 1:9, 16:9, 1:1!) */
+    .event-flyer-wrap {
+      width: 100%; margin-top: 9px; border-radius: 11px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      padding: 4px; cursor: pointer;
+    }
+    .event-flyer-thumb {
+      width: auto !important; max-width: 100% !important;
+      height: auto !important; max-height: 460px !important;
+      object-fit: contain !important; border-radius: 8px !important;
+      border: none !important; cursor: pointer; display: block; margin: 0 auto;
+    }
+
+    /* 2. Unified stacked floating notification zone (ZERO overlapping toasts / update banner!) */
+    .notif-floating-zone {
+      position: fixed; top: 16px; right: 16px; z-index: 225;
+      display: flex; flex-direction: column; gap: 8px;
+      width: auto; max-width: 380px; pointer-events: none;
+      align-items: flex-end;
+    }
+    .notif-floating-zone .toast-stack {
+      position: static !important; top: auto !important; bottom: auto !important;
+      left: auto !important; right: auto !important;
+      display: flex; flex-direction: column; gap: 8px;
+      width: 100%; align-items: flex-end; pointer-events: none;
+    }
+    .notif-floating-zone .toast {
+      pointer-events: auto; width: auto; max-width: 100%;
+      animation: junefToastIn 0.22s ease;
+    }
+    .notif-floating-zone .update-ready-banner {
+      position: static !important; left: auto !important; bottom: auto !important;
+      transform: none !important; width: 100% !important; max-width: 380px !important;
+      pointer-events: auto;
+    }
+    @keyframes junefToastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (max-width: 860px) {
+      .notif-floating-zone {
+        top: auto; right: 12px; left: 12px;
+        bottom: calc(var(--bottom-nav-h) + 14px + var(--safe-bottom));
+        max-width: none; align-items: stretch;
+        flex-direction: column-reverse;
+      }
+      .notif-floating-zone .toast-stack {
+        flex-direction: column-reverse; align-items: center;
+      }
+      .notif-floating-zone .toast {
+        width: 100%; max-width: 420px; text-align: center;
+      }
+      .notif-floating-zone .update-ready-banner {
+        max-width: 420px !important; margin: 0 auto;
+      }
+    }
+
+    /* 3. Always-visible Chat Back Button + Overview Mode on ALL viewports */
+    .chat-back-btn {
+      display: inline-flex !important; align-items: center; gap: 5px;
+      padding: 6px 10px !important; width: auto !important; height: 34px !important;
+      font-size: 12.5px; font-weight: 700; border-radius: 3px 10px 3px 10px !important;
+    }
+    .chat-layout.chat-overview-mode {
+      grid-template-columns: 1fr !important;
+    }
+    .chat-layout.chat-overview-mode .chat-sidebar {
+      display: flex !important;
+    }
+    .chat-layout.chat-overview-mode .chat-main {
+      display: none !important;
+    }
+
+    /* 4. Custom In-App Date & Time Picker Styling (100% Junef Editorial Design) */
+    .native-upgraded-hidden {
+      position: absolute !important; width: 1px !important; height: 1px !important;
+      opacity: 0 !important; pointer-events: none !important; margin: 0 !important; padding: 0 !important;
+      border: 0 !important; overflow: hidden !important;
+    }
+    .app-picker-wrap { position: relative; width: 100%; }
+    .app-picker-wrap.inline-wrap { display: inline-block; width: auto; min-width: 110px; }
+    .dp-cal-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 8px;
+    }
+    .dp-day-btn {
+      aspect-ratio: 1 / 1; min-height: 38px; border-radius: 3px 10px 3px 10px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.12s;
+    }
+    .dp-day-btn:hover { border-color: var(--copper); background: var(--copper-tint); }
+    .dp-day-btn.other { opacity: 0.34; }
+    .dp-day-btn.today { border: 2px solid var(--copper); }
+    .dp-day-btn.selected { background: var(--pine-deep); color: #fff; border-color: var(--pine-deep); }
+    [data-theme="dark"] .dp-day-btn.selected { color: #101d1b; }
+    .dp-year-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+      max-height: 250px; overflow-y: auto; margin-top: 8px; padding: 2px;
+    }
+    .tp-grid {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 6px;
+    }
+    .tp-chip {
+      padding: 8px 4px; border-radius: 3px 9px 3px 9px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 700; color: var(--ink); text-align: center;
+      transition: all 0.12s;
+    }
+    .tp-chip:hover { border-color: var(--copper); background: var(--copper-tint); }
+    .tp-chip.active { background: var(--pine-deep); color: #fff; border-color: var(--pine-deep); }
+    [data-theme="dark"] .tp-chip.active { color: #101d1b; }
+    .home-update-48h-card {
+      margin-bottom: 14px; border-left: 4px solid var(--copper) !important;
+      background: linear-gradient(135deg, var(--surface), var(--copper-tint)) !important;
+    }
+
   </style>
 </head>
 <body>
   <div id="appForestBackdrop" aria-hidden="true"></div>
-  <div class="toast-stack" id="toastStack"></div>
-  <div class="update-ready-banner" id="appUpdateBanner" role="status">
-    <div style="font-size:12.5px; line-height:1.35;">
-      <strong>Neues Junef-Update verfügbar!</strong><br>
-      <span style="opacity:0.86;">Du bleibst angemeldet — kurz laden für alle Neuerungen.</span>
+  <div class="notif-floating-zone" id="notifFloatingZone">
+    <div class="update-ready-banner" id="appUpdateBanner" role="status">
+      <div style="font-size:12.5px; line-height:1.35;">
+        <strong>Neues Junef-Update verfügbar!</strong><br>
+        <span style="opacity:0.86;">Du bleibst angemeldet — kurz laden für alle Neuerungen.</span>
+      </div>
+      <button type="button" class="btn btn-copper btn-xs" onclick="applyPendingAppUpdate()">Laden</button>
     </div>
-    <button type="button" class="btn btn-copper btn-xs" onclick="applyPendingAppUpdate()">Laden</button>
+    <div class="toast-stack" id="toastStack"></div>
   </div>
 
   <!-- MOBILE HEADER -->
@@ -1566,18 +1692,22 @@
           <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--copper); font-weight:800;">Christliche Jugend Hennef</div>
           <h1 class="hero-headline" id="homeGreeting">Gemeinsam singen,<br>glauben, leben.</h1>
           <p class="hero-subline" id="homeSubGreeting">Deine Community-Plattform für Gemeinschaft, Events, Bibel, Lobpreis &amp; Spiele.</p>
-
         </div>
 
-        <!-- LIVE SPIEL-, BIBEL-CHALLENGE & AKTUELLE EVENT-BANNER -->
-        <div id="homeMultiplayerInvites"></div>
-        <div id="homeRunningEventsContainer"></div>
+        <!-- 48-STUNDEN "NEU IN JUNEF" INFOKARTE NACH JEDEM UPDATE -->
+        <div id="homeWhatsNew48hContainer"></div>
 
-        <!-- VERS DES TAGES -->
-        <div class="card verse-day-card" id="verseOfDayCard"></div>
+        <!-- 1-TIPP BENACHRICHTIGUNGEN AKTIVIEREN (NUR FALLS NOCH NICHT ERLAUBT) -->
+        <div id="homeNotifPromptContainer"></div>
+
+        <!-- LIVE SPIEL- & BIBEL-CHALLENGE EINLADUNGEN -->
+        <div id="homeMultiplayerInvites"></div>
 
         <!-- ADMIN: OFFENE ACCOUNT-ANFRAGEN DIREKT IN DER APP -->
         <div id="homeAdminPendingContainer"></div>
+
+        <!-- VERS DES TAGES -->
+        <div class="card verse-day-card" id="verseOfDayCard"></div>
 
         <!-- AKTIVE KALENDER- & BIBELLESEPLAN-ERINNERUNGEN -->
         <div id="inAppRemindersContainer"></div>
@@ -1588,37 +1718,26 @@
         <!-- AKTIVE AUTOFAHRER-ANFRAGEN AUS KALENDERTERMINEN -->
         <div id="activeDriverRequestsContainer"></div>
 
-        <div class="stats-grid" id="homeStats"></div>
+        <!-- AKTUELL LAUFENDE & KOMMENDE TERMINE (HEUTE + NÄCHSTE 2 TAGE) -->
+        <div id="homeRunningEventsContainer"></div>
 
-        <div class="dashboard-cols">
-          <div class="card">
-            <div class="section-head">
-              <div>
-                <div class="section-title">Nächste Events &amp; Termine</div>
-                <div style="font-size:12px; color:var(--muted);">Junef-Events &amp; TimeTree synchronisiert</div>
-              </div>
-              <button class="btn btn-soft btn-sm" onclick="navigate('calendar')">Kalender</button>
+        <div class="card" id="homeUpcomingCard" style="margin-bottom:16px;">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Termine · Heute &amp; nächste 2 Tage</div>
+              <div style="font-size:12px; color:var(--muted);">Nur anstehende Highlights in den kommenden 48 Stunden</div>
             </div>
-            <div id="homeEventsList"></div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="navigate('calendar')">Kalender</button>
           </div>
+          <div id="homeEventsList"></div>
+        </div>
 
-          <div style="display:flex; flex-direction:column; gap:16px;">
-            <div class="card">
-              <div class="section-head">
-                <div class="section-title">Schnell-Chat</div>
-                <button class="btn btn-soft btn-sm" onclick="navigate('fastchat')">Öffnen</button>
-              </div>
-              <div id="homeSnapsPreview"></div>
-            </div>
-
-            <div class="card">
-              <div class="section-head">
-                <div class="section-title">Aktive Fahrdienste</div>
-                <button class="btn btn-soft btn-sm" onclick="navigate('drivers')">Alle</button>
-              </div>
-              <div id="homeDriversPreview"></div>
-            </div>
+        <div class="card" id="homeDriversCard" style="display:none;">
+          <div class="section-head">
+            <div class="section-title">Aktive Fahrdienste</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="navigate('drivers')">Alle</button>
           </div>
+          <div id="homeDriversPreview"></div>
         </div>
       </section>
 
@@ -1661,7 +1780,7 @@
           </div>
         </div>
 
-        <div class="chat-layout" id="chatLayout">
+        <div class="chat-layout chat-overview-mode" id="chatLayout">
           <div class="card chat-sidebar">
             <input class="input" id="chatSearchInput" placeholder="Gruppen suchen..." oninput="renderChatList()" style="padding:8px 11px; font-size:13px;" />
             <div class="chat-list" id="chatRoomList"></div>
@@ -1715,12 +1834,12 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-soft btn-sm" onclick="testCalendarOrPlanNotification('Kalender')">Erinnerungen aktivieren</button>
-            <button class="btn btn-outline btn-sm" onclick="openModal('timetreeModal')">TimeTree verknüpfen</button>
+            <button class="btn btn-outline btn-sm" id="ttHeaderBtn" style="display:none;" onclick="openModal('timetreeModal')">TimeTree verknüpfen</button>
             <button class="btn btn-primary btn-sm" onclick="openModal('eventModal')">+ Termin</button>
           </div>
         </div>
 
-        <div class="card" id="timetreeStatusCard" style="margin-bottom:16px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div class="card" id="timetreeStatusCard" style="margin-bottom:16px; padding:14px 16px; display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
           <div>
             <div style="font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px;">
               <span class="pill pill-green" id="ttStatusPill">TimeTree</span>
@@ -2668,7 +2787,7 @@
         </div>
       </div>
       <div id="evImagePreviewWrap" style="display:none; margin-bottom:12px;">
-        <img id="evImagePreview" alt="Einladungsbild" style="width:100%; max-height:170px; object-fit:cover; border-radius:10px; border:1px solid var(--border-strong);" />
+        <div class="event-flyer-wrap" style="margin-top:0;"><img id="evImagePreview" alt="Einladungsbild" class="event-flyer-thumb" style="max-height:260px;" /></div>
       </div>
       <div class="field-group">
         <label class="field-label">Ort</label>
@@ -3058,6 +3177,62 @@
     </div>
   </div>
 
+
+  <!-- 18c. IN-APP DATUMSAUSWAHL (IM JUNEF-DESIGN STATT GOOGLE/BROWSER-PICKER) -->
+  <div class="modal-backdrop" id="appDatePickerModal" style="z-index:194;">
+    <div class="modal-box" style="max-width:390px;">
+      <div class="modal-head" style="margin-bottom:8px;">
+        <div class="modal-title" id="dpModalTitle" style="font-size:23px;">Datum wählen</div>
+        <button type="button" class="btn-icon" onclick="closeModal('appDatePickerModal')">&times;</button>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <button type="button" class="btn-icon" onclick="shiftAppDatePickerMonth(-1)" aria-label="Vorheriger Monat">&lsaquo;</button>
+        <button type="button" class="btn btn-soft btn-sm" id="dpMonthYearBtn" onclick="toggleAppDatePickerYearMode()" style="flex:1; font-family:var(--font-serif); font-size:19px;"></button>
+        <button type="button" class="btn-icon" onclick="shiftAppDatePickerMonth(1)" aria-label="Nächster Monat">&rsaquo;</button>
+      </div>
+      <div id="dpCalendarView">
+        <div class="cal-grid-head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+        <div class="dp-cal-grid" id="dpDaysGrid"></div>
+      </div>
+      <div id="dpYearView" style="display:none;">
+        <div style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:4px;">Jahr auswählen:</div>
+        <div class="dp-year-grid" id="dpYearsGrid"></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="pickAppDateToday()">Heute</button>
+        <button type="button" class="btn btn-outline btn-sm" id="dpClearBtn" style="flex:1;" onclick="clearAppDatePickerValue()">Leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 18d. IN-APP UHRZEITAUSWAHL (IM JUNEF-DESIGN STATT GOOGLE/BROWSER-PICKER) -->
+  <div class="modal-backdrop" id="appTimePickerModal" style="z-index:195;">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head" style="margin-bottom:8px;">
+        <div class="modal-title" id="tpModalTitle" style="font-size:23px;">Uhrzeit wählen</div>
+        <button type="button" class="btn-icon" onclick="closeModal('appTimePickerModal')">&times;</button>
+      </div>
+      <div style="text-align:center; padding:10px 12px; border-radius:4px 14px 4px 14px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:10px;">
+        <div style="font-family:var(--font-serif); font-size:34px; font-weight:700; color:var(--pine-deep); line-height:1;" id="tpDisplayReadout">19:30 Uhr</div>
+        <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:8px;" id="tpPresetsRow"></div>
+      </div>
+      <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:2px;">Stunde</div>
+      <div class="tp-grid" id="tpHoursGrid"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px; margin-bottom:2px;">
+        <span style="font-size:12px; font-weight:700; color:var(--muted);">Minute</span>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="btn btn-outline btn-xs" onclick="nudgeAppTimeMinute(-1)">−1 Min</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="nudgeAppTimeMinute(1)">+1 Min</button>
+        </div>
+      </div>
+      <div class="tp-grid" id="tpMinutesGrid"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="closeModal('appTimePickerModal')">Abbrechen</button>
+        <button type="button" class="btn btn-primary btn-sm" style="flex:2;" onclick="confirmAppTimePicker()">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 19. WHATS NEW / AUTO-UPDATE CHANGELOG MODAL -->
   <div class="modal-backdrop" id="whatsNewModal" style="z-index:185;">
     <div class="modal-box" style="max-width:440px;">
@@ -3142,32 +3317,32 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.20-v20';
-    const APP_VERSION_LABEL = 'Update v20';
+    const APP_VERSION = '2026.12.21-v21';
+    const APP_VERSION_LABEL = 'Update v21';
     const APP_UPDATE_GUIDE = [
       {
-        title: 'Sprachnachrichten & Audios im Chat',
-        howTo: 'Tippe im Gruppenchat rechts neben dem Textfeld auf das Mikrofon, sprich deine Nachricht ein und tippe auf „Senden“. Über die Büroklammer kannst du auch MP3-/Audio-Dateien teilen.',
+        title: 'Aufgeräumter Startbildschirm & 48h Neuigkeiten',
+        howTo: 'Auf Start siehst du jetzt nur das Wichtigste: Vers des Tages, Autofahrer-Anfragen, Termine der nächsten 2 Tage und diese Übersicht für 48 Stunden nach jedem Update.',
+        actionLabel: 'Start ansehen',
+        actionView: 'home'
+      },
+      {
+        title: 'Junef-eigene Datums-, Uhrzeit- & Listen-Auswahl',
+        howTo: 'Datum, Uhrzeit und Auswahlfelder im Kalender, Profil & Leseplan laufen jetzt komplett im eigenen Junef-Design — ohne fremde Browser-Fenster.',
+        actionLabel: 'Kalender testen',
+        actionView: 'calendar'
+      },
+      {
+        title: 'Unbeschnittene Event-Bilder & synchrones Löschen',
+        howTo: 'Einladungsbilder passen sich jetzt im Originalformat an (nichts wird abgeschnitten oder verzerrt). Gelöschte Termine verschwinden sofort auf allen Geräten.',
+        actionLabel: 'Events öffnen',
+        actionView: 'events'
+      },
+      {
+        title: 'Chat Zurück-Pfeil, Sprachnachrichten & Videos',
+        howTo: 'Im Chat kommst du per Zurück-Pfeil oder Reiter-Wechsel immer sofort zur Chat-Übersicht. Sprachnachrichten, Videos (Originalqualität), PDFs & Word lassen sich direkt teilen.',
         actionLabel: 'Chats öffnen',
         actionView: 'chats'
-      },
-      {
-        title: 'Videos (Originalqualität), PDF, Word & mehrere Dateien',
-        howTo: 'Über die Büroklammer im Chat oder unter „Medien“ kannst du jetzt mehrere Dateien gleichzeitig hochladen — Videos ohne Qualitätsverlust, Bilder, PDFs, Word (.docx), Excel, PowerPoint & mehr.',
-        actionLabel: 'Zu Medien',
-        actionView: 'files'
-      },
-      {
-        title: 'Profilbild genau zuschneiden',
-        howTo: 'Wenn du im Profil auf „Foto wählen“ tippst, kannst du dein Foto mit dem Finger verschieben, heranzoomen und genau den gewünschten runden Ausschnitt speichern.',
-        actionLabel: 'Profil öffnen',
-        actionView: 'profile'
-      },
-      {
-        title: 'Kalender, Events & Live-Update-Hinweis',
-        howTo: 'Termine (auch mehrtägig Von–Bis) & Events mit Einladungsbild speichern jetzt ohne Reload. Sobald eine neue Version online ist, informiert dich die App automatisch mit einer kurzen Anleitung.',
-        actionLabel: 'Kalender öffnen',
-        actionView: 'calendar'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -3441,6 +3616,10 @@
       snapSocial: {},
       bibleChallenges: [],
       lastSeenVersion: '',
+      versionFirstSeenAt: {},
+      dismissedHomeUpdateVer: '',
+      deletedEventKeys: [],
+      notifPromptDismissed: false,
       tourSeen: false
     };
 
@@ -3507,6 +3686,8 @@
           if (!merged.chatLastRead || typeof merged.chatLastRead !== 'object') merged.chatLastRead = {};
           if (!merged.chatReadIds || typeof merged.chatReadIds !== 'object') merged.chatReadIds = {};
           if (!Array.isArray(merged.songFavorites)) merged.songFavorites = [];
+          if (!Array.isArray(merged.deletedEventKeys)) merged.deletedEventKeys = [];
+          if (!merged.versionFirstSeenAt || typeof merged.versionFirstSeenAt !== 'object') merged.versionFirstSeenAt = {};
           if (!Array.isArray(merged.recentSongs)) merged.recentSongs = [];
           if (!Array.isArray(merged.events)) merged.events = [];
           if (!merged.chatReceipts || typeof merged.chatReceipts !== 'object') merged.chatReceipts = {};
@@ -3890,6 +4071,133 @@
       saveState();
     }
 
+    let __liveNotifBaselineReady = false;
+    const __seenMsgIds = new Set();
+    const __seenEventIds = new Set();
+    const __seenSnapIds = new Set();
+    const __seenDuelIds = new Set();
+    const __seenChallengeIds = new Set();
+    const __seenPendingIds = new Set();
+
+    function makeEventSig(ev) {
+      if (!ev) return '';
+      const t = String(ev.title || '').trim().toLowerCase();
+      const d = normalizeIsoDate(ev.date || ev.event_date);
+      const tm = String(ev.time || ev.event_time || '').trim();
+      return `${t}|${d}|${tm}`;
+    }
+
+    function isEventDeleted(ev) {
+      if (!ev) return true;
+      const list = Array.isArray(state.deletedEventKeys) ? state.deletedEventKeys : [];
+      if (!list.length) return false;
+      const sig = makeEventSig(ev);
+      return list.includes(String(ev.id || '')) || (sig && list.includes(sig));
+    }
+
+    function recordDeletedEventKeys(keys) {
+      state.deletedEventKeys = Array.isArray(state.deletedEventKeys) ? state.deletedEventKeys : [];
+      keys.forEach(k => {
+        if (k && !state.deletedEventKeys.includes(k)) state.deletedEventKeys.push(k);
+      });
+      if (state.deletedEventKeys.length > 260) {
+        state.deletedEventKeys = state.deletedEventKeys.slice(-260);
+      }
+    }
+
+    function removeDeletedEventKey(sig) {
+      if (!sig || !Array.isArray(state.deletedEventKeys)) return;
+      state.deletedEventKeys = state.deletedEventKeys.filter(k => k !== sig);
+    }
+
+    function detectAndNotifyLiveUpdates() {
+      const meId = (state.user && state.user.id) || '';
+      const meName = ((state.user && state.user.name) || '').trim().toLowerCase();
+      const isMine = (sName, sId) => (sId && meId && sId === meId) || (sName && meName && String(sName).trim().toLowerCase() === meName);
+
+      if (!__liveNotifBaselineReady) {
+        Object.values(state.messages || {}).forEach(arr => (arr || []).forEach(m => { if (m && m.id) __seenMsgIds.add(String(m.id)); }));
+        (state.events || []).forEach(ev => { if (ev && ev.id) __seenEventIds.add(String(ev.id)); });
+        (state.fastChats || []).forEach(sp => { if (sp && sp.id) __seenSnapIds.add(String(sp.id)); });
+        (state.duels || []).forEach(d => { if (d && d.id) __seenDuelIds.add(String(d.id)); });
+        (state.bibleChallenges || []).forEach(c => { if (c && c.id) __seenChallengeIds.add(String(c.id)); });
+        (state.pendingUsers || []).forEach(p => { if (p && p.id) __seenPendingIds.add(String(p.id)); });
+        __liveNotifBaselineReady = true;
+        return;
+      }
+
+      // 1. New Chat Messages
+      const myGroups = (state.user && Array.isArray(state.user.groups)) ? state.user.groups : [];
+      Object.entries(state.messages || {}).forEach(([gid, arr]) => {
+        if (myGroups.length && !myGroups.includes(gid)) return;
+        const grpName = (getGroupById(gid) && getGroupById(gid).name) || 'Gruppenchat';
+        (arr || []).forEach(m => {
+          if (!m || !m.id || m.deletedBy) return;
+          const sid = String(m.id);
+          if (__seenMsgIds.has(sid)) return;
+          __seenMsgIds.add(sid);
+          if (isMine(m.sender, m.senderId) || m.own) return;
+          const preview = m.poll ? ('Umfrage: ' + (m.poll.question || ''))
+            : (m.media ? (m.media.isVoice ? 'Sprachnachricht' : ('Neue Datei: ' + (m.media.name || 'Medium')))
+            : (m.invite ? (m.invite.title || 'Spieleinladung') : (m.text || 'Neue Nachricht')));
+          sendDeviceNotification(grpName, `${m.sender || 'Mitglied'}: ${preview.slice(0, 90)}`, 'msg-' + sid);
+        });
+      });
+
+      // 2. New Events / Termine
+      getVisibleEvents().forEach(ev => {
+        if (!ev || !ev.id) return;
+        const eid = String(ev.id);
+        if (__seenEventIds.has(eid)) return;
+        __seenEventIds.add(eid);
+        if (isMine(ev.creatorName, ev.creatorId)) return;
+        sendDeviceNotification('Neuer Termin in Junef', `${ev.title} (${formatEventDateRange(ev)}${ev.time ? ' · ' + ev.time + ' Uhr' : ''})`, 'ev-' + eid);
+      });
+
+      // 3. New Schnell-Chat posts
+      (state.fastChats || []).forEach(sp => {
+        if (!sp || !sp.id || sp.deletedBy) return;
+        const sid = String(sp.id);
+        if (__seenSnapIds.has(sid)) return;
+        __seenSnapIds.add(sid);
+        if (isMine(sp.sender, sp.senderId)) return;
+        sendDeviceNotification('Neuer Schnell-Chat', `${sp.sender || 'Jemand'} hat einen Moment geteilt`, 'snap-' + sid);
+      });
+
+      // 4. New Duel Invites
+      (state.duels || []).forEach(d => {
+        if (!d || !d.id) return;
+        const did = String(d.id);
+        if (__seenDuelIds.has(did)) return;
+        __seenDuelIds.add(did);
+        if (d.status === 'pending' && d.opponent && d.opponent.trim().toLowerCase() === meName) {
+          sendDeviceNotification('Bibelquiz-Duell', `${d.challenger} fordert dich heraus!`, 'duel-' + did);
+        }
+      });
+
+      // 5. New Bibel-Challenge Invites
+      (state.bibleChallenges || []).forEach(c => {
+        if (!c || !c.id) return;
+        const cid = String(c.id);
+        if (__seenChallengeIds.has(cid)) return;
+        __seenChallengeIds.add(cid);
+        if (c.status === 'pending' && ((meId && c.partnerId === meId) || (c.partnerName && c.partnerName.trim().toLowerCase() === meName))) {
+          sendDeviceNotification('Bibel-Challenge', `${c.creatorName} lädt dich zum gemeinsamen Bibellesen ein!`, 'bchal-' + cid);
+        }
+      });
+
+      // 6. Admin: New Pending Account Requests
+      if (isAppAdmin()) {
+        (state.pendingUsers || []).forEach(p => {
+          if (!p || !p.id) return;
+          const pid = String(p.id);
+          if (__seenPendingIds.has(pid)) return;
+          __seenPendingIds.add(pid);
+          sendDeviceNotification('Neue Account-Anfrage', `${p.name || 'Neues Mitglied'} wartet auf Freigabe.`, 'pend-' + pid);
+        });
+      }
+    }
+
     async function syncFromSupabase(isBackground) {
       if (!sbClient || liveSyncBusy) return;
       liveSyncBusy = true;
@@ -3927,10 +4235,16 @@
                 if (Array.isArray(cm)) remoteFallbackChats[row.key.slice(10)] = cm;
               } catch (err) {}
             }
+            if (row.key === 'ev_deleted_v1' && row.value) {
+              try {
+                const delArr = JSON.parse(row.value);
+                if (Array.isArray(delArr)) recordDeletedEventKeys(delArr);
+              } catch (err) {}
+            }
             if (row.key && row.key.startsWith('ev_sync_') && row.value) {
               try {
                 const ev = JSON.parse(row.value);
-                if (ev && ev.title) remoteFallbackEvents.push(ev);
+                if (ev && ev.title) { ev.synced = true; remoteFallbackEvents.push(ev); }
               } catch (err) {}
             }
             if (row.key && row.key.startsWith('snap_sync_') && row.value) {
@@ -4165,8 +4479,8 @@
         }
 
         const { data: evs, error: evErr } = await sbClient.from('events').select('*').order('event_date', { ascending: true });
-        if ((!evErr && Array.isArray(evs)) || (window.__remoteFallbackEvents && window.__remoteFallbackEvents.length)) {
-          const remoteEvents = (!evErr && Array.isArray(evs) ? evs : []).map(e => {
+        if (!evErr && Array.isArray(evs)) {
+          const remoteEvents = evs.map(e => {
             const meta = (e.rsvps && typeof e.rsvps === 'object') ? e.rsvps : {};
             return {
               id: e.id, title: e.title || 'Termin', date: normalizeIsoDate(e.event_date),
@@ -4179,16 +4493,34 @@
               creatorName: meta._creatorName || '', creatorId: meta._creatorId || '',
               rsvps: meta, synced: true
             };
-          });
-          const fallbackEvs = window.__remoteFallbackEvents || [];
+          }).filter(e => !isEventDeleted(e));
+          const fallbackEvs = (window.__remoteFallbackEvents || []).filter(e => !isEventDeleted(e));
           const allRemote = remoteEvents.concat(fallbackEvs);
           const dedupMap = new Map();
-          allRemote.forEach(e => dedupMap.set(`${e.title}|${e.date}|${e.time}`, e));
+          allRemote.forEach(e => dedupMap.set(makeEventSig(e), e));
+          // Keep ONLY truly unsynced local drafts (NOT previously synced events that were deleted on another device!)
           (state.events || []).forEach(e => {
-            const k = `${e.title}|${e.date}|${e.time}`;
-            if (!dedupMap.has(k)) dedupMap.set(k, e);
+            if (!e || isEventDeleted(e)) return;
+            if (e.synced === false) {
+              const k = makeEventSig(e);
+              if (!dedupMap.has(k)) dedupMap.set(k, e);
+            }
           });
           state.events = Array.from(dedupMap.values());
+        } else if (window.__remoteFallbackEvents && window.__remoteFallbackEvents.length) {
+          const dedupMap = new Map();
+          window.__remoteFallbackEvents.filter(e => !isEventDeleted(e)).forEach(e => dedupMap.set(makeEventSig(e), e));
+          (state.events || []).forEach(e => {
+            if (!e || isEventDeleted(e)) return;
+            if (e.synced === false) {
+              const k = makeEventSig(e);
+              if (!dedupMap.has(k)) dedupMap.set(k, e);
+            }
+          });
+          state.events = Array.from(dedupMap.values());
+        } else {
+          // Still filter out any tombstoned events locally
+          state.events = (state.events || []).filter(e => !isEventDeleted(e));
         }
 
         const { data: srvs } = await sbClient.from('services').select('*').order('name', { ascending: true });
@@ -4270,6 +4602,7 @@
         const dot = document.getElementById('liveSyncDotMob');
         if (dot) dot.classList.remove('syncing', 'offline');
         const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+        detectAndNotifyLiveUpdates();
         const songOpen = document.getElementById('songFullscreenModal')?.classList.contains('open');
         const anyModalOpen = !!document.querySelector('.modal-backdrop.open, .sheet-backdrop.open');
         if ((!isBackground || changed) && !inInput && !songOpen && !anyModalOpen) {
@@ -5455,6 +5788,7 @@
       const restoredWithin3s = restoreViewState(viewId);
       renderAll();
 
+      if (viewId === 'chats') { closeActiveChatRoom(); }
       if (viewId === 'fastchat') { purgeExpiredSnaps(); renderFastChatFeed(); }
       if (viewId === 'bible') {
         initBibleControls(); initPlanBookPicker(); restoreNoteDraft();
@@ -5767,12 +6101,55 @@ end $$;`;
     }
 
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    let __lastToastMsg = '';
+    let __lastToastTs = 0;
     function showToast(msg) {
+      const text = String(msg || '').trim();
+      if (!text) return;
+      const now = Date.now();
+      if (text === __lastToastMsg && (now - __lastToastTs) < 2800) return;
+      __lastToastMsg = text;
+      __lastToastTs = now;
       const stack = document.getElementById('toastStack');
-      const el = document.createElement('div'); el.className = 'toast';
-      el.textContent = msg;
+      if (!stack) return;
+      while (stack.children.length >= 4) {
+        stack.removeChild(stack.firstElementChild);
+      }
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = text;
+      el.onclick = () => el.remove();
       stack.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3200);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-4px)';
+        el.style.transition = 'opacity 0.24s, transform 0.24s';
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    // Modal Queue: prevents informational pop-ups from overlapping each other!
+    const __infoModalQueue = [];
+    function enqueueInfoPopup(key, fn) {
+      if (__infoModalQueue.some(x => x.key === key)) return;
+      const anyOpen = !!document.querySelector('.modal-backdrop.open, .sheet-backdrop.open');
+      if (!anyOpen) {
+        fn();
+      } else {
+        __infoModalQueue.push({ key, fn });
+      }
+    }
+    function drainInfoPopupQueue() {
+      if (!__infoModalQueue.length) return;
+      const anyOpen = !!document.querySelector('.modal-backdrop.open, .sheet-backdrop.open');
+      if (anyOpen) return;
+      const next = __infoModalQueue.shift();
+      if (next && typeof next.fn === 'function') {
+        setTimeout(() => {
+          if (!document.querySelector('.modal-backdrop.open, .sheet-backdrop.open')) next.fn();
+          else __infoModalQueue.unshift(next);
+        }, 220);
+      }
     }
     function toggleSeatInput(cb, wrap) { document.getElementById(wrap).style.display = document.getElementById(cb).checked ? 'block' : 'none'; }
     let pendingEventImageDataUrl = '';
@@ -6398,6 +6775,16 @@ end $$;`;
     }
 
     function renderTimeTreeBanner() {
+      const admin = isAppAdmin();
+      const card = document.getElementById('timetreeStatusCard');
+      const hdrBtn = document.getElementById('ttHeaderBtn');
+      if (hdrBtn) hdrBtn.style.display = admin ? 'inline-flex' : 'none';
+      if (!card) return;
+      if (!admin) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'flex';
       const hasIcs = !!state.timetreeIcsUrl, hasPub = !!state.timetreePublicUrl;
       const ttCount = state.events.filter(e => e.source === 'timetree').length;
       document.getElementById('ttStatusText').textContent = (hasIcs || hasPub || ttCount) ? `Verknüpft · ${ttCount} TimeTree-Termine` : 'Noch kein TimeTree-Kalender verknüpft';
@@ -7662,12 +8049,77 @@ end $$;`;
       showToast('Notiz für alle veröffentlicht.');
     }
 
+    function renderEventFlyerHtml(ev) {
+      if (!ev || !ev.imageUrl) return '';
+      const safeUrl = ev.imageUrl.replace(/'/g, "\\'");
+      const safeTitle = escapeHtml(ev.title || 'Einladung').replace(/'/g, "\\'");
+      return `<div class="event-flyer-wrap" onclick="openEventImageLightbox('${safeUrl}', '${safeTitle}')">
+        <img src="${ev.imageUrl}" class="event-flyer-thumb" alt="${escapeHtml(ev.title || 'Einladung')}" loading="lazy" />
+      </div>`;
+    }
+
+    function dismissHomeUpdate48hCard() {
+      state.dismissedHomeUpdateVer = APP_VERSION;
+      saveState();
+      renderHome();
+    }
+
     function renderHome() {
       const firstName = ((state.user && state.user.name) || '').trim().split(' ')[0];
       document.getElementById('homeGreeting').innerHTML = 'Gemeinsam singen,<br>glauben, leben.';
       const subEl = document.getElementById('homeSubGreeting');
       if (subEl) subEl.textContent = firstName ? `Willkommen zurück, ${firstName} — deine Jugend Hennef Community.` : 'Deine Community-Plattform für Gemeinschaft, Events, Bibel & Lobpreis.';
       purgeExpiredSnaps();
+      ensureVersionFirstSeenStamped();
+
+      // 0a. 48-Stunden "Neu in Junef" Infokarte auf dem Startbildschirm
+      const wnBox = document.getElementById('homeWhatsNew48hContainer');
+      if (wnBox) {
+        const seenAt = (state.versionFirstSeenAt && state.versionFirstSeenAt[APP_VERSION]) || Date.now();
+        const ageMs = Date.now() - seenAt;
+        const maxMs = 48 * 3600 * 1000;
+        const show48h = ageMs < maxMs && state.dismissedHomeUpdateVer !== APP_VERSION;
+        if (show48h) {
+          const hrsLeft = Math.max(1, Math.ceil((maxMs - ageMs) / 3600000));
+          wnBox.innerHTML = `<div class="card home-update-48h-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+              <div>
+                <div class="page-kicker" style="margin-bottom:2px;">Neu in Junef · ${escapeHtml(APP_VERSION_LABEL)} · noch ${hrsLeft} Std. auf Start</div>
+                <strong style="font-family:var(--font-serif); font-size:22px; color:var(--ink);">Was ist neu in der App?</strong>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" class="btn btn-soft btn-xs" onclick="showWhatsNewModal(true)">Anleitung</button>
+                <button type="button" class="btn-icon" style="width:28px; height:28px;" onclick="dismissHomeUpdate48hCard()" title="Ausblenden">&times;</button>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              ${(APP_UPDATE_GUIDE || []).map((g, i) => `
+                <div style="display:flex; gap:9px; align-items:flex-start; font-size:12.5px; line-height:1.4; padding:7px 9px; border-radius:4px 10px 4px 10px; background:var(--surface-solid); border:1px solid var(--border);">
+                  <span style="color:var(--copper); font-weight:800;">${i + 1}.</span>
+                  <div><strong>${escapeHtml(g.title)}:</strong> <span style="color:var(--muted);">${escapeHtml(g.howTo)}</span></div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+        } else {
+          wnBox.innerHTML = '';
+        }
+      }
+
+      // 0b. 1-Tipp Benachrichtigungen aktivieren (nur solange noch nicht erteilt)
+      const npBox = document.getElementById('homeNotifPromptContainer');
+      if (npBox) {
+        const canAskNotif = ('Notification' in window) && Notification.permission === 'default' && !state.notifPromptDismissed;
+        npBox.innerHTML = canAskNotif ? `<div class="card" style="margin-bottom:14px; padding:13px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-left:4px solid var(--pine-deep);">
+          <div style="font-size:13px; line-height:1.4; flex:1; min-width:200px;">
+            <strong>Handy-Benachrichtigungen einschalten</strong>
+            <div style="font-size:12px; color:var(--muted);">Erhalte sofort Hinweise bei neuen Nachrichten, Terminen &amp; App-Updates.</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-primary btn-xs" onclick="requestBrowserNotifications(false).then(() => renderHome())">Aktivieren</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="state.notifPromptDismissed=true; saveState(); renderHome();">Später</button>
+          </div>
+        </div>` : '';
+      }
 
       // 1. Vers des Tages
       const vod = getVerseOfDay();
@@ -7677,11 +8129,9 @@ end $$;`;
           <div class="verse-day-text">„${escapeHtml(vod.text)}“</div>
           <div class="verse-day-ref">${escapeHtml(vod.ref)}</div>
         </div>
-        <button class="btn btn-soft btn-sm" onclick="openVerseOfDayInBible()">Kapitel lesen</button>`;
+        <button type="button" class="btn btn-soft btn-sm" onclick="openVerseOfDayInBible()">Kapitel lesen</button>`;
 
-      // (Admin-Anfragen werden sauber im homeAdminPendingContainer mit Direkt-Buttons angezeigt)
-
-      // Live Multiplayer Invites (Bibelquiz Duell + offene Jerusalem-schlaeft Runden)
+      // 2. Live Multiplayer & Bibel-Challenge Invites (nur wenn aktiv)
       const invBox = document.getElementById('homeMultiplayerInvites');
       if (invBox) {
         const me = (state.user && state.user.name) || '';
@@ -7731,24 +8181,26 @@ end $$;`;
         });
         invBox.innerHTML = invHtml;
       }
+
       renderInAppReminders();
+
+      // 3. Admin-Freigaben (nur für Admins)
       const adminBox = document.getElementById('homeAdminPendingContainer');
       if (adminBox) {
-        const isAdmin = state.user && (state.user.role === 'admin' || state.user.role === 'group_admin');
-        if (isAdmin && state.pendingUsers.length) {
+        if (isAppAdmin() && state.pendingUsers.length) {
           adminBox.innerHTML = `<div class="card event-notes-banner" style="border-color:var(--pine-deep);">
             <div class="section-head" style="margin-bottom:8px;">
               <div>
                 <div class="page-kicker" style="margin-bottom:2px;">Admin-Freigaben</div>
                 <strong style="font-size:16px;">${state.pendingUsers.length} neue Account-Anfrage(n)</strong>
               </div>
-              <button class="btn btn-soft btn-xs" onclick="syncFromSupabase()">Aktualisieren</button>
+              <button type="button" class="btn btn-soft btn-xs" onclick="syncFromSupabase()">Aktualisieren</button>
             </div>
             ${state.pendingUsers.map(p => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:11px; background:var(--surface-solid); border:1px solid var(--border); margin-bottom:7px; flex-wrap:wrap;">
               <div><strong>${escapeHtml(p.name)}</strong><div style="font-size:12px; color:var(--muted);">${escapeHtml(p.email)} ${p.phone?'· '+escapeHtml(p.phone):''}</div></div>
               <div style="display:flex; gap:6px;">
-                <button class="btn btn-primary btn-xs" onclick="approvePendingUser('${p.id}', true)">Akzeptieren</button>
-                <button class="btn btn-danger btn-xs" onclick="approvePendingUser('${p.id}', false)">Ablehnen</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="approvePendingUser('${p.id}', true)">Akzeptieren</button>
+                <button type="button" class="btn btn-danger btn-xs" onclick="approvePendingUser('${p.id}', false)">Ablehnen</button>
               </div>
             </div>`).join('')}
           </div>`;
@@ -7757,7 +8209,7 @@ end $$;`;
         }
       }
 
-      // 2. Aktive 24h Termin-Notizen Fenster
+      // 4. Aktive 24h Termin-Notizen Fenster
       const visEv = getVisibleEvents().sort((a,b) => a.date.localeCompare(b.date));
       const activeNoteEvents = visEv.filter(isEventIn24hNoteWindow);
       document.getElementById('activeEventNotesContainer').innerHTML = activeNoteEvents.map(ev => {
@@ -7769,34 +8221,31 @@ end $$;`;
               <strong style="font-size:16px;">${escapeHtml(ev.title)}</strong>
               <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">Teile deine Notizen aus dem Termin oder lies die Gedanken der anderen (${count} geteilt).</div>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openEventNotesModal('${ev.id}')">Notizen öffnen / hochladen</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openEventNotesModal('${ev.id}')">Notizen öffnen / hochladen</button>
           </div>
           <div style="font-size:10.5px; color:var(--muted-soft); margin-top:8px;">Notizen bleiben 3 Tage lang gespeichert.</div>
         </div>`;
       }).join('');
 
-      // 3. Aktive Autofahrer-Anfragen (nur für Autofahrer bei markierten zukünftigen/heutigen Terminen)
-      const todayIso = new Date().toISOString().slice(0,10);
-      const driverEvs = (state.user && state.user.isDriver) ? visEv.filter(ev => ev.askDrivers && ev.date >= todayIso) : [];
+      // 5. Aktive Autofahrer-Anfragen (für Autofahrer bei markierten Terminen)
+      const nowD = new Date();
+      const todayIso = `${nowD.getFullYear()}-${String(nowD.getMonth()+1).padStart(2,'0')}-${String(nowD.getDate()).padStart(2,'0')}`;
+      const plus2D = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + 2);
+      const plus2Iso = `${plus2D.getFullYear()}-${String(plus2D.getMonth()+1).padStart(2,'0')}-${String(plus2D.getDate()).padStart(2,'0')}`;
+
+      const driverEvs = (state.user && state.user.isDriver) ? visEv.filter(ev => ev.askDrivers && getEventEndDate(ev) >= todayIso) : [];
       document.getElementById('activeDriverRequestsContainer').innerHTML = driverEvs.length ? `
-        <div class="card" style="margin-bottom:16px; border:1px solid var(--pine-deep);">
+        <div class="card" style="margin-bottom:14px; border:1px solid var(--pine-deep);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
             <div>
               <div class="page-kicker" style="margin-bottom:2px;">Autofahrer-Anfrage</div>
-              <strong style="font-size:15px;">Fährst du zu „${escapeHtml(driverEvs[0].title)}“ (${driverEvs[0].date.split('-').reverse().join('.')} · ${escapeHtml(driverEvs[0].time)})?</strong>
+              <strong style="font-size:15px;">Fährst du zu „${escapeHtml(driverEvs[0].title)}“ (${formatEventDateRange(driverEvs[0])} · ${escapeHtml(driverEvs[0].time)})?</strong>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openDriverModalForEvent('${driverEvs[0].id}')">Als Fahrer melden</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openDriverModalForEvent('${driverEvs[0].id}')">Als Fahrer melden</button>
           </div>
         </div>` : '';
 
-      const activeSnaps = state.fastChats.filter(s => !s.deletedBy);
-      document.getElementById('homeStats').innerHTML = `
-        <div class="stat-card" onclick="navigate('fastchat')"><div style="font-size:12px; color:var(--muted); font-weight:600;">Schnell-Chat</div><div class="stat-val">${activeSnaps.length}</div></div>
-        <div class="stat-card" onclick="navigate('calendar')"><div style="font-size:12px; color:var(--muted); font-weight:600;">Termine</div><div class="stat-val">${visEv.length}</div></div>
-        <div class="stat-card" onclick="navigate('services')"><div style="font-size:12px; color:var(--muted); font-weight:600;">Dienste</div><div class="stat-val">${state.services.length}</div></div>
-        <div class="stat-card" onclick="navigate('quiz')"><div style="font-size:12px; color:var(--muted); font-weight:600;">Quiz-Sieger</div><div class="stat-val">${Object.keys(state.rankings).length}</div></div>`;
-
-      const todayHomeIso = new Date().toISOString().slice(0, 10);
+      // 6. Aktuell laufende Events (heute)
       const runningBox = document.getElementById('homeRunningEventsContainer');
       const runningNow = visEv.filter(ev => isEventRunningToday(ev));
       if (runningBox) {
@@ -7810,41 +8259,56 @@ end $$;`;
               </div>
               <button type="button" class="btn btn-soft btn-xs" onclick="calSelectedDate='${ev.date}'; navigate('calendar')">Im Kalender</button>
             </div>
-            ${ev.imageUrl ? `<img src="${ev.imageUrl}" class="event-flyer-thumb" style="margin-top:9px; max-height:145px;" alt="${escapeHtml(ev.title)}" onclick="openEventImageLightbox('${ev.imageUrl.replace(/'/g,"\\'")}', '${escapeHtml(ev.title).replace(/'/g,"\\'")}')" />` : ''}
+            ${renderEventFlyerHtml(ev)}
           </div>`).join('');
       }
 
-      const upcomingEv = visEv.filter(ev => getEventEndDate(ev) >= todayHomeIso);
-      const showHomeEvs = upcomingEv.length ? upcomingEv : visEv;
-      document.getElementById('homeEventsList').innerHTML = showHomeEvs.length
-        ? showHomeEvs.slice(0, 5).map(ev => {
+      // 7. Termine NUR für heute & die nächsten 2 Tage (nicht schon in runningNow doppelt zeigen)
+      const runningIds = new Set(runningNow.map(e => e.id));
+      const soonEvs = visEv.filter(ev => !runningIds.has(ev.id) && ev.date >= todayIso && ev.date <= plus2Iso);
+      const upcomingCard = document.getElementById('homeUpcomingCard');
+      const homeEvList = document.getElementById('homeEventsList');
+      if (upcomingCard && homeEvList) {
+        if (soonEvs.length) {
+          upcomingCard.style.display = 'block';
+          homeEvList.innerHTML = soonEvs.map(ev => {
             const d = formatDateBadge(ev.date);
-            const run = isEventRunningToday(ev);
             return `<div style="padding:11px; border-radius:11px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:8px;">
               <div style="display:flex; gap:11px; align-items:flex-start;">
                 <div class="event-date-box"><div style="font-size:18px; font-weight:800;">${d.day}</div><div style="font-size:9.5px; text-transform:uppercase;">${d.mon}</div></div>
                 <div style="flex:1; min-width:0;">
-                  <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><strong>${escapeHtml(ev.title)}</strong>${run ? '<span class="pill pill-green" style="font-size:10px;">Aktuell</span>' : ''}<span class="pill ${ev.source==='timetree'?'pill-green':''}" style="font-size:10px;">${ev.source==='timetree'?'TimeTree':(ev.groupId==='public'?'Alle':'Gruppe')}</span></div>
+                  <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><strong>${escapeHtml(ev.title)}</strong><span class="pill ${ev.source==='timetree'?'pill-green':''}" style="font-size:10px;">${ev.source==='timetree'?'TimeTree':(ev.groupId==='public'?'Alle':'Gruppe')}</span></div>
                   <div style="font-size:12px; color:var(--muted); margin-top:2px;">${formatEventDateRange(ev)} · ${escapeHtml(ev.time)} Uhr · ${escapeHtml(ev.location || 'Hennef')}</div>
                 </div>
               </div>
-              ${ev.imageUrl ? `<img src="${ev.imageUrl}" class="event-flyer-thumb" style="margin-top:8px; max-height:130px;" alt="${escapeHtml(ev.title)}" onclick="openEventImageLightbox('${ev.imageUrl.replace(/'/g,"\\'")}', '${escapeHtml(ev.title).replace(/'/g,"\\'")}')" />` : ''}
+              ${renderEventFlyerHtml(ev)}
             </div>`;
-          }).join('')
-        : `<div class="empty-state" style="padding:18px;"><p style="margin-bottom:0;">Noch keine Termine — verknüpfe TimeTree oder trage einen Termin ein.</p></div>`;
+          }).join('');
+        } else if (runningNow.length) {
+          upcomingCard.style.display = 'none';
+        } else {
+          upcomingCard.style.display = 'block';
+          homeEvList.innerHTML = `<div style="font-size:13px; color:var(--muted); padding:4px 0;">In den nächsten 2 Tagen stehen keine Termine an.</div>`;
+        }
+      }
 
-      document.getElementById('homeSnapsPreview').innerHTML = activeSnaps.length
-        ? `<div style="font-size:13px; color:var(--muted);">${activeSnaps.length} aktuelle(r) Beitrag/Beiträge im Schnell-Chat. <button class="btn btn-soft btn-xs" style="margin-left:6px;" onclick="navigate('fastchat')">Ansehen</button></div>`
-        : `<div style="font-size:13px; color:var(--muted);">Noch keine Beiträge im Schnell-Chat.</div>`;
-
-      document.getElementById('homeDriversPreview').innerHTML = state.driversToday.length
-        ? state.driversToday.slice(0,4).map(d => `<div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); gap:8px;"><span><strong>${escapeHtml(d.name)}</strong> · ${escapeHtml(d.eventTitle||'Fahrt')} (${escapeHtml(d.route)})</span><span class="pill pill-green">${Math.max(0, d.totalSeats - d.passengers.length)} frei</span></div>`).join('')
-        : `<div style="font-size:13px; color:var(--muted);">Aktuell keine aktiven Fahrten eingetragen.</div>`;
+      // 8. Aktive Fahrdienste (nur sichtbar wenn aktive Fahrten da sind)
+      const drvCard = document.getElementById('homeDriversCard');
+      const drvBox = document.getElementById('homeDriversPreview');
+      if (drvCard && drvBox) {
+        if (state.driversToday && state.driversToday.length) {
+          drvCard.style.display = 'block';
+          drvBox.innerHTML = state.driversToday.slice(0, 4).map(d => `<div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); gap:8px;"><span><strong>${escapeHtml(d.name)}</strong> · ${escapeHtml(d.eventTitle||'Fahrt')} (${escapeHtml(d.route)})</span><span class="pill pill-green">${Math.max(0, d.totalSeats - d.passengers.length)} frei</span></div>`).join('');
+        } else {
+          drvCard.style.display = 'none';
+        }
+      }
     }
 
     /* EVENTS & CALENDAR */
     function renderEvents() {
-      const filters = [['upcoming','Anstehend & Laufend'],['all','Alle'],['timetree','TimeTree'],['groups','Nur Gruppen']];
+      const hasTtEvs = getVisibleEvents().some(e => e.source === 'timetree');
+      const filters = [['upcoming','Anstehend & Laufend'],['all','Alle'],...(isAppAdmin() || hasTtEvs ? [['timetree','TimeTree']] : []),['groups','Nur Gruppen']];
       document.getElementById('eventsFilterRow').innerHTML = filters.map(([k,l]) => `<button type="button" class="chip-tab ${eventsFilter===k?'active':''}" onclick="eventsFilter='${k}'; renderEvents();">${l}</button>`).join('');
       const today = new Date().toISOString().slice(0,10);
       let list = getVisibleEvents().sort((a,b) => (a.date || '').localeCompare(b.date || ''));
@@ -7859,7 +8323,7 @@ end $$;`;
         const canDelEv = canDeleteContent(ev.creatorName, ev.creatorId);
         const running = isEventRunningToday(ev);
         return `<div class="event-card">
-          ${ev.imageUrl ? `<img src="${ev.imageUrl}" class="event-flyer-thumb" alt="${escapeHtml(ev.title)}" onclick="openEventImageLightbox('${ev.imageUrl.replace(/'/g,"\\'")}', '${escapeHtml(ev.title).replace(/'/g,"\\'")}')" />` : ''}
+          ${renderEventFlyerHtml(ev)}
           <div style="display:flex; gap:11px; align-items:flex-start;"><div class="event-date-box"><div style="font-size:18px; font-weight:800;">${d.day}</div><div style="font-size:9.5px;">${d.mon}</div></div>
           <div style="flex:1;"><strong>${escapeHtml(ev.title)}</strong><div style="font-size:12px; color:var(--muted); margin-top:3px;">${formatEventDateRange(ev)} · ${escapeHtml(ev.time)} Uhr · ${escapeHtml(ev.location)}</div></div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -7936,6 +8400,18 @@ end $$;`;
         synced: false
       };
 
+      const newSig = makeEventSig(ev);
+      removeDeletedEventKey(newSig);
+      if (sbClient && newSig) {
+        sbClient.from('app_settings').select('value').eq('key', 'ev_deleted_v1').maybeSingle().then(({ data: row }) => {
+          if (row && row.value) {
+            try {
+              const arr = JSON.parse(row.value) || [];
+              if (arr.includes(newSig)) upsertAppSetting('ev_deleted_v1', arr.filter(x => x !== newSig));
+            } catch (err) {}
+          }
+        }).catch(() => {});
+      }
       state.events = state.events || [];
       state.events.push(ev);
       calSelectedDate = ev.date;
@@ -8037,7 +8513,7 @@ end $$;`;
               </div>
             </div>
             <div style="font-size:12px; color:var(--muted); margin-top:3px;">${formatEventDateRange(ev)} · ${escapeHtml(ev.time || '')} Uhr · ${escapeHtml(ev.location || 'Jugendetage')}</div>
-            ${ev.imageUrl ? `<img src="${ev.imageUrl}" class="event-flyer-thumb" style="margin-top:8px;" alt="${escapeHtml(ev.title)}" onclick="openEventImageLightbox('${ev.imageUrl.replace(/'/g,"\\'")}', '${escapeHtml(ev.title).replace(/'/g,"\\'")}')" />` : ''}
+            ${renderEventFlyerHtml(ev)}
             ${ev.desc ? `<div style="font-size:12.5px; color:var(--ink); margin-top:6px; opacity:0.88;">${escapeHtml(ev.desc)}</div>` : ''}
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
               ${ev.askDrivers ? `<button type="button" class="btn btn-soft btn-xs" onclick="openDriverModalForEvent('${ev.id}')">Autofahrer-Anfrage</button>` : ''}
@@ -8158,11 +8634,24 @@ end $$;`;
       }
     }
 
+    function closeActiveChatRoom() {
+      const lay = document.getElementById('chatLayout');
+      if (lay) {
+        lay.classList.remove('mobile-in-room');
+        lay.classList.add('chat-overview-mode');
+      }
+      openChatReactMsgId = null;
+      renderChatList();
+    }
+
     function openChatGroup(gid) {
       activeGroupId = gid;
       markGroupAsRead(gid);
       const lay = document.getElementById('chatLayout');
-      if (lay) lay.classList.add('mobile-in-room');
+      if (lay) {
+        lay.classList.remove('chat-overview-mode');
+        lay.classList.add('mobile-in-room');
+      }
       renderChatList();
       renderActiveChat();
     }
@@ -8291,7 +8780,14 @@ end $$;`;
       const grp = getGroupById(activeGroupId) || state.groups[0];
       const me = (state.user && state.user.name) || 'Ich';
       const isAdmin = state.user && (state.user.role === 'admin' || state.user.role === 'group_admin');
-      document.getElementById('chatHeader').innerHTML = `<div style="display:flex; align-items:center; gap:9px;"><button type="button" class="btn-icon chat-back-btn" onclick="document.getElementById('chatLayout').classList.remove('mobile-in-room')">&larr;</button><div class="chat-room-icon">${escapeHtml(grp.icon)}</div><strong>${escapeHtml(grp.name)}</strong></div>`;
+      document.getElementById('chatHeader').innerHTML = `<div style="display:flex; align-items:center; gap:9px; min-width:0;">
+        <button type="button" class="btn-icon chat-back-btn" onclick="closeActiveChatRoom()" title="Zurück zu allen Chats" aria-label="Zurück zu allen Chats">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Chats</span>
+        </button>
+        <div class="chat-room-icon">${escapeHtml(grp.icon)}</div>
+        <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(grp.name)}</strong>
+      </div>`;
       document.getElementById('chatHotkeyBar').innerHTML = `<span style="font-weight:700;">Schnell-Umfragen:</span>` + state.pollTemplates.map((t, i) => `<button type="button" class="hotkey-chip" onclick="sendPollFromTemplate('${t.id}')"><strong>${t.hotkey||('Alt+'+(i+1))}</strong> ${escapeHtml(t.question.slice(0,26))}</button>`).join('');
       const msgs = state.messages[grp.id] || [];
       const box = document.getElementById('chatMessages');
@@ -8734,17 +9230,54 @@ end $$;`;
     }
 
     async function deleteEventItem(evId) {
-      const ev = (state.events || []).find(x => x.id === evId);
+      const ev = (state.events || []).find(x => String(x.id) === String(evId));
       if (!ev) return;
       if (!canDeleteContent(ev.creatorName, ev.creatorId)) return showToast('Nur der Ersteller oder ein Admin darf diesen Termin löschen.');
-      state.events = (state.events || []).filter(x => x.id !== evId);
+      const sig = makeEventSig(ev);
+      recordDeletedEventKeys([String(evId), sig]);
+      state.events = (state.events || []).filter(x => String(x.id) !== String(evId) && makeEventSig(x) !== sig);
       saveState();
-      if (sbClient) {
-        try { await sbClient.from('events').delete().eq('id', evId); } catch (e) {}
-        try { await sbClient.from('app_settings').delete().eq('key', 'ev_sync_' + evId); } catch (e) {}
-      }
       renderAll();
-      showToast('Termin gelöscht.');
+      showToast('Termin wird auf allen Geräten gelöscht…');
+
+      if (sbClient) {
+        // 1. Delete from events table by UUID AND by matching title+date+time (in case ID differed!)
+        try { if (isUuid(evId)) await sbClient.from('events').delete().eq('id', evId); } catch (e) {}
+        try {
+          if (ev.title && ev.date) {
+            await sbClient.from('events').delete()
+              .eq('title', ev.title)
+              .eq('event_date', normalizeIsoDate(ev.date));
+          }
+        } catch (e) {}
+        // 2. Delete any ev_sync_* fallback rows matching this event
+        try { await sbClient.from('app_settings').delete().eq('key', 'ev_sync_' + evId); } catch (e) {}
+        try {
+          const { data: allEvSync } = await sbClient.from('app_settings').select('key, value').like('key', 'ev_sync_%');
+          if (Array.isArray(allEvSync)) {
+            for (const row of allEvSync) {
+              try {
+                const parsed = JSON.parse(row.value || '{}');
+                if (String(parsed.id) === String(evId) || makeEventSig(parsed) === sig) {
+                  await sbClient.from('app_settings').delete().eq('key', row.key);
+                }
+              } catch (err) {}
+            }
+          }
+        } catch (e) {}
+        // 3. Persist synced tombstone list so ALL other devices immediately remove the event even if RLS restricts DELETE
+        try {
+          const { data: row } = await sbClient.from('app_settings').select('value').eq('key', 'ev_deleted_v1').maybeSingle();
+          let remoteDel = [];
+          if (row && row.value) { try { remoteDel = JSON.parse(row.value) || []; } catch (e) {} }
+          const merged = Array.from(new Set([...remoteDel, String(evId), sig])).slice(-260);
+          recordDeletedEventKeys(merged);
+          await upsertAppSetting('ev_deleted_v1', merged);
+        } catch (e) {}
+      }
+      saveState();
+      renderAll();
+      showToast('Termin auf allen Geräten gelöscht.');
     }
 
     function openMediaDetail(fid) {
@@ -8806,7 +9339,7 @@ end $$;`;
         actHtml += `<a class="btn btn-outline btn-sm" href="${f.dataUrl}" download="${escapeHtml(f.name)}" style="text-decoration:none;">Herunterladen</a>`;
       }
       if (f.groupId && f.groupId !== '__fastchat__') {
-        actHtml += `<button type="button" class="btn btn-soft btn-sm" onclick="closeModal('mediaDetailModal'); activeGroupId='${f.groupId}'; navigate('chats');">Zum Chat springen</button>`;
+        actHtml += `<button type="button" class="btn btn-soft btn-sm" onclick="closeModal('mediaDetailModal'); navigate('chats'); openChatGroup('${f.groupId}');">Zum Chat springen</button>`;
       }
       acts.innerHTML = actHtml;
       openModal('mediaDetailModal');
@@ -10186,6 +10719,7 @@ end $$;`;
           evs.map(ev => `<option value="${ev.id}">${escapeHtml(ev.title)} (${ev.date.split('-').reverse().join('.')})</option>`).join('');
       }
       if (id === 'timetreeModal') {
+        if (!isAppAdmin()) return showToast('Nur Admins können TimeTree verknüpfen.');
         document.getElementById('ttIcsUrlInput').value = state.timetreeIcsUrl || '';
         document.getElementById('ttPublicUrlInput').value = state.timetreePublicUrl || '';
       }
@@ -10199,9 +10733,10 @@ end $$;`;
         if (em && !em.value && state.lastEmail) em.value = state.lastEmail;
       }
       upgradeAllSelectsToAppPicker();
+      refreshAllCustomPickers();
       document.getElementById(id).classList.add('open');
     }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); drainInfoPopupQueue(); }
     document.querySelectorAll('.modal-backdrop').forEach(el => {
       el.addEventListener('click', e => { if (e.target === el && el.dataset.mandatory !== 'true') el.classList.remove('open'); });
     });
@@ -10441,12 +10976,20 @@ end $$;`;
       location.reload();
     }
 
+    function ensureVersionFirstSeenStamped() {
+      state.versionFirstSeenAt = state.versionFirstSeenAt || {};
+      if (!state.versionFirstSeenAt[APP_VERSION]) {
+        state.versionFirstSeenAt[APP_VERSION] = Date.now();
+        saveState();
+      }
+    }
     function maybeShowWhatsNewOrTour() {
+      ensureVersionFirstSeenStamped();
       if (!state.user || state.user.approvalStatus !== 'approved') return;
       if (state.lastSeenVersion !== APP_VERSION) {
-        setTimeout(() => showWhatsNewModal(false), 380);
+        enqueueInfoPopup('whatsnew_' + APP_VERSION, () => showWhatsNewModal(false));
       } else if (!state.tourSeen) {
-        setTimeout(() => startAppTour(false), 380);
+        enqueueInfoPopup('tour', () => startAppTour(false));
       }
     }
 
@@ -10535,13 +11078,300 @@ end $$;`;
         if (activeQuizTab === 'multi') safeCall(renderMultiplayerLobby);
         if (activeQuizTab === 'jerusalem') safeCall(renderJerusalemView);
         if (activeQuizTab === 'rank') safeCall(renderRankingTable);
-      }
+       refreshAllCustomPickers(); }
       safeCall(upgradeAllSelectsToAppPicker);
     }
 
     /* BOOT */
+
+    /* =====================================================================
+       100% IN-APP DATUMS-, UHRZEIT- & AUSWAHL-PICKER (KEIN GOOGLE/OS-PICKER)
+       ===================================================================== */
+    let dpTargetId = '', dpViewYear = 2026, dpViewMonth = 11, dpSelectedIso = '', dpYearMode = false, dpAllowClear = true;
+    let tpTargetId = '', tpHour = 19, tpMin = 30;
+    const DP_MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+    function formatIsoToDeDisplay(iso, placeholder) {
+      const clean = normalizeIsoDate(iso);
+      if (!clean) return placeholder || 'Datum wählen…';
+      const p = clean.split('-');
+      return `${p[2]}.${p[1]}.${p[0]}`;
+    }
+
+    function openAppDatePicker(inputId, title, allowClear) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      dpTargetId = inputId;
+      dpAllowClear = (allowClear !== false);
+      dpSelectedIso = normalizeIsoDate(el.value);
+      dpYearMode = false;
+      const baseIso = dpSelectedIso || new Date().toISOString().slice(0, 10);
+      const parts = baseIso.split('-');
+      dpViewYear = parseInt(parts[0], 10) || new Date().getFullYear();
+      dpViewMonth = (parseInt(parts[1], 10) || (new Date().getMonth() + 1)) - 1;
+      document.getElementById('dpModalTitle').textContent = title || 'Datum wählen';
+      const clrBtn = document.getElementById('dpClearBtn');
+      if (clrBtn) clrBtn.style.display = dpAllowClear ? 'inline-flex' : 'none';
+      renderAppDatePicker();
+      openModal('appDatePickerModal');
+    }
+
+    function shiftAppDatePickerMonth(delta) {
+      if (dpYearMode) {
+        dpViewYear += delta * 12;
+        renderAppDatePicker();
+        return;
+      }
+      dpViewMonth += delta;
+      if (dpViewMonth < 0) { dpViewMonth = 11; dpViewYear--; }
+      if (dpViewMonth > 11) { dpViewMonth = 0; dpViewYear++; }
+      renderAppDatePicker();
+    }
+
+    function toggleAppDatePickerYearMode() {
+      dpYearMode = !dpYearMode;
+      renderAppDatePicker();
+    }
+
+    function renderAppDatePicker() {
+      const btn = document.getElementById('dpMonthYearBtn');
+      if (btn) btn.textContent = `${DP_MONTHS[dpViewMonth]} ${dpViewYear} ▾`;
+      const calView = document.getElementById('dpCalendarView');
+      const yrView = document.getElementById('dpYearView');
+      if (calView) calView.style.display = dpYearMode ? 'none' : 'block';
+      if (yrView) yrView.style.display = dpYearMode ? 'block' : 'none';
+
+      if (dpYearMode) {
+        const yGrid = document.getElementById('dpYearsGrid');
+        const curY = new Date().getFullYear();
+        const startY = Math.min(1945, dpViewYear - 10);
+        const endY = Math.max(curY + 8, dpViewYear + 8);
+        let yHtml = '';
+        for (let y = endY; y >= startY; y--) {
+          yHtml += `<button type="button" class="tp-chip ${y === dpViewYear ? 'active' : ''}" onclick="selectAppDatePickerYear(${y})">${y}</button>`;
+        }
+        yGrid.innerHTML = yHtml;
+        return;
+      }
+
+      const first = new Date(dpViewYear, dpViewMonth, 1);
+      const offset = (first.getDay() + 6) % 7;
+      const dim = new Date(dpViewYear, dpViewMonth + 1, 0).getDate();
+      const pdim = new Date(dpViewYear, dpViewMonth, 0).getDate();
+      const nowD = new Date();
+      const todayIso = `${nowD.getFullYear()}-${String(nowD.getMonth()+1).padStart(2,'0')}-${String(nowD.getDate()).padStart(2,'0')}`;
+
+      let h = '';
+      for (let i = 0; i < 42; i++) {
+        let d, m = dpViewMonth, y = dpViewYear, other = false;
+        if (i < offset) { d = pdim - offset + i + 1; m--; if (m < 0) { m = 11; y--; } other = true; }
+        else if (i >= offset + dim) { d = i - offset - dim + 1; m++; if (m > 11) { m = 0; y++; } other = true; }
+        else d = i - offset + 1;
+        const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        h += `<button type="button" class="dp-day-btn ${other?'other':''} ${iso===todayIso?'today':''} ${iso===dpSelectedIso?'selected':''}" onclick="selectAppDatePickerDay('${iso}')">${d}</button>`;
+      }
+      document.getElementById('dpDaysGrid').innerHTML = h;
+    }
+
+    function selectAppDatePickerYear(y) {
+      dpViewYear = y;
+      dpYearMode = false;
+      renderAppDatePicker();
+    }
+
+    function selectAppDatePickerDay(iso) {
+      const el = document.getElementById(dpTargetId);
+      if (el) {
+        el.value = iso;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      refreshSingleCustomTrigger(dpTargetId);
+      closeModal('appDatePickerModal');
+    }
+
+    function pickAppDateToday() {
+      const nowD = new Date();
+      const iso = `${nowD.getFullYear()}-${String(nowD.getMonth()+1).padStart(2,'0')}-${String(nowD.getDate()).padStart(2,'0')}`;
+      selectAppDatePickerDay(iso);
+    }
+
+    function clearAppDatePickerValue() {
+      const el = document.getElementById(dpTargetId);
+      if (el) {
+        el.value = '';
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      refreshSingleCustomTrigger(dpTargetId);
+      closeModal('appDatePickerModal');
+    }
+
+    // ---- IN-APP TIME PICKER ----
+    function openAppTimePicker(inputId, title) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      tpTargetId = inputId;
+      const m = String(el.value || '19:30').match(/^(\d{1,2}):(\d{2})$/);
+      tpHour = m ? Math.min(23, Math.max(0, parseInt(m[1], 10))) : 19;
+      tpMin = m ? Math.min(59, Math.max(0, parseInt(m[2], 10))) : 30;
+      document.getElementById('tpModalTitle').textContent = title || 'Uhrzeit wählen';
+      renderAppTimePicker();
+      openModal('appTimePickerModal');
+    }
+
+    function renderAppTimePicker() {
+      const hh = String(tpHour).padStart(2, '0');
+      const mm = String(tpMin).padStart(2, '0');
+      const ro = document.getElementById('tpDisplayReadout');
+      if (ro) ro.textContent = `${hh}:${mm} Uhr`;
+
+      const presets = ['09:00', '14:00', '17:00', '18:00', '19:00', '19:30', '20:00'];
+      const pRow = document.getElementById('tpPresetsRow');
+      if (pRow) {
+        pRow.innerHTML = presets.map(p => `<button type="button" class="btn btn-xs ${p === hh + ':' + mm ? 'btn-copper' : 'btn-outline'}" onclick="applyAppTimePreset('${p}')">${p}</button>`).join('');
+      }
+      const hGrid = document.getElementById('tpHoursGrid');
+      if (hGrid) {
+        let hhHtml = '';
+        for (let i = 0; i < 24; i++) {
+          hhHtml += `<button type="button" class="tp-chip ${i === tpHour ? 'active' : ''}" onclick="tpHour=${i}; renderAppTimePicker();">${String(i).padStart(2,'0')}</button>`;
+        }
+        hGrid.innerHTML = hhHtml;
+      }
+      const mGrid = document.getElementById('tpMinutesGrid');
+      if (mGrid) {
+        let mmHtml = '';
+        for (let i = 0; i < 60; i += 5) {
+          mmHtml += `<button type="button" class="tp-chip ${i === tpMin ? 'active' : ''}" onclick="tpMin=${i}; renderAppTimePicker();">${String(i).padStart(2,'0')}</button>`;
+        }
+        mGrid.innerHTML = mmHtml;
+      }
+    }
+
+    function applyAppTimePreset(str) {
+      const p = str.split(':');
+      tpHour = parseInt(p[0], 10) || 0;
+      tpMin = parseInt(p[1], 10) || 0;
+      renderAppTimePicker();
+    }
+
+    function nudgeAppTimeMinute(delta) {
+      tpMin = (tpMin + delta + 60) % 60;
+      renderAppTimePicker();
+    }
+
+    function confirmAppTimePicker() {
+      const val = `${String(tpHour).padStart(2,'0')}:${String(tpMin).padStart(2,'0')}`;
+      const el = document.getElementById(tpTargetId);
+      if (el) {
+        el.value = val;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      refreshSingleCustomTrigger(tpTargetId);
+      closeModal('appTimePickerModal');
+    }
+
+    // ---- UNIVERSAL AUTO-ENHANCER FOR ALL DATE, TIME & SELECT CONTROLS ----
+    const PICKER_LABELS_META = {
+      evDate: { title: 'Startdatum wählen', placeholder: 'Datum wählen…', allowClear: false },
+      evEndDate: { title: 'Enddatum wählen (optional)', placeholder: 'Gleicher Tag (optional)', allowClear: true },
+      evTime: { title: 'Uhrzeit wählen' },
+      planRemindTime: { title: 'Erinnerungszeit wählen' },
+      profBirthdate: { title: 'Geburtsdatum wählen', placeholder: 'Optional wählen…', allowClear: true },
+      regBirthdate: { title: 'Geburtsdatum wählen', placeholder: 'Optional wählen…', allowClear: true },
+      evVisibility: { title: 'Sichtbarkeit wählen' },
+      evRemindMin: { title: 'Benachrichtigung wählen' },
+      upChatSelect: { title: 'Ziel-Chat wählen' },
+      mdEventSelect: { title: 'Termin wählen' },
+      srvCategory: { title: 'Kategorie wählen' },
+      duelModeSelect: { title: 'Spielmodus wählen' },
+      bibleBookSelect: { title: 'Bibelbuch wählen', search: true },
+      bibleChapterSelect: { title: 'Kapitel wählen', search: true },
+      fbCategory: { title: 'Art des Feedbacks wählen' },
+      sLang: { title: 'Sprache wählen' }
+    };
+
+    function openCustomSelectFor(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const meta = PICKER_LABELS_META[selectId] || {};
+      const opts = Array.from(sel.options || []).map(o => ({ value: o.value, label: o.textContent || o.value }));
+      openAppPicker(meta.title || 'Auswählen', opts, sel.value, (val) => {
+        sel.value = val;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        refreshSingleCustomTrigger(selectId);
+      }, !!meta.search || opts.length > 8);
+    }
+
+    function refreshSingleCustomTrigger(id) {
+      const el = document.getElementById(id);
+      const trig = document.getElementById('custTrig_' + id);
+      if (!el || !trig) return;
+      const labelSpan = trig.querySelector('.cust-trig-label');
+      if (!labelSpan) return;
+      const meta = PICKER_LABELS_META[id] || {};
+      if (el.tagName === 'SELECT') {
+        const opt = el.options[el.selectedIndex];
+        labelSpan.textContent = opt ? opt.textContent : 'Auswählen…';
+      } else if (el.dataset.origType === 'date') {
+        labelSpan.textContent = formatIsoToDeDisplay(el.value, meta.placeholder || 'Datum wählen…');
+        labelSpan.style.opacity = el.value ? '1' : '0.68';
+      } else if (el.dataset.origType === 'time') {
+        labelSpan.textContent = el.value ? (el.value + ' Uhr') : 'Uhrzeit wählen…';
+      }
+    }
+
+    function refreshAllCustomPickers() {
+      document.querySelectorAll('[data-custom-upgraded="1"]').forEach(el => {
+        if (el.id) refreshSingleCustomTrigger(el.id);
+      });
+    }
+
+    function upgradeNativeInputsToAppPickers() {
+      // 1. Date & Time inputs
+      document.querySelectorAll('input[type="date"], input[type="time"]').forEach(inp => {
+        if (!inp.id || inp.dataset.customUpgraded === '1') return;
+        const origType = inp.getAttribute('type');
+        inp.dataset.origType = origType;
+        inp.dataset.customUpgraded = '1';
+        inp.type = 'hidden';
+        const meta = PICKER_LABELS_META[inp.id] || {};
+        const trig = document.createElement('button');
+        trig.type = 'button';
+        trig.id = 'custTrig_' + inp.id;
+        trig.className = 'app-select-trigger';
+        const iconSvg = origType === 'date'
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+        trig.innerHTML = `<span class="cust-trig-label" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>${iconSvg}`;
+        trig.onclick = () => {
+          if (origType === 'date') openAppDatePicker(inp.id, meta.title || 'Datum wählen', meta.allowClear !== false);
+          else openAppTimePicker(inp.id, meta.title || 'Uhrzeit wählen');
+        };
+        inp.insertAdjacentElement('afterend', trig);
+        refreshSingleCustomTrigger(inp.id);
+      });
+
+      // 2. Native <select> controls
+      document.querySelectorAll('select.select').forEach(sel => {
+        if (!sel.id || sel.dataset.customUpgraded === '1') return;
+        sel.dataset.customUpgraded = '1';
+        sel.classList.add('native-upgraded-hidden');
+        const trig = document.createElement('button');
+        trig.type = 'button';
+        trig.id = 'custTrig_' + sel.id;
+        trig.className = 'app-select-trigger';
+        if (sel.style.width) trig.style.width = sel.style.width;
+        if (sel.style.minWidth) trig.style.minWidth = sel.style.minWidth;
+        trig.innerHTML = `<span class="cust-trig-label" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>`;
+        trig.onclick = () => openCustomSelectFor(sel.id);
+        sel.insertAdjacentElement('afterend', trig);
+        refreshSingleCustomTrigger(sel.id);
+      });
+    }
+
     (async function boot() {
       applyTheme(state.theme || 'light');
+      upgradeNativeInputsToAppPickers();
       restoreNoteDraft();
       restoreQuickNoteDraft();
       renderAll();
@@ -10551,7 +11381,7 @@ end $$;`;
         if (!document.hidden) { checkAllReminders(); syncFromSupabase(true); checkForLiveGitHubUpdate(); }
       });
       setTimeout(checkForLiveGitHubUpdate, 3500);
-      setInterval(checkForLiveGitHubUpdate, 240000);
+      setInterval(checkForLiveGitHubUpdate, 60000);
       window.addEventListener('focus', () => syncFromSupabase(true));
       window.addEventListener('online', () => syncFromSupabase(true));
 

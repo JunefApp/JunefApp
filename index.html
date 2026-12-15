@@ -2044,9 +2044,9 @@
       }
     }
 
-    /* JUNEF V25.8 — DYNAMIC BOTTOM BAR:
-       - Protruding circular Schnell-Chat button in the center
-       - Enlarged & lifted active tab
+    /* JUNEF V25.9 — DYNAMIC BOTTOM BAR:
+       - Dead-center stationary circular Schnell-Chat button (zero movement)
+       - Enlarged & lifted active tab on symmetric left/right halves
        - Remains visible & clickable when Bibel/Lied or Mehr is open */
     .mobile-bottom-nav {
       position: fixed !important;
@@ -2058,7 +2058,7 @@
       background: #f8f7f3 !important;
       border-top: 1px solid var(--border-strong) !important;
       border-bottom: none !important;
-      padding: 5px clamp(4px, 1.4vw, 10px) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+      padding: 5px clamp(3px, 1vw, 8px) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
       min-height: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
       box-shadow: 0 -4px 18px rgba(18, 28, 22, 0.08) !important;
       overflow: visible !important;
@@ -2066,10 +2066,10 @@
     }
     @media (max-width: 860px) {
       .mobile-bottom-nav {
-        display: flex !important;
-        align-items: flex-end !important;
-        justify-content: space-between !important;
-        gap: 3px !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 62px repeat(3, minmax(0, 1fr)) !important;
+        align-items: end !important;
+        gap: 2px !important;
       }
       /* Keep bottom tab bar visible above Bibel/Lied & Mehr sheets! */
       #wordSongsSheet,
@@ -2086,7 +2086,7 @@
       box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.48) !important;
     }
     .mobile-bottom-nav .mnav-btn {
-      flex: 1 1 0 !important;
+      width: 100% !important;
       min-width: 0 !important;
       position: relative !important;
       display: flex !important;
@@ -2105,39 +2105,45 @@
       overflow: visible !important;
       opacity: 0.82;
       transform: translateY(0) scale(1);
-      transition: flex 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
                   background 0.2s ease,
                   box-shadow 0.2s ease,
                   opacity 0.18s ease,
-                  padding 0.22s ease !important;
+                  padding 0.2s ease !important;
     }
     .mobile-bottom-nav .mnav-btn span:not(.unread-badge):not(.mnav-center-orb) {
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      transition: font-size 0.2s ease, color 0.18s ease;
+      transition: font-size 0.18s ease, color 0.18s ease;
     }
     .mobile-bottom-nav .mnav-btn svg {
       width: clamp(17px, 4.5vw, 19px) !important;
       height: clamp(17px, 4.5vw, 19px) !important;
       stroke-width: 1.85;
-      transition: width 0.22s ease, height 0.22s ease, stroke-width 0.2s ease;
+      transition: width 0.2s ease, height 0.2s ease, stroke-width 0.18s ease;
     }
 
-    /* CENTER SCHNELL-CHAT BUTTON: Protruding true circle above the bar */
-    .mobile-bottom-nav .mnav-center-snap {
-      flex: 1.24 1 0 !important;
+    /* CENTER SCHNELL-CHAT BUTTON: Fixed stationary circle (never moves or jumps!) */
+    .mobile-bottom-nav .mnav-center-snap,
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active {
+      width: 100% !important;
       opacity: 1 !important;
       z-index: 5 !important;
-      margin-top: 0 !important;
-      padding: 0 2px 4px !important;
+      margin: 0 !important;
+      padding: 0 0 4px !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      transform: none !important;
+      transition: none !important;
       overflow: visible !important;
     }
-    .mobile-bottom-nav .mnav-center-orb {
-      width: 54px !important;
-      height: 54px !important;
+    .mobile-bottom-nav .mnav-center-orb,
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
+      width: 56px !important;
+      height: 56px !important;
       margin-top: -25px !important;
       margin-bottom: 2px !important;
       border-radius: 50% !important;
@@ -2149,56 +2155,41 @@
       align-items: center !important;
       justify-content: center !important;
       flex-shrink: 0 !important;
-      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  margin-top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.22s ease !important;
+      transform: none !important;
+      transition: box-shadow 0.2s ease !important;
     }
-    [data-theme="dark"] .mobile-bottom-nav .mnav-center-orb {
+    [data-theme="dark"] .mobile-bottom-nav .mnav-center-orb,
+    [data-theme="dark"] .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
       background: linear-gradient(135deg, #e2aa78, #c48b5c) !important;
       color: #101916 !important;
       border-color: #121817 !important;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55) !important;
     }
-    .mobile-bottom-nav .mnav-center-orb svg {
-      width: 23px !important;
-      height: 23px !important;
-      stroke-width: 2.05 !important;
-    }
-    /* When Schnell-Chat is active: circle grows larger & protrudes even further */
-    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active {
-      flex: 1.38 1 0 !important;
-      background: transparent !important;
-      border-color: transparent !important;
-      box-shadow: none !important;
-      transform: none !important;
-      padding: 0 2px 4px !important;
-    }
     .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
-      width: 62px !important;
-      height: 62px !important;
-      margin-top: -33px !important;
-      border-radius: 50% !important;
-      box-shadow: 0 0 0 3.5px var(--copper), 0 12px 26px rgba(24, 42, 34, 0.46) !important;
+      box-shadow: 0 0 0 3.5px var(--copper), 0 10px 24px rgba(24, 42, 34, 0.44) !important;
     }
+    .mobile-bottom-nav .mnav-center-orb svg,
     .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb svg {
-      width: 26px !important;
-      height: 26px !important;
-      stroke-width: 2.25 !important;
+      width: 24px !important;
+      height: 24px !important;
+      stroke-width: 2.1 !important;
+      transform: none !important;
+      transition: none !important;
     }
     .mobile-bottom-nav .mnav-btn.mnav-center-snap.active span:not(.unread-badge):not(.mnav-center-orb) {
       color: var(--pine-deep) !important;
-      font-size: clamp(10px, 2.7vw, 11.2px) !important;
+      font-size: clamp(9.5px, 2.5vw, 10.6px) !important;
       font-weight: 800 !important;
     }
 
-    /* ACTIVE STANDARD TAB: Noticeably larger, lifted pill with bigger icon & bold label */
+    /* ACTIVE STANDARD TAB: Noticeably larger, lifted pill without shifting center circle */
     .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active {
-      flex: 1.72 1 0 !important;
       opacity: 1 !important;
       z-index: 4 !important;
+      width: calc(100% + 6px) !important;
+      margin-left: -3px !important;
       transform: translateY(-9px) !important;
-      padding: 7px 6px 6px !important;
+      padding: 7px 3px 6px !important;
       gap: 3px !important;
       border-radius: 5px 16px 5px 16px !important;
       background: linear-gradient(135deg, #1e352b, #a6744c) !important;
@@ -2213,14 +2204,14 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52) !important;
     }
     .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active svg {
-      width: clamp(22px, 6vw, 26px) !important;
-      height: clamp(22px, 6vw, 26px) !important;
+      width: clamp(22px, 5.8vw, 25px) !important;
+      height: clamp(22px, 5.8vw, 25px) !important;
       stroke-width: 2.25 !important;
     }
     .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge) {
-      font-size: clamp(10.5px, 2.9vw, 12px) !important;
+      font-size: clamp(10px, 2.75vw, 11.5px) !important;
       font-weight: 800 !important;
-      letter-spacing: 0.015em !important;
+      letter-spacing: 0.01em !important;
     }
     .mobile-bottom-nav .mnav-btn .unread-badge {
       top: 0px !important;
@@ -2228,11 +2219,16 @@
       z-index: 6 !important;
     }
     @media (max-width: 360px) {
+      .mobile-bottom-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 54px repeat(3, minmax(0, 1fr)) !important;
+      }
       .mobile-bottom-nav .mnav-btn { font-size: 7.4px !important; }
-      .mobile-bottom-nav .mnav-center-orb { width: 48px !important; height: 48px !important; margin-top: -21px !important; }
-      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb { width: 56px !important; height: 56px !important; margin-top: -28px !important; }
-      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active { flex: 1.62 1 0 !important; padding: 6px 4px 5px !important; }
-      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge) { font-size: 9.8px !important; }
+      .mobile-bottom-nav .mnav-center-orb,
+      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
+        width: 50px !important; height: 50px !important; margin-top: -22px !important;
+      }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active { padding: 6px 2px 5px !important; }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge) { font-size: 9.4px !important; }
     }
 
     /* Bibel Lesefeld Entry Card + True Fullscreen Bible Reader (like WhatsApp Chat!) */
@@ -4730,8 +4726,8 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.25-v25.8';
-    const APP_VERSION_LABEL = 'Update v25.8';
+    const APP_VERSION = '2026.12.25-v25.9';
+    const APP_VERSION_LABEL = 'Update v25.9';
     const APP_UPDATE_GUIDE = [
       {
         title: 'Runder Schnell-Chat-Kreis & dauerhafte Reiterleiste',

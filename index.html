@@ -2044,6 +2044,7 @@
       }
     }
 
+    /* JUNEF V25.7 — DYNAMIC BOTTOM BAR: ACTIVE TAB ALWAYS ENLARGED & RAISED */
     .mobile-bottom-nav {
       position: fixed !important;
       bottom: 0 !important;
@@ -2053,43 +2054,122 @@
       background: #f8f7f3 !important;
       border-top: 1px solid var(--border-strong) !important;
       border-bottom: none !important;
-      padding: 5px clamp(2px, 1vw, 8px) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-      min-height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(48px, 1.08fr) repeat(3, minmax(0, 1fr)) !important;
+      padding: 5px clamp(4px, 1.4vw, 10px) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+      min-height: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
       box-shadow: 0 -4px 18px rgba(18, 28, 22, 0.08) !important;
       overflow: visible !important;
       transition: background-color 0.18s ease;
     }
+    @media (max-width: 860px) {
+      .mobile-bottom-nav {
+        display: flex !important;
+        align-items: flex-end !important;
+        justify-content: space-between !important;
+        gap: 3px !important;
+      }
+    }
     [data-theme="dark"] .mobile-bottom-nav {
       background: #121817 !important;
-      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45) !important;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.48) !important;
     }
     .mobile-bottom-nav .mnav-btn {
-      font-size: clamp(8.2px, 2.3vw, 10px) !important;
-      padding: 4px 1px !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      position: relative !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: clamp(7.8px, 2.15vw, 9.4px) !important;
+      font-weight: 600 !important;
+      color: var(--muted) !important;
+      background: transparent !important;
+      border: 1.5px solid transparent !important;
+      padding: 5px 1px 4px !important;
       gap: 2px !important;
       line-height: 1.05 !important;
-      overflow: hidden;
+      border-radius: 4px 12px 4px 12px !important;
+      overflow: visible !important;
+      opacity: 0.78;
+      transform: translateY(0) scale(1);
+      transition: flex 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease,
+                  box-shadow 0.2s ease,
+                  opacity 0.18s ease,
+                  padding 0.22s ease !important;
     }
-    .mobile-bottom-nav .mnav-btn span {
-      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    .mobile-bottom-nav .mnav-btn span:not(.unread-badge) {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: font-size 0.2s ease;
     }
     .mobile-bottom-nav .mnav-btn svg {
-      width: clamp(18px, 4.8vw, 21px) !important;
-      height: clamp(18px, 4.8vw, 21px) !important;
+      width: clamp(17px, 4.5vw, 19px) !important;
+      height: clamp(17px, 4.5vw, 19px) !important;
+      stroke-width: 1.85;
+      transition: width 0.22s ease, height 0.22s ease, stroke-width 0.2s ease;
     }
+    /* Camera button blends evenly when inactive so ONLY the active tab pops up larger */
     .mobile-bottom-nav .mnav-center-snap {
-      margin-top: -14px !important;
-      padding: 0 !important;
-      overflow: visible !important;
+      margin-top: 0 !important;
+      padding: 5px 1px 4px !important;
     }
     .mobile-bottom-nav .mnav-center-orb {
-      width: clamp(42px, 11.5vw, 48px) !important;
-      height: clamp(42px, 11.5vw, 48px) !important;
+      width: auto !important;
+      height: auto !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: inherit !important;
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transform: none !important;
+    }
+    /* ACTIVE TAB: Noticeably larger, lifted pill with bigger icon & bold label */
+    .mobile-bottom-nav .mnav-btn.active {
+      flex: 1.75 1 0 !important;
+      opacity: 1 !important;
+      z-index: 4 !important;
+      transform: translateY(-9px) !important;
+      padding: 7px 6px 6px !important;
+      gap: 3px !important;
+      border-radius: 5px 16px 5px 16px !important;
+      background: linear-gradient(135deg, #1e352b, #a6744c) !important;
+      color: #ffffff !important;
+      border: 2px solid #f8f7f3 !important;
+      box-shadow: 0 8px 18px rgba(24, 42, 34, 0.30) !important;
+    }
+    [data-theme="dark"] .mobile-bottom-nav .mnav-btn.active {
+      background: linear-gradient(135deg, #e2aa78, #c48b5c) !important;
+      color: #101916 !important;
+      border-color: #121817 !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52) !important;
+    }
+    .mobile-bottom-nav .mnav-btn.active svg {
+      width: clamp(22px, 6vw, 26px) !important;
+      height: clamp(22px, 6vw, 26px) !important;
+      stroke-width: 2.25 !important;
+    }
+    .mobile-bottom-nav .mnav-btn.active span:not(.unread-badge) {
+      font-size: clamp(10.5px, 2.9vw, 12px) !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.015em !important;
+    }
+    .mobile-bottom-nav .mnav-btn .unread-badge {
+      top: 0px !important;
+      right: 6% !important;
+      z-index: 6 !important;
     }
     @media (max-width: 360px) {
-      .mobile-bottom-nav .mnav-btn { font-size: 7.8px !important; }
-      .mobile-bottom-nav .mnav-center-orb { width: 40px !important; height: 40px !important; }
+      .mobile-bottom-nav .mnav-btn { font-size: 7.4px !important; }
+      .mobile-bottom-nav .mnav-btn.active { flex: 1.65 1 0 !important; padding: 6px 4px 5px !important; }
+      .mobile-bottom-nav .mnav-btn.active span:not(.unread-badge) { font-size: 9.8px !important; }
     }
 
     /* Bibel Lesefeld Entry Card + True Fullscreen Bible Reader (like WhatsApp Chat!) */
@@ -3430,6 +3510,7 @@
       <span class="mnav-center-orb">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </span>
+      <span>Kamera</span>
     </button>
     <button class="mnav-btn" data-mnav="calendar" onclick="navigate('calendar')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -4586,9 +4667,15 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.25-v25.5';
-    const APP_VERSION_LABEL = 'Update v25.5';
+    const APP_VERSION = '2026.12.25-v25.7';
+    const APP_VERSION_LABEL = 'Update v25.7';
     const APP_UPDATE_GUIDE = [
+      {
+        title: 'Aktiver Reiter in der unteren Leiste hervorgehoben',
+        howTo: 'In der unteren Navigationsleiste wird der Reiter, auf dem du gerade bist, jetzt automatisch größer und erhöht angezeigt — inklusive exaktem Namen (z. B. Bibel, Lieder, Dienste, Quiz).',
+        actionLabel: 'Ausprobieren',
+        actionView: 'home'
+      },
       {
         title: 'Systemleiste passt sich Tag- & Nachtdesign an',
         howTo: 'Die untere Leiste (hinter Home & Zurück) sowie die Statusleiste passen sich jetzt live deinem Design an (helles Papier im Tagdesign, dunkles Schiefer im Nachtdesign).',
@@ -7039,11 +7126,28 @@
       }).join('') +
       `<button class="nav-item ${currentView === 'profile' ? 'active' : ''}" onclick="openMoreSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Mehr</span>${pendingBadgeCnt>0?`<span class="nav-badge" style="background:#c44536; color:#fff;">${pendingBadgeCnt}</span>`:''}</button>`;
 
+      const moreShortLabels = {
+        events: 'Events',
+        services: 'Dienste',
+        drivers: 'Fahrt',
+        quiz: 'Quiz',
+        profile: 'Profil',
+        feedback: 'Feedback'
+      };
       document.querySelectorAll('.mnav-btn').forEach(btn => {
         const key = btn.dataset.mnav;
         const isWordTarget = (currentView === 'bible' || currentView === 'songs');
         const isMoreTarget = !['home','chats','bible','songs','fastchat','calendar','files'].includes(currentView);
-        btn.classList.toggle('active', key === currentView || (key === 'word' && isWordTarget) || (key === 'more' && isMoreTarget));
+        const isActive = (key === currentView || (key === 'word' && isWordTarget) || (key === 'more' && isMoreTarget));
+        btn.classList.toggle('active', isActive);
+        const lbl = btn.querySelector('span:not(.unread-badge):not(.mnav-center-orb)');
+        if (lbl) {
+          if (key === 'word') {
+            lbl.textContent = (currentView === 'bible') ? 'Bibel' : (currentView === 'songs' ? 'Lieder' : 'Bibel/Lied');
+          } else if (key === 'more') {
+            lbl.textContent = (isMoreTarget && moreShortLabels[currentView]) ? moreShortLabels[currentView] : 'Mehr';
+          }
+        }
       });
       updateUnreadNavBadges();
 

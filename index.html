@@ -3587,6 +3587,43 @@
       bottom: auto !important;
     }
 
+
+    /* =====================================================================
+       JUNEF V26.10 — MEDIEN DIREKT BEARBEITEN & LÖSCHEN (KACHELN & EDITOR)
+       ===================================================================== */
+    .media-tile-actions {
+      display: flex; gap: 5px; margin-top: 6px; padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .media-tile-act-btn {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 5px 6px; border-radius: 3px 9px 3px 9px;
+      font-size: 11px; font-weight: 700;
+      background: var(--surface-soft); border: 1px solid var(--border-strong);
+      color: var(--ink); transition: all 0.12s;
+    }
+    .media-tile-act-btn:hover { border-color: var(--copper); background: var(--copper-tint); }
+    .media-tile-act-btn.del {
+      color: #b43030; border-color: rgba(180, 48, 48, 0.28);
+      background: rgba(180, 48, 48, 0.08);
+    }
+    [data-theme="dark"] .media-tile-act-btn.del { color: #f48989; }
+    .media-tile-act-btn.del:hover { background: rgba(180, 48, 48, 0.18); border-color: #b43030; }
+    .media-edit-stage {
+      width: 100%; max-height: 250px; min-height: 140px;
+      border-radius: 12px; overflow: hidden; background: #101916;
+      border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 8px;
+    }
+    .media-edit-stage canvas {
+      max-width: 100%; max-height: 246px; width: auto; height: auto; display: block;
+    }
+    .media-edit-bar {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: center;
+    }
+    .media-filter-btn { padding: 4px 10px !important; font-size: 11.5px !important; }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -4151,7 +4188,7 @@
           <div>
             <div class="page-kicker">Bilder · Videos · Audio · PDFs · Word &amp; Dateien</div>
             <h1 class="page-title">Medien</h1>
-            <p class="page-subtitle">Alle Bilder, Videos, Audios, Sprachnachrichten, PDFs &amp; Word-Dokumente aus deinen Chats — tippe für Wiedergabe, Download &amp; Info.</p>
+            <p class="page-subtitle">Alle Bilder, Videos, Audios, Sprachnachrichten, PDFs &amp; Dokumente — hier direkt ansehen, bearbeiten, herunterladen oder löschen.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" onclick="openModal('chatUploadModal')">+ Bild / Datei teilen</button>
@@ -4885,7 +4922,8 @@
           <input type="color" id="pdfPenColor" value="#1b2e23" style="width:26px; height:26px; border:none;" title="Farbe" />
           <input type="range" id="pdfPenSize" min="2" max="20" value="4" style="width:54px;" title="Stärke / Schriftgröße" />
           <button class="btn btn-outline btn-xs" onclick="clearCurrentPdfPageDrawing()">Leeren</button>
-          <button class="btn btn-copper btn-xs" onclick="exportEditedPdf()">Als PDF speichern</button>
+          <button type="button" class="btn btn-primary btn-xs" id="pdfSaveToMediaBtn" style="display:none;" onclick="saveEditedPdfToMedia()">In Medien speichern</button>
+          <button type="button" class="btn btn-copper btn-xs" onclick="exportEditedPdf()">Als PDF herunterladen</button>
           <button class="btn-icon" style="width:30px; height:30px;" onclick="closeModal('pdfEditorModal')">&times;</button>
         </div>
       </div>
@@ -5383,6 +5421,72 @@
       <div id="mediaDetailActions" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
     </div>
   </div>
+  <!-- 15b. V26.10: MEDIEN BEARBEITEN MODAL (TITEL, BESCHREIBUNG, BILD-EDITOR, ERSETZEN & LÖSCHEN) -->
+  <div class="modal-backdrop" id="mediaEditModal" style="z-index:160;">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <div class="modal-title" style="font-size:22px;">Medium bearbeiten</div>
+        <button type="button" class="btn-icon" onclick="closeModal('mediaEditModal')">&times;</button>
+      </div>
+      <form onsubmit="saveMediaEdit(event)">
+        <input type="hidden" id="mediaEditId" />
+
+        <div id="mediaEditImageTools" style="display:none; margin-bottom:13px;">
+          <div class="media-edit-stage">
+            <canvas id="mediaEditCanvas"></canvas>
+          </div>
+          <div class="media-edit-bar">
+            <button type="button" class="btn btn-soft btn-xs" onclick="rotateMediaEdit(-90)">&cularr; 90° links</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="rotateMediaEdit(90)">&curarr; 90° rechts</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="flipMediaEdit()">&harr; Spiegeln</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="resetMediaEditImage()">Original</button>
+          </div>
+          <div class="media-edit-bar" style="margin-top:6px;">
+            <button type="button" class="chip-tab media-filter-btn active" data-mfilter="none" onclick="setMediaEditFilter('none')">Normal</button>
+            <button type="button" class="chip-tab media-filter-btn" data-mfilter="warm" onclick="setMediaEditFilter('warm')">Warm</button>
+            <button type="button" class="chip-tab media-filter-btn" data-mfilter="vivid" onclick="setMediaEditFilter('vivid')">Klar</button>
+            <button type="button" class="chip-tab media-filter-btn" data-mfilter="bw" onclick="setMediaEditFilter('bw')">S&amp;W</button>
+          </div>
+        </div>
+
+        <div id="mediaEditPdfHint" style="display:none; margin-bottom:13px; padding:10px 12px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12.5px; color:var(--muted);">PDF direkt beschriften oder markieren:</span>
+          <button type="button" class="btn btn-copper btn-xs" onclick="openPdfEditorFromMediaEdit()">PDF im Editor öffnen</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Titel / Dateiname *</label>
+          <input class="input" id="mediaEditName" required placeholder="z. B. Jugendabend_Foto.jpg" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Beschreibung / Bildunterschrift</label>
+          <textarea class="textarea" id="mediaEditCaption" rows="2" placeholder="Optionale Beschreibung (erscheint auch im Chat)..."></textarea>
+        </div>
+        <div class="field-group" id="mediaEditGroupWrap">
+          <label class="field-label">Chat / Ordner</label>
+          <select class="select" id="mediaEditGroup"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Datei ersetzen <span class="field-hint">(optional)</span></label>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+              Neue Datei wählen<input type="file" id="mediaEditReplaceInput" style="display:none;" onchange="onMediaEditFileReplace(event)" />
+            </label>
+            <span id="mediaEditReplaceLabel" style="font-size:12px; color:var(--muted);">Keine neue Datei ausgewählt</span>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-danger btn-sm" id="mediaEditDeleteBtn" onclick="deleteMediaFromEditor()">Löschen</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('mediaEditModal')">Abbrechen</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="mediaEditSaveBtn">Änderungen speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
 
 
   <!-- 16. JERUSALEM SCHLAEFT: KARTEIKARTE BEARBEITEN / ERSTELLEN -->
@@ -6034,9 +6138,15 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.26-v26.9';
-    const APP_VERSION_LABEL = 'Update v26.9';
+    const APP_VERSION = '2026.12.26-v26.10';
+    const APP_VERSION_LABEL = 'Update v26.10';
     const APP_UPDATE_GUIDE = [
+      {
+        title: 'Medien direkt unter „Medien“ bearbeiten & löschen',
+        howTo: 'Alle eigenen Uploads (Admins: alle Medien) lassen sich jetzt direkt im Reiter „Medien“ umbenennen, mit Beschreibung versehen, verschieben, ersetzen, als Bild (Drehen/Spiegeln/Filter) oder PDF bearbeiten und komplett löschen — synchronisiert mit dem Chat!',
+        actionLabel: 'Medien öffnen',
+        actionView: 'files'
+      },
       {
         title: 'Online-Ranking-Tribüne & Punkte nur im Online-Modus',
         howTo: 'Die Top 3 stehen jetzt direkt als 3-stufige Tribüne oben im Spiele-Startmenü (Tipp öffnet alle Plätze). Ranking-Punkte gibt es bei allen Spielen ausschließlich im Online-Modus (Online-Duelle, Online-Runden von Jerusalem schläft & Chat-Duelle) — Solo dient zum Training.',
@@ -7273,12 +7383,14 @@
               mediaFromMsgs.push({
                 id: 'mf_' + m.id,
                 name: mediaPayload.name || m.attachment_name || 'Medium',
+                caption: mediaPayload.caption || '',
                 type: mediaPayload.type || detectMediaType(mediaPayload.name || m.attachment_name || '', ''),
                 extLabel: mediaPayload.extLabel || '',
                 isVoice: !!mediaPayload.isVoice,
                 duration: mediaPayload.duration || '',
                 groupId: m.group_id,
                 sender: m.sender_name,
+                senderId: m.sender_id || '',
                 size: mediaPayload.size || '',
                 dataUrl: mediaPayload.url || '',
                 createdAt: new Date(m.created_at).getTime()
@@ -7314,8 +7426,13 @@
                 mediaFromMsgs.push({
                   id: String(m.id).startsWith('mf_') ? m.id : ('mf_' + m.id),
                   name: m.media.name || m.attachment || 'Medium',
+                  caption: m.media.caption || m.text || '',
                   type: m.media.type || 'image',
-                  groupId: gid, sender: m.sender, size: m.media.size || '',
+                  extLabel: m.media.extLabel || '',
+                  isVoice: !!m.media.isVoice,
+                  duration: m.media.duration || '',
+                  groupId: gid, sender: m.sender, senderId: m.senderId || '',
+                  size: m.media.size || '',
                   dataUrl: m.media.url || '', createdAt: m.createdAt || Date.now()
                 });
               }
@@ -12508,6 +12625,7 @@ end $$;`;
       state.files.unshift({
         id: localMsgId,
         name: filename,
+        caption: caption || '',
         type,
         extLabel,
         isVoice: !!isVoice,
@@ -17140,6 +17258,11 @@ end $$;`;
             } else if (row.key === 'sticker_pack_v1') {
               const arr = JSON.parse(row.value);
               if (Array.isArray(arr)) state.customStickers = arr.filter(x => x && !isGlobalDeleted('stickers', x.id));
+            } else if (row.key === 'junef_media_edits_v26') {
+              const edits = JSON.parse(row.value);
+              if (edits && typeof edits === 'object') {
+                state.mediaEdits = Object.assign({}, state.mediaEdits || {}, edits);
+              }
             }
           } catch (err) {}
         });
@@ -17221,9 +17344,10 @@ end $$;`;
         state.prayerRequests = Array.from(prMap.values()).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
         purgeExpiredPrayers();
 
-        // Filter globally deleted services, media, challenges
+        // Filter globally deleted services, media, challenges + apply synced media edits
         state.services = (state.services || []).filter(s => s && !isGlobalDeleted('services', s.id));
-        state.files = (state.files || []).filter(f => f && !isGlobalDeleted('media', f.id));
+        state.files = (state.files || []).filter(f => f && !isGlobalDeleted('media', f.id) && !isGlobalDeleted('media', String(f.id).replace(/^mf_/, '')));
+        if (typeof applySyncedMediaEditsAndDeletions === 'function') applySyncedMediaEditsAndDeletions();
         state.bibleChallenges = (state.bibleChallenges || []).filter(c => c && !isGlobalDeleted('challenges', c.id));
 
         recomputeAllowedUserGroups();
@@ -26555,6 +26679,768 @@ end $$;`;
         });
       }
     })();
+
+
+    /* =====================================================================
+       JUNEF V26.10 — MEDIEN DIRECT EDIT & DELETE (SYNCED WITH CHAT & CLOUD)
+       ===================================================================== */
+
+    let mediaEditState = null;
+    let pdfEditingMediaId = null;
+
+    function getCanonicalMediaIds(fid) {
+      const raw = String(fid || '');
+      const stripped = raw.replace(/^mf_/, '');
+      return { fid: raw.startsWith('mf_') ? raw : raw, mfId: 'mf_' + stripped, rawId: stripped };
+    }
+
+    function findMediaItemById(fid) {
+      const { fid: orig, mfId, rawId } = getCanonicalMediaIds(fid);
+      let f = (state.files || []).find(x => x && (String(x.id) === orig || String(x.id) === mfId || String(x.id) === rawId));
+      if (f) return f;
+      Object.keys(state.messages || {}).forEach(gid => {
+        if (f) return;
+        const m = (state.messages[gid] || []).find(x => x && (String(x.id) === rawId || ('mf_' + x.id) === orig || String(x.id) === orig));
+        if (m && m.media && !m.deletedBy) {
+          f = {
+            id: mfId,
+            name: m.media.name || m.attachment || 'Datei',
+            caption: m.media.caption || m.text || '',
+            type: m.media.type || detectMediaType(m.media.name || m.attachment || '', ''),
+            extLabel: m.media.extLabel || '',
+            isVoice: !!m.media.isVoice,
+            duration: m.media.duration || '',
+            groupId: gid,
+            sender: m.sender,
+            senderId: m.senderId || '',
+            size: m.media.size || '',
+            dataUrl: m.media.url || '',
+            createdAt: m.createdAt || Date.now()
+          };
+        }
+      });
+      return f || null;
+    }
+
+    function applySyncedMediaEditsAndDeletions() {
+      const edits = (state.mediaEdits && typeof state.mediaEdits === 'object') ? state.mediaEdits : {};
+      // 1. Apply deletions to chat messages too so deleted Medien never linger in Chat
+      Object.keys(state.messages || {}).forEach(gid => {
+        (state.messages[gid] || []).forEach(m => {
+          if (!m || m.deletedBy || !m.media) return;
+          const mid = String(m.id);
+          const mfId = mid.startsWith('mf_') ? mid : ('mf_' + mid);
+          if (isGlobalDeleted('media', mfId) || isGlobalDeleted('media', mid)) {
+            m.deletedBy = 'Gelöscht';
+            m.media = null;
+            m.text = '';
+            m.attachment = null;
+          }
+        });
+      });
+
+      // 2. Apply synced metadata / URL / group edits to state.files and state.messages
+      (state.files || []).forEach(f => {
+        if (!f) return;
+        const { fid, mfId, rawId } = getCanonicalMediaIds(f.id);
+        const ed = edits[fid] || edits[mfId] || edits[rawId];
+        if (!ed) return;
+        if (typeof ed.name === 'string' && ed.name) {
+          f.name = ed.name;
+          f.extLabel = ed.extLabel || getFileBadgeLabel(ed.name, ed.type || f.type);
+        }
+        if (typeof ed.caption === 'string') f.caption = ed.caption;
+        if (typeof ed.type === 'string' && ed.type) f.type = ed.type;
+        if (typeof ed.size === 'string' && ed.size) f.size = ed.size;
+        if (typeof ed.dataUrl === 'string' && ed.dataUrl) f.dataUrl = ed.dataUrl;
+        if (typeof ed.groupId === 'string' && ed.groupId) f.groupId = ed.groupId;
+      });
+
+      Object.keys(state.messages || {}).forEach(gid => {
+        (state.messages[gid] || []).forEach(m => {
+          if (!m || m.deletedBy || !m.media) return;
+          const mid = String(m.id);
+          const mfId = mid.startsWith('mf_') ? mid : ('mf_' + mid);
+          const ed = edits[mfId] || edits[mid];
+          if (!ed) return;
+          if (typeof ed.name === 'string' && ed.name) {
+            m.media.name = ed.name;
+            m.attachment = ed.name;
+            m.media.extLabel = ed.extLabel || getFileBadgeLabel(ed.name, ed.type || m.media.type);
+          }
+          if (typeof ed.caption === 'string') {
+            m.media.caption = ed.caption;
+            m.text = ed.caption;
+          }
+          if (typeof ed.type === 'string' && ed.type) m.media.type = ed.type;
+          if (typeof ed.size === 'string' && ed.size) m.media.size = ed.size;
+          if (typeof ed.dataUrl === 'string' && ed.dataUrl) m.media.url = ed.dataUrl;
+        });
+      });
+    }
+
+    async function persistMediaEditOverride(fid, patch) {
+      state.mediaEdits = (state.mediaEdits && typeof state.mediaEdits === 'object') ? state.mediaEdits : {};
+      const { mfId } = getCanonicalMediaIds(fid);
+      const key = String(fid).startsWith('mf_') ? String(fid) : mfId;
+      state.mediaEdits[key] = Object.assign({}, state.mediaEdits[key] || {}, patch, { updatedAt: Date.now() });
+      // Also store under exact fid if standalone local file
+      if (String(fid) !== key) state.mediaEdits[String(fid)] = state.mediaEdits[key];
+      saveState();
+      if (sbClient) {
+        try {
+          const { data: row } = await sbClient.from('app_settings').select('value').eq('key', 'junef_media_edits_v26').maybeSingle();
+          let remote = {};
+          if (row && row.value) { try { remote = JSON.parse(row.value) || {}; } catch (e) {} }
+          const merged = Object.assign({}, remote, { [key]: state.mediaEdits[key] });
+          // Keep payload lean (avoid storing huge base64 strings inside app_settings if a cloud URL isn't used)
+          Object.keys(merged).forEach(k => {
+            if (merged[k] && typeof merged[k].dataUrl === 'string' && merged[k].dataUrl.startsWith('data:') && merged[k].dataUrl.length > 90000) {
+              merged[k] = Object.assign({}, merged[k], { dataUrl: '' });
+            }
+          });
+          await upsertAppSetting('junef_media_edits_v26', merged);
+        } catch (e) {}
+      }
+    }
+
+    // Override renderFiles: show direct Edit & Delete buttons right on every editable tile!
+    renderFiles = function() {
+      applySyncedMediaEditsAndDeletions();
+      const myG = (state.user && state.user.groups) ? state.user.groups : state.groups.map(g => g.id);
+      const cfEl = document.getElementById('filesChatFilter');
+      if (cfEl) {
+        cfEl.innerHTML =
+          `<button class="chip-tab ${fileChatFilter === 'all' ? 'active' : ''}" onclick="fileChatFilter='all'; renderFiles();">Alle Chats</button>` +
+          state.groups.filter(g => myG.includes(g.id)).map(g => `<button class="chip-tab ${fileChatFilter === g.id ? 'active' : ''}" onclick="fileChatFilter='${g.id}'; renderFiles();">${escapeHtml(g.name)}</button>`).join('');
+      }
+      const tfEl = document.getElementById('filesTypeFilter');
+      if (tfEl) {
+        tfEl.innerHTML = [['all','Alle Medien'],['image','Bilder'],['video','Videos'],['audio','Audio & Sprache'],['pdf','PDFs'],['doc','Word & Dateien']]
+          .map(([k, l]) => `<button class="chip-tab ${fileTypeFilter === k ? 'active' : ''}" style="padding:5px 11px; font-size:12px;" onclick="fileTypeFilter='${k}'; renderFiles();">${l}</button>`).join('');
+      }
+
+      let list = getAllAccessibleMedia().filter(f => !isGlobalDeleted('media', f.id) && !isGlobalDeleted('media', String(f.id).replace(/^mf_/, '')));
+      if (fileChatFilter !== 'all') list = list.filter(f => f.groupId === fileChatFilter);
+      if (fileTypeFilter !== 'all') list = list.filter(f => f.type === fileTypeFilter);
+
+      const grid = document.getElementById('filesGrid');
+      if (!grid) return;
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>Noch keine Medien</h3><p>Alle Bilder, Fotos und Dokumente aus deinen Chats erscheinen automatisch hier und lassen sich direkt bearbeiten oder löschen.</p><button class="btn btn-primary btn-sm" onclick="openModal('chatUploadModal')">+ Bild / Datei hochladen</button></div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(f => {
+        const grp = f.chatName || (getGroupById(f.groupId)?.name) || 'Gruppenchat';
+        const dStr = f.createdAt ? new Date(f.createdAt).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) : '';
+        const extBadge = f.extLabel || getFileBadgeLabel(f.name || '', f.type);
+        const canManage = canDeleteContent(f.sender, f.senderId);
+        const safeId = escapeHtml(f.id);
+        const thumb = f.type === 'image' && f.dataUrl
+          ? `<img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" loading="lazy" />`
+          : (f.type === 'video' && f.dataUrl
+            ? `<video src="${f.dataUrl}" muted playsinline preload="metadata" style="width:100%; height:100%; object-fit:cover;"></video>
+               <span class="pill" style="position:absolute; bottom:7px; right:7px; background:rgba(15,28,24,0.82); color:#fff; font-size:10px;">▶ VIDEO</span>`
+            : (f.type === 'audio'
+              ? `<div style="display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--pine-deep);">
+                   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${f.isVoice ? '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' : '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'}</svg>
+                   <span class="pill pill-copper" style="font-size:10px;">${escapeHtml(f.isVoice ? ('SPRACHE' + (f.duration ? ' · ' + f.duration : '')) : extBadge)}</span>
+                 </div>`
+              : `<div style="display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--pine-deep);">
+                   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                   <span class="pill" style="font-size:10px;">${escapeHtml(extBadge)}</span>
+                 </div>`));
+
+        const manageHtml = canManage ? `
+          <div class="media-tile-actions" onclick="event.stopPropagation();">
+            <button type="button" class="media-tile-act-btn" onclick="openMediaEditor('${safeId}')" title="Medium bearbeiten">Bearbeiten</button>
+            <button type="button" class="media-tile-act-btn del" onclick="deleteMediaItem('${safeId}')" title="Medium löschen">Löschen</button>
+          </div>` : '';
+
+        return `<div class="media-tile" onclick="openMediaDetail('${safeId}')">
+          <div class="media-thumb">${thumb}</div>
+          <div class="media-tile-foot">
+            <strong style="font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)}</strong>
+            ${f.caption ? `<div style="font-size:11px; color:var(--ink); opacity:0.86; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.caption)}</div>` : ''}
+            <div style="font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(grp)} · ${escapeHtml(f.sender || 'Unbekannt')}${dStr ? ' · ' + dStr : ''}</div>
+            ${manageHtml}
+          </div>
+        </div>`;
+      }).join('');
+    };
+
+    // Override openMediaDetail: prominent Bearbeiten & Löschen actions + caption display
+    openMediaDetail = function(fid) {
+      applySyncedMediaEditsAndDeletions();
+      const f = findMediaItemById(fid);
+      if (!f) return showToast('Medium nicht gefunden.');
+      const grpName = f.chatName || (getGroupById(f.groupId)?.name) || 'Gruppenchat';
+      const whenStr = f.createdAt
+        ? new Date(f.createdAt).toLocaleString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' Uhr'
+        : 'Unbekannt';
+      const safeId = escapeHtml(f.id);
+      const canManage = canDeleteContent(f.sender, f.senderId);
+
+      document.getElementById('mediaDetailTitle').textContent = f.name || 'Medium';
+      const prev = document.getElementById('mediaDetailPreview');
+      if (f.type === 'image' && f.dataUrl) {
+        prev.innerHTML = `<img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" style="max-width:100%; max-height:50vh; object-fit:contain; display:block;" />`;
+      } else if (f.type === 'video' && f.dataUrl) {
+        prev.innerHTML = `<video controls playsinline preload="metadata" src="${f.dataUrl}" style="width:100%; max-height:50vh; background:#000; display:block;"></video>`;
+      } else if (f.type === 'audio' && f.dataUrl) {
+        prev.innerHTML = `<div style="padding:24px 18px; width:100%; text-align:center;">
+          <div style="font-weight:700; margin-bottom:10px; color:var(--pine-deep);">${escapeHtml(f.isVoice ? ('Sprachnachricht' + (f.duration ? ' · ' + f.duration : '')) : f.name)}</div>
+          <audio controls preload="metadata" src="${f.dataUrl}" style="width:100%;"></audio>
+        </div>`;
+      } else {
+        const badge = f.extLabel || getFileBadgeLabel(f.name || '', f.type);
+        prev.innerHTML = `<div style="padding:32px 20px; text-align:center;">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--pine-deep)" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <div style="margin-top:8px;"><span class="pill pill-copper">${escapeHtml(badge)}</span></div>
+          <div style="margin-top:8px; font-weight:700; word-break:break-word;">${escapeHtml(f.name)}</div>
+        </div>`;
+      }
+
+      const infoPanel = document.getElementById('mediaInfoPanel');
+      infoPanel.style.display = 'block';
+      infoPanel.innerHTML = `
+        ${f.caption ? `<div style="margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border);"><strong>Beschreibung:</strong> ${escapeHtml(f.caption)}</div>` : ''}
+        <div><strong>Chat / Ort:</strong> ${escapeHtml(grpName)}</div>
+        <div><strong>Gepostet von:</strong> ${escapeHtml(f.sender || 'Unbekannt')}</div>
+        <div><strong>Zeitpunkt:</strong> ${escapeHtml(whenStr)}</div>
+        <div><strong>Dateityp &amp; Größe:</strong> ${escapeHtml((f.type || 'Datei').toUpperCase())}${f.size ? ' · ' + escapeHtml(f.size) : ''}</div>`;
+
+      const acts = document.getElementById('mediaDetailActions');
+      let actHtml = '';
+      if (canManage) {
+        actHtml += `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('mediaDetailModal'); openMediaEditor('${safeId}')">Bearbeiten</button>`;
+      }
+      if (f.type === 'pdf' && f.dataUrl) {
+        actHtml += `<button type="button" class="btn btn-copper btn-sm" onclick="closeModal('mediaDetailModal'); openStoredPdfForEditing('${safeId}')">PDF im Editor öffnen</button>`;
+      }
+      if (!f.isSnap && f.dataUrl) {
+        actHtml += `<a class="btn btn-outline btn-sm" href="${f.dataUrl}" download="${escapeHtml(f.name)}" style="text-decoration:none;">Herunterladen</a>`;
+      }
+      if (f.groupId && f.groupId !== '__fastchat__') {
+        actHtml += `<button type="button" class="btn btn-soft btn-sm" onclick="closeModal('mediaDetailModal'); navigate('chats'); openChatGroup('${escapeHtml(f.groupId)}');">Zum Chat</button>`;
+      }
+      if (canManage) {
+        actHtml += `<button type="button" class="btn btn-danger btn-sm" onclick="deleteMediaItem('${safeId}')">Löschen</button>`;
+      }
+      acts.innerHTML = actHtml;
+      openModal('mediaDetailModal');
+    };
+
+    // Rock-solid deleteMediaItem: deletes in Medien, in Chat, in Supabase messages + fallback + global tombstones!
+    deleteMediaItem = async function(fid, skipConfirm) {
+      const f = findMediaItemById(fid);
+      if (!f) return showToast('Medium nicht gefunden.');
+      if (!canDeleteContent(f.sender, f.senderId)) {
+        return showToast('Du kannst nur eigene Uploads löschen (Admins können alle löschen).');
+      }
+      if (!skipConfirm && !confirm(`„${f.name || 'Dieses Medium'}“ wirklich überall (unter Medien & im Chat) löschen?`)) {
+        return;
+      }
+
+      const { fid: orig, mfId, rawId } = getCanonicalMediaIds(f.id);
+      const me = (state.user && state.user.name) || 'Admin';
+
+      // 1. Remove from state.files immediately
+      state.files = (state.files || []).filter(x => x && String(x.id) !== orig && String(x.id) !== mfId && String(x.id) !== rawId);
+
+      // 2. Mark matching chat message(s) deleted across all groups
+      let touchedMsg = null;
+      let touchedGid = f.groupId || '';
+      Object.keys(state.messages || {}).forEach(gid => {
+        (state.messages[gid] || []).forEach(m => {
+          if (!m) return;
+          if (String(m.id) === rawId || String(m.id) === orig || ('mf_' + m.id) === mfId) {
+            m.deletedBy = me;
+            m.media = null;
+            m.text = '';
+            m.attachment = null;
+            touchedMsg = m;
+            touchedGid = gid;
+          }
+        });
+      });
+
+      // 3. Remove from mediaEdits cache
+      if (state.mediaEdits) {
+        delete state.mediaEdits[orig];
+        delete state.mediaEdits[mfId];
+        delete state.mediaEdits[rawId];
+      }
+
+      saveState();
+      closeModal('mediaDetailModal');
+      closeModal('mediaEditModal');
+      renderFiles();
+      if (typeof renderActiveChat === 'function') renderActiveChat();
+
+      // 4. Sync tombstones & Supabase messages/fallback across all devices
+      await recordGlobalDeleted('media', mfId);
+      if (rawId !== mfId) await recordGlobalDeleted('media', rawId);
+      if (sbClient) {
+        let updErr = true;
+        if (isUuid(rawId)) {
+          try {
+            const r = await sbClient.from('messages').update({
+              content: '__DELETED__:' + me,
+              poll_data: null,
+              attachment_name: null
+            }).eq('id', rawId);
+            updErr = !!r.error;
+          } catch (e) {}
+        }
+        if (updErr && touchedMsg && touchedGid) {
+          try { await persistChatMessageFallback(touchedGid, touchedMsg); } catch (e) {}
+        }
+      }
+      showToast('Medium in Medien & Chat gelöscht.');
+    };
+
+    // Hook deleteChatMessage so deleting a media message in Chat also removes it from Medien immediately!
+    const _v269DeleteChatMessage = deleteChatMessage;
+    deleteChatMessage = async function(mid) {
+      const gid = activeGroupId;
+      const m = (state.messages[gid] || []).find(x => x && String(x.id) === String(mid));
+      const hadMedia = !!(m && m.media);
+      await _v269DeleteChatMessage(mid);
+      if (hadMedia) {
+        const mfId = String(mid).startsWith('mf_') ? String(mid) : ('mf_' + mid);
+        const rawId = String(mid).replace(/^mf_/, '');
+        state.files = (state.files || []).filter(x => x && String(x.id) !== mfId && String(x.id) !== rawId);
+        saveState();
+        renderFiles();
+        await recordGlobalDeleted('media', mfId);
+      }
+    };
+
+    // --- MEDIA EDITOR MODAL (RENAME, CAPTION, MOVE CHAT, IMAGE ROTATE/FLIP/FILTER, REPLACE FILE) ---
+    function openMediaEditor(fid) {
+      const f = findMediaItemById(fid);
+      if (!f) return showToast('Medium nicht gefunden.');
+      if (!canDeleteContent(f.sender, f.senderId)) {
+        return showToast('Du kannst nur eigene Uploads bearbeiten (Admins können alle bearbeiten).');
+      }
+
+      mediaEditState = {
+        id: f.id,
+        origFile: f,
+        rotation: 0,
+        flipH: false,
+        filter: 'none',
+        imgEl: null,
+        imageModified: false,
+        replacementFile: null
+      };
+
+      document.getElementById('mediaEditId').value = f.id;
+      document.getElementById('mediaEditName').value = f.name || '';
+      document.getElementById('mediaEditCaption').value = f.caption || '';
+      document.getElementById('mediaEditReplaceLabel').textContent = 'Keine neue Datei ausgewählt';
+      const repInp = document.getElementById('mediaEditReplaceInput');
+      if (repInp) repInp.value = '';
+
+      // Populate Chat / Folder selector
+      const myG = (state.user && state.user.groups) ? state.user.groups : state.groups.map(g => g.id);
+      const grpSel = document.getElementById('mediaEditGroup');
+      const allowedGroups = state.groups.filter(g => myG.includes(g.id));
+      if (grpSel) {
+        grpSel.innerHTML = allowedGroups.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('');
+        if (f.groupId && allowedGroups.some(g => g.id === f.groupId)) {
+          grpSel.value = f.groupId;
+        }
+        if (typeof refreshUpgradedNativeSelect === 'function') refreshUpgradedNativeSelect(grpSel);
+      }
+
+      const imgTools = document.getElementById('mediaEditImageTools');
+      const pdfHint = document.getElementById('mediaEditPdfHint');
+      if (pdfHint) pdfHint.style.display = (f.type === 'pdf' && f.dataUrl) ? 'flex' : 'none';
+
+      if (f.type === 'image' && f.dataUrl) {
+        if (imgTools) imgTools.style.display = 'block';
+        updateMediaEditFilterButtons();
+        loadImageIntoMediaEditCanvas(f.dataUrl);
+      } else {
+        if (imgTools) imgTools.style.display = 'none';
+      }
+
+      openModal('mediaEditModal');
+    }
+
+    function loadImageIntoMediaEditCanvas(srcUrl) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (!mediaEditState) return;
+        mediaEditState.imgEl = img;
+        drawMediaEditCanvas();
+      };
+      img.onerror = () => {
+        // Retry without crossOrigin if CORS blocks canvas readback (preview only)
+        const img2 = new Image();
+        img2.onload = () => {
+          if (!mediaEditState) return;
+          mediaEditState.imgEl = img2;
+          drawMediaEditCanvas();
+        };
+        img2.src = srcUrl;
+      };
+      img.src = srcUrl;
+    }
+
+    function getMediaEditCssFilter(f) {
+      if (f === 'warm') return 'sepia(0.24) saturate(1.22) brightness(1.04)';
+      if (f === 'vivid') return 'contrast(1.16) saturate(1.28) brightness(1.03)';
+      if (f === 'bw') return 'grayscale(1) contrast(1.14)';
+      return 'none';
+    }
+
+    function drawMediaEditCanvas() {
+      const st = mediaEditState;
+      const canvas = document.getElementById('mediaEditCanvas');
+      if (!st || !st.imgEl || !canvas) return;
+      const img = st.imgEl;
+      const rot = ((st.rotation % 360) + 360) % 360;
+      const swap = (rot === 90 || rot === 270);
+      const maxDim = 1600;
+      let w = img.naturalWidth || img.width || 800;
+      let h = img.naturalHeight || img.height || 600;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      canvas.width = swap ? h : w;
+      canvas.height = swap ? w : h;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.filter = getMediaEditCssFilter(st.filter);
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(rot * Math.PI / 180);
+      if (st.flipH) ctx.scale(-1, 1);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+
+    function updateMediaEditFilterButtons() {
+      const cur = (mediaEditState && mediaEditState.filter) || 'none';
+      document.querySelectorAll('.media-filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mfilter === cur);
+      });
+    }
+
+    function rotateMediaEdit(deg) {
+      if (!mediaEditState) return;
+      mediaEditState.rotation = (mediaEditState.rotation + deg + 360) % 360;
+      mediaEditState.imageModified = true;
+      drawMediaEditCanvas();
+    }
+
+    function flipMediaEdit() {
+      if (!mediaEditState) return;
+      mediaEditState.flipH = !mediaEditState.flipH;
+      mediaEditState.imageModified = true;
+      drawMediaEditCanvas();
+    }
+
+    function setMediaEditFilter(f) {
+      if (!mediaEditState) return;
+      mediaEditState.filter = f;
+      mediaEditState.imageModified = (f !== 'none' || mediaEditState.rotation !== 0 || mediaEditState.flipH);
+      updateMediaEditFilterButtons();
+      drawMediaEditCanvas();
+    }
+
+    function resetMediaEditImage() {
+      if (!mediaEditState) return;
+      mediaEditState.rotation = 0;
+      mediaEditState.flipH = false;
+      mediaEditState.filter = 'none';
+      mediaEditState.imageModified = false;
+      updateMediaEditFilterButtons();
+      drawMediaEditCanvas();
+    }
+
+    function onMediaEditFileReplace(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !mediaEditState) return;
+      mediaEditState.replacementFile = file;
+      document.getElementById('mediaEditReplaceLabel').textContent = `${file.name} (${formatFileSizeStr(file.size)})`;
+      const nameInp = document.getElementById('mediaEditName');
+      if (nameInp && !nameInp.value.trim()) nameInp.value = file.name;
+      const newType = detectMediaType(file.name, file.type);
+      const imgTools = document.getElementById('mediaEditImageTools');
+      if (newType === 'image') {
+        if (imgTools) imgTools.style.display = 'block';
+        mediaEditState.rotation = 0;
+        mediaEditState.flipH = false;
+        mediaEditState.filter = 'none';
+        mediaEditState.imageModified = false;
+        updateMediaEditFilterButtons();
+        loadImageIntoMediaEditCanvas(URL.createObjectURL(file));
+      } else {
+        if (imgTools) imgTools.style.display = 'none';
+      }
+    }
+
+    function openPdfEditorFromMediaEdit() {
+      const fid = document.getElementById('mediaEditId')?.value;
+      if (!fid) return;
+      closeModal('mediaEditModal');
+      openStoredPdfForEditing(fid);
+    }
+
+    function deleteMediaFromEditor() {
+      const fid = document.getElementById('mediaEditId')?.value;
+      if (fid) deleteMediaItem(fid);
+    }
+
+    async function uploadBlobToJunefStorage(blob, filename, gid, contentType) {
+      const safeGid = gid || activeGroupId || DEFAULT_MAIN_GROUP_ID;
+      const now = Date.now();
+      if (sbClient && state.user) {
+        try {
+          const cleanName = String(filename || ('datei_' + now)).replace(/[^a-zA-Z0-9._-]/g, '_');
+          const path = `chat/${safeGid}/${now}_${cleanName}`;
+          const { error: upErr } = await sbClient.storage.from('fast-chats').upload(path, blob, {
+            contentType: contentType || blob.type || 'application/octet-stream',
+            upsert: true
+          });
+          if (!upErr) {
+            const { data: pub } = sbClient.storage.from('fast-chats').getPublicUrl(path);
+            if (pub && pub.publicUrl) return pub.publicUrl;
+          }
+        } catch (err) {}
+      }
+      if ((contentType || blob.type || '').startsWith('image/')) {
+        const rawData = await readFileAsDataUrl(blob);
+        return await compressImageDataUrl(rawData, 1600, 0.86);
+      }
+      if (blob.size <= 4 * 1024 * 1024) return await readFileAsDataUrl(blob);
+      return URL.createObjectURL(blob);
+    }
+
+    async function applyMediaUpdateEverywhere(fid, updates) {
+      const { fid: orig, mfId, rawId } = getCanonicalMediaIds(fid);
+      const targetFile = findMediaItemById(fid);
+      if (!targetFile) return false;
+
+      const oldGid = targetFile.groupId || DEFAULT_MAIN_GROUP_ID;
+      const newGid = updates.groupId || oldGid;
+      const newName = (updates.name || targetFile.name || 'Datei').trim();
+      const newCaption = typeof updates.caption === 'string' ? updates.caption : (targetFile.caption || '');
+      const newType = updates.type || targetFile.type || detectMediaType(newName, '');
+      const newExt = updates.extLabel || getFileBadgeLabel(newName, newType);
+      const newSize = updates.size || targetFile.size || '';
+      const newUrl = updates.dataUrl || targetFile.dataUrl || '';
+
+      // 1. Update in state.files
+      const fIdx = (state.files || []).findIndex(x => x && (String(x.id) === orig || String(x.id) === mfId || String(x.id) === rawId));
+      if (fIdx > -1) {
+        Object.assign(state.files[fIdx], {
+          name: newName,
+          caption: newCaption,
+          type: newType,
+          extLabel: newExt,
+          size: newSize,
+          dataUrl: newUrl,
+          groupId: newGid
+        });
+      }
+
+      // 2. Update matching message in state.messages (and move group if changed)
+      let matchedMsg = null;
+      let matchedGid = oldGid;
+      Object.keys(state.messages || {}).forEach(gid => {
+        const arr = state.messages[gid] || [];
+        const idx = arr.findIndex(m => m && (String(m.id) === rawId || String(m.id) === orig || ('mf_' + m.id) === mfId));
+        if (idx > -1) {
+          const m = arr[idx];
+          if (m.media) {
+            m.media.name = newName;
+            m.media.caption = newCaption;
+            m.media.type = newType;
+            m.media.extLabel = newExt;
+            m.media.size = newSize;
+            m.media.url = newUrl;
+          }
+          m.text = newCaption;
+          m.attachment = newName;
+          matchedMsg = m;
+          matchedGid = gid;
+          if (newGid && newGid !== gid) {
+            arr.splice(idx, 1);
+            state.messages[newGid] = state.messages[newGid] || [];
+            state.messages[newGid].push(m);
+            state.messages[newGid].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            matchedGid = newGid;
+          }
+        }
+      });
+
+      saveState();
+
+      // 3. Persist to Supabase messages + fallback + junef_media_edits_v26 override
+      const patchObj = { name: newName, caption: newCaption, type: newType, extLabel: newExt, size: newSize, dataUrl: newUrl, groupId: newGid };
+      await persistMediaEditOverride(orig, patchObj);
+
+      if (sbClient && matchedMsg && matchedMsg.media) {
+        const payload = '__MEDIA__:' + JSON.stringify(matchedMsg.media);
+        let updErr = true;
+        if (isUuid(rawId)) {
+          try {
+            const dbUpd = { content: payload, attachment_name: newName };
+            if (isUuid(newGid)) dbUpd.group_id = newGid;
+            const r = await sbClient.from('messages').update(dbUpd).eq('id', rawId);
+            updErr = !!r.error;
+          } catch (e) {}
+        }
+        if (updErr) {
+          try { await persistChatMessageFallback(matchedGid, matchedMsg); } catch (e) {}
+        }
+      }
+
+      renderFiles();
+      if (typeof renderActiveChat === 'function') renderActiveChat();
+      return true;
+    }
+
+    async function saveMediaEdit(e) {
+      e.preventDefault();
+      if (!mediaEditState) return;
+      const fid = document.getElementById('mediaEditId')?.value || mediaEditState.id;
+      const rawName = (document.getElementById('mediaEditName')?.value || '').trim();
+      if (!rawName) return showToast('Bitte einen Titel / Dateinamen eingeben.');
+      const caption = (document.getElementById('mediaEditCaption')?.value || '').trim();
+      const groupId = document.getElementById('mediaEditGroup')?.value || mediaEditState.origFile.groupId;
+
+      const btn = document.getElementById('mediaEditSaveBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Speichert…'; }
+
+      try {
+        let finalName = rawName;
+        // Preserve original file extension if user typed a clean title without extension
+        const origExt = (mediaEditState.origFile.name || '').includes('.') ? ('.' + mediaEditState.origFile.name.split('.').pop()) : '';
+        if (!mediaEditState.replacementFile && origExt && !finalName.includes('.')) {
+          finalName += origExt;
+        }
+
+        let newType = mediaEditState.origFile.type;
+        let newSize = mediaEditState.origFile.size;
+        let newUrl = mediaEditState.origFile.dataUrl;
+
+        // Case A: User replaced the file completely
+        if (mediaEditState.replacementFile) {
+          const rep = mediaEditState.replacementFile;
+          newType = detectMediaType(rep.name, rep.type);
+          if (newType === 'image' && mediaEditState.imageModified) {
+            const canvas = document.getElementById('mediaEditCanvas');
+            const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.90));
+            if (blob) {
+              newSize = formatFileSizeStr(blob.size);
+              newUrl = await uploadBlobToJunefStorage(blob, finalName, groupId, 'image/jpeg');
+            }
+          } else {
+            newSize = formatFileSizeStr(rep.size);
+            newUrl = await uploadBlobToJunefStorage(rep, finalName, groupId, rep.type);
+          }
+        }
+        // Case B: User rotated / flipped / filtered the image on canvas
+        else if (mediaEditState.origFile.type === 'image' && mediaEditState.imageModified) {
+          const canvas = document.getElementById('mediaEditCanvas');
+          let blob = null;
+          try {
+            blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.90));
+          } catch (corsErr) {
+            showToast('Bild-Pixel konnten wegen Browser-CORS nicht exportiert werden — Name & Beschreibung werden gespeichert.');
+          }
+          if (blob) {
+            newSize = formatFileSizeStr(blob.size);
+            newUrl = await uploadBlobToJunefStorage(blob, finalName, groupId, 'image/jpeg');
+          }
+        }
+
+        await applyMediaUpdateEverywhere(fid, {
+          name: finalName,
+          caption,
+          groupId,
+          type: newType,
+          extLabel: getFileBadgeLabel(finalName, newType),
+          size: newSize,
+          dataUrl: newUrl
+        });
+
+        closeModal('mediaEditModal');
+        mediaEditState = null;
+        showToast('Medium erfolgreich bearbeitet & synchronisiert!');
+      } catch (err) {
+        showToast('Änderungen konnten nicht vollständig gespeichert werden.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Änderungen speichern'; }
+      }
+    }
+
+    // Hook PDF Editor so stored PDFs opened from Medien can be saved directly back into Medien & Chat!
+    const _v269OpenStoredPdf = openStoredPdfForEditing;
+    openStoredPdfForEditing = async function(fid) {
+      pdfEditingMediaId = fid;
+      const f = findMediaItemById(fid);
+      const saveBtn = document.getElementById('pdfSaveToMediaBtn');
+      if (saveBtn) {
+        saveBtn.style.display = (f && canDeleteContent(f.sender, f.senderId)) ? 'inline-flex' : 'none';
+      }
+      return await _v269OpenStoredPdf(fid);
+    };
+
+    const _v269OpenLocalPdf = openLocalPdfForEditing;
+    openLocalPdfForEditing = function(e) {
+      pdfEditingMediaId = null;
+      const saveBtn = document.getElementById('pdfSaveToMediaBtn');
+      if (saveBtn) saveBtn.style.display = 'none';
+      return _v269OpenLocalPdf(e);
+    };
+
+    async function saveEditedPdfToMedia() {
+      if (!pdfEditingMediaId || !window.PDFLib || !pdfOriginalBytes) return showToast('Kein gespeichertes PDF geladen.');
+      const f = findMediaItemById(pdfEditingMediaId);
+      if (!f || !canDeleteContent(f.sender, f.senderId)) return showToast('Keine Berechtigung zum Überschreiben dieses PDFs.');
+      const btn = document.getElementById('pdfSaveToMediaBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Speichert…'; }
+      try {
+        pdfPageDrawings[pdfCurrentPage] = document.getElementById('pdfDrawCanvas').toDataURL('image/png');
+        const doc = await PDFLib.PDFDocument.load(pdfOriginalBytes);
+        const pages = doc.getPages();
+        for (const [ps, du] of Object.entries(pdfPageDrawings)) {
+          const pg = pages[parseInt(ps, 10) - 1];
+          if (!pg || !du) continue;
+          const img = await doc.embedPng(du);
+          const { width, height } = pg.getSize();
+          pg.drawImage(img, { x: 0, y: 0, width, height });
+        }
+        const savedBytes = await doc.save();
+        const blob = new Blob([savedBytes], { type: 'application/pdf' });
+        const newUrl = await uploadBlobToJunefStorage(blob, f.name || 'Dokument.pdf', f.groupId, 'application/pdf');
+        await applyMediaUpdateEverywhere(f.id, {
+          name: f.name || 'Dokument.pdf',
+          caption: f.caption || '',
+          groupId: f.groupId,
+          type: 'pdf',
+          extLabel: 'PDF',
+          size: formatFileSizeStr(blob.size),
+          dataUrl: newUrl
+        });
+        closeModal('pdfEditorModal');
+        showToast('Bearbeitetes PDF in Medien & Chat gespeichert!');
+      } catch (err) {
+        showToast('PDF konnte nicht in Medien gespeichert werden.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'In Medien speichern'; }
+      }
+    }
 
     (async function boot() {
       applyTheme(state.theme || 'light');

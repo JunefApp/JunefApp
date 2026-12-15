@@ -3624,6 +3624,73 @@
     }
     .media-filter-btn { padding: 4px 10px !important; font-size: 11.5px !important; }
 
+
+    /* =====================================================================
+       JUNEF V26.11 — GRÖSSERE KOPFLEISTE OBEN (LOGO, PROFILBILD, THEME & CHAT)
+       ===================================================================== */
+    .mobile-header {
+      padding: calc(13px + env(safe-area-inset-top, 0px)) 16px 13px !important;
+      min-height: 70px !important;
+    }
+    .mobile-header .mheader-logo {
+      width: 44px !important;
+      height: 44px !important;
+      border-radius: 12px !important;
+    }
+    .mobile-header .mheader-title {
+      font-size: 20px !important;
+      line-height: 1.08 !important;
+    }
+    .mobile-header .mheader-sub {
+      font-size: 10.5px !important;
+      margin-top: 3px !important;
+    }
+    .mobile-header .mheader-theme-btn {
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 12px !important;
+    }
+    .mobile-header .mheader-theme-btn svg {
+      width: 21px !important;
+      height: 21px !important;
+    }
+    .header-avatar-btn {
+      width: 44px !important;
+      height: 44px !important;
+      border-width: 2px !important;
+    }
+    .header-avatar-btn .avatar {
+      width: 100% !important;
+      height: 100% !important;
+      font-size: 15px !important;
+      border: none !important;
+    }
+
+    /* Chat top header bar (Gruppenbild, Name & Buttons) proportionally enlarged too */
+    .chat-header,
+    body.chat-fullscreen-active .chat-header {
+      padding: 13px 14px !important;
+      min-height: 66px !important;
+    }
+    #chatHeader .chat-room-icon {
+      width: 44px !important;
+      height: 44px !important;
+      border-radius: 12px !important;
+      font-size: 15px !important;
+    }
+    #chatHeader strong {
+      font-size: 16px !important;
+    }
+    #chatHeader .chat-back-btn {
+      height: 38px !important;
+      padding: 6px 11px !important;
+      font-size: 13px !important;
+    }
+    #chatHeader .btn-icon:not(.chat-back-btn) {
+      width: 40px !important;
+      height: 40px !important;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -3675,15 +3742,15 @@
 
   <!-- MOBILE HEADER -->
   <header class="mobile-header">
-    <div style="display:flex; align-items:center; gap:10px;" onclick="navigate('home')">
-      <div class="brand-icon" style="width:36px; height:36px; border-radius:10px;"></div>
+    <div class="mheader-brand" style="display:flex; align-items:center; gap:12px;" onclick="navigate('home')">
+      <div class="brand-icon mheader-logo"></div>
       <div>
-        <div class="brand-title" style="font-size:17px;">JUNEF</div>
-        <div class="brand-sub" style="font-size:9px; display:flex; align-items:center; gap:5px;">Jugend Hennef <span class="live-sync-dot" id="liveSyncDotMob" title="Live synchronisiert"></span></div>
+        <div class="brand-title mheader-title">JUNEF</div>
+        <div class="brand-sub mheader-sub" style="display:flex; align-items:center; gap:6px;">Jugend Hennef <span class="live-sync-dot" id="liveSyncDotMob" title="Live synchronisiert"></span></div>
       </div>
     </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button class="btn-icon" onclick="toggleTheme()" title="Hell- oder Dunkelmodus" aria-label="Theme">
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn-icon mheader-theme-btn" onclick="toggleTheme()" title="Hell- oder Dunkelmodus" aria-label="Theme">
         <svg id="mThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
       <button class="header-avatar-btn" id="mobileHeaderAvatar" onclick="navigate('profile')" title="Profil bearbeiten" aria-label="Profil öffnen"></button>
@@ -6138,8 +6205,8 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.26-v26.10';
-    const APP_VERSION_LABEL = 'Update v26.10';
+    const APP_VERSION = '2026.12.26-v26.11';
+    const APP_VERSION_LABEL = 'Update v26.11';
     const APP_UPDATE_GUIDE = [
       {
         title: 'Medien direkt unter „Medien“ bearbeiten & löschen',
@@ -8791,7 +8858,7 @@
         <div style="font-size:11px; color:var(--muted);">${roleMap[u.role] || 'Mitglied'}</div></div>`;
 
       const mAv = document.getElementById('mobileHeaderAvatar');
-      if (mAv) mAv.innerHTML = renderAvatarEl(u.name, u.avatar, 34);
+      if (mAv) mAv.innerHTML = renderAvatarEl(u.name, u.avatar, 42);
     }
 
     function openMoreSheet() {
@@ -24261,7 +24328,7 @@ end $$;`;
             <div style="font-size:11px; color:var(--muted);">${roleMap[u.role] || 'Mitglied'}</div></div>`;
         }
         const mAv = document.getElementById('mobileHeaderAvatar');
-        if (mAv) mAv.innerHTML = renderAvatarEl(u.name, u.avatar, 34);
+        if (mAv) mAv.innerHTML = renderAvatarEl(u.name, u.avatar, 42);
       }
     };
 

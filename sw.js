@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v26.10 (Direct Media Edit & Delete under Medien + Chat Sync)
+ * Junef PWA Service Worker v26.11 (Larger Top Header Bar with Logo, Profile Picture & Chat Header)
  * - Strictly excludes Auth, Supabase, R2 uploads, private/ephemeral chat media
  * - Network-First for HTML navigations (eliminates Update-Laden bug)
  * - Chat notifications display the exact Group/Chat Name & Group/Chat Icon
@@ -9,7 +9,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v26-10';
+const CACHE_VERSION = 'junef-shell-v26-11';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 

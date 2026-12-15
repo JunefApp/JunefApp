@@ -3426,50 +3426,56 @@
       display: none !important;
     }
 
-    .top3-permanent-banner {
-      margin-bottom: 14px;
-      padding: 14px 16px;
-      border-radius: 4px 20px 4px 20px;
-      background: linear-gradient(135deg, #1b3127 0%, #2a483a 62%, #7d5738 100%);
-      color: #faf8f4;
-      border: 1.5px solid rgba(226, 170, 120, 0.48);
-      box-shadow: var(--shadow-md);
+    /* Permanent Top-3 Tribüne (Podium) directly at the top of Spiele Startmenü */
+    .top3-podium-hub-card {
+      margin-bottom: 16px;
+      padding: 15px 14px 12px !important;
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      border: 1.5px solid rgba(166, 116, 76, 0.45) !important;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .top3-permanent-banner:hover {
+    .top3-podium-hub-card:hover {
+      border-color: var(--copper) !important;
       transform: translateY(-1px);
-      box-shadow: 0 14px 32px rgba(18, 30, 24, 0.24);
+      box-shadow: var(--shadow-md) !important;
     }
     .top3-permanent-head {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 6px;
     }
-    .top3-compact-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    .top3-podium-hub-card .podium-wrap {
+      margin: 4px 0 4px !important;
+      padding: 6px 2px 2px !important;
+      gap: 8px !important;
     }
-    .top3-compact-slot {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 9px; border-radius: 4px 13px 4px 13px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.20);
+    .top3-podium-hub-card .podium-col {
+      padding: 11px 6px 10px !important;
       min-width: 0;
     }
-    .top3-compact-slot.rank-1 {
-      background: linear-gradient(135deg, rgba(226, 170, 120, 0.34), rgba(255, 255, 255, 0.14));
-      border-color: #f3cca0;
+    .top3-podium-hub-card .podium-col.p1 { min-height: 184px !important; }
+    .top3-podium-hub-card .podium-col.p2 { min-height: 154px !important; }
+    .top3-podium-hub-card .podium-col.p3 { min-height: 138px !important; }
+    .top3-podium-hub-card .podium-col.empty-slot {
+      opacity: 0.62;
+      border-style: dashed !important;
     }
-    .top3-slot-meta { min-width: 0; flex: 1; }
-    .top3-slot-name {
-      font-size: 12.5px; font-weight: 800; color: #ffffff;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .top3-podium-rank-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
+      padding: 1px 7px; border-radius: 99px; margin-bottom: 5px;
+      background: var(--pine-tint); color: var(--pine-deep);
     }
-    .top3-slot-pts {
-      font-size: 11px; color: #f6dcbe; font-weight: 700;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    @media (max-width: 600px) {
-      .top3-compact-grid { grid-template-columns: 1fr; gap: 6px; }
+    .podium-col.p1 .top3-podium-rank-pill { background: #c59b43; color: #fff; }
+    .podium-col.p2 .top3-podium-rank-pill { background: #8a948e; color: #fff; }
+    .podium-col.p3 .top3-podium-rank-pill { background: #a86f49; color: #fff; }
+    @media (max-width: 480px) {
+      .top3-podium-hub-card { padding: 12px 10px 10px !important; }
+      .top3-podium-hub-card .podium-wrap { gap: 6px !important; }
+      .top3-podium-hub-card .podium-col.p1 { min-height: 168px !important; }
+      .top3-podium-hub-card .podium-col.p2 { min-height: 142px !important; }
+      .top3-podium-hub-card .podium-col.p3 { min-height: 128px !important; }
+      .top3-podium-hub-card .podium-avatar { width: 46px !important; height: 46px !important; }
+      .top3-podium-hub-card .podium-col.p1 .podium-avatar { width: 56px !important; height: 56px !important; }
     }
 
     /* Pre-Game Difficulty Selector in Spiele-Startbereich */
@@ -6028,12 +6034,12 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.26-v26.8';
-    const APP_VERSION_LABEL = 'Update v26.8';
+    const APP_VERSION = '2026.12.26-v26.9';
+    const APP_VERSION_LABEL = 'Update v26.9';
     const APP_UPDATE_GUIDE = [
       {
-        title: 'Spiele-Startbereich, Top-3-Ranking & „Sehr schwer“',
-        howTo: 'Alle Spiele (inkl. Jerusalem schläft & Quizze) liegen gebündelt unter „Spiele“ (kein extra Punkt unter Mehr). Oben stehen dauerhaft die Top 3 — ein Tipp öffnet alle Plätze. Schwierigkeit (inkl. „Sehr schwer“ ×4 Pkt) wählst du direkt im Startbereich und landest sofort im gewählten Spiel.',
+        title: 'Online-Ranking-Tribüne & Punkte nur im Online-Modus',
+        howTo: 'Die Top 3 stehen jetzt direkt als 3-stufige Tribüne oben im Spiele-Startmenü (Tipp öffnet alle Plätze). Ranking-Punkte gibt es bei allen Spielen ausschließlich im Online-Modus (Online-Duelle, Online-Runden von Jerusalem schläft & Chat-Duelle) — Solo dient zum Training.',
         actionLabel: 'Zu den Spielen',
         actionView: 'quiz'
       },
@@ -10967,7 +10973,7 @@ end $$;`;
       const wrap = document.getElementById('rankingTableWrap');
       if (!wrap) return;
       if (!entries.length) {
-        wrap.innerHTML = `<div class="empty-state"><h3>Noch keine Online-Sieger</h3><p>Gewinne ein Online-Duell oder eine Online-Runde „Jerusalem schläft“, um auf Platz 1 zu landen.</p><button class="btn btn-primary btn-sm" onclick="setQuizTab('multi')">Zum Online-Duell</button></div>`;
+        wrap.innerHTML = `<div class="empty-state"><h3>Noch keine Online-Sieger</h3><p>Gewinne ein Online-Duell oder eine Online-Runde „Jerusalem schläft“, um auf Platz 1 zu landen.</p><button class="btn btn-primary btn-sm" onclick="enterGameArena('multi')">Zum Online-Duell</button></div>`;
         return;
       }
       wrap.innerHTML = entries.map(([name, data], idx) => {
@@ -16556,7 +16562,7 @@ end $$;`;
       const wrap = document.getElementById('rankingTableWrap');
       if (!wrap) return;
       if (!entries.length) {
-        wrap.innerHTML = `<div class="empty-state">${wcIcon('trophy', 44)}<h3>Noch keine Online-Sieger</h3><p>Spiele Online-Duelle, Schere-Stein-Papier oder „Jerusalem schläft“, um Punkte zu sammeln und aufs Podest zu kommen.</p><button type="button" class="btn btn-primary btn-sm" onclick="setQuizTab('multi')">Zum Online-Duell</button></div>`;
+        wrap.innerHTML = `<div class="empty-state">${wcIcon('trophy', 44)}<h3>Noch keine Online-Sieger</h3><p>Spiele Online-Duelle, Schere-Stein-Papier oder „Jerusalem schläft“, um Punkte zu sammeln und aufs Podest zu kommen.</p><button type="button" class="btn btn-primary btn-sm" onclick="enterGameArena('multi')">Zum Online-Duell</button></div>`;
         return;
       }
 
@@ -24524,7 +24530,7 @@ end $$;`;
           '<strong>Grün:</strong> Buchstabe ist an der richtigen Stelle.',
           '<strong>Gelb/Ocker:</strong> Buchstabe kommt im Wort vor, aber an einer anderen Stelle.',
           '<strong>Grau:</strong> Buchstabe kommt im gesuchten Wort nicht vor.',
-          'Je weniger Versuche du brauchst (und je höher die Schwierigkeit), desto mehr Ranking-Punkte erhältst du!'
+          'Solo dient zum Training — Ranking-Punkte sammelst du im Online-Duell (je schwieriger, desto höher der Multiplikator)!'
         ]
       },
       {
@@ -24533,12 +24539,12 @@ end $$;`;
         singleId: 'daily',
         title: 'Tägliche Challenge',
         badge: 'Tages-Aufgabe',
-        desc: 'Jeden Tag eine neue, gemischte Bibel-Herausforderung mit Bonus-Punkten fürs Ranking.',
+        desc: 'Jeden Tag eine neue Bibel-Herausforderung für deine tägliche Serie (Solo-Training).',
         bg: 'linear-gradient(135deg, #8f5d38 0%, #c98d58 100%)',
         art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><circle cx="160" cy="70" r="42" fill="#fff" opacity="0.14"/><circle cx="160" cy="70" r="24" fill="#fff6e0" opacity="0.92"/><g stroke="#fff6e0" stroke-width="4" stroke-linecap="round" opacity="0.85"><line x1="160" y1="14" x2="160" y2="30"/><line x1="160" y1="110" x2="160" y2="126"/><line x1="104" y1="70" x2="120" y2="70"/><line x1="200" y1="70" x2="216" y2="70"/><line x1="120" y1="30" x2="132" y2="42"/><line x1="188" y1="98" x2="200" y2="110"/><line x1="200" y1="30" x2="188" y2="42"/><line x1="132" y1="98" x2="120" y2="110"/></g></svg>`,
         guide: [
           'Jeden Tag wartet eine neue Tagesfrage auf dich.',
-          'Wähle die richtige Antwort aus und sichere dir deinen täglichen Punkte-Bonus.',
+          'Löse das Tageswort und baue deine tägliche Serie aus (Solo-Training, Ranking-Punkte gibt es im Online-Modus).',
           'Perfekt für eine kurze 1-Minuten-Runde zwischendurch!'
         ]
       },
@@ -24554,7 +24560,7 @@ end $$;`;
         guide: [
           'Du bekommst Schritt für Schritt Hinweise zu einer biblischen Person.',
           'Wähle die richtige Person aus den Antwortmöglichkeiten.',
-          'Schwierigkeit Leicht/Mittel/Schwer bestimmt den Punkte-Multiplikator.'
+          'Wähle Leicht, Mittel, Schwer oder Sehr schwer im Startbereich (Solo-Training ohne Ranking-Punkte).'
         ]
       },
       {
@@ -24569,7 +24575,7 @@ end $$;`;
         guide: [
           'Verschiebe die Ereignisse mit den Pfeiltasten nach oben oder unten.',
           'Ordne sie von <strong>frühestens (oben)</strong> bis <strong>spätestens (unten)</strong>.',
-          'Tippe auf „Reihenfolge prüfen“, um deine Punkte einzusammeln.'
+          'Tippe auf „Reihenfolge prüfen“, um dein Ergebnis sofort zu sehen (Solo-Training).'
         ]
       },
       {
@@ -24583,8 +24589,8 @@ end $$;`;
         art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><path d="M160 30 C130 22 98 26 78 36 L78 108 C98 98 130 94 160 104 C190 94 222 98 242 108 L242 36 C222 26 190 22 160 30 Z" fill="#faf8f4" opacity="0.92"/><line x1="160" y1="30" x2="160" y2="104" stroke="#a6744c" stroke-width="3"/><line x1="96" y1="54" x2="144" y2="54" stroke="#3a5649" stroke-width="3" stroke-linecap="round"/><line x1="96" y1="70" x2="140" y2="70" stroke="#3a5649" stroke-width="3" stroke-linecap="round"/><line x1="176" y1="54" x2="224" y2="54" stroke="#a6744c" stroke-width="3" stroke-linecap="round"/><line x1="176" y1="70" x2="218" y2="70" stroke="#a6744c" stroke-width="3" stroke-linecap="round"/></svg>`,
         guide: [
           'Lies die Frage in Ruhe durch und wähle eine der vier Antworten.',
-          'Richtige Antworten werden grün markiert und bringen sofort Punkte fürs Ranking.',
-          'Auf „Schwer“ gibt es den 2,5-fachen Punkte-Multiplikator!'
+          'Richtige Antworten werden grün markiert und zeigen dir direkt den biblischen Hintergrund.',
+          'Solo dient zum Trainieren — Ranking-Punkte (bis ×4 auf „Sehr schwer“) gibt es im Online-Duell!'
         ]
       },
       {
@@ -24643,7 +24649,7 @@ end $$;`;
         guide: [
           'Wähle einen Gegner aus der Mitgliederliste und starte eine Duell-Anfrage.',
           'Dein Gegner erhält die Einladung direkt in seiner App.',
-          'Beide spielen dieselben Fragen — wer mehr Punkte holt, gewinnt das Duell!'
+          'Beide spielen dieselben Fragen — nur im Online-Modus gibt es offizielle Ranking-Punkte (bis ×4 auf Sehr schwer)!'
         ]
       }
     ];
@@ -25299,34 +25305,40 @@ end $$;`;
       const meName = (state.user && state.user.name) || '';
       const myIdx = entries.findIndex(([n]) => n === meName);
       const myStats = myIdx >= 0 ? entries[myIdx][1] : { points: 0, wins: 0 };
+      const top3 = entries.slice(0, 3);
+      // Exact same 3-step podium (Tribüne) as full ranking: 2nd left, 1st elevated center, 3rd right
+      const podiumSlots = [
+        { item: top3[1], rankNum: 2, cls: 'p2' },
+        { item: top3[0], rankNum: 1, cls: 'p1' },
+        { item: top3[2], rankNum: 3, cls: 'p3' }
+      ];
 
-      const slotsHtml = [0, 1, 2].map(idx => {
-        const item = entries[idx];
-        const rankNum = idx + 1;
-        if (!item) {
-          return `<div class="top3-compact-slot" style="opacity:0.55;">
-            <span class="rank-badge">${rankNum}</span>
-            <div class="top3-slot-meta">
-              <div class="top3-slot-name">Platz ${rankNum} frei</div>
-              <div class="top3-slot-pts">0 Pkt</div>
-            </div>
+      const podiumHtml = `<div class="podium-wrap">
+        ${podiumSlots.map(({ item, rankNum, cls }) => {
+          if (!item) {
+            return `<div class="podium-col ${cls} empty-slot">
+              <div style="margin-bottom:3px;">${wcIcon(rankNum === 1 ? 'crown' : 'trophy', rankNum === 1 ? 24 : 18)}</div>
+              <span class="top3-podium-rank-pill">Platz ${rankNum}</span>
+              <div class="podium-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--surface-solid);color:var(--muted);font-weight:800;">?</div>
+              <strong style="font-size:12px; color:var(--muted);">Noch frei</strong>
+              <div style="font-size:11px; color:var(--muted-soft); margin-top:2px;">0 Pkt</div>
+            </div>`;
+          }
+          const [name, data] = item;
+          const pts = Math.round(data.points || 0);
+          const wins = data.wins || 0;
+          return `<div class="podium-col ${cls}">
+            <div style="margin-bottom:3px;">${wcIcon(rankNum === 1 ? 'crown' : 'trophy', rankNum === 1 ? 26 : 20)}</div>
+            <span class="top3-podium-rank-pill">Platz ${rankNum}</span>
+            <div class="podium-avatar" style="overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0;">${getAvatarHtmlForUser(name, rankNum === 1 ? 66 : 54)}</div>
+            <strong style="font-size:13px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(name)}</strong>
+            <div style="font-size:12px; font-weight:800; color:var(--copper); margin-top:2px;">${pts} Pkt</div>
+            <div style="font-size:10.5px; color:var(--muted);">${wins} Sieg${wins === 1 ? '' : 'e'}</div>
           </div>`;
-        }
-        const [name, data] = item;
-        const pts = Math.round(data.points || 0);
-        const wins = data.wins || 0;
-        const badgeCls = rankNum === 1 ? 'top1' : (rankNum === 2 ? 'top2' : 'top3');
-        return `<div class="top3-compact-slot ${rankNum === 1 ? 'rank-1' : ''}">
-          <span class="rank-badge ${badgeCls}" style="flex-shrink:0;">${rankNum}</span>
-          ${getAvatarHtmlForUser(name, 32)}
-          <div class="top3-slot-meta">
-            <div class="top3-slot-name">${escapeHtml(name)}</div>
-            <div class="top3-slot-pts">${pts} Pkt · ${wins} ${wins === 1 ? 'Sieg' : 'Siege'}</div>
-          </div>
-        </div>`;
-      }).join('');
+        }).join('')}
+      </div>`;
 
-      box.className = 'top3-permanent-banner';
+      box.className = 'card top3-podium-hub-card';
       box.setAttribute('role', 'button');
       box.setAttribute('tabindex', '0');
       box.onclick = () => openFullRankingView();
@@ -25334,12 +25346,12 @@ end $$;`;
       box.innerHTML = `
         <div class="top3-permanent-head">
           <div>
-            <div style="font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:#f3cca0; font-weight:800;">Ranking · Top 3</div>
-            <div style="font-size:12px; opacity:0.9; margin-top:2px;">${myIdx >= 0 ? `Dein Platz: <strong>#${myIdx + 1}</strong> von ${entries.length} (${Math.round(myStats.points || 0)} Pkt)` : (entries.length ? `${entries.length} Spieler im Ranking — tippe für alle Plätze` : 'Spiele eine Runde & hol dir Platz 1!')}</div>
+            <div class="page-kicker" style="margin-bottom:1px;">Online-Ranking · Top 3 Tribüne</div>
+            <div style="font-size:12.5px; color:var(--muted);">${myIdx >= 0 ? `Dein Platz: <strong style="color:var(--ink);">#${myIdx + 1}</strong> von ${entries.length} (${Math.round(myStats.points || 0)} Pkt)` : 'Ranking-Punkte gibt es nur im Online-Modus'}</div>
           </div>
-          <span class="btn btn-copper btn-xs" style="pointer-events:none;">Alle ${entries.length > 3 ? entries.length + ' ' : ''}Plätze &rarr;</span>
+          <span class="btn btn-soft btn-xs" style="pointer-events:none;">Alle ${entries.length > 3 ? entries.length + ' ' : ''}Plätze &rarr;</span>
         </div>
-        <div class="top3-compact-grid">${slotsHtml}</div>
+        ${podiumHtml}
       `;
     };
 
@@ -25351,10 +25363,10 @@ end $$;`;
     DIFF_LABEL.extreme = 'Sehr schwer (×4)';
 
     const DIFF_INFO_TEXT = {
-      easy: 'Entspanntes Tempo, mehr Versuche, Grundfragen (×1 Punkte).',
-      medium: 'Ausgewogener Mix aus Altem & Neuem Testament (×1,5 Punkte).',
-      hard: 'Knackige Detailfragen, weniger Versuche & Zeitdruck (×2,5 Punkte).',
-      extreme: 'Profi-Modus: Seltene Bibel-Details, enge Timer, keine Tipps & Risiko (×4 Punkte)!'
+      easy: 'Entspanntes Tempo, mehr Versuche, Grundfragen (Online-Multiplikator ×1 · Solo = Training).',
+      medium: 'Ausgewogener Mix aus Altem & Neuem Testament (Online-Multiplikator ×1,5 · Solo = Training).',
+      hard: 'Knackige Detailfragen, weniger Versuche & Zeitdruck (Online-Multiplikator ×2,5 · Solo = Training).',
+      extreme: 'Profi-Modus: Seltene Bibel-Details, enge Timer, keine Tipps & Risiko (Online-Multiplikator ×4 · Solo = Training)!'
     };
 
     let activeGameCountdownTimer = null;
@@ -25376,28 +25388,8 @@ end $$;`;
       memState = null;
     }
 
-    async function recordSingleplayerRankingPoints(pts) {
-      const add = Math.round(Number(pts) || 0);
-      const me = (state.user && state.user.name) || '';
-      if (!me || add <= 0) return;
-      if (!state.rankings[me]) state.rankings[me] = { wins: 0, played: 0, points: 0 };
-      state.rankings[me].played = (state.rankings[me].played || 0) + 1;
-      state.rankings[me].points = (state.rankings[me].points || 0) + add;
-      saveState();
-      safeCall(renderQuizRankingHero);
-      if (sbClient) {
-        try {
-          const { data: existing } = await sbClient.from('quiz_rankings').select('*').eq('user_name', me).maybeSingle();
-          const wins = existing ? (existing.wins || 0) : (state.rankings[me].wins || 0);
-          const played = (existing ? (existing.duels_played || 0) : 0) + 1;
-          const points = (existing ? (existing.total_points || 0) : 0) + add;
-          state.rankings[me] = { wins, played, points };
-          await sbClient.from('quiz_rankings').upsert({ user_name: me, wins, duels_played: played, total_points: points });
-          saveState();
-          safeCall(renderQuizRankingHero);
-        } catch (e) {}
-      }
-    }
+    // STRICT RULE: Ranking points are ONLY awarded in Online Mode (Online-Duell, Online Jerusalem schläft, Chat RPS).
+    // Solo / Singleplayer games NEVER modify state.rankings or quiz_rankings.
 
     setGameDifficulty = function(diff) {
       if (!DIFF_MULT[diff]) diff = 'medium';
@@ -25430,7 +25422,7 @@ end $$;`;
           <div>
             <div class="page-kicker">Spiele-Startbereich</div>
             <h1 class="page-title">Spiele</h1>
-            <p class="page-subtitle">Wähle erst deine Schwierigkeit und starte dann direkt dein Spiel — ohne extra Zwischenmenü.</p>
+            <p class="page-subtitle">Wähle Schwierigkeit &amp; Spiel direkt hier. Solo dient zum Trainieren — <strong>Ranking-Punkte gibt es nur im Online-Modus</strong>.</p>
           </div>
         </div>
         <div class="card hub-difficulty-card">
@@ -25653,8 +25645,6 @@ end $$;`;
           }
           if (wordleState.duelCallback) {
             wordleState.duelCallback(finalPts, sec);
-          } else if (won && finalPts > 0) {
-            recordSingleplayerRankingPoints(finalPts);
           }
         }
         renderWordleUI();
@@ -25704,7 +25694,8 @@ end $$;`;
               ${canHint ? `<button type="button" class="btn btn-soft btn-sm" onclick="wordleState.hintShown=true; renderWordleUI();">Tipp zeigen</button>` : ''}
             </div>` : `
             <div style="margin:12px auto; max-width:380px; padding:14px; border-radius:14px; background:var(--surface-soft); border:1px solid var(--border);">
-              <strong style="font-size:16px;">${ws.won ? `Stark gelöst! +${ws.awardedPts} Ranking-Pkt` : (ws.timeLimitSec > 0 && ws.timeLeft <= 0 ? 'Zeit abgelaufen!' : 'Leider alle Versuche aufgebraucht.')}</strong>
+              <strong style="font-size:16px;">${ws.won ? (ws.duelCallback ? `Stark gelöst! ${ws.awardedPts} Duell-Pkt` : 'Stark gelöst! (Solo-Training)') : (ws.timeLimitSec > 0 && ws.timeLeft <= 0 ? 'Zeit abgelaufen!' : 'Leider alle Versuche aufgebraucht.')}</strong>
+              ${!ws.duelCallback ? `<div style="font-size:11.5px; color:var(--muted); margin-top:3px;">Solo-Training — Ranking-Punkte gibt es nur im Online-Modus.</div>` : ''}
               <div style="margin-top:4px; font-size:14px;">Lösung: <strong style="color:var(--copper); letter-spacing:0.1em;">${ws.target}</strong></div>
               <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${escapeHtml(ws.hint)}</div>
               ${!ws.duelCallback ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="startWordleGame(null, false, 'singleGameStage', null, gameDifficulty)">Nächstes Wort spielen</button></div>` : ''}
@@ -25765,7 +25756,6 @@ end $$;`;
         whoState.solved = true;
         const base = whoState.cluesShown === 1 ? 30 : (whoState.cluesShown === 2 ? 20 : 12);
         whoState.score = Math.round(base * mult);
-        recordSingleplayerRankingPoints(whoState.score);
       } else if (whoState.diff === 'extreme') {
         whoState.failed = true;
         showToast('Falsch! Auf „Sehr schwer“ zählt der 1. Tipp sofort.');
@@ -25787,7 +25777,7 @@ end $$;`;
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <span class="pill pill-copper">Wer bin ich? · ${DIFF_LABEL[ws.diff]} · Hinweis ${ws.cluesShown}/${ws.maxClues}</span>
-            <span class="pill">Mögliche Punkte: ${ptsPotential}</span>
+            <span class="pill">Solo-Training</span>
           </div>
           <h3 style="font-family:var(--font-serif); font-size:25px; margin-bottom:12px;">Welche biblische Person wird gesucht?</h3>
           ${ws.diff === 'extreme' ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Sehr schwer: 6 Optionen, max. 2 Hinweise — ein Fehlversuch beendet die Runde!</p>` : ''}
@@ -25804,7 +25794,8 @@ end $$;`;
             ${ws.cluesShown < ws.maxClues ? `<button type="button" class="btn btn-soft btn-sm" onclick="revealNextWhoClue()">Weiteren Hinweis aufdecken</button>` : ''}
           ` : `
             <div style="padding:14px; border-radius:13px; background:var(--surface-soft); border:1px solid var(--border); text-align:center;">
-              <strong style="font-size:16px;">${ws.solved ? `Richtig! +${ws.score} Ranking-Punkte` : `Gesucht war: ${escapeHtml(ws.target.name)}`}</strong>
+              <strong style="font-size:16px;">${ws.solved ? `Richtig gelöst! (Solo-Training)` : `Gesucht war: ${escapeHtml(ws.target.name)}`}</strong>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">Ranking-Punkte gibt es nur im Online-Modus.</div>
               <div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="startWhoAmIGame()">Nächste Person</button></div>
             </div>`}
         </div>`;
@@ -25841,8 +25832,7 @@ end $$;`;
       const allCorrect = rightCount === sortState.correct.length;
       const mult = DIFF_MULT[sortState.diff] || 1;
       const base = allCorrect ? 35 : (sortState.diff === 'extreme' ? 0 : rightCount * 4);
-      sortState.awardedPts = Math.round(base * mult);
-      if (sortState.awardedPts > 0) recordSingleplayerRankingPoints(sortState.awardedPts);
+      sortState.awardedPts = 0;
       renderSortGame();
     };
 
@@ -25853,14 +25843,14 @@ end $$;`;
         <div>
           <span class="pill pill-copper" style="margin-bottom:8px;">Bibel-Reihenfolge · ${DIFF_LABEL[st.diff]}</span>
           <h3 style="font-family:var(--font-serif); font-size:23px; margin-bottom:12px;">${escapeHtml(st.title)}</h3>
-          ${st.diff === 'extreme' && !st.checked ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Sehr schwer: Alle ${st.correct.length} Positionen müssen 100 % exakt stimmen für die Punkte!</p>` : ''}
+          ${st.diff === 'extreme' && !st.checked ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Sehr schwer: Ordne alle ${st.correct.length} Einträge exakt richtig! (Solo-Training)</p>` : ''}
           ${st.current.map((item, i) => {
             const bg = st.checked ? (item === st.correct[i] ? 'background:rgba(45,122,77,0.16); border-color:#2d7a4d;' : 'background:rgba(168,50,50,0.14); border-color:#a83232;') : '';
             return `<div class="sort-item" style="${bg}"><div><strong>${i + 1}.</strong> ${escapeHtml(item)}${st.checked && item !== st.correct[i] ? ` <span style="font-size:11.5px; color:var(--muted);">(richtig: #${st.correct.indexOf(item) + 1})</span>` : ''}</div><div style="display:flex; gap:5px;"><button type="button" class="btn-icon" style="width:30px; height:30px;" onclick="moveSortItem(${i},-1)">&uarr;</button><button type="button" class="btn-icon" style="width:30px; height:30px;" onclick="moveSortItem(${i},1)">&darr;</button></div></div>`;
           }).join('')}
           <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
             ${!st.checked ? `<button type="button" class="btn btn-primary btn-sm" onclick="checkSortGame()">Reihenfolge prüfen</button>`
-              : `<strong>Ergebnis: ${rightCount}/${st.correct.length} richtig${st.awardedPts ? ` · +${st.awardedPts} Pkt` : ''}.</strong> <button type="button" class="btn btn-soft btn-sm" onclick="startSortGame()">Neue Runde</button>`}
+              : `<strong>Ergebnis: ${rightCount}/${st.correct.length} richtig</strong> <span style="font-size:12px; color:var(--muted);">(Solo-Training · Ranking-Punkte nur online)</span> <button type="button" class="btn btn-soft btn-sm" onclick="startSortGame()">Neue Runde</button>`}
           </div>
         </div>`;
     };
@@ -25956,8 +25946,6 @@ end $$;`;
         const sec = Math.max(1, Math.round((Date.now() - mcqState.startTime) / 1000));
         if (mcqState.duelCallback) {
           mcqState.duelCallback(mcqState.score, sec);
-        } else if (mcqState.score > 0) {
-          recordSingleplayerRankingPoints(mcqState.score);
         }
       } else {
         startMcqQuestionTimer();
@@ -25972,8 +25960,8 @@ end $$;`;
       if (ms.idx >= total) {
         el.innerHTML = `<div style="text-align:center; padding:18px;">
           ${wcIcon('trophy', 42)}
-          <h3 style="font-family:var(--font-serif); font-size:28px; margin-top:6px;">Ergebnis: ${ms.score} Punkte</h3>
-          <p style="font-size:13.5px; color:var(--muted); margin:6px 0 14px;">${ms.correctCount} von ${total} richtig · ${DIFF_LABEL[ms.diff]} · ${ms.duelCallback ? 'Online-Ergebnis gespeichert.' : 'Punkte wurden deinem Ranking gutgeschrieben!'}</p>
+          <h3 style="font-family:var(--font-serif); font-size:28px; margin-top:6px;">${ms.duelCallback ? `Ergebnis: ${ms.score} Duell-Punkte` : `${ms.correctCount} von ${total} richtig!`}</h3>
+          <p style="font-size:13.5px; color:var(--muted); margin:6px 0 14px;">${DIFF_LABEL[ms.diff]} · ${ms.duelCallback ? 'Online-Ergebnis gespeichert.' : 'Solo-Training abgeschlossen (Ranking-Punkte gibt es nur im Online-Modus).'}</p>
           ${!ms.duelCallback ? `<button type="button" class="btn btn-primary btn-sm" onclick="startMcqGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde spielen</button>` : ''}
         </div>`;
         return;
@@ -25984,7 +25972,7 @@ end $$;`;
           <span class="pill ${ms.duelCallback ? 'pill-green' : 'pill-copper'}">${ms.duelCallback ? 'Online-Duell' : 'Wissens-Quiz'} · ${DIFF_LABEL[ms.diff]} · ${ms.idx + 1}/${total}</span>
           <div style="display:flex; gap:6px; align-items:center;">
             ${ms.qTimeLimit ? `<span class="pill game-timer-pill ${ms.qTimeLeft <= 5 ? 'urgent' : ''}" id="mcqTimerPill">${ms.qTimeLeft}s</span>` : ''}
-            <strong>${ms.score} Pkt</strong>
+            <strong>${ms.duelCallback ? (ms.score + ' Pkt') : (ms.correctCount + '/' + total + ' richtig')}</strong>
           </div>
         </div>
         <h3 style="font-family:var(--font-serif); font-size:24px; margin-bottom:14px;">${escapeHtml(q.q)}</h3>
@@ -26071,7 +26059,6 @@ end $$;`;
         const pts = Math.round((tfState.correct * 20 + (tfState.correct > 0 ? Math.max(0, 25 - Math.floor(sec / 2)) : 0)) * mult);
         tfState.finalPts = pts;
         if (tfState.duelCb) tfState.duelCb(pts, sec);
-        else if (pts > 0) recordSingleplayerRankingPoints(pts);
       } else {
         startTfTimer();
       }
@@ -26085,7 +26072,7 @@ end $$;`;
         el.innerHTML = `<div style="text-align:center; padding:12px;">
           ${wcIcon('trophy', 42)}
           <h3 style="font-family:var(--font-serif); font-size:26px; margin:6px 0;">Runde beendet!</h3>
-          <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} richtig · ${DIFF_LABEL[s.diff]} · <strong>${s.finalPts || 0} Punkte</strong></p>
+          <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} richtig · ${DIFF_LABEL[s.diff]}${s.duelCb ? ` · <strong>${s.finalPts || 0} Duell-Punkte</strong>` : ' · Solo-Training (Ranking-Punkte nur online)'}</p>
           ${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="startTrueFalseGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde</button>` : ''}
         </div>`;
         return;
@@ -26172,7 +26159,6 @@ end $$;`;
         const pts = Math.round((verseSprintState.correct * 24 + verseSprintState.maxStreak * 8 + (verseSprintState.correct > 0 ? Math.max(0, 35 - Math.floor(sec / 2)) : 0)) * mult);
         verseSprintState.finalPts = pts;
         if (verseSprintState.duelCb) verseSprintState.duelCb(pts, sec);
-        else if (pts > 0) recordSingleplayerRankingPoints(pts);
       } else {
         startVerseTimer();
       }
@@ -26202,7 +26188,7 @@ end $$;`;
         el.innerHTML = `<div style="text-align:center; padding:12px;">
           ${wcIcon('bible', 42)}
           <h3 style="font-family:var(--font-serif); font-size:26px; margin:6px 0;">Bibelstellen-Sprint fertig!</h3>
-          <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} erkannt · Beste Serie: ${s.maxStreak} · ${DIFF_LABEL[s.diff]} · <strong>${s.finalPts || 0} Punkte</strong></p>
+          <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} erkannt · Beste Serie: ${s.maxStreak} · ${DIFF_LABEL[s.diff]}${s.duelCb ? ` · <strong>${s.finalPts || 0} Duell-Punkte</strong>` : ' · Solo-Training (Ranking-Punkte nur online)'}</p>
           ${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="startVerseSprintGame(null,'singleGameStage',null,gameDifficulty)">Nochmal spielen</button>` : ''}
         </div>`;
         return;
@@ -26262,7 +26248,6 @@ end $$;`;
             const pts = Math.round(Math.max(25, (190 - s.moves * 4 - Math.floor(sec / 2)) * mult));
             s.finalPts = pts;
             if (s.duelCb) s.duelCb(pts, sec);
-            else recordSingleplayerRankingPoints(pts);
           }
           renderMemoryGame();
         } else {
@@ -26289,7 +26274,7 @@ end $$;`;
           <span class="pill pill-copper">Bibel-Memory · ${DIFF_LABEL[s.diff]}</span>
           <span class="pill ${s.maxMoves > 0 && s.maxMoves - s.moves <= 5 ? 'game-timer-pill urgent' : ''}">Züge: ${s.moves}${s.maxMoves > 0 ? ' / ' + s.maxMoves : ''}</span>
         </div>
-        ${done ? `<div style="text-align:center; padding:12px;">${wcIcon('trophy', 40)}<h3 style="font-family:var(--font-serif); font-size:25px;">Alle Paare gefunden!</h3><p style="font-size:13.5px; color:var(--muted);">${s.moves} Züge · ${DIFF_LABEL[s.diff]} · <strong>${s.finalPts || 0} Punkte</strong></p>${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="startMemoryGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde</button>` : ''}</div>`
+        ${done ? `<div style="text-align:center; padding:12px;">${wcIcon('trophy', 40)}<h3 style="font-family:var(--font-serif); font-size:25px;">Alle Paare gefunden!</h3><p style="font-size:13.5px; color:var(--muted);">${s.moves} Züge · ${DIFF_LABEL[s.diff]}${s.duelCb ? ` · <strong>${s.finalPts || 0} Duell-Punkte</strong>` : ' · Solo-Training (Ranking-Punkte nur online)'}</p>${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="startMemoryGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde</button>` : ''}</div>`
         : (s.failed ? `<div style="text-align:center; padding:14px;"><h3 style="font-family:var(--font-serif); font-size:24px; color:#b43030;">Zug-Limit (${s.maxMoves}) erreicht!</h3><p style="font-size:13px; color:var(--muted); margin:6px 0 12px;">Auf „Sehr schwer“ hast du maximal ${s.maxMoves} Züge für alle 10 Paare.</p>${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" onclick="startMemoryGame(null,'singleGameStage',null,gameDifficulty)">Nochmal versuchen</button>` : ''}</div>`
         : `<div class="memory-grid ${s.diff === 'extreme' ? 'mem-extreme' : ''}">${s.deck.map((c, idx) => {
             const open = c.matched || s.openIdxs.includes(idx);

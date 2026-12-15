@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v26.8 (Selfie Ringlicht, Spiele-Hub, Top-3 Ranking, Sehr schwer & Smooth Scroll)
+ * Junef PWA Service Worker v26.9 (Online-Only Ranking Points & Top-3 Podium Tribüne in Spiele Hub)
  * - Strictly excludes Auth, Supabase, R2 uploads, private/ephemeral chat media
  * - Network-First for HTML navigations (eliminates Update-Laden bug)
  * - Chat notifications display the exact Group/Chat Name & Group/Chat Icon
@@ -9,7 +9,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v26-8';
+const CACHE_VERSION = 'junef-shell-v26-9';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 

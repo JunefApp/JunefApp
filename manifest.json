@@ -1,14 +1,14 @@
 {
-  "id": "./",
   "name": "Junef — Jugend Hennef",
   "short_name": "Junef",
-  "description": "Web-App der Christlichen Jugend Hennef",
-  "start_url": "./",
+  "description": "Jugend Hennef Community-App für Gemeinschaft, Events, Bibel, Lobpreis & Fahrdienst.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#1b2e23",
-  "theme_color": "#1b2e23",
+  "orientation": "portrait",
+  "theme_color": "#f8f7f3",
+  "background_color": "#f8f7f3",
+  "lang": "de",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -17,13 +17,19 @@
       "purpose": "any"
     },
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v25 (Hardened, Clean Update Handshake & BG Push)
+ * Junef PWA Service Worker v25.1 (Hardened, Clean Update Handshake & BG Push)
  * - Strictly excludes Auth, Supabase, R2 uploads, private/ephemeral chat media
  * - Network-First for HTML navigations (eliminates Update-Laden bug)
  * - Uses full watercolor icon ('./icon-192.png') + monochrome transparent
@@ -9,7 +9,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v25';
+const CACHE_VERSION = 'junef-shell-v25-1';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 

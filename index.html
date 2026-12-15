@@ -3,8 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" id="metaColorScheme" />
   <meta name="theme-color" content="#f8f7f3" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('junef_webapp_v4_state');
+        var st = raw ? JSON.parse(raw) : null;
+        var dark = !!(st && st.theme === 'dark');
+        var bg = dark ? '#121817' : '#f8f7f3';
+        var root = document.documentElement;
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        root.style.backgroundColor = bg;
+        var mt = document.getElementById('metaThemeColor');
+        if (mt) mt.setAttribute('content', bg);
+        var mc = document.getElementById('metaColorScheme');
+        if (mc) mc.setAttribute('content', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Junef" />
@@ -1940,16 +1959,20 @@
     }
 
     /* =====================================================================
-       JUNEF V25.3 — SMOOTH SCROLL FIX + ZERO GREEN BEHIND ANDROID HOME/BACK
+       JUNEF V25.5 — SMOOTH SCROLL + ADAPTIVE ANDROID HOME/BACK SYSTEM BAR
+       Body & html carry real opaque theme colors (#f8f7f3 / #121817) so
+       Android Chrome / WebAPK adapts the bottom bar to Tag- & Nachtdesign
+       instead of staying permanently dark green.
        ===================================================================== */
-    :root { --bg-base: #f8f7f3 !important; }
-    [data-theme="dark"] { --bg-base: #111615 !important; }
+    :root { --bg-base: #f8f7f3 !important; color-scheme: light; }
+    [data-theme="dark"] { --bg-base: #121817 !important; color-scheme: dark; }
 
     /* Single clean scroll root: NEVER use overflow-x:hidden on both html & body! */
     html {
       height: auto !important;
       min-height: 100% !important;
       background-color: #f8f7f3 !important;
+      color-scheme: light;
       overflow-x: clip !important;
       overflow-y: auto !important;
       overscroll-behavior-y: contain !important;
@@ -1957,17 +1980,24 @@
       touch-action: pan-y !important;
     }
     html[data-theme="dark"] {
-      background-color: #111615 !important;
+      background-color: #121817 !important;
+      color-scheme: dark;
     }
     body {
       height: auto !important;
       min-height: 100dvh !important;
-      background: transparent !important;
-      background-color: transparent !important;
+      background: #f8f7f3 !important;
+      background-color: #f8f7f3 !important;
+      color-scheme: light;
       overflow-x: clip !important;
       overflow-y: visible !important;
       overscroll-behavior-y: auto !important;
       touch-action: pan-y !important;
+    }
+    html[data-theme="dark"] body {
+      background: #121817 !important;
+      background-color: #121817 !important;
+      color-scheme: dark;
     }
     .app-shell {
       min-height: 100dvh;
@@ -1979,7 +2009,7 @@
       touch-action: pan-y !important;
     }
 
-    /* Stop green forest backdrop cleanly ABOVE the mobile bottom nav & Android Home/Back bar */
+    /* Stop forest backdrop cleanly ABOVE the mobile bottom nav & Android Home/Back bar */
     @media (max-width: 860px) {
       #appForestBackdrop {
         bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
@@ -1990,7 +2020,7 @@
       }
     }
 
-    /* Solid neutral shield directly behind Android Home/Back & bottom nav */
+    /* Solid theme-adaptive shield directly behind Android Home/Back & bottom nav */
     #androidNavGuard {
       display: none;
     }
@@ -1998,14 +2028,15 @@
       #androidNavGuard {
         display: block;
         position: fixed;
-        left: 0; right: 0; bottom: 0;
-        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        left: 0; right: 0; bottom: -60px;
+        height: calc(118px + env(safe-area-inset-bottom, 0px));
         background: #f8f7f3;
         z-index: 54;
         pointer-events: none;
+        transition: background-color 0.18s ease;
       }
       [data-theme="dark"] #androidNavGuard {
-        background: #111615;
+        background: #121817;
       }
       body.chat-fullscreen-active #androidNavGuard,
       body.bible-fullscreen-active #androidNavGuard {
@@ -2027,9 +2058,10 @@
       grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(48px, 1.08fr) repeat(3, minmax(0, 1fr)) !important;
       box-shadow: 0 -4px 18px rgba(18, 28, 22, 0.08) !important;
       overflow: visible !important;
+      transition: background-color 0.18s ease;
     }
     [data-theme="dark"] .mobile-bottom-nav {
-      background: #111615 !important;
+      background: #121817 !important;
       box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45) !important;
     }
     .mobile-bottom-nav .mnav-btn {
@@ -4240,7 +4272,8 @@
       <div id="snapEditorTools" style="margin-top:10px; display:none;">
         <div class="snap-dual-editor-bar" id="snapDualEditorBar">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; flex-wrap:wrap;">
-            <div style="display:flex; gap:4px; align-items:center;" id="snapSlotSwitchWrap">
+            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;" id="snapSlotSwitchWrap">
+              <button type="button" class="snap-slot-pill" id="snapSlotBtnOverlay" style="display:none;" onclick="selectSnapEditSlot('OVERLAY')">Fenster</button>
               <button type="button" class="snap-slot-pill active" id="snapSlotBtnA" onclick="selectSnapEditSlot('A')">Bild 1</button>
               <button type="button" class="snap-slot-pill" id="snapSlotBtnB" onclick="selectSnapEditSlot('B')">Bild 2</button>
             </div>
@@ -4250,12 +4283,12 @@
             </div>
           </div>
           <div class="snap-zoom-bar">
-            <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSnapSlotZoom(-0.2)" aria-label="Verkleinern">&minus;</button>
-            <input type="range" id="snapSlotZoomRange" min="1" max="3.5" step="0.02" value="1" oninput="onSnapSlotZoomInput(this.value)" aria-label="Zoom" />
-            <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSnapSlotZoom(0.2)" aria-label="Vergrößern">+</button>
-            <button type="button" class="btn btn-soft btn-xs" onclick="resetSnapSlotTransform()">Mitte</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSnapSlotZoom(-0.18)" aria-label="Verkleinern">&minus;</button>
+            <input type="range" id="snapSlotZoomRange" min="1" max="3.5" step="0.02" value="1" oninput="onSnapSlotZoomInput(this.value)" aria-label="Größe oder Zoom" />
+            <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSnapSlotZoom(0.18)" aria-label="Vergrößern">+</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="resetSnapSlotTransform()">Reset</button>
           </div>
-          <div style="font-size:10.5px; color:var(--muted); width:100%;">Ziehe direkt im Bild zum Verschieben · 2 Finger oder Regler zum Zoomen.</div>
+          <div style="font-size:10.5px; color:var(--muted); width:100%;" id="snapDualEditorHint">Ziehe direkt im Bild zum Verschieben · 2 Finger oder Regler zum Zoomen.</div>
         </div>
         <div class="field-group" style="margin-bottom:8px;">
           <input class="input" id="snapOverlayTextInput" placeholder="Text direkt im Bild (optional)..." oninput="redrawSnapComposite()" />
@@ -4553,9 +4586,15 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.25-v25.3';
-    const APP_VERSION_LABEL = 'Update v25.3';
+    const APP_VERSION = '2026.12.25-v25.5';
+    const APP_VERSION_LABEL = 'Update v25.5';
     const APP_UPDATE_GUIDE = [
+      {
+        title: 'Systemleiste passt sich Tag- & Nachtdesign an',
+        howTo: 'Die untere Leiste (hinter Home & Zurück) sowie die Statusleiste passen sich jetzt live deinem Design an (helles Papier im Tagdesign, dunkles Schiefer im Nachtdesign).',
+        actionLabel: 'Design testen',
+        actionView: 'profile'
+      },
       {
         title: 'Bibel & Lieder Fast-Ansicht (Splitscreen)',
         howTo: 'Tippe unten auf „Bibel/Lied“ für die neue Splitscreen-Schnellansicht: oben direkt in die Bibel-Vollbildansicht springen, unten sofort nach Liednummer oder Titel suchen.',
@@ -4563,8 +4602,8 @@
         actionView: 'word-fast'
       },
       {
-        title: 'Splitscreen-Fotos verschieben & zoomen',
-        howTo: 'Im Schnell-Chat Splitscreen kannst du jetzt jedes der beiden Bilder vor dem Hochladen einzeln mit dem Finger verschieben und mit 2 Fingern oder dem Regler zoomen.',
+        title: 'Freier Kreis & Fenster-Splitscreen im Schnell-Chat',
+        howTo: 'Bei Bild-in-Bild und Kreis kannst du das kleine Fenster/den Kreis jetzt mit dem Finger frei überall hinziehen und mit 2 Fingern (oder am Eckpunkt/Regler) größer oder kleiner machen.',
         actionLabel: 'Schnell-Chat öffnen',
         actionView: 'fastchat'
       },
@@ -5924,11 +5963,33 @@
     /* =====================================================================
        THEME (TAG- / NACHTDESIGN)
        ===================================================================== */
+    function syncSystemBarsToTheme(isDark) {
+      const bg = isDark ? '#121817' : '#f8f7f3';
+      const scheme = isDark ? 'dark' : 'light';
+      document.documentElement.style.colorScheme = scheme;
+      document.documentElement.style.backgroundColor = bg;
+      if (document.body) {
+        document.body.style.colorScheme = scheme;
+        document.body.style.backgroundColor = bg;
+      }
+      const mc = document.getElementById('metaColorScheme');
+      if (mc) mc.setAttribute('content', scheme);
+
+      // Re-insert <meta name="theme-color"> so Android Chrome / WebAPK repaints system bars live
+      const oldMeta = document.getElementById('metaThemeColor');
+      if (oldMeta && oldMeta.parentNode) oldMeta.parentNode.removeChild(oldMeta);
+      const freshMeta = document.createElement('meta');
+      freshMeta.name = 'theme-color';
+      freshMeta.id = 'metaThemeColor';
+      freshMeta.content = bg;
+      document.head.appendChild(freshMeta);
+    }
+
     function applyTheme(t) {
-      state.theme = t;
-      document.documentElement.setAttribute('data-theme', t);
-      document.getElementById('metaThemeColor').setAttribute('content', t === 'dark' ? '#111615' : '#f8f7f3');
-      const isDark = t === 'dark';
+      const isDark = (t === 'dark');
+      state.theme = isDark ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      syncSystemBarsToTheme(isDark);
       const sBtn = document.getElementById('sidebarThemeBtn');
       if (sBtn) sBtn.textContent = isDark ? 'Tagdesign' : 'Nachtdesign';
       ['profDarkToggle', 'drawerDarkToggle'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = isDark; });
@@ -17401,13 +17462,85 @@ end $$;`;
     };
 
     // ---------------------------------------------------------------------
-    // 2. SCHNELL-CHAT SPLITSCREEN: PER-SCREEN PAN (VERSCHIEBEN) & ZOOM
+    // 2. SCHNELL-CHAT SPLITSCREEN: FREE DRAG & PINCH-RESIZE FOR CIRCLE/PIP
+    //    + PER-SCREEN PAN & ZOOM FOR ALL LAYOUTS (V25.4)
     // ---------------------------------------------------------------------
     let snapTransformA = { x: 0, y: 0, scale: 1 };
     let snapTransformB = { x: 0, y: 0, scale: 1 };
-    let snapActiveSlot = 'A';
+    let snapOverlayGeom = { cx: 214, cy: 258, scale: 1 }; // Free center (cx, cy) + size scale (0.42..2.2)
+    let snapActiveSlot = 'A'; // 'A' | 'B' | 'OVERLAY'
     let snapExportCleanMode = false;
     let __snapEditGesturesBound = false;
+
+    function isSnapOverlayMode() {
+      return snapSplitMode === 'pip' || snapSplitMode === 'circle';
+    }
+
+    function clampSnapOverlayGeom(cW, cH) {
+      const W = cW || 1080, H = cH || 1350;
+      snapOverlayGeom.scale = Math.max(0.42, Math.min(2.2, Number(snapOverlayGeom.scale) || 1));
+      const pad = 16;
+      if (snapSplitMode === 'circle') {
+        const rad = Math.min(195 * snapOverlayGeom.scale, Math.min(W, H) * 0.46);
+        snapOverlayGeom.cx = Math.max(rad + pad, Math.min(W - rad - pad, Number(snapOverlayGeom.cx) || (rad + 44)));
+        snapOverlayGeom.cy = Math.max(rad + pad, Math.min(H - rad - pad, Number(snapOverlayGeom.cy) || (rad + 44)));
+      } else {
+        const pw = Math.min(340 * snapOverlayGeom.scale, W - pad * 2);
+        const ph = Math.min(430 * snapOverlayGeom.scale, H - pad * 2);
+        snapOverlayGeom.cx = Math.max(pw / 2 + pad, Math.min(W - pw / 2 - pad, Number(snapOverlayGeom.cx) || (pw / 2 + 42)));
+        snapOverlayGeom.cy = Math.max(ph / 2 + pad, Math.min(H - ph / 2 - pad, Number(snapOverlayGeom.cy) || (ph / 2 + 42)));
+      }
+    }
+
+    function getSnapPipRect(cW, cH) {
+      const W = cW || 1080, H = cH || 1350;
+      clampSnapOverlayGeom(W, H);
+      const pad = 16;
+      const pw = Math.min(340 * snapOverlayGeom.scale, W - pad * 2);
+      const ph = Math.min(430 * snapOverlayGeom.scale, H - pad * 2);
+      return {
+        x: snapOverlayGeom.cx - pw / 2,
+        y: snapOverlayGeom.cy - ph / 2,
+        w: pw,
+        h: ph,
+        cx: snapOverlayGeom.cx,
+        cy: snapOverlayGeom.cy
+      };
+    }
+
+    function getSnapCircleGeom(cW, cH) {
+      const W = cW || 1080, H = cH || 1350;
+      clampSnapOverlayGeom(W, H);
+      const rad = Math.min(195 * snapOverlayGeom.scale, Math.min(W, H) * 0.46);
+      return { cx: snapOverlayGeom.cx, cy: snapOverlayGeom.cy, rad };
+    }
+
+    function getSnapOverlayHandlePoint(cW, cH) {
+      const W = cW || 1080, H = cH || 1350;
+      if (snapSplitMode === 'pip') {
+        const r = getSnapPipRect(W, H);
+        return { x: r.x + r.w, y: r.y + r.h };
+      }
+      if (snapSplitMode === 'circle') {
+        const g = getSnapCircleGeom(W, H);
+        const d = g.rad * Math.SQRT1_2;
+        return { x: g.cx + d, y: g.cy + d };
+      }
+      return null;
+    }
+
+    function isPointOnOverlay(cx, cy, extraPad) {
+      const pad = extraPad || 0;
+      if (snapSplitMode === 'pip') {
+        const r = getSnapPipRect(1080, 1350);
+        return cx >= (r.x - pad) && cx <= (r.x + r.w + pad) && cy >= (r.y - pad) && cy <= (r.y + r.h + pad);
+      }
+      if (snapSplitMode === 'circle') {
+        const g = getSnapCircleGeom(1080, 1350);
+        return Math.hypot(cx - g.cx, cy - g.cy) <= (g.rad + pad);
+      }
+      return false;
+    }
 
     function getActiveSnapTransform() {
       return (snapActiveSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
@@ -17415,50 +17548,129 @@ end $$;`;
 
     function syncSnapZoomControls() {
       const isDual = !!(snapCapturedImg && snapDualImgA && snapDualImgB && snapSplitMode !== 'single');
+      const isOverlay = isDual && isSnapOverlayMode();
       const bar = document.getElementById('snapDualEditorBar');
       if (bar) bar.classList.toggle('show', !!snapCapturedImg);
 
       const swWrap = document.getElementById('snapSlotSwitchWrap');
+      const ovBtn = document.getElementById('snapSlotBtnOverlay');
+      const btnA = document.getElementById('snapSlotBtnA');
+      const btnB = document.getElementById('snapSlotBtnB');
       const swapBtn = document.getElementById('snapSwapDualBtn');
       const pipBtn = document.getElementById('snapPipPosBtn');
+      const hintEl = document.getElementById('snapDualEditorHint');
+
       if (swWrap) swWrap.style.display = isDual ? 'flex' : 'none';
+      if (ovBtn) {
+        ovBtn.style.display = isOverlay ? 'inline-flex' : 'none';
+        ovBtn.textContent = (snapSplitMode === 'circle') ? 'Kreis' : 'Fenster';
+      }
+      if (btnA) btnA.textContent = isOverlay ? 'Hintergrund' : 'Bild 1';
+      if (btnB) btnB.textContent = isOverlay ? 'Inhalt 2' : 'Bild 2';
       if (swapBtn) swapBtn.style.display = isDual ? 'inline-flex' : 'none';
-      if (pipBtn) pipBtn.style.display = (isDual && (snapSplitMode === 'pip' || snapSplitMode === 'circle')) ? 'inline-flex' : 'none';
+      if (pipBtn) pipBtn.style.display = isOverlay ? 'inline-flex' : 'none';
 
       if (!isDual) snapActiveSlot = 'A';
-      document.getElementById('snapSlotBtnA')?.classList.toggle('active', snapActiveSlot === 'A');
-      document.getElementById('snapSlotBtnB')?.classList.toggle('active', snapActiveSlot === 'B');
+      else if (!isOverlay && snapActiveSlot === 'OVERLAY') snapActiveSlot = 'A';
 
-      const trf = getActiveSnapTransform();
+      ovBtn?.classList.toggle('active', isOverlay && snapActiveSlot === 'OVERLAY');
+      btnA?.classList.toggle('active', snapActiveSlot === 'A');
+      btnB?.classList.toggle('active', snapActiveSlot === 'B');
+
       const range = document.getElementById('snapSlotZoomRange');
-      if (range) range.value = String(+(trf.scale || 1).toFixed(2));
+      if (range) {
+        if (isOverlay && snapActiveSlot === 'OVERLAY') {
+          range.min = '0.42';
+          range.max = '2.2';
+          range.value = String(+(snapOverlayGeom.scale || 1).toFixed(2));
+        } else {
+          range.min = '1';
+          range.max = '3.5';
+          const trf = getActiveSnapTransform();
+          range.value = String(+(trf.scale || 1).toFixed(2));
+        }
+      }
+
+      if (hintEl) {
+        if (isOverlay && snapActiveSlot === 'OVERLAY') {
+          const nm = snapSplitMode === 'circle' ? 'Kreis' : 'Fenster';
+          hintEl.textContent = `${nm} mit 1 Finger überall hinziehen · mit 2 Fingern, Eckpunkt oder Regler größer/kleiner machen.`;
+        } else if (isOverlay && snapActiveSlot === 'B') {
+          hintEl.textContent = 'Foto im kleinen Feld verschieben & zoomen · tippe oben auf Kreis/Fenster zum freien Platzieren.';
+        } else {
+          hintEl.textContent = 'Ziehe direkt im Bild zum Verschieben · 2 Finger oder Regler zum Zoomen.';
+        }
+      }
     }
 
     function selectSnapEditSlot(slot) {
-      snapActiveSlot = (slot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? 'B' : 'A';
+      const isDual = !!(snapDualImgA && snapDualImgB && snapSplitMode !== 'single');
+      if (slot === 'OVERLAY' && isDual && isSnapOverlayMode()) {
+        snapActiveSlot = 'OVERLAY';
+      } else if (slot === 'B' && isDual) {
+        snapActiveSlot = 'B';
+      } else {
+        snapActiveSlot = 'A';
+      }
       syncSnapZoomControls();
       redrawSnapComposite();
     }
 
     function onSnapSlotZoomInput(val) {
-      const trf = getActiveSnapTransform();
-      trf.scale = Math.max(1, Math.min(3.5, parseFloat(val) || 1));
+      if (snapActiveSlot === 'OVERLAY' && isSnapOverlayMode()) {
+        snapOverlayGeom.scale = Math.max(0.42, Math.min(2.2, parseFloat(val) || 1));
+        clampSnapOverlayGeom(1080, 1350);
+      } else {
+        const trf = getActiveSnapTransform();
+        trf.scale = Math.max(1, Math.min(3.5, parseFloat(val) || 1));
+      }
       redrawSnapComposite();
     }
 
     function nudgeSnapSlotZoom(delta) {
-      const trf = getActiveSnapTransform();
-      trf.scale = Math.max(1, Math.min(3.5, +((trf.scale || 1) + delta).toFixed(2)));
+      if (snapActiveSlot === 'OVERLAY' && isSnapOverlayMode()) {
+        snapOverlayGeom.scale = Math.max(0.42, Math.min(2.2, +((snapOverlayGeom.scale || 1) + delta).toFixed(2)));
+        clampSnapOverlayGeom(1080, 1350);
+      } else {
+        const trf = getActiveSnapTransform();
+        trf.scale = Math.max(1, Math.min(3.5, +((trf.scale || 1) + delta).toFixed(2)));
+      }
       syncSnapZoomControls();
       redrawSnapComposite();
     }
 
     function resetSnapSlotTransform() {
-      const trf = getActiveSnapTransform();
-      trf.x = 0; trf.y = 0; trf.scale = 1;
+      if (snapActiveSlot === 'OVERLAY' && isSnapOverlayMode()) {
+        snapOverlayGeom = { cx: 230, cy: 265, scale: 1 };
+        snapPipCorner = 'tl';
+        clampSnapOverlayGeom(1080, 1350);
+      } else {
+        const trf = getActiveSnapTransform();
+        trf.x = 0; trf.y = 0; trf.scale = 1;
+      }
       syncSnapZoomControls();
       redrawSnapComposite();
     }
+
+    // Quick Corner-Snap preset (still keeps current user size!)
+    cycleSnapPipCorner = function() {
+      const order = ['tl', 'tr', 'br', 'bl'];
+      const labels = { tl: 'Oben links', tr: 'Oben rechts', br: 'Unten rechts', bl: 'Unten links' };
+      snapPipCorner = order[(order.indexOf(snapPipCorner) + 1) % order.length];
+      const pad = 42;
+      if (snapSplitMode === 'circle') {
+        const g = getSnapCircleGeom(1080, 1350);
+        snapOverlayGeom.cx = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (1080 - g.rad - pad) : (g.rad + pad);
+        snapOverlayGeom.cy = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (1350 - g.rad - pad) : (g.rad + pad);
+      } else {
+        const r = getSnapPipRect(1080, 1350);
+        snapOverlayGeom.cx = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (1080 - r.w / 2 - pad) : (r.w / 2 + pad);
+        snapOverlayGeom.cy = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (1350 - r.h / 2 - pad) : (r.h / 2 + pad);
+      }
+      clampSnapOverlayGeom(1080, 1350);
+      redrawSnapComposite();
+      showToast('Position: ' + labels[snapPipCorner]);
+    };
 
     function drawCoverTransformedInRect(ctx, img, dx, dy, dw, dh, trf) {
       if (!img || !img.width || !img.height) return;
@@ -17488,20 +17700,6 @@ end $$;`;
       ctx.restore();
     }
 
-    function getSnapPipRect(cW, cH) {
-      const pw = 340, ph = 430, pad = 42;
-      const px = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (cW - pw - pad) : pad;
-      const py = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (cH - ph - pad) : pad;
-      return { x: px, y: py, w: pw, h: ph };
-    }
-
-    function getSnapCircleGeom(cW, cH) {
-      const rad = 195, pad = 44;
-      const cx = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (cW - rad - pad) : (rad + pad);
-      const cy = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (cH - rad - pad) : (rad + pad);
-      return { cx, cy, rad };
-    }
-
     function getSnapSlotAtCanvasPoint(cx, cy) {
       if (!snapDualImgB || snapSplitMode === 'single') return 'A';
       if (snapSplitMode === 'tb') return (cy < 675) ? 'A' : 'B';
@@ -17510,18 +17708,16 @@ end $$;`;
         const lineY = 830 + (520 - 830) * (cx / 1080);
         return (cy <= lineY) ? 'A' : 'B';
       }
-      if (snapSplitMode === 'pip') {
-        const r = getSnapPipRect(1080, 1350);
-        return (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) ? 'B' : 'A';
-      }
-      if (snapSplitMode === 'circle') {
-        const g = getSnapCircleGeom(1080, 1350);
-        return (Math.hypot(cx - g.cx, cy - g.cy) <= g.rad) ? 'B' : 'A';
+      if (isSnapOverlayMode()) {
+        if (isPointOnOverlay(cx, cy, 18)) {
+          return (snapActiveSlot === 'B') ? 'B' : 'OVERLAY';
+        }
+        return 'A';
       }
       return 'A';
     }
 
-    // Override sticker bar so tapping an active badge toggles it OFF (back to pan/zoom mode)
+    // Override sticker bar so tapping an active badge toggles it OFF (back to drag/resize mode)
     renderSnapStickerBar = function() {
       const bar = document.getElementById('snapStickerBar');
       if (!bar) return;
@@ -17536,11 +17732,13 @@ end $$;`;
       if (!canvas) return;
       __snapEditGesturesBound = true;
 
-      let dragging = false;
+      let dragMode = null; // null | 'panA' | 'panB' | 'moveOverlay' | 'resizeOverlay'
       let moved = false;
-      let dragSlot = 'A';
       let lastX = 0, lastY = 0;
-      let pinchStartDist = 0, pinchStartScale = 1, pinchSlot = 'A';
+      let handleStartDist = 1, handleStartScale = 1;
+      let pinchMode = null; // null | 'pinchOverlay' | 'zoomA' | 'zoomB'
+      let pinchStartDist = 0, pinchStartScale = 1;
+      let pinchLastMidX = 0, pinchLastMidY = 0;
 
       const toCanvasCoords = (clientX, clientY) => {
         const r = canvas.getBoundingClientRect();
@@ -17552,60 +17750,149 @@ end $$;`;
         };
       };
 
+      const startSinglePointer = (clientX, clientY) => {
+        const p = toCanvasCoords(clientX, clientY);
+        moved = false;
+        lastX = clientX;
+        lastY = clientY;
+
+        if (snapDualImgB && isSnapOverlayMode()) {
+          // Check resize handle dot first (generous 68px hit radius in 1080x1350 space)
+          const hPt = getSnapOverlayHandlePoint(1080, 1350);
+          if (hPt && Math.hypot(p.x - hPt.x, p.y - hPt.y) <= 72) {
+            dragMode = 'resizeOverlay';
+            snapActiveSlot = 'OVERLAY';
+            handleStartDist = Math.max(30, Math.hypot(p.x - snapOverlayGeom.cx, p.y - snapOverlayGeom.cy));
+            handleStartScale = snapOverlayGeom.scale || 1;
+            syncSnapZoomControls();
+            redrawSnapComposite();
+            return;
+          }
+          if (isPointOnOverlay(p.x, p.y, 20)) {
+            if (snapActiveSlot === 'B') {
+              dragMode = 'panB';
+            } else {
+              dragMode = 'moveOverlay';
+              snapActiveSlot = 'OVERLAY';
+            }
+            syncSnapZoomControls();
+            redrawSnapComposite();
+            return;
+          }
+          dragMode = 'panA';
+          snapActiveSlot = 'A';
+          syncSnapZoomControls();
+          redrawSnapComposite();
+          return;
+        }
+
+        const slot = getSnapSlotAtCanvasPoint(p.x, p.y);
+        snapActiveSlot = slot;
+        dragMode = (slot === 'B') ? 'panB' : 'panA';
+        syncSnapZoomControls();
+        redrawSnapComposite();
+      };
+
+      const moveSinglePointer = (clientX, clientY) => {
+        if (!dragMode || !snapCapturedImg) return;
+        const dxPx = clientX - lastX;
+        const dyPx = clientY - lastY;
+        if (Math.hypot(dxPx, dyPx) > 3) moved = true;
+        const p = toCanvasCoords(clientX, clientY);
+
+        if (dragMode === 'moveOverlay') {
+          snapOverlayGeom.cx += dxPx * p.kx;
+          snapOverlayGeom.cy += dyPx * p.ky;
+          clampSnapOverlayGeom(1080, 1350);
+        } else if (dragMode === 'resizeOverlay') {
+          const curDist = Math.max(25, Math.hypot(p.x - snapOverlayGeom.cx, p.y - snapOverlayGeom.cy));
+          snapOverlayGeom.scale = Math.max(0.42, Math.min(2.2, +(handleStartScale * (curDist / handleStartDist)).toFixed(3)));
+          clampSnapOverlayGeom(1080, 1350);
+          syncSnapZoomControls();
+        } else if (dragMode === 'panB') {
+          snapTransformB.x = (snapTransformB.x || 0) + dxPx * p.kx;
+          snapTransformB.y = (snapTransformB.y || 0) + dyPx * p.ky;
+        } else {
+          snapTransformA.x = (snapTransformA.x || 0) + dxPx * p.kx;
+          snapTransformA.y = (snapTransformA.y || 0) + dyPx * p.ky;
+        }
+        lastX = clientX;
+        lastY = clientY;
+        redrawSnapComposite();
+      };
+
       canvas.addEventListener('touchstart', (ev) => {
         if (!snapCapturedImg) return;
         if (ev.touches.length === 1) {
           ev.preventDefault();
-          const p = toCanvasCoords(ev.touches[0].clientX, ev.touches[0].clientY);
-          dragSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
-          snapActiveSlot = dragSlot;
-          syncSnapZoomControls();
-          dragging = true;
-          moved = false;
-          pinchStartDist = 0;
-          lastX = ev.touches[0].clientX;
-          lastY = ev.touches[0].clientY;
-          redrawSnapComposite();
+          pinchMode = null;
+          startSinglePointer(ev.touches[0].clientX, ev.touches[0].clientY);
         } else if (ev.touches.length === 2) {
           ev.preventDefault();
-          dragging = false;
+          dragMode = null;
           moved = true;
           const mx = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
           const my = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
           const p = toCanvasCoords(mx, my);
-          pinchSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
-          snapActiveSlot = pinchSlot;
-          syncSnapZoomControls();
-          pinchStartDist = Math.hypot(
+          pinchLastMidX = mx;
+          pinchLastMidY = my;
+          pinchStartDist = Math.max(10, Math.hypot(
             ev.touches[0].clientX - ev.touches[1].clientX,
             ev.touches[0].clientY - ev.touches[1].clientY
-          );
-          pinchStartScale = (pinchSlot === 'B' ? snapTransformB.scale : snapTransformA.scale) || 1;
+          ));
+
+          if (snapDualImgB && isSnapOverlayMode()) {
+            // Generous 120px halo OR active OVERLAY slot => 2-finger pinch resizes & moves circle/rectangle!
+            if (snapActiveSlot === 'OVERLAY' || (snapActiveSlot !== 'B' && isPointOnOverlay(p.x, p.y, 120))) {
+              pinchMode = 'pinchOverlay';
+              snapActiveSlot = 'OVERLAY';
+              pinchStartScale = snapOverlayGeom.scale || 1;
+            } else if (snapActiveSlot === 'B' && isPointOnOverlay(p.x, p.y, 120)) {
+              pinchMode = 'zoomB';
+              pinchStartScale = snapTransformB.scale || 1;
+            } else {
+              pinchMode = 'zoomA';
+              snapActiveSlot = 'A';
+              pinchStartScale = snapTransformA.scale || 1;
+            }
+          } else {
+            const slot = getSnapSlotAtCanvasPoint(p.x, p.y);
+            snapActiveSlot = slot;
+            pinchMode = (slot === 'B') ? 'zoomB' : 'zoomA';
+            pinchStartScale = ((slot === 'B') ? snapTransformB.scale : snapTransformA.scale) || 1;
+          }
+          syncSnapZoomControls();
+          redrawSnapComposite();
         }
       }, { passive: false });
 
       canvas.addEventListener('touchmove', (ev) => {
         if (!snapCapturedImg) return;
-        if (ev.touches.length === 1 && dragging) {
+        if (ev.touches.length === 1 && dragMode) {
           ev.preventDefault();
-          const dxPx = ev.touches[0].clientX - lastX;
-          const dyPx = ev.touches[0].clientY - lastY;
-          if (Math.hypot(dxPx, dyPx) > 3) moved = true;
-          const p = toCanvasCoords(ev.touches[0].clientX, ev.touches[0].clientY);
-          const trf = (dragSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
-          trf.x = (trf.x || 0) + dxPx * p.kx;
-          trf.y = (trf.y || 0) + dyPx * p.ky;
-          lastX = ev.touches[0].clientX;
-          lastY = ev.touches[0].clientY;
-          redrawSnapComposite();
-        } else if (ev.touches.length === 2 && pinchStartDist > 0) {
+          moveSinglePointer(ev.touches[0].clientX, ev.touches[0].clientY);
+        } else if (ev.touches.length === 2 && pinchMode && pinchStartDist > 0) {
           ev.preventDefault();
-          const dist = Math.hypot(
+          const dist = Math.max(10, Math.hypot(
             ev.touches[0].clientX - ev.touches[1].clientX,
             ev.touches[0].clientY - ev.touches[1].clientY
-          );
-          const trf = (pinchSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
-          trf.scale = Math.max(1, Math.min(3.5, +(pinchStartScale * (dist / pinchStartDist)).toFixed(3)));
+          ));
+          const mx = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
+          const my = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
+          const p = toCanvasCoords(mx, my);
+
+          if (pinchMode === 'pinchOverlay') {
+            snapOverlayGeom.scale = Math.max(0.42, Math.min(2.2, +(pinchStartScale * (dist / pinchStartDist)).toFixed(3)));
+            snapOverlayGeom.cx += (mx - pinchLastMidX) * p.kx;
+            snapOverlayGeom.cy += (my - pinchLastMidY) * p.ky;
+            clampSnapOverlayGeom(1080, 1350);
+          } else if (pinchMode === 'zoomB') {
+            snapTransformB.scale = Math.max(1, Math.min(3.5, +(pinchStartScale * (dist / pinchStartDist)).toFixed(3)));
+          } else {
+            snapTransformA.scale = Math.max(1, Math.min(3.5, +(pinchStartScale * (dist / pinchStartDist)).toFixed(3)));
+          }
+          pinchLastMidX = mx;
+          pinchLastMidY = my;
           syncSnapZoomControls();
           redrawSnapComposite();
         }
@@ -17619,56 +17906,59 @@ end $$;`;
             snapPlacedBadges.push({ label: snapSelectedBadge, x: p.x, y: p.y });
             redrawSnapComposite();
           }
-          dragging = false;
+          dragMode = null;
+          pinchMode = null;
           pinchStartDist = 0;
         }
       });
 
-      // Desktop mouse drag + wheel zoom
+      // Desktop mouse drag + wheel resize/zoom
       canvas.addEventListener('mousedown', (ev) => {
         if (!snapCapturedImg) return;
-        const p = toCanvasCoords(ev.clientX, ev.clientY);
-        dragSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
-        snapActiveSlot = dragSlot;
-        syncSnapZoomControls();
-        dragging = true;
-        moved = false;
-        lastX = ev.clientX;
-        lastY = ev.clientY;
-        redrawSnapComposite();
+        startSinglePointer(ev.clientX, ev.clientY);
       });
       window.addEventListener('mousemove', (ev) => {
-        if (!dragging || !snapCapturedImg) return;
-        const dxPx = ev.clientX - lastX;
-        const dyPx = ev.clientY - lastY;
-        if (Math.hypot(dxPx, dyPx) > 3) moved = true;
-        const p = toCanvasCoords(ev.clientX, ev.clientY);
-        const trf = (dragSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
-        trf.x = (trf.x || 0) + dxPx * p.kx;
-        trf.y = (trf.y || 0) + dyPx * p.ky;
-        lastX = ev.clientX;
-        lastY = ev.clientY;
-        redrawSnapComposite();
+        if (!dragMode || !snapCapturedImg) return;
+        moveSinglePointer(ev.clientX, ev.clientY);
       });
       window.addEventListener('mouseup', () => {
-        if (!dragging) return;
-        dragging = false;
+        dragMode = null;
       });
       canvas.addEventListener('wheel', (ev) => {
         if (!snapCapturedImg) return;
         ev.preventDefault();
         const p = toCanvasCoords(ev.clientX, ev.clientY);
-        snapActiveSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
-        nudgeSnapSlotZoom(ev.deltaY < 0 ? 0.14 : -0.14);
+        if (snapDualImgB && isSnapOverlayMode() && isPointOnOverlay(p.x, p.y, 40) && snapActiveSlot !== 'B') {
+          snapActiveSlot = 'OVERLAY';
+        } else {
+          snapActiveSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
+        }
+        nudgeSnapSlotZoom(ev.deltaY < 0 ? 0.12 : -0.12);
       }, { passive: false });
     }
 
-    // Enhance enterSnapEditor, retakeSnap, swapSnapDualImages, updateSnapSplitUI, redrawSnapComposite, publishSnap
+    // Hook setSnapSplitMode so switching into pip/circle in editor automatically highlights OVERLAY
+    const _v25_3SetSnapSplitMode = setSnapSplitMode;
+    setSnapSplitMode = function(mode) {
+      _v25_3SetSnapSplitMode(mode);
+      if (snapCapturedImg && snapDualImgA && snapDualImgB) {
+        if (mode === 'pip' || mode === 'circle') {
+          snapActiveSlot = 'OVERLAY';
+          clampSnapOverlayGeom(1080, 1350);
+        } else if (snapActiveSlot === 'OVERLAY') {
+          snapActiveSlot = 'A';
+        }
+        syncSnapZoomControls();
+        redrawSnapComposite();
+      }
+    };
+
     const _v25_2EnterSnapEditor = enterSnapEditor;
     enterSnapEditor = function(img) {
       snapTransformA = { x: 0, y: 0, scale: 1 };
       snapTransformB = { x: 0, y: 0, scale: 1 };
-      snapActiveSlot = 'A';
+      snapOverlayGeom = { cx: 230, cy: 265, scale: 1 };
+      snapActiveSlot = (snapDualImgB && isSnapOverlayMode()) ? 'OVERLAY' : 'A';
       snapSelectedBadge = null;
       bindSnapCanvasPanZoom();
       _v25_2EnterSnapEditor(img);
@@ -17679,6 +17969,7 @@ end $$;`;
     retakeSnap = function() {
       snapTransformA = { x: 0, y: 0, scale: 1 };
       snapTransformB = { x: 0, y: 0, scale: 1 };
+      snapOverlayGeom = { cx: 230, cy: 265, scale: 1 };
       snapActiveSlot = 'A';
       _v25_2RetakeSnap();
       syncSnapZoomControls();
@@ -17698,6 +17989,30 @@ end $$;`;
       _v25_2UpdateSnapSplitUI();
       syncSnapZoomControls();
     };
+
+    function drawOverlayResizeHandle(ctx, hx, hy) {
+      if (snapExportCleanMode) return;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#a6744c';
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#f9f8f4';
+      ctx.stroke();
+      // Diagonal resize arrows inside handle
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hx - 9, hy - 9); ctx.lineTo(hx + 9, hy + 9);
+      ctx.moveTo(hx + 2, hy + 9); ctx.lineTo(hx + 9, hy + 9); ctx.lineTo(hx + 9, hy + 2);
+      ctx.moveTo(hx - 2, hy - 9); ctx.lineTo(hx - 9, hy - 9); ctx.lineTo(hx - 9, hy - 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     redrawSnapComposite = function() {
       if (!snapCapturedImg) return;
@@ -17767,27 +18082,31 @@ end $$;`;
       } else if (snapSplitMode === 'pip') {
         drawCoverTransformedInRect(ctx, imgA, 0, 0, c.width, c.height, snapTransformA);
         const r = getSnapPipRect(c.width, c.height);
+        const cornerRad = Math.max(18, Math.round(34 * Math.min(1.4, snapOverlayGeom.scale || 1)));
 
         ctx.save();
         ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
-        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, 36);
+        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, cornerRad);
         ctx.fillStyle = '#0c140f'; ctx.fill();
         ctx.restore();
 
         ctx.save();
-        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, 36);
+        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, cornerRad);
         ctx.clip();
         drawCoverTransformedInRect(ctx, imgB, r.x, r.y, r.w, r.h, snapTransformB);
         ctx.restore();
 
+        const isSel = (!snapExportCleanMode && (snapActiveSlot === 'OVERLAY' || snapActiveSlot === 'B'));
         ctx.save();
-        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, 36);
-        ctx.strokeStyle = (!snapExportCleanMode && snapActiveSlot === 'B') ? '#e2aa78' : '#f9f8f4';
-        ctx.lineWidth = (!snapExportCleanMode && snapActiveSlot === 'B') ? 10 : 8;
+        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, cornerRad);
+        ctx.strokeStyle = isSel ? '#e2aa78' : '#f9f8f4';
+        ctx.lineWidth = isSel ? 10 : 8;
         ctx.stroke();
-        traceRoundedRect(ctx, r.x + 3, r.y + 3, r.w - 6, r.h - 6, 33);
+        traceRoundedRect(ctx, r.x + 3, r.y + 3, r.w - 6, r.h - 6, Math.max(14, cornerRad - 3));
         ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 3; ctx.stroke();
         ctx.restore();
+
+        drawOverlayResizeHandle(ctx, r.x + r.w, r.y + r.h);
       } else if (snapSplitMode === 'circle') {
         drawCoverTransformedInRect(ctx, imgA, 0, 0, c.width, c.height, snapTransformA);
         const g = getSnapCircleGeom(c.width, c.height);
@@ -17804,14 +18123,18 @@ end $$;`;
         drawCoverTransformedInRect(ctx, imgB, g.cx - g.rad, g.cy - g.rad, g.rad * 2, g.rad * 2, snapTransformB);
         ctx.restore();
 
+        const isSel = (!snapExportCleanMode && (snapActiveSlot === 'OVERLAY' || snapActiveSlot === 'B'));
         ctx.save();
         ctx.beginPath(); ctx.arc(g.cx, g.cy, g.rad, 0, Math.PI * 2);
-        ctx.strokeStyle = (!snapExportCleanMode && snapActiveSlot === 'B') ? '#e2aa78' : '#f9f8f4';
-        ctx.lineWidth = (!snapExportCleanMode && snapActiveSlot === 'B') ? 11 : 9;
+        ctx.strokeStyle = isSel ? '#e2aa78' : '#f9f8f4';
+        ctx.lineWidth = isSel ? 11 : 9;
         ctx.stroke();
-        ctx.beginPath(); ctx.arc(g.cx, g.cy, g.rad - 4, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, Math.max(10, g.rad - 4), 0, Math.PI * 2);
         ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 4; ctx.stroke();
         ctx.restore();
+
+        const hPt = getSnapOverlayHandlePoint(c.width, c.height);
+        if (hPt) drawOverlayResizeHandle(ctx, hPt.x, hPt.y);
       }
 
       // Draw placed badges on top
@@ -17837,7 +18160,7 @@ end $$;`;
       }
     };
 
-    // Export clean composite without active selection highlight border
+    // Export clean composite without active selection border or resize handle
     const _v25_2PublishSnap = publishSnap;
     publishSnap = async function() {
       snapExportCleanMode = true;
@@ -17849,52 +18172,66 @@ end $$;`;
     };
 
     // ---------------------------------------------------------------------
-    // 3. BIBEL & LIEDER FAST-ANSICHT (SPLITSCREEN)
+    // 3. BIBEL & LIEDER FAST-ANSICHT (SPLITSCREEN) — FIXED & CRASH-PROOF
     // ---------------------------------------------------------------------
     function renderFastBiblePane() {
-      const bk = (typeof BIBLE_BOOKS !== 'undefined' && BIBLE_BOOKS.find(x => x[0] === bibleBook)) || ['MAT', 'Matthäus', 'Матфея', 28];
-      const passEl = document.getElementById('wsFastBiblePassage');
-      const transEl = document.getElementById('wsFastBibleTrans');
-      if (passEl) passEl.textContent = `${bk[1]} ${bibleChapter || 1}`;
-      const transLabel = (typeof BIBLE_TRANS_LABELS !== 'undefined' && BIBLE_TRANS_LABELS[bibleTrans]) || 'Schlachter 2000';
-      if (transEl) transEl.textContent = `${transLabel} · Vollbild-Leseansicht`;
-
-      const chipsEl = document.getElementById('wsFastBibleChips');
-      if (!chipsEl) return;
-      const quickList = [];
-      // If user has a due reading plan entry today, show it first!
       try {
-        if (state.readingPlan && Array.isArray(state.readingPlan.days)) {
-          const todayIso = toLocalIso(new Date());
-          const due = state.readingPlan.days.find(d => d.date === todayIso && !d.done) || state.readingPlan.days.find(d => !d.done);
-          if (due && due.bookCode) {
-            quickList.push({ label: 'Leseplan: ' + (due.label || due.bookCode), code: due.bookCode, ch: due.startChapter || 1, accent: true });
+        const bk = (typeof BIBLE_BOOKS !== 'undefined' && BIBLE_BOOKS.find(x => x[0] === Number(bibleBook))) || (typeof BIBLE_BOOKS !== 'undefined' && BIBLE_BOOKS[39]) || [40, 'Matthäus', 'От Матфея', 28];
+        const passEl = document.getElementById('wsFastBiblePassage');
+        const transEl = document.getElementById('wsFastBibleTrans');
+        if (passEl) passEl.textContent = `${bk[1]} ${bibleChapter || 1}`;
+        const activeTrans = (typeof getActiveGermanTrans === 'function') ? getActiveGermanTrans() : ((state && state.bibleTrans) || 'S00');
+        const transLabel = (typeof BIBLE_TRANS_LABELS !== 'undefined' && BIBLE_TRANS_LABELS[activeTrans]) || 'Schlachter 2000';
+        const langInfo = (typeof bibleLang !== 'undefined' && bibleLang === 'both') ? `${transLabel} | RU` : ((typeof bibleLang !== 'undefined' && bibleLang === 'ru') ? 'Russisch (Synodal)' : transLabel);
+        if (transEl) transEl.textContent = `${langInfo} · Vollbild-Leseansicht`;
+
+        const chipsEl = document.getElementById('wsFastBibleChips');
+        if (!chipsEl) return;
+        const quickList = [];
+        try {
+          if (state.readingPlan && Array.isArray(state.readingPlan.days)) {
+            const todayIso = new Date().toISOString().slice(0, 10);
+            const due = state.readingPlan.days.find(d => d.date === todayIso && d.status !== 'done')
+              || state.readingPlan.days.find(d => d.status !== 'done');
+            if (due && Array.isArray(due.chapters) && due.chapters[0]) {
+              quickList.push({
+                label: 'Leseplan: ' + (due.label || 'Heute'),
+                bookId: Number(due.chapters[0].bookId) || 40,
+                ch: Number(due.chapters[0].ch) || 1,
+                accent: true
+              });
+            }
           }
-        }
-      } catch (e) {}
-      quickList.push(
-        { label: 'Psalmen 23', code: 'PSA', ch: 23 },
-        { label: 'Johannes 1', code: 'JHN', ch: 1 },
-        { label: 'Matthäus 5', code: 'MAT', ch: 5 },
-        { label: 'Römer 8', code: 'ROM', ch: 8 },
-        { label: 'Sprüche 3', code: 'PRO', ch: 3 },
-        { label: '1. Mose 1', code: 'GEN', ch: 1 }
-      );
-      chipsEl.innerHTML = quickList.map(q =>
-        `<button type="button" class="chip-tab ${q.accent ? 'active' : ''}" style="padding:5px 10px; font-size:11.5px;" onclick="openBibleDirectFromFast('${q.code}', ${q.ch})">${escapeHtml(q.label)}</button>`
-      ).join('');
+        } catch (e) {}
+        quickList.push(
+          { label: 'Psalmen 23', bookId: 19, ch: 23 },
+          { label: 'Johannes 1', bookId: 43, ch: 1 },
+          { label: 'Matthäus 5', bookId: 40, ch: 5 },
+          { label: 'Römer 8', bookId: 45, ch: 8 },
+          { label: 'Sprüche 3', bookId: 20, ch: 3 },
+          { label: '1. Mose 1', bookId: 1, ch: 1 }
+        );
+        chipsEl.innerHTML = quickList.map(q =>
+          `<button type="button" class="chip-tab ${q.accent ? 'active' : ''}" style="padding:5px 10px; font-size:11.5px;" onclick="openBibleDirectFromFast(${q.bookId}, ${q.ch})">${escapeHtml(q.label)}</button>`
+        ).join('');
+      } catch (err) {
+        console.warn('renderFastBiblePane fallback:', err);
+      }
     }
 
-    function openBibleDirectFromFast(bookCode, chapterNum) {
-      if (bookCode) {
-        bibleBook = bookCode;
-        bibleChapter = chapterNum || 1;
+    function openBibleDirectFromFast(bookId, chapterNum) {
+      if (bookId !== undefined && bookId !== null && bookId !== '') {
+        const numId = Number(bookId);
+        if (!isNaN(numId) && numId >= 1 && numId <= 66) {
+          bibleBook = numId;
+          bibleChapter = Math.max(1, Number(chapterNum) || 1);
+        }
       }
       closeWordSongsSheet();
       navigate('bible');
       setTimeout(() => {
         if (typeof openBibleFullscreen === 'function') openBibleFullscreen();
-      }, 40);
+      }, 45);
     }
 
     function jumpBibleFastFromInput() {
@@ -17902,13 +18239,14 @@ end $$;`;
       const raw = (inp && inp.value || '').trim();
       if (!raw) return openBibleDirectFromFast();
       const m = raw.match(/^(.+?)\s*(\d+)?(?::\d+)?$/);
-      const qBook = (m ? m[1] : raw).trim().toLowerCase().replace(/\./g, '');
+      const qBook = (m ? m[1] : raw).trim().toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ');
       const qCh = (m && m[2]) ? Math.max(1, parseInt(m[2], 10)) : 1;
       const found = (typeof BIBLE_BOOKS !== 'undefined') && BIBLE_BOOKS.find(b => {
-        const de = String(b[1] || '').toLowerCase().replace(/\./g, '');
-        const ru = String(b[2] || '').toLowerCase().replace(/\./g, '');
-        const code = String(b[0] || '').toLowerCase();
-        return de === qBook || ru === qBook || code === qBook || de.startsWith(qBook) || ru.startsWith(qBook);
+        const de = String(b[1] || '').toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ');
+        const ru = String(b[2] || '').toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ');
+        const deNoSp = de.replace(/\s+/g, '');
+        const qNoSp = qBook.replace(/\s+/g, '');
+        return de === qBook || ru === qBook || de.startsWith(qBook) || ru.startsWith(qBook) || deNoSp.startsWith(qNoSp);
       });
       if (!found) {
         showToast('Bibelbuch nicht erkannt — z. B. „Joh 3“, „Psalm 23“ oder „Römer 8“.');
@@ -17920,65 +18258,69 @@ end $$;`;
     }
 
     function renderFastSongsList() {
-      const inp = document.getElementById('wsFastSongSearch');
-      const rawQ = (inp && inp.value || '').trim().toLowerCase();
-      const clearBtn = document.getElementById('wsFastSongClearBtn');
-      if (clearBtn) clearBtn.style.display = rawQ ? 'block' : 'none';
+      try {
+        const inp = document.getElementById('wsFastSongSearch');
+        const rawQ = (inp && inp.value || '').trim().toLowerCase();
+        const clearBtn = document.getElementById('wsFastSongClearBtn');
+        if (clearBtn) clearBtn.style.display = rawQ ? 'block' : 'none';
 
-      const numQ = rawQ.replace(/^(nr\.?|nummer|#)\s*/i, '').trim();
-      const isNumSearch = /^\d+$/.test(numQ);
-      const all = state.songs || [];
-      const favs = new Set(state.songFavorites || []);
-      const recent = state.recentSongs || [];
+        const numQ = rawQ.replace(/^(nr\.?|nummer|#)\s*/i, '').trim();
+        const isNumSearch = /^\d+$/.test(numQ);
+        const all = state.songs || [];
+        const favs = new Set(state.songFavorites || []);
+        const recent = state.recentSongs || [];
 
-      let list = [];
-      if (!rawQ) {
-        const seen = new Set();
-        recent.forEach(id => {
-          const s = all.find(x => x.id === id);
-          if (s && !seen.has(s.id)) { seen.add(s.id); list.push(s); }
-        });
-        all.forEach(s => {
-          if (favs.has(s.id) && !seen.has(s.id)) { seen.add(s.id); list.push(s); }
-        });
-        all.forEach(s => {
-          if (!seen.has(s.id) && list.length < 30) { seen.add(s.id); list.push(s); }
-        });
-      } else {
-        list = all.filter(s => {
-          const sNum = String(s.num || '').trim();
-          if (isNumSearch) {
-            return sNum === numQ || sNum.startsWith(numQ) || (s.title + ' ' + s.lyrics).toLowerCase().includes(rawQ);
-          }
-          return (sNum + ' ' + s.title + ' ' + s.lyrics).toLowerCase().includes(rawQ);
-        });
-        if (isNumSearch) {
-          list.sort((a, b) => {
-            const an = String(a.num || ''), bn = String(b.num || '');
-            const score = n => (n === numQ ? 0 : (n.startsWith(numQ) ? 1 : 2));
-            return score(an) - score(bn);
+        let list = [];
+        if (!rawQ) {
+          const seen = new Set();
+          recent.forEach(id => {
+            const s = all.find(x => x.id === id);
+            if (s && !seen.has(s.id)) { seen.add(s.id); list.push(s); }
           });
+          all.forEach(s => {
+            if (favs.has(s.id) && !seen.has(s.id)) { seen.add(s.id); list.push(s); }
+          });
+          all.forEach(s => {
+            if (!seen.has(s.id) && list.length < 30) { seen.add(s.id); list.push(s); }
+          });
+        } else {
+          list = all.filter(s => {
+            const sNum = String(s.num || '').trim();
+            if (isNumSearch) {
+              return sNum === numQ || sNum.startsWith(numQ) || (s.title + ' ' + s.lyrics).toLowerCase().includes(rawQ);
+            }
+            return (sNum + ' ' + s.title + ' ' + s.lyrics).toLowerCase().includes(rawQ);
+          });
+          if (isNumSearch) {
+            list.sort((a, b) => {
+              const an = String(a.num || ''), bn = String(b.num || '');
+              const score = n => (n === numQ ? 0 : (n.startsWith(numQ) ? 1 : 2));
+              return score(an) - score(bn);
+            });
+          }
+          list = list.slice(0, 40);
         }
-        list = list.slice(0, 40);
-      }
 
-      const box = document.getElementById('wsFastSongList');
-      if (!box) return;
-      if (!list.length) {
-        box.innerHTML = `<div style="text-align:center; padding:18px 8px; font-size:12.5px; color:var(--muted);">Kein Lied gefunden.</div>`;
-        return;
+        const box = document.getElementById('wsFastSongList');
+        if (!box) return;
+        if (!list.length) {
+          box.innerHTML = `<div style="text-align:center; padding:18px 8px; font-size:12.5px; color:var(--muted);">Kein Lied gefunden.</div>`;
+          return;
+        }
+        box.innerHTML = list.map(s => {
+          const isFav = favs.has(s.id);
+          return `<button type="button" class="ws-fast-song-row" onclick="openSongDirectFromFast('${s.id}')">
+            ${s.num ? `<span class="song-num-badge" style="min-width:40px; padding:3px 6px; font-size:11px;">Nr. ${escapeHtml(s.num)}</span>` : ''}
+            <div style="min-width:0; flex:1;">
+              <div class="ws-fast-song-title">${escapeHtml(s.title)}</div>
+            </div>
+            ${isFav ? `<span style="color:#d49635; font-size:13px; font-weight:800;">&#9733;</span>` : ''}
+            <span class="song-lang-tag">${escapeHtml(s.lang || 'DE')}</span>
+          </button>`;
+        }).join('');
+      } catch (err) {
+        console.warn('renderFastSongsList fallback:', err);
       }
-      box.innerHTML = list.map(s => {
-        const isFav = favs.has(s.id);
-        return `<button type="button" class="ws-fast-song-row" onclick="openSongDirectFromFast('${s.id}')">
-          ${s.num ? `<span class="song-num-badge" style="min-width:40px; padding:3px 6px; font-size:11px;">Nr. ${escapeHtml(s.num)}</span>` : ''}
-          <div style="min-width:0; flex:1;">
-            <div class="ws-fast-song-title">${escapeHtml(s.title)}</div>
-          </div>
-          ${isFav ? `<span style="color:#d49635; font-size:13px; font-weight:800;">&#9733;</span>` : ''}
-          <span class="song-lang-tag">${escapeHtml(s.lang || 'DE')}</span>
-        </button>`;
-      }).join('');
     }
 
     function openSongDirectFromFast(songId) {
@@ -17986,19 +18328,23 @@ end $$;`;
       navigate('songs');
       setTimeout(() => {
         if (typeof openSongFullscreen === 'function') openSongFullscreen(songId);
-      }, 35);
+      }, 40);
     }
 
-    // Override openWordSongsSheet to launch the Splitscreen Fast-Ansicht
+    // Override openWordSongsSheet to ALWAYS open the Splitscreen Fast-Ansicht reliably
     openWordSongsSheet = function() {
       const sh = document.getElementById('wordSongsSheet');
       if (!sh) return navigate('bible');
-      const sInp = document.getElementById('wsFastSongSearch');
-      if (sInp) sInp.value = '';
-      renderFastBiblePane();
-      renderFastSongsList();
       sh.classList.add('open');
-      pushJunefBackGuard('word-fast');
+      try {
+        const sInp = document.getElementById('wsFastSongSearch');
+        if (sInp) sInp.value = '';
+        renderFastBiblePane();
+        renderFastSongsList();
+        pushJunefBackGuard('word-fast');
+      } catch (e) {
+        console.warn('openWordSongsSheet error:', e);
+      }
     };
 
     // Allow APP_UPDATE_GUIDE actionView === 'word-fast' to open the Fast-Ansicht

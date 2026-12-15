@@ -1939,11 +1939,22 @@
       background-repeat: no-repeat !important;
     }
 
-    /* Eliminate ANY green bar under mobile bottom nav & adapt cleanly to ALL phones */
+    /* =====================================================================
+       JUNEF V25.3 — SMOOTH SCROLL FIX + ZERO GREEN BEHIND ANDROID HOME/BACK
+       ===================================================================== */
+    :root { --bg-base: #f8f7f3 !important; }
+    [data-theme="dark"] { --bg-base: #111615 !important; }
+
+    /* Single clean scroll root: NEVER use overflow-x:hidden on both html & body! */
     html {
       height: auto !important;
       min-height: 100% !important;
       background-color: #f8f7f3 !important;
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+      overscroll-behavior-y: contain !important;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y !important;
     }
     html[data-theme="dark"] {
       background-color: #111615 !important;
@@ -1953,7 +1964,55 @@
       min-height: 100dvh !important;
       background: transparent !important;
       background-color: transparent !important;
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      overscroll-behavior-y: auto !important;
+      touch-action: pan-y !important;
     }
+    .app-shell {
+      min-height: 100dvh;
+      overflow: visible !important;
+      touch-action: pan-y !important;
+    }
+    .main-area, .view {
+      overflow: visible !important;
+      touch-action: pan-y !important;
+    }
+
+    /* Stop green forest backdrop cleanly ABOVE the mobile bottom nav & Android Home/Back bar */
+    @media (max-width: 860px) {
+      #appForestBackdrop {
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      body.chat-fullscreen-active #appForestBackdrop,
+      body.bible-fullscreen-active #appForestBackdrop {
+        bottom: 0 !important;
+      }
+    }
+
+    /* Solid neutral shield directly behind Android Home/Back & bottom nav */
+    #androidNavGuard {
+      display: none;
+    }
+    @media (max-width: 860px) {
+      #androidNavGuard {
+        display: block;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        background: #f8f7f3;
+        z-index: 54;
+        pointer-events: none;
+      }
+      [data-theme="dark"] #androidNavGuard {
+        background: #111615;
+      }
+      body.chat-fullscreen-active #androidNavGuard,
+      body.bible-fullscreen-active #androidNavGuard {
+        display: none !important;
+      }
+    }
+
     .mobile-bottom-nav {
       position: fixed !important;
       bottom: 0 !important;
@@ -1963,30 +2022,15 @@
       background: #f8f7f3 !important;
       border-top: 1px solid var(--border-strong) !important;
       border-bottom: none !important;
-      padding: 5px clamp(2px, 1vw, 8px) max(8px, env(safe-area-inset-bottom, 0px)) !important;
+      padding: 5px clamp(2px, 1vw, 8px) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
       min-height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
       grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(48px, 1.08fr) repeat(3, minmax(0, 1fr)) !important;
       box-shadow: 0 -4px 18px rgba(18, 28, 22, 0.08) !important;
       overflow: visible !important;
-      transform: translateZ(0);
-    }
-    .mobile-bottom-nav::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% - 2px);
-      height: 160px;
-      background: #f8f7f3;
-      pointer-events: none;
-      z-index: -1;
     }
     [data-theme="dark"] .mobile-bottom-nav {
       background: #111615 !important;
       box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45) !important;
-    }
-    [data-theme="dark"] .mobile-bottom-nav::after {
-      background: #111615;
     }
     .mobile-bottom-nav .mnav-btn {
       font-size: clamp(8.2px, 2.3vw, 10px) !important;
@@ -2275,6 +2319,109 @@
       align-items: center; justify-content: space-between;
     }
     .snap-dual-editor-bar.show { display: flex; }
+
+    /* =====================================================================
+       JUNEF V25.3 — BIBEL & LIEDER FAST-ANSICHT SPLITSCREEN + SNAP PAN/ZOOM
+       ===================================================================== */
+    #wordSongsSheet {
+      align-items: center;
+      padding: max(10px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px));
+    }
+    .ws-fast-modal {
+      width: 100%; max-width: 920px; height: min(88dvh, 760px);
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px 22px 6px 22px;
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .ws-fast-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 15px; background: var(--nav-bg);
+      border-bottom: 1px solid var(--border-strong); flex-shrink: 0;
+    }
+    .ws-fast-split {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    @media (max-width: 720px) {
+      .ws-fast-modal { height: 90dvh; }
+      .ws-fast-split {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 44%) minmax(0, 56%);
+      }
+    }
+    .ws-fast-pane {
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+      padding: 12px 13px; gap: 9px;
+    }
+    .ws-fast-pane-bible {
+      border-right: 1.5px solid var(--border-strong);
+      background: linear-gradient(160deg, var(--surface-solid) 0%, var(--pine-tint) 100%);
+    }
+    @media (max-width: 720px) {
+      .ws-fast-pane-bible {
+        border-right: none;
+        border-bottom: 2px solid var(--copper);
+      }
+    }
+    .ws-fast-pane-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+    .ws-fast-pane-title {
+      font-family: var(--font-serif); font-size: 21px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .ws-fast-bible-card {
+      padding: 12px 14px; border-radius: 4px 16px 4px 16px;
+      background: var(--surface); border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--copper); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: transform 0.12s ease, border-color 0.14s ease;
+    }
+    .ws-fast-bible-card:hover { border-color: var(--copper); transform: translateY(-1px); }
+    .ws-fast-quick-chips {
+      display: flex; gap: 6px; flex-wrap: wrap; overflow-y: auto; align-content: flex-start;
+    }
+    .ws-fast-song-list {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 6px; padding-right: 2px;
+    }
+    .ws-fast-song-row {
+      display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+      border-radius: 3px 12px 3px 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      text-align: left; width: 100%; cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .ws-fast-song-row:hover { border-color: var(--copper); background: var(--copper-tint); }
+    .ws-fast-song-title {
+      font-family: var(--font-serif); font-size: 16.5px; font-weight: 700; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Snap Splitscreen Pan & Zoom Controls */
+    #snapEditCanvas {
+      touch-action: none !important;
+      cursor: grab;
+    }
+    #snapEditCanvas:active { cursor: grabbing; }
+    .snap-zoom-bar {
+      display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 5px;
+    }
+    .snap-zoom-bar input[type="range"] {
+      flex: 1; accent-color: var(--copper); cursor: pointer;
+    }
+    .snap-slot-pill {
+      padding: 4px 9px; border-radius: 3px 9px 3px 9px;
+      font-size: 11px; font-weight: 700;
+      background: var(--surface-solid); border: 1px solid var(--border-strong); color: var(--muted);
+    }
+    .snap-slot-pill.active {
+      background: var(--pine-deep); color: #fff; border-color: var(--copper);
+    }
+    [data-theme="dark"] .snap-slot-pill.active { color: #111615; }
   </style>
 </head>
 <body>
@@ -3232,6 +3379,7 @@
   </div>
 
   <!-- MOBILE BOTTOM NAV (7 ICONS: START | CHATS | BIBEL/LIED | KAMERA | KALENDER | MEDIEN | MEHR) -->
+  <div id="androidNavGuard" aria-hidden="true"></div>
   <nav class="mobile-bottom-nav" id="mobileBottomNav">
     <button class="mnav-btn active" data-mnav="home" onclick="navigate('home')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -3267,20 +3415,61 @@
 
   <!-- BIBEL & LIEDER QUICK-SWITCHER SHEET -->
   <div class="sheet-backdrop" id="wordSongsSheet" onclick="if(event.target===this) closeWordSongsSheet()">
-    <div class="sheet-card">
-      <div class="modal-head" style="margin-bottom:8px;">
-        <div class="modal-title" style="font-size:24px;">Bibel &amp; Lieder</div>
-        <button type="button" class="btn-icon" onclick="closeWordSongsSheet()">&times;</button>
+    <div class="ws-fast-modal" role="dialog" aria-label="Bibel und Lieder Schnellansicht">
+      <div class="ws-fast-head">
+        <div>
+          <div style="font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--copper);">Fast-Ansicht · Splitscreen</div>
+          <div class="modal-title" style="font-size:22px; line-height:1.1;">Bibel &amp; Lieder</div>
+        </div>
+        <button type="button" class="btn-icon" onclick="closeWordSongsSheet()" aria-label="Schließen">&times;</button>
       </div>
-      <div class="more-grid" style="margin-top:8px;">
-        <button type="button" class="more-tile" id="wsTileBible" onclick="closeWordSongsSheet(); navigate('bible');">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <div><strong>Bibel &amp; Challenge</strong><div style="font-size:11px; opacity:0.75;">DE/RU &amp; Leseplan</div></div>
-        </button>
-        <button type="button" class="more-tile" id="wsTileSongs" onclick="closeWordSongsSheet(); navigate('songs');">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <div><strong>Liederbuch</strong><div style="font-size:11px; opacity:0.75;">Mit Liednummern</div></div>
-        </button>
+
+      <div class="ws-fast-split">
+        <!-- PANE 1: BIBEL FAST-ANSICHT -->
+        <div class="ws-fast-pane ws-fast-pane-bible">
+          <div class="ws-fast-pane-head">
+            <div class="ws-fast-pane-title">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Bibel</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="wsTileBible" onclick="closeWordSongsSheet(); navigate('bible');">Zur Bibel-Seite</button>
+          </div>
+
+          <div class="ws-fast-bible-card" onclick="openBibleDirectFromFast()">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:10.5px; font-weight:800; color:var(--copper); text-transform:uppercase; letter-spacing:0.08em;">Direkt weiterlesen</div>
+              <div style="font-family:var(--font-serif); font-size:22px; font-weight:700; color:var(--ink); line-height:1.15;" id="wsFastBiblePassage">Matthäus 17</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="wsFastBibleTrans">Schlachter 2000 · Vollbild-Leseansicht</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openBibleDirectFromFast();">Lesen</button>
+          </div>
+
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input class="input" id="wsFastBibleJumpInput" placeholder="Schnellstart z. B. Joh 3, Ps 23, Röm 8..." style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter'){ event.preventDefault(); jumpBibleFastFromInput(); }" />
+            <button type="button" class="btn btn-copper btn-sm" onclick="jumpBibleFastFromInput()">Los</button>
+          </div>
+
+          <div class="ws-fast-quick-chips" id="wsFastBibleChips"></div>
+        </div>
+
+        <!-- PANE 2: LIEDERBUCH FAST-ANSICHT -->
+        <div class="ws-fast-pane">
+          <div class="ws-fast-pane-head">
+            <div class="ws-fast-pane-title">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>Liederbuch</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="wsTileSongs" onclick="closeWordSongsSheet(); navigate('songs');">Zum Liederbuch</button>
+          </div>
+
+          <div class="song-search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="input" id="wsFastSongSearch" placeholder="Lied-Nr. (z. B. 80) oder Titel suchen..." oninput="renderFastSongsList()" style="padding:8px 30px 8px 36px !important; font-size:13.5px !important;" />
+            <button type="button" id="wsFastSongClearBtn" style="position:absolute; right:6px; display:none; padding:4px 7px; color:var(--muted); font-size:16px;" onclick="document.getElementById('wsFastSongSearch').value=''; renderFastSongsList();">&times;</button>
+          </div>
+
+          <div class="ws-fast-song-list" id="wsFastSongList"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -4050,11 +4239,23 @@
 
       <div id="snapEditorTools" style="margin-top:10px; display:none;">
         <div class="snap-dual-editor-bar" id="snapDualEditorBar">
-          <span style="font-size:11.5px; font-weight:700; color:var(--muted);">Front + Back Splitscreen:</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-soft btn-xs" onclick="swapSnapDualImages()">Front / Back tauschen</button>
-            <button type="button" class="btn btn-outline btn-xs" id="snapPipPosBtn" style="display:none;" onclick="cycleSnapPipCorner()">Ecke wechseln</button>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; flex-wrap:wrap;">
+            <div style="display:flex; gap:4px; align-items:center;" id="snapSlotSwitchWrap">
+              <button type="button" class="snap-slot-pill active" id="snapSlotBtnA" onclick="selectSnapEditSlot('A')">Bild 1</button>
+              <button type="button" class="snap-slot-pill" id="snapSlotBtnB" onclick="selectSnapEditSlot('B')">Bild 2</button>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-xs" id="snapSwapDualBtn" onclick="swapSnapDualImages()">Tauschen</button>
+              <button type="button" class="btn btn-outline btn-xs" id="snapPipPosBtn" style="display:none;" onclick="cycleSnapPipCorner()">Ecke</button>
+            </div>
           </div>
+          <div class="snap-zoom-bar">
+            <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSnapSlotZoom(-0.2)" aria-label="Verkleinern">&minus;</button>
+            <input type="range" id="snapSlotZoomRange" min="1" max="3.5" step="0.02" value="1" oninput="onSnapSlotZoomInput(this.value)" aria-label="Zoom" />
+            <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSnapSlotZoom(0.2)" aria-label="Vergrößern">+</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="resetSnapSlotTransform()">Mitte</button>
+          </div>
+          <div style="font-size:10.5px; color:var(--muted); width:100%;">Ziehe direkt im Bild zum Verschieben · 2 Finger oder Regler zum Zoomen.</div>
         </div>
         <div class="field-group" style="margin-bottom:8px;">
           <input class="input" id="snapOverlayTextInput" placeholder="Text direkt im Bild (optional)..." oninput="redrawSnapComposite()" />
@@ -4352,12 +4553,18 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.25-v25.2';
-    const APP_VERSION_LABEL = 'Update v25.2';
+    const APP_VERSION = '2026.12.25-v25.3';
+    const APP_VERSION_LABEL = 'Update v25.3';
     const APP_UPDATE_GUIDE = [
       {
-        title: 'Dual-Kamera Splitscreen im Schnell-Chat',
-        howTo: 'Wähle beim Foto-Aufnehmen zwischen Oben/Unten, Links/Rechts, Bild-in-Bild, Diagonal oder Kreis-Selfie — Front- und Rückkamera wechseln automatisch und lassen sich danach tauschen.',
+        title: 'Bibel & Lieder Fast-Ansicht (Splitscreen)',
+        howTo: 'Tippe unten auf „Bibel/Lied“ für die neue Splitscreen-Schnellansicht: oben direkt in die Bibel-Vollbildansicht springen, unten sofort nach Liednummer oder Titel suchen.',
+        actionLabel: 'Fast-Ansicht öffnen',
+        actionView: 'word-fast'
+      },
+      {
+        title: 'Splitscreen-Fotos verschieben & zoomen',
+        howTo: 'Im Schnell-Chat Splitscreen kannst du jetzt jedes der beiden Bilder vor dem Hochladen einzeln mit dem Finger verschieben und mit 2 Fingern oder dem Regler zoomen.',
         actionLabel: 'Schnell-Chat öffnen',
         actionView: 'fastchat'
       },
@@ -6924,7 +7131,7 @@
     // Prevent accidental Safari/mobile pinch & double-tap zoom on the main App UI
     // (ONLY #pdfWorkspace and #songSheetViewport are allowed to zoom!)
     (function lockAppUiZoom() {
-      const isZoomZone = (el) => !!(el && el.closest && (el.closest('#pdfWorkspace') || el.closest('#songSheetViewport')));
+      const isZoomZone = (el) => !!(el && el.closest && (el.closest('#pdfWorkspace') || el.closest('#songSheetViewport') || el.closest('#snapEditCanvas') || el.closest('#avatarCropStage')));
       document.addEventListener('gesturestart', (e) => { if (!isZoomZone(e.target)) e.preventDefault(); }, { passive: false });
       document.addEventListener('gesturechange', (e) => { if (!isZoomZone(e.target)) e.preventDefault(); }, { passive: false });
       document.addEventListener('touchmove', (e) => {
@@ -17040,6 +17247,768 @@ end $$;`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(overlayTxt.slice(0, 44), c.width / 2, c.height * 0.72 + 57);
       }
+    };
+
+
+    /* =====================================================================
+       JUNEF V25.3 — GROUP/CHAT NOTIFICATIONS, SNAP PAN/ZOOM, BIBEL/LIEDER FAST-VIEW
+       ===================================================================== */
+
+    // 1. Generate clean Group/Chat Icon PNG (192x192) for phone notifications
+    const __chatNotifIconCache = {};
+    function buildChatNotificationIcon(chatTitle, avatarUrl) {
+      const label = String(chatTitle || 'Chat').trim();
+      const cacheKey = label + '|' + (avatarUrl || '');
+      if (__chatNotifIconCache[cacheKey]) return __chatNotifIconCache[cacheKey];
+      if (avatarUrl && /^https?:|^data:image\//.test(avatarUrl)) {
+        __chatNotifIconCache[cacheKey] = avatarUrl;
+        return avatarUrl;
+      }
+      try {
+        const c = document.createElement('canvas');
+        c.width = 192; c.height = 192;
+        const ctx = c.getContext('2d');
+        // Distinct pleasant color per group/chat name
+        const palettes = [
+          ['#244638', '#4f7a62'],
+          ['#6e472d', '#b88255'],
+          ['#2c435a', '#537698'],
+          ['#54374a', '#91607e'],
+          ['#3a4d34', '#728c62'],
+          ['#4a4134', '#8c7a62']
+        ];
+        let hash = 0;
+        for (let i = 0; i < label.length; i++) hash = ((hash << 5) - hash) + label.charCodeAt(i);
+        const pal = palettes[Math.abs(hash) % palettes.length];
+        const grad = ctx.createLinearGradient(0, 0, 192, 192);
+        grad.addColorStop(0, pal[0]);
+        grad.addColorStop(1, pal[1]);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(96, 96, 92, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(249,248,244,0.65)';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        // Initials of Group/Chat
+        const words = label.split(/\s+/).filter(Boolean);
+        const init = (words.length >= 2 ? (words[0][0] + words[1][0]) : label.slice(0, 2)).toUpperCase();
+        ctx.fillStyle = '#faf8f4';
+        ctx.font = '800 74px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(init || 'CH', 96, 100);
+
+        const url = c.toDataURL('image/png');
+        __chatNotifIconCache[cacheKey] = url;
+        return url;
+      } catch (e) {
+        return './icon-192.png';
+      }
+    }
+
+    // Override sendDeviceNotification so chat notifications display Group/Chat name & icon (NOT app logo!)
+    const _v25SendDeviceNotification = sendDeviceNotification;
+    sendDeviceNotification = async function(title, body, tag, extraOpts) {
+      const isChatMsg = !!(tag && String(tag).startsWith('msg-'));
+      if (isChatMsg && state.messages) {
+        const mid = String(tag).slice(4);
+        let matchedGid = '';
+        for (const [gid, arr] of Object.entries(state.messages)) {
+          if ((arr || []).some(m => String(m.id) === mid)) {
+            if (isGroupMuted(gid)) return;
+            matchedGid = gid;
+            break;
+          }
+        }
+        const grp = matchedGid ? getGroupById(matchedGid) : null;
+        const chatTitle = (grp && grp.name) ? grp.name : (title || 'Gruppenchat');
+        const chatIcon = buildChatNotificationIcon(chatTitle, grp && grp.avatar);
+        const msgBody = body || '';
+        showToast(chatTitle + (msgBody ? ' — ' + msgBody : ''));
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const opts = {
+          body: msgBody,
+          icon: chatIcon,
+          badge: './badge-96.png',
+          tag: matchedGid ? ('chat-' + matchedGid) : tag,
+          renotify: true,
+          vibrate: [180, 70, 180],
+          data: { url: './index.html', view: 'chats', groupId: matchedGid }
+        };
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && reg.showNotification) {
+              await reg.showNotification(chatTitle, opts);
+              return;
+            }
+          }
+        } catch (e) {}
+        try {
+          new Notification(chatTitle, { body: msgBody, icon: chatIcon, badge: './badge-96.png', tag: opts.tag });
+        } catch (e) {}
+        return;
+      }
+      return _v25SendDeviceNotification(title, body, tag, extraOpts);
+    };
+
+    // Upgrade syncSwNotificationConfig to also push groupMeta (name + group icon) to sw.js
+    const _v25SyncSwNotificationConfig = syncSwNotificationConfig;
+    syncSwNotificationConfig = async function() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sw = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
+        if (sw) {
+          let accessToken = '';
+          if (sbClient) {
+            try { const s = await sbClient.auth.getSession(); accessToken = s?.data?.session?.access_token || ''; } catch (e) {}
+          }
+          const conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null') || { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+          const groupMeta = {};
+          (state.groups || []).forEach(g => {
+            if (!g || !g.id) return;
+            groupMeta[g.id] = {
+              name: g.name || 'Gruppenchat',
+              icon: buildChatNotificationIcon(g.name || 'Gruppenchat', g.avatar || '')
+            };
+          });
+          sw.postMessage({
+            type: 'SYNC_CONFIG',
+            config: {
+              url: conf.url || DEFAULT_SUPABASE_URL,
+              key: conf.key || DEFAULT_SUPABASE_KEY,
+              accessToken,
+              userName: (state.user && state.user.name) || '',
+              userId: (state.user && state.user.id) || '',
+              groupIds: (state.user && Array.isArray(state.user.groups)) ? state.user.groups : [DEFAULT_MAIN_GROUP_ID],
+              groupMeta
+            }
+          });
+        }
+        if (reg && 'periodicSync' in reg) {
+          try {
+            const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
+            if (st.state === 'granted') await reg.periodicSync.register('junef-bg-sync', { minInterval: 15 * 60 * 1000 });
+          } catch (e) {}
+        }
+        if (reg && 'sync' in reg) {
+          try { await reg.sync.register('junef-bg-sync'); } catch (e) {}
+        }
+      } catch (e) {}
+    };
+
+    // ---------------------------------------------------------------------
+    // 2. SCHNELL-CHAT SPLITSCREEN: PER-SCREEN PAN (VERSCHIEBEN) & ZOOM
+    // ---------------------------------------------------------------------
+    let snapTransformA = { x: 0, y: 0, scale: 1 };
+    let snapTransformB = { x: 0, y: 0, scale: 1 };
+    let snapActiveSlot = 'A';
+    let snapExportCleanMode = false;
+    let __snapEditGesturesBound = false;
+
+    function getActiveSnapTransform() {
+      return (snapActiveSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
+    }
+
+    function syncSnapZoomControls() {
+      const isDual = !!(snapCapturedImg && snapDualImgA && snapDualImgB && snapSplitMode !== 'single');
+      const bar = document.getElementById('snapDualEditorBar');
+      if (bar) bar.classList.toggle('show', !!snapCapturedImg);
+
+      const swWrap = document.getElementById('snapSlotSwitchWrap');
+      const swapBtn = document.getElementById('snapSwapDualBtn');
+      const pipBtn = document.getElementById('snapPipPosBtn');
+      if (swWrap) swWrap.style.display = isDual ? 'flex' : 'none';
+      if (swapBtn) swapBtn.style.display = isDual ? 'inline-flex' : 'none';
+      if (pipBtn) pipBtn.style.display = (isDual && (snapSplitMode === 'pip' || snapSplitMode === 'circle')) ? 'inline-flex' : 'none';
+
+      if (!isDual) snapActiveSlot = 'A';
+      document.getElementById('snapSlotBtnA')?.classList.toggle('active', snapActiveSlot === 'A');
+      document.getElementById('snapSlotBtnB')?.classList.toggle('active', snapActiveSlot === 'B');
+
+      const trf = getActiveSnapTransform();
+      const range = document.getElementById('snapSlotZoomRange');
+      if (range) range.value = String(+(trf.scale || 1).toFixed(2));
+    }
+
+    function selectSnapEditSlot(slot) {
+      snapActiveSlot = (slot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? 'B' : 'A';
+      syncSnapZoomControls();
+      redrawSnapComposite();
+    }
+
+    function onSnapSlotZoomInput(val) {
+      const trf = getActiveSnapTransform();
+      trf.scale = Math.max(1, Math.min(3.5, parseFloat(val) || 1));
+      redrawSnapComposite();
+    }
+
+    function nudgeSnapSlotZoom(delta) {
+      const trf = getActiveSnapTransform();
+      trf.scale = Math.max(1, Math.min(3.5, +((trf.scale || 1) + delta).toFixed(2)));
+      syncSnapZoomControls();
+      redrawSnapComposite();
+    }
+
+    function resetSnapSlotTransform() {
+      const trf = getActiveSnapTransform();
+      trf.x = 0; trf.y = 0; trf.scale = 1;
+      syncSnapZoomControls();
+      redrawSnapComposite();
+    }
+
+    function drawCoverTransformedInRect(ctx, img, dx, dy, dw, dh, trf) {
+      if (!img || !img.width || !img.height) return;
+      const iw = img.width, ih = img.height;
+      const scale = Math.max(1, Math.min(3.5, (trf && trf.scale) || 1));
+      const baseScale = Math.max(dw / iw, dh / ih);
+      const drawW = iw * baseScale * scale;
+      const drawH = ih * baseScale * scale;
+
+      const maxOx = Math.max(0, (drawW - dw) / 2);
+      const maxOy = Math.max(0, (drawH - dh) / 2);
+      if (trf) {
+        trf.x = Math.max(-maxOx, Math.min(maxOx, trf.x || 0));
+        trf.y = Math.max(-maxOy, Math.min(maxOy, trf.y || 0));
+      }
+      const ox = (trf && trf.x) || 0;
+      const oy = (trf && trf.y) || 0;
+
+      const rx = dx + (dw - drawW) / 2 + ox;
+      const ry = dy + (dh - drawH) / 2 + oy;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(dx, dy, dw, dh);
+      ctx.clip();
+      ctx.drawImage(img, rx, ry, drawW, drawH);
+      ctx.restore();
+    }
+
+    function getSnapPipRect(cW, cH) {
+      const pw = 340, ph = 430, pad = 42;
+      const px = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (cW - pw - pad) : pad;
+      const py = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (cH - ph - pad) : pad;
+      return { x: px, y: py, w: pw, h: ph };
+    }
+
+    function getSnapCircleGeom(cW, cH) {
+      const rad = 195, pad = 44;
+      const cx = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (cW - rad - pad) : (rad + pad);
+      const cy = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (cH - rad - pad) : (rad + pad);
+      return { cx, cy, rad };
+    }
+
+    function getSnapSlotAtCanvasPoint(cx, cy) {
+      if (!snapDualImgB || snapSplitMode === 'single') return 'A';
+      if (snapSplitMode === 'tb') return (cy < 675) ? 'A' : 'B';
+      if (snapSplitMode === 'lr') return (cx < 540) ? 'A' : 'B';
+      if (snapSplitMode === 'diag') {
+        const lineY = 830 + (520 - 830) * (cx / 1080);
+        return (cy <= lineY) ? 'A' : 'B';
+      }
+      if (snapSplitMode === 'pip') {
+        const r = getSnapPipRect(1080, 1350);
+        return (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) ? 'B' : 'A';
+      }
+      if (snapSplitMode === 'circle') {
+        const g = getSnapCircleGeom(1080, 1350);
+        return (Math.hypot(cx - g.cx, cy - g.cy) <= g.rad) ? 'B' : 'A';
+      }
+      return 'A';
+    }
+
+    // Override sticker bar so tapping an active badge toggles it OFF (back to pan/zoom mode)
+    renderSnapStickerBar = function() {
+      const bar = document.getElementById('snapStickerBar');
+      if (!bar) return;
+      bar.innerHTML = SNAP_BADGES.map(b =>
+        `<button type="button" class="sticker-btn ${snapSelectedBadge===b?'active':''}" onclick="snapSelectedBadge=(snapSelectedBadge==='${b}'?null:'${b}'); renderSnapStickerBar();">${b}</button>`
+      ).join('') + `<button type="button" class="btn btn-outline btn-xs" onclick="snapPlacedBadges.pop(); redrawSnapComposite();">Zurück</button>`;
+    };
+
+    function bindSnapCanvasPanZoom() {
+      if (__snapEditGesturesBound) return;
+      const canvas = document.getElementById('snapEditCanvas');
+      if (!canvas) return;
+      __snapEditGesturesBound = true;
+
+      let dragging = false;
+      let moved = false;
+      let dragSlot = 'A';
+      let lastX = 0, lastY = 0;
+      let pinchStartDist = 0, pinchStartScale = 1, pinchSlot = 'A';
+
+      const toCanvasCoords = (clientX, clientY) => {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (clientX - r.left) * (canvas.width / Math.max(1, r.width)),
+          y: (clientY - r.top) * (canvas.height / Math.max(1, r.height)),
+          kx: canvas.width / Math.max(1, r.width),
+          ky: canvas.height / Math.max(1, r.height)
+        };
+      };
+
+      canvas.addEventListener('touchstart', (ev) => {
+        if (!snapCapturedImg) return;
+        if (ev.touches.length === 1) {
+          ev.preventDefault();
+          const p = toCanvasCoords(ev.touches[0].clientX, ev.touches[0].clientY);
+          dragSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
+          snapActiveSlot = dragSlot;
+          syncSnapZoomControls();
+          dragging = true;
+          moved = false;
+          pinchStartDist = 0;
+          lastX = ev.touches[0].clientX;
+          lastY = ev.touches[0].clientY;
+          redrawSnapComposite();
+        } else if (ev.touches.length === 2) {
+          ev.preventDefault();
+          dragging = false;
+          moved = true;
+          const mx = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
+          const my = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
+          const p = toCanvasCoords(mx, my);
+          pinchSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
+          snapActiveSlot = pinchSlot;
+          syncSnapZoomControls();
+          pinchStartDist = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          pinchStartScale = (pinchSlot === 'B' ? snapTransformB.scale : snapTransformA.scale) || 1;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (ev) => {
+        if (!snapCapturedImg) return;
+        if (ev.touches.length === 1 && dragging) {
+          ev.preventDefault();
+          const dxPx = ev.touches[0].clientX - lastX;
+          const dyPx = ev.touches[0].clientY - lastY;
+          if (Math.hypot(dxPx, dyPx) > 3) moved = true;
+          const p = toCanvasCoords(ev.touches[0].clientX, ev.touches[0].clientY);
+          const trf = (dragSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
+          trf.x = (trf.x || 0) + dxPx * p.kx;
+          trf.y = (trf.y || 0) + dyPx * p.ky;
+          lastX = ev.touches[0].clientX;
+          lastY = ev.touches[0].clientY;
+          redrawSnapComposite();
+        } else if (ev.touches.length === 2 && pinchStartDist > 0) {
+          ev.preventDefault();
+          const dist = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          const trf = (pinchSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
+          trf.scale = Math.max(1, Math.min(3.5, +(pinchStartScale * (dist / pinchStartDist)).toFixed(3)));
+          syncSnapZoomControls();
+          redrawSnapComposite();
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (ev) => {
+        if (!snapCapturedImg) return;
+        if (ev.touches.length === 0) {
+          if (!moved && snapSelectedBadge && ev.changedTouches && ev.changedTouches[0]) {
+            const p = toCanvasCoords(ev.changedTouches[0].clientX, ev.changedTouches[0].clientY);
+            snapPlacedBadges.push({ label: snapSelectedBadge, x: p.x, y: p.y });
+            redrawSnapComposite();
+          }
+          dragging = false;
+          pinchStartDist = 0;
+        }
+      });
+
+      // Desktop mouse drag + wheel zoom
+      canvas.addEventListener('mousedown', (ev) => {
+        if (!snapCapturedImg) return;
+        const p = toCanvasCoords(ev.clientX, ev.clientY);
+        dragSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
+        snapActiveSlot = dragSlot;
+        syncSnapZoomControls();
+        dragging = true;
+        moved = false;
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        redrawSnapComposite();
+      });
+      window.addEventListener('mousemove', (ev) => {
+        if (!dragging || !snapCapturedImg) return;
+        const dxPx = ev.clientX - lastX;
+        const dyPx = ev.clientY - lastY;
+        if (Math.hypot(dxPx, dyPx) > 3) moved = true;
+        const p = toCanvasCoords(ev.clientX, ev.clientY);
+        const trf = (dragSlot === 'B' && snapDualImgB && snapSplitMode !== 'single') ? snapTransformB : snapTransformA;
+        trf.x = (trf.x || 0) + dxPx * p.kx;
+        trf.y = (trf.y || 0) + dyPx * p.ky;
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        redrawSnapComposite();
+      });
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+      });
+      canvas.addEventListener('wheel', (ev) => {
+        if (!snapCapturedImg) return;
+        ev.preventDefault();
+        const p = toCanvasCoords(ev.clientX, ev.clientY);
+        snapActiveSlot = getSnapSlotAtCanvasPoint(p.x, p.y);
+        nudgeSnapSlotZoom(ev.deltaY < 0 ? 0.14 : -0.14);
+      }, { passive: false });
+    }
+
+    // Enhance enterSnapEditor, retakeSnap, swapSnapDualImages, updateSnapSplitUI, redrawSnapComposite, publishSnap
+    const _v25_2EnterSnapEditor = enterSnapEditor;
+    enterSnapEditor = function(img) {
+      snapTransformA = { x: 0, y: 0, scale: 1 };
+      snapTransformB = { x: 0, y: 0, scale: 1 };
+      snapActiveSlot = 'A';
+      snapSelectedBadge = null;
+      bindSnapCanvasPanZoom();
+      _v25_2EnterSnapEditor(img);
+      syncSnapZoomControls();
+    };
+
+    const _v25_2RetakeSnap = retakeSnap;
+    retakeSnap = function() {
+      snapTransformA = { x: 0, y: 0, scale: 1 };
+      snapTransformB = { x: 0, y: 0, scale: 1 };
+      snapActiveSlot = 'A';
+      _v25_2RetakeSnap();
+      syncSnapZoomControls();
+    };
+
+    const _v25_2SwapSnapDualImages = swapSnapDualImages;
+    swapSnapDualImages = function() {
+      const tmpT = snapTransformA;
+      snapTransformA = snapTransformB;
+      snapTransformB = tmpT;
+      _v25_2SwapSnapDualImages();
+      syncSnapZoomControls();
+    };
+
+    const _v25_2UpdateSnapSplitUI = updateSnapSplitUI;
+    updateSnapSplitUI = function() {
+      _v25_2UpdateSnapSplitUI();
+      syncSnapZoomControls();
+    };
+
+    redrawSnapComposite = function() {
+      if (!snapCapturedImg) return;
+      const c = document.getElementById('snapEditCanvas');
+      c.width = 1080; c.height = 1350;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#0c140f';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const imgA = snapDualImgA || snapCapturedImg;
+      const imgB = snapDualImgB;
+      const dual = !!(imgA && imgB && snapSplitMode !== 'single');
+
+      if (!dual) {
+        drawCoverTransformedInRect(ctx, imgA, 0, 0, c.width, c.height, snapTransformA);
+      } else if (snapSplitMode === 'tb') {
+        const halfH = Math.round(c.height / 2);
+        drawCoverTransformedInRect(ctx, imgA, 0, 0, c.width, halfH, snapTransformA);
+        drawCoverTransformedInRect(ctx, imgB, 0, halfH, c.width, c.height - halfH, snapTransformB);
+        ctx.fillStyle = '#f9f8f4';
+        ctx.fillRect(0, halfH - 4, c.width, 8);
+        ctx.fillStyle = '#a6744c';
+        ctx.fillRect(0, halfH - 1.5, c.width, 3);
+        if (!snapExportCleanMode) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(226,170,120,0.92)'; ctx.lineWidth = 8;
+          ctx.strokeRect(4, snapActiveSlot === 'A' ? 4 : halfH + 4, c.width - 8, (snapActiveSlot === 'A' ? halfH : c.height - halfH) - 8);
+          ctx.restore();
+        }
+      } else if (snapSplitMode === 'lr') {
+        const halfW = Math.round(c.width / 2);
+        drawCoverTransformedInRect(ctx, imgA, 0, 0, halfW, c.height, snapTransformA);
+        drawCoverTransformedInRect(ctx, imgB, halfW, 0, c.width - halfW, c.height, snapTransformB);
+        ctx.fillStyle = '#f9f8f4';
+        ctx.fillRect(halfW - 4, 0, 8, c.height);
+        ctx.fillStyle = '#a6744c';
+        ctx.fillRect(halfW - 1.5, 0, 3, c.height);
+        if (!snapExportCleanMode) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(226,170,120,0.92)'; ctx.lineWidth = 8;
+          ctx.strokeRect(snapActiveSlot === 'A' ? 4 : halfW + 4, 4, (snapActiveSlot === 'A' ? halfW : c.width - halfW) - 8, c.height - 8);
+          ctx.restore();
+        }
+      } else if (snapSplitMode === 'diag') {
+        const yRight = 520, yLeft = 830;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(c.width, 0); ctx.lineTo(c.width, yRight); ctx.lineTo(0, yLeft);
+        ctx.closePath(); ctx.clip();
+        drawCoverTransformedInRect(ctx, imgA, 0, 0, c.width, yLeft + 40, snapTransformA);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, yLeft); ctx.lineTo(c.width, yRight); ctx.lineTo(c.width, c.height); ctx.lineTo(0, c.height);
+        ctx.closePath(); ctx.clip();
+        drawCoverTransformedInRect(ctx, imgB, 0, yRight - 40, c.width, c.height - (yRight - 40), snapTransformB);
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = '#f9f8f4'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(0, yLeft); ctx.lineTo(c.width, yRight); ctx.stroke();
+        ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, yLeft); ctx.lineTo(c.width, yRight); ctx.stroke();
+        ctx.restore();
+      } else if (snapSplitMode === 'pip') {
+        drawCoverTransformedInRect(ctx, imgA, 0, 0, c.width, c.height, snapTransformA);
+        const r = getSnapPipRect(c.width, c.height);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, 36);
+        ctx.fillStyle = '#0c140f'; ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, 36);
+        ctx.clip();
+        drawCoverTransformedInRect(ctx, imgB, r.x, r.y, r.w, r.h, snapTransformB);
+        ctx.restore();
+
+        ctx.save();
+        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, 36);
+        ctx.strokeStyle = (!snapExportCleanMode && snapActiveSlot === 'B') ? '#e2aa78' : '#f9f8f4';
+        ctx.lineWidth = (!snapExportCleanMode && snapActiveSlot === 'B') ? 10 : 8;
+        ctx.stroke();
+        traceRoundedRect(ctx, r.x + 3, r.y + 3, r.w - 6, r.h - 6, 33);
+        ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.restore();
+      } else if (snapSplitMode === 'circle') {
+        drawCoverTransformedInRect(ctx, imgA, 0, 0, c.width, c.height, snapTransformA);
+        const g = getSnapCircleGeom(c.width, c.height);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.50)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, g.rad, 0, Math.PI * 2);
+        ctx.fillStyle = '#0c140f'; ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, g.rad, 0, Math.PI * 2);
+        ctx.clip();
+        drawCoverTransformedInRect(ctx, imgB, g.cx - g.rad, g.cy - g.rad, g.rad * 2, g.rad * 2, snapTransformB);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, g.rad, 0, Math.PI * 2);
+        ctx.strokeStyle = (!snapExportCleanMode && snapActiveSlot === 'B') ? '#e2aa78' : '#f9f8f4';
+        ctx.lineWidth = (!snapExportCleanMode && snapActiveSlot === 'B') ? 11 : 9;
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, g.rad - 4, 0, Math.PI * 2);
+        ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw placed badges on top
+      snapPlacedBadges.forEach(s => {
+        ctx.font = '800 38px Plus Jakarta Sans, sans-serif';
+        const tw = ctx.measureText(s.label).width;
+        ctx.fillStyle = 'rgba(27, 46, 35, 0.88)';
+        ctx.fillRect(s.x - tw/2 - 24, s.y - 32, tw + 48, 64);
+        ctx.fillStyle = '#e5be9b';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(s.label, s.x, s.y);
+      });
+
+      // Draw overlay text banner on top
+      const overlayTxt = document.getElementById('snapOverlayTextInput').value.trim();
+      if (overlayTxt) {
+        ctx.fillStyle = 'rgba(17, 27, 21, 0.74)';
+        ctx.fillRect(0, c.height * 0.72, c.width, 114);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 44px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(overlayTxt.slice(0, 44), c.width / 2, c.height * 0.72 + 57);
+      }
+    };
+
+    // Export clean composite without active selection highlight border
+    const _v25_2PublishSnap = publishSnap;
+    publishSnap = async function() {
+      snapExportCleanMode = true;
+      try {
+        return await _v25_2PublishSnap();
+      } finally {
+        snapExportCleanMode = false;
+      }
+    };
+
+    // ---------------------------------------------------------------------
+    // 3. BIBEL & LIEDER FAST-ANSICHT (SPLITSCREEN)
+    // ---------------------------------------------------------------------
+    function renderFastBiblePane() {
+      const bk = (typeof BIBLE_BOOKS !== 'undefined' && BIBLE_BOOKS.find(x => x[0] === bibleBook)) || ['MAT', 'Matthäus', 'Матфея', 28];
+      const passEl = document.getElementById('wsFastBiblePassage');
+      const transEl = document.getElementById('wsFastBibleTrans');
+      if (passEl) passEl.textContent = `${bk[1]} ${bibleChapter || 1}`;
+      const transLabel = (typeof BIBLE_TRANS_LABELS !== 'undefined' && BIBLE_TRANS_LABELS[bibleTrans]) || 'Schlachter 2000';
+      if (transEl) transEl.textContent = `${transLabel} · Vollbild-Leseansicht`;
+
+      const chipsEl = document.getElementById('wsFastBibleChips');
+      if (!chipsEl) return;
+      const quickList = [];
+      // If user has a due reading plan entry today, show it first!
+      try {
+        if (state.readingPlan && Array.isArray(state.readingPlan.days)) {
+          const todayIso = toLocalIso(new Date());
+          const due = state.readingPlan.days.find(d => d.date === todayIso && !d.done) || state.readingPlan.days.find(d => !d.done);
+          if (due && due.bookCode) {
+            quickList.push({ label: 'Leseplan: ' + (due.label || due.bookCode), code: due.bookCode, ch: due.startChapter || 1, accent: true });
+          }
+        }
+      } catch (e) {}
+      quickList.push(
+        { label: 'Psalmen 23', code: 'PSA', ch: 23 },
+        { label: 'Johannes 1', code: 'JHN', ch: 1 },
+        { label: 'Matthäus 5', code: 'MAT', ch: 5 },
+        { label: 'Römer 8', code: 'ROM', ch: 8 },
+        { label: 'Sprüche 3', code: 'PRO', ch: 3 },
+        { label: '1. Mose 1', code: 'GEN', ch: 1 }
+      );
+      chipsEl.innerHTML = quickList.map(q =>
+        `<button type="button" class="chip-tab ${q.accent ? 'active' : ''}" style="padding:5px 10px; font-size:11.5px;" onclick="openBibleDirectFromFast('${q.code}', ${q.ch})">${escapeHtml(q.label)}</button>`
+      ).join('');
+    }
+
+    function openBibleDirectFromFast(bookCode, chapterNum) {
+      if (bookCode) {
+        bibleBook = bookCode;
+        bibleChapter = chapterNum || 1;
+      }
+      closeWordSongsSheet();
+      navigate('bible');
+      setTimeout(() => {
+        if (typeof openBibleFullscreen === 'function') openBibleFullscreen();
+      }, 40);
+    }
+
+    function jumpBibleFastFromInput() {
+      const inp = document.getElementById('wsFastBibleJumpInput');
+      const raw = (inp && inp.value || '').trim();
+      if (!raw) return openBibleDirectFromFast();
+      const m = raw.match(/^(.+?)\s*(\d+)?(?::\d+)?$/);
+      const qBook = (m ? m[1] : raw).trim().toLowerCase().replace(/\./g, '');
+      const qCh = (m && m[2]) ? Math.max(1, parseInt(m[2], 10)) : 1;
+      const found = (typeof BIBLE_BOOKS !== 'undefined') && BIBLE_BOOKS.find(b => {
+        const de = String(b[1] || '').toLowerCase().replace(/\./g, '');
+        const ru = String(b[2] || '').toLowerCase().replace(/\./g, '');
+        const code = String(b[0] || '').toLowerCase();
+        return de === qBook || ru === qBook || code === qBook || de.startsWith(qBook) || ru.startsWith(qBook);
+      });
+      if (!found) {
+        showToast('Bibelbuch nicht erkannt — z. B. „Joh 3“, „Psalm 23“ oder „Römer 8“.');
+        return;
+      }
+      const ch = Math.min(qCh, found[3] || 1);
+      if (inp) inp.value = '';
+      openBibleDirectFromFast(found[0], ch);
+    }
+
+    function renderFastSongsList() {
+      const inp = document.getElementById('wsFastSongSearch');
+      const rawQ = (inp && inp.value || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('wsFastSongClearBtn');
+      if (clearBtn) clearBtn.style.display = rawQ ? 'block' : 'none';
+
+      const numQ = rawQ.replace(/^(nr\.?|nummer|#)\s*/i, '').trim();
+      const isNumSearch = /^\d+$/.test(numQ);
+      const all = state.songs || [];
+      const favs = new Set(state.songFavorites || []);
+      const recent = state.recentSongs || [];
+
+      let list = [];
+      if (!rawQ) {
+        const seen = new Set();
+        recent.forEach(id => {
+          const s = all.find(x => x.id === id);
+          if (s && !seen.has(s.id)) { seen.add(s.id); list.push(s); }
+        });
+        all.forEach(s => {
+          if (favs.has(s.id) && !seen.has(s.id)) { seen.add(s.id); list.push(s); }
+        });
+        all.forEach(s => {
+          if (!seen.has(s.id) && list.length < 30) { seen.add(s.id); list.push(s); }
+        });
+      } else {
+        list = all.filter(s => {
+          const sNum = String(s.num || '').trim();
+          if (isNumSearch) {
+            return sNum === numQ || sNum.startsWith(numQ) || (s.title + ' ' + s.lyrics).toLowerCase().includes(rawQ);
+          }
+          return (sNum + ' ' + s.title + ' ' + s.lyrics).toLowerCase().includes(rawQ);
+        });
+        if (isNumSearch) {
+          list.sort((a, b) => {
+            const an = String(a.num || ''), bn = String(b.num || '');
+            const score = n => (n === numQ ? 0 : (n.startsWith(numQ) ? 1 : 2));
+            return score(an) - score(bn);
+          });
+        }
+        list = list.slice(0, 40);
+      }
+
+      const box = document.getElementById('wsFastSongList');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center; padding:18px 8px; font-size:12.5px; color:var(--muted);">Kein Lied gefunden.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(s => {
+        const isFav = favs.has(s.id);
+        return `<button type="button" class="ws-fast-song-row" onclick="openSongDirectFromFast('${s.id}')">
+          ${s.num ? `<span class="song-num-badge" style="min-width:40px; padding:3px 6px; font-size:11px;">Nr. ${escapeHtml(s.num)}</span>` : ''}
+          <div style="min-width:0; flex:1;">
+            <div class="ws-fast-song-title">${escapeHtml(s.title)}</div>
+          </div>
+          ${isFav ? `<span style="color:#d49635; font-size:13px; font-weight:800;">&#9733;</span>` : ''}
+          <span class="song-lang-tag">${escapeHtml(s.lang || 'DE')}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function openSongDirectFromFast(songId) {
+      closeWordSongsSheet();
+      navigate('songs');
+      setTimeout(() => {
+        if (typeof openSongFullscreen === 'function') openSongFullscreen(songId);
+      }, 35);
+    }
+
+    // Override openWordSongsSheet to launch the Splitscreen Fast-Ansicht
+    openWordSongsSheet = function() {
+      const sh = document.getElementById('wordSongsSheet');
+      if (!sh) return navigate('bible');
+      const sInp = document.getElementById('wsFastSongSearch');
+      if (sInp) sInp.value = '';
+      renderFastBiblePane();
+      renderFastSongsList();
+      sh.classList.add('open');
+      pushJunefBackGuard('word-fast');
+    };
+
+    // Allow APP_UPDATE_GUIDE actionView === 'word-fast' to open the Fast-Ansicht
+    const _v25Navigate = navigate;
+    navigate = function(viewId, skipHistory) {
+      if (viewId === 'word-fast') {
+        openWordSongsSheet();
+        return;
+      }
+      return _v25Navigate(viewId, skipHistory);
     };
 
     (async function boot() {

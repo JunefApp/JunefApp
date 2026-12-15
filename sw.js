@@ -1,15 +1,15 @@
 /* ============================================================================
- * Junef PWA Service Worker v25.2 (Hardened, Clean Update Handshake & BG Push)
+ * Junef PWA Service Worker v25.3 (Group/Chat Notifications & Clean Updates)
  * - Strictly excludes Auth, Supabase, R2 uploads, private/ephemeral chat media
  * - Network-First for HTML navigations (eliminates Update-Laden bug)
- * - Uses full watercolor icon ('./icon-192.png') + monochrome transparent
- *   J-Cross badge ('./badge-96.png') so Android NEVER shows a white square
+ * - Chat notifications display the exact Group/Chat Name & Group/Chat Icon
+ *   instead of the app name/logo
  * - Supports Web Push, Periodic Background Sync & Background Sync
  * ============================================================================ */
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v25-2';
+const CACHE_VERSION = 'junef-shell-v25-3';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -89,6 +89,15 @@ async function loadSwMeta(key) {
   }
 }
 
+function buildFallbackGroupSvgIcon(groupName) {
+  const label = String(groupName || 'Chat').trim();
+  const words = label.split(/\s+/).filter(Boolean);
+  const init = (words.length >= 2 ? (words[0][0] + words[1][0]) : label.slice(0, 2)).toUpperCase() || 'CH';
+  const safeInit = init.replace(/[<>&"']/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><circle cx="96" cy="96" r="92" fill="#244638" stroke="#f8f7f3" stroke-width="6"/><text x="96" y="114" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="800" fill="#faf8f4">${safeInit}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -150,17 +159,34 @@ self.addEventListener('message', (event) => {
   }
 });
 
-async function showJunefNotification(title, body, tag, extraData) {
+async function showJunefNotification(title, body, tag, extraData, customIcon) {
   const opts = {
     body: body || '',
-    icon: './icon-192.png',
+    icon: customIcon || './icon-192.png',
     badge: './badge-96.png',
     tag: tag || ('junef-bg-' + Date.now()),
     renotify: true,
     vibrate: [160, 70, 160],
     data: Object.assign({ url: './index.html' }, extraData || {})
   };
-  return self.registration.showNotification(title || 'Junef', opts);
+  return self.registration.showNotification(title || 'Gruppenchat', opts);
+}
+
+async function resolveGroupMetaInSW(cfg, headers, groupId) {
+  const cached = cfg && cfg.groupMeta && groupId && cfg.groupMeta[groupId];
+  if (cached && cached.name) return cached;
+  if (groupId && cfg && cfg.url) {
+    try {
+      const gRes = await fetch(`${cfg.url}/rest/v1/groups?select=id,name&id=eq.${encodeURIComponent(groupId)}&limit=1`, { headers, cache: 'no-store' });
+      if (gRes.ok) {
+        const rows = await gRes.json();
+        if (Array.isArray(rows) && rows[0] && rows[0].name) {
+          return { name: rows[0].name, icon: buildFallbackGroupSvgIcon(rows[0].name) };
+        }
+      }
+    } catch (e) {}
+  }
+  return { name: 'Gruppenchat', icon: buildFallbackGroupSvgIcon('Chat') };
 }
 
 async function checkBackgroundUpdatesInSW() {
@@ -182,7 +208,7 @@ async function checkBackgroundUpdatesInSW() {
     const meName = String(cfg.userName || '').trim().toLowerCase();
     const myGroups = Array.isArray(cfg.groupIds) ? cfg.groupIds : [];
 
-    // 1. New chat messages
+    // 1. New chat messages — show exact Group/Chat name & icon (NOT app name/logo!)
     const msgUrl = `${cfg.url}/rest/v1/messages?select=id,group_id,sender_name,content,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=5`;
     const msgRes = await fetch(msgUrl, { headers, cache: 'no-store' });
     if (msgRes.ok) {
@@ -203,7 +229,14 @@ async function checkBackgroundUpdatesInSW() {
           else if (preview.startsWith('__REPLY__:')) {
             try { preview = JSON.parse(preview.slice(10)).text || 'Neue Antwort'; } catch (e) { preview = 'Neue Antwort'; }
           }
-          await showJunefNotification('Junef Chat', `${m.sender_name || 'Mitglied'}: ${preview.slice(0, 90)}`, 'bg-msg-' + m.id, { view: 'chats', groupId: m.group_id });
+          const grpInfo = await resolveGroupMetaInSW(cfg, headers, m.group_id);
+          await showJunefNotification(
+            grpInfo.name,
+            `${m.sender_name || 'Mitglied'}: ${preview.slice(0, 90)}`,
+            'chat-' + (m.group_id || m.id),
+            { view: 'chats', groupId: m.group_id },
+            grpInfo.icon
+          );
           break;
         }
       }
@@ -216,7 +249,7 @@ async function checkBackgroundUpdatesInSW() {
       const evs = await evRes.json();
       if (Array.isArray(evs) && evs.length > 0) {
         const ev = evs[0];
-        await showJunefNotification('Neuer Termin in Junef', `${ev.title || 'Termin'} (${ev.event_date || ''})`, 'bg-ev-' + ev.id, { view: 'calendar' });
+        await showJunefNotification('Neuer Termin', `${ev.title || 'Termin'} (${ev.event_date || ''})`, 'bg-ev-' + ev.id, { view: 'calendar' });
       }
     }
 
@@ -225,7 +258,7 @@ async function checkBackgroundUpdatesInSW() {
 }
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'Junef — Jugend Hennef', body: 'Es gibt Neuigkeiten in Junef.', tag: 'junef-push', url: './index.html' };
+  let payload = { title: 'Gruppenchat', body: 'Neue Nachricht eingegangen.', tag: 'junef-push', url: './index.html' };
   if (event.data) {
     try {
       payload = Object.assign(payload, event.data.json());
@@ -233,8 +266,16 @@ self.addEventListener('push', (event) => {
       payload.body = event.data.text() || payload.body;
     }
   }
+  const pushTitle = payload.groupName || payload.chatName || payload.title || 'Gruppenchat';
+  const pushIcon = payload.icon || ((payload.groupName || payload.chatName || payload.view === 'chats') ? buildFallbackGroupSvgIcon(pushTitle) : './icon-192.png');
   event.waitUntil(
-    showJunefNotification(payload.title, payload.body, payload.tag, { url: payload.url || './index.html', view: payload.view || '' })
+    showJunefNotification(
+      pushTitle,
+      payload.body,
+      payload.groupId ? ('chat-' + payload.groupId) : payload.tag,
+      { url: payload.url || './index.html', view: payload.view || '', groupId: payload.groupId || '' },
+      pushIcon
+    )
   );
 });
 
@@ -277,7 +318,7 @@ function buildOfflineFallbackResponse() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Junef - Offline</title>
   <style>
-    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#f5f3ee; color:#1d352a; font-family:Georgia,serif; padding:24px; }
+    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#f8f7f3; color:#1d352a; font-family:Georgia,serif; padding:24px; }
     .card { max-width:400px; background:rgba(255,255,255,0.92); border:1px solid rgba(29,53,42,0.18); border-radius:4px 18px 4px 18px; padding:26px; text-align:center; }
     h1 { margin:12px 0 8px; font-size:1.35rem; }
     p { margin:0 0 18px; line-height:1.5; font-family:system-ui,sans-serif; font-size:0.93rem; color:#4f5b54; }

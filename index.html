@@ -2,7 +2,7 @@
 <html lang="de" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="color-scheme" content="light dark" id="metaColorScheme" />
   <meta name="theme-color" content="#f8f7f3" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -3691,6 +3691,133 @@
       height: 40px !important;
     }
 
+
+    /* =====================================================================
+       JUNEF V26.12 — CHATS FLOATING + MENU, ROCK-SOLID KEYBOARD CHAT LIFT
+       & WIDE TYPING INPUT, MAIN-CONTENT-FIRST LAYOUT
+       ===================================================================== */
+
+    /* 1. Chats Floating + Button & Speed-Dial Action Menu (matches Schnell-Chat) */
+    .chat-fab-backdrop {
+      position: fixed; inset: 0; z-index: 64;
+      background: rgba(12, 22, 18, 0.34);
+      display: none;
+    }
+    .chat-fab-backdrop.open { display: block; }
+    .chat-fab-menu {
+      position: fixed; right: 20px;
+      bottom: calc(var(--bottom-nav-h) + 90px + var(--safe-bottom));
+      z-index: 66;
+      display: none; flex-direction: column; gap: 8px;
+      align-items: flex-end; max-width: calc(100vw - 32px);
+    }
+    @media (min-width: 861px) {
+      .chat-fab-menu { bottom: 98px; right: 34px; }
+    }
+    .chat-fab-menu.open { display: flex; animation: junefToastIn 0.16s ease; }
+    .chat-fab-item {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 4px 16px 4px 16px;
+      background: var(--surface-solid); color: var(--ink);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .chat-fab-item:hover { border-color: var(--copper); transform: translateX(-2px); }
+    .chat-fab-item-ico {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--pine-tint); color: var(--pine-deep);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .chat-fab-plus { transition: transform 0.18s ease !important; }
+    .chat-fab-plus.menu-open { transform: rotate(45deg) !important; }
+
+    /* Hide Chats FAB when inside a fullscreen chat room, fullscreen game/bible, auth-locked, or keyboard open */
+    body.chat-fullscreen-active #chatFabPlus,
+    body.chat-fullscreen-active #chatFabMenu,
+    body.chat-fullscreen-active #chatFabBackdrop,
+    body.bible-fullscreen-active #chatFabPlus,
+    body.games-fullscreen-active #chatFabPlus,
+    body.auth-locked #chatFabPlus,
+    body.keyboard-open #chatFabPlus,
+    body.keyboard-open #chatFabMenu,
+    body.keyboard-open #chatFabBackdrop {
+      display: none !important;
+    }
+    body.chat-fullscreen-active .chat-overview-hint { display: none !important; }
+
+    /* 2. ROCK-SOLID CHAT KEYBOARD LIFT & WIDE READABLE COMPOSER INPUT */
+    body.chat-fullscreen-active {
+      overflow: hidden !important;
+    }
+    body.chat-fullscreen-active #chatLayout {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: var(--junef-chat-top, 0px) !important;
+      height: var(--junef-chat-h, 100dvh) !important;
+      min-height: 0 !important;
+      max-height: var(--junef-chat-h, 100dvh) !important;
+      bottom: auto !important;
+      width: 100vw !important;
+      transition: none !important;
+    }
+    body.chat-fullscreen-active #chatLayout .chat-main {
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    body.chat-fullscreen-active .chat-messages {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+    }
+    body.chat-fullscreen-active .chat-composer {
+      flex-shrink: 0 !important;
+      gap: 6px !important;
+    }
+    /* When keyboard is open inside chat, remove bottom safe-area gap so input sits flush above keyboard! */
+    body.chat-fullscreen-active.keyboard-open #chatLayout .chat-main,
+    body.chat-fullscreen-active.chat-typing-active #chatLayout .chat-main {
+      padding-bottom: 0 !important;
+    }
+    body.chat-fullscreen-active.keyboard-open .chat-composer,
+    body.chat-fullscreen-active.chat-typing-active .chat-composer {
+      padding-bottom: 8px !important;
+    }
+
+    /* Wide clearly visible chatInput while typing (collapses 4 extra attachment buttons into 1 compact + toggle) */
+    .chat-composer #chatInput {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      font-size: 16px !important;
+      padding: 9px 12px !important;
+      line-height: 1.3 !important;
+    }
+    .chat-composer .chat-comp-expand {
+      display: none;
+      width: 36px; height: 36px; flex-shrink: 0;
+    }
+    .chat-composer.typing-compact .chat-comp-extra {
+      display: none !important;
+    }
+    .chat-composer.typing-compact .chat-comp-expand {
+      display: inline-flex !important;
+    }
+    .chat-composer .chat-send-btn {
+      flex-shrink: 0;
+      padding: 9px 13px !important;
+    }
+
+    /* Make chat list on overview taller & start cleanly at the top */
+    #view-chats .chat-layout.chat-overview-mode {
+      height: auto !important;
+      min-height: calc(100dvh - 180px) !important;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -3789,29 +3916,32 @@
     <main class="main-area">
       <!-- 1. START -->
       <section class="view active" id="view-home">
-        <div class="hero-card">
-          <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--copper); font-weight:800;">Christliche Jugend Hennef</div>
-          <h1 class="hero-headline" id="homeGreeting">Gemeinsam singen,<br>glauben, leben.</h1>
-          <p class="hero-subline" id="homeSubGreeting">Deine Community-Plattform für Gemeinschaft, Events, Bibel, Lobpreis &amp; Spiele.</p>
-        </div>
-
-        <!-- 48-STUNDEN "NEU IN JUNEF" INFOKARTE NACH JEDEM UPDATE -->
-        <div id="homeWhatsNew48hContainer"></div>
-
-        <!-- 1-TIPP BENACHRICHTIGUNGEN AKTIVIEREN (NUR FALLS NOCH NICHT ERLAUBT) -->
-        <div id="homeNotifPromptContainer"></div>
-
         <!-- LIVE SPIEL- & BIBEL-CHALLENGE EINLADUNGEN -->
         <div id="homeMultiplayerInvites"></div>
 
         <!-- ADMIN: OFFENE ACCOUNT-ANFRAGEN DIREKT IN DER APP -->
         <div id="homeAdminPendingContainer"></div>
 
-        <!-- VERS DES TAGES -->
-        <div class="card verse-day-card" id="verseOfDayCard"></div>
-
         <!-- AKTIVE KALENDER- & BIBELLESEPLAN-ERINNERUNGEN -->
         <div id="inAppRemindersContainer"></div>
+
+        <!-- AKTUELL LAUFENDE TERMINE -->
+        <div id="homeRunningEventsContainer"></div>
+
+        <!-- VERS DES TAGES DIREKT OBEN -->
+        <div class="card verse-day-card" id="verseOfDayCard"></div>
+
+        <!-- KOMMENDE TERMINE DIREKT OBEN -->
+        <div class="card" id="homeUpcomingCard" style="margin-bottom:16px;">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Termine · Heute &amp; nächste 2 Tage</div>
+              <div style="font-size:12px; color:var(--muted);">Anstehende Highlights in den kommenden 48 Stunden</div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="navigate('calendar')">Kalender</button>
+          </div>
+          <div id="homeEventsList"></div>
+        </div>
 
         <!-- AKTIVE TERMIN-NOTIZEN (24H FENSTER) -->
         <div id="activeEventNotesContainer"></div>
@@ -3819,46 +3949,40 @@
         <!-- AKTIVE AUTOFAHRER-ANFRAGEN AUS KALENDERTERMINEN -->
         <div id="activeDriverRequestsContainer"></div>
 
-        <!-- AKTUELL LAUFENDE & KOMMENDE TERMINE (HEUTE + NÄCHSTE 2 TAGE) -->
-        <div id="homeRunningEventsContainer"></div>
-
-        <div class="card" id="homeUpcomingCard" style="margin-bottom:16px;">
-          <div class="section-head">
-            <div>
-              <div class="section-title">Termine · Heute &amp; nächste 2 Tage</div>
-              <div style="font-size:12px; color:var(--muted);">Nur anstehende Highlights in den kommenden 48 Stunden</div>
-            </div>
-            <button type="button" class="btn btn-soft btn-sm" onclick="navigate('calendar')">Kalender</button>
-          </div>
-          <div id="homeEventsList"></div>
-        </div>
-
-        <div class="card" id="homeDriversCard" style="display:none;">
+        <div class="card" id="homeDriversCard" style="display:none; margin-bottom:16px;">
           <div class="section-head">
             <div class="section-title">Aktive Fahrdienste</div>
             <button type="button" class="btn btn-soft btn-sm" onclick="navigate('drivers')">Alle</button>
           </div>
           <div id="homeDriversPreview"></div>
         </div>
+
+        <!-- 1-TIPP BENACHRICHTIGUNGEN AKTIVIEREN (NUR FALLS NOCH NICHT ERLAUBT) -->
+        <div id="homeNotifPromptContainer"></div>
+
+        <!-- 48-STUNDEN "NEU IN JUNEF" INFOKARTE NACH JEDEM UPDATE -->
+        <div id="homeWhatsNew48hContainer"></div>
+
+        <!-- WILLKOMMENS-INFO UNTEN -->
+        <div class="hero-card" style="margin-bottom:0;">
+          <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--copper); font-weight:800;">Christliche Jugend Hennef</div>
+          <h1 class="hero-headline" id="homeGreeting">Gemeinsam singen,<br>glauben, leben.</h1>
+          <p class="hero-subline" id="homeSubGreeting">Deine Community-Plattform für Gemeinschaft, Events, Bibel, Lobpreis &amp; Spiele.</p>
+        </div>
       </section>
 
       <!-- 2. SCHNELL-CHAT (FEED + FLOATING PLUS BUTTON UNTEN RECHTS) -->
       <section class="view privacy-protected" id="view-fastchat">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">48-Stunden Momente · Geschützte Ansicht</div>
-            <h1 class="page-title">Schnell-Chat</h1>
-            <p class="page-subtitle">Sieh, was andere gerade gepostet haben — tippe unten rechts auf <strong>+</strong>, um selbst ein Foto zu teilen.</p>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <span class="pill" id="snapCountPill">0 Beiträge</span>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openSnapComposerModal()">+ Posten</button>
-          </div>
-        </div>
-
         <div class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="section-title" style="font-size:21px;">Schnell-Chat</div>
+              <span class="pill" id="snapCountPill">0 Beiträge</span>
+            </div>
+            <button type="button" class="btn btn-soft btn-xs" onclick="openSnapComposerModal()">+ Posten</button>
+          </div>
           <div class="snap-feed-grid privacy-sensitive" id="snapFeedGrid"></div>
-          <p class="fine-print">Beiträge im Schnell-Chat werden automatisch nach 48 Stunden gelöscht, erscheinen nicht in „Medien“ und können nicht gespeichert werden.</p>
+          <p class="fine-print">48-Stunden Momente · Geschützte Ansicht. Tippe unten rechts auf <strong>+</strong>, um ein Foto zu teilen. Beiträge werden nach 48 Stunden automatisch gelöscht.</p>
         </div>
 
         <button type="button" class="snap-fab-plus" id="snapFabPlus" onclick="openSnapComposerModal()" title="Neuen Beitrag erstellen" aria-label="Neuen Beitrag erstellen">
@@ -3868,22 +3992,9 @@
 
       <!-- 3. GRUPPENCHATS -->
       <section class="view" id="view-chats">
-
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Gruppen &amp; Abstimmungen</div>
-            <h1 class="page-title">Gruppenchats</h1>
-            <p class="page-subtitle">Fertige Umfragen zum Antippen &amp; Bearbeiten — Ergebnisse erst nach eigener Abstimmung sichtbar.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="openModal('pollTemplateModal')">Umfragen</button>
-            <button class="btn btn-primary btn-sm" id="createGroupBtn" onclick="openModal('newGroupModal')">+ Gruppe</button>
-          </div>
-        </div>
-
         <div class="chat-layout chat-overview-mode" id="chatLayout">
           <div class="card chat-sidebar">
-            <input class="input" id="chatSearchInput" placeholder="Gruppen suchen..." oninput="renderChatList()" style="padding:8px 11px; font-size:13px;" />
+            <input class="input" id="chatSearchInput" placeholder="Gruppen suchen..." oninput="renderChatList()" style="padding:9px 12px; font-size:14px;" />
             <div class="chat-list" id="chatRoomList"></div>
           </div>
 
@@ -3913,16 +4024,19 @@
               <button type="button" class="btn-icon" style="width:30px;height:30px;" onclick="clearChatReply()" aria-label="Antwort abbrechen">&times;</button>
             </div>
             <form class="chat-composer" id="chatComposerForm" onsubmit="sendChatMessage(event)">
-              <button type="button" class="btn-icon" onclick="openStickerPicker('chat')" title="Sticker &amp; GIFs senden" aria-label="Sticker und GIFs">
+              <button type="button" class="btn-icon chat-comp-expand" id="chatComposerExpandBtn" onmousedown="event.preventDefault();" onclick="toggleChatComposerTools()" title="Anhänge, Kamera &amp; Umfragen anzeigen" aria-label="Extras anzeigen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" class="btn-icon chat-comp-extra" onclick="openStickerPicker('chat')" title="Sticker &amp; GIFs senden" aria-label="Sticker und GIFs">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>
               </button>
-              <button type="button" class="btn-icon" onclick="openModal('chatUploadModal')" title="Dateien, Fotos, Videos, Audios, PDFs &amp; Word senden" aria-label="Dateien senden">
+              <button type="button" class="btn-icon chat-comp-extra" onclick="openModal('chatUploadModal')" title="Dateien, Fotos, Videos, Audios, PDFs &amp; Word senden" aria-label="Dateien senden">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
               </button>
-              <button type="button" class="btn-icon" onclick="openChatCameraModal()" title="Kamera / Selfie (mit optionalem Frontkamera-Licht)" aria-label="Kamera öffnen">
+              <button type="button" class="btn-icon chat-comp-extra" onclick="openChatCameraModal()" title="Kamera / Selfie (mit optionalem Frontkamera-Licht)" aria-label="Kamera öffnen">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               </button>
-              <button type="button" class="btn-icon" onclick="openModal('pollTemplateModal')" title="Umfragen, Gebetsanliegen, Schere-Stein-Papier &amp; Notizen" aria-label="Umfragen und Extras">
+              <button type="button" class="btn-icon chat-comp-extra" onclick="openModal('pollTemplateModal')" title="Umfragen, Gebetsanliegen, Schere-Stein-Papier &amp; Notizen" aria-label="Umfragen und Extras">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
               </button>
               <input class="input" id="chatInput" placeholder="Nachricht schreiben..." autocomplete="off" />
@@ -3937,28 +4051,82 @@
                 <span id="dualRecIconWrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span>
                 <span class="dual-rec-mode-dot" id="dualRecDot">M</span>
               </button>
-              <button type="submit" class="btn btn-primary btn-sm">Senden</button>
+              <button type="submit" class="btn btn-primary btn-sm chat-send-btn">Senden</button>
             </form>
           </div>
         </div>
+
+        <p class="fine-print chat-overview-hint">Tippe auf einen Chat zum Schreiben — über <strong>+</strong> unten rechts kannst du neue Gruppen erstellen, Umfragen starten oder Medien teilen.</p>
+
+        <!-- V26.12 FLOATING "+" BUTTON & ACTION-MENÜ UNTEN RECHTS (WIE BEI SCHNELL-CHAT) -->
+        <div class="chat-fab-backdrop" id="chatFabBackdrop" onclick="closeChatFabMenu()"></div>
+        <div class="chat-fab-menu" id="chatFabMenu" role="menu" aria-label="Chat-Aktionen">
+          <button type="button" class="chat-fab-item" id="createGroupBtn" onclick="closeChatFabMenu(); openModal('newGroupModal')">
+            <span class="chat-fab-item-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+            <span>Gruppe erstellen</span>
+          </button>
+          <button type="button" class="chat-fab-item" onclick="closeChatFabMenu(); openModal('pollTemplateModal')">
+            <span class="chat-fab-item-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+            <span>Umfragen, Gebet &amp; Aktionen</span>
+          </button>
+          <button type="button" class="chat-fab-item" onclick="closeChatFabMenu(); openModal('chatUploadModal')">
+            <span class="chat-fab-item-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+            <span>Bild / Datei im Chat teilen</span>
+          </button>
+          <button type="button" class="chat-fab-item" onclick="closeChatFabMenu(); navigate('fastchat'); setTimeout(() => openSnapComposerModal(), 60);">
+            <span class="chat-fab-item-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+            <span>Schnell-Chat Foto posten</span>
+          </button>
+        </div>
+        <button type="button" class="snap-fab-plus chat-fab-plus" id="chatFabPlus" onclick="toggleChatFabMenu()" title="Neue Gruppe &amp; Chat-Aktionen" aria-label="Neue Gruppe und Chat-Aktionen">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
       </section>
 
       <!-- 4. KALENDER & TIMETREE -->
       <section class="view" id="view-calendar">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Gemeinsamer Kalender · Autofahrer · Termin-Notizen</div>
-            <h1 class="page-title">Kalender</h1>
-            <p class="page-subtitle">Lege Termine an und aktiviere direkt pro Termin Autofahrer-Anfragen oder geteilte Termin-Notizen.</p>
+        <!-- KALENDER DIREKT GANZ OBEN IN ANFANGSPOSITION -->
+        <div class="calendar-layout">
+          <div class="card">
+            <div class="section-head" style="margin-bottom:10px;">
+              <button class="btn-icon" onclick="changeMonth(-1)" aria-label="Vorheriger Monat">&lsaquo;</button>
+              <div class="section-title" id="calMonthLabel"></div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-icon" onclick="changeMonth(1)" aria-label="Nächster Monat">&rsaquo;</button>
+                <button class="btn btn-primary btn-xs" onclick="openModal('eventModal')" style="height:36px; padding:0 11px;">+ Termin</button>
+              </div>
+            </div>
+            <div class="cal-grid-head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+            <div class="cal-grid" id="calGrid"></div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-soft btn-sm" onclick="testCalendarOrPlanNotification('Kalender')">Erinnerungen aktivieren</button>
-            <button class="btn btn-outline btn-sm" id="ttHeaderBtn" style="display:none;" onclick="openModal('timetreeModal')">TimeTree verknüpfen</button>
-            <button class="btn btn-primary btn-sm" onclick="openModal('eventModal')">+ Termin</button>
+
+          <div class="card">
+            <div class="section-head"><div class="section-title" id="calSelectedTitle">Termine</div></div>
+            <div id="calDayEvents"></div>
           </div>
         </div>
 
-        <div class="card" id="timetreeStatusCard" style="margin-bottom:16px; padding:14px 16px; display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <!-- INFOS, LEGENDE, ERINNERUNGEN & TIMETREE UNTER DEM KALENDER -->
+        <div class="card" style="margin-top:14px; padding:14px 16px;">
+          <div style="display:flex; gap:14px; font-size:12px; color:var(--muted); flex-wrap:wrap; margin-bottom:10px;">
+            <span style="display:flex; align-items:center; gap:5px;"><span class="cal-dot"></span> Öffentlich</span>
+            <span style="display:flex; align-items:center; gap:5px;"><span class="cal-dot tt"></span> TimeTree (Alle)</span>
+            <span style="display:flex; align-items:center; gap:5px;"><span class="cal-dot priv"></span> Nur Gruppe</span>
+            <span style="margin-left:auto; font-size:11.5px; color:var(--copper); font-weight:600;">Doppeltippen auf Tag = Termin anlegen</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="min-width:0; flex:1;">
+              <div class="page-kicker" style="margin-bottom:2px;">Gemeinsamer Kalender · Autofahrer · Termin-Notizen</div>
+              <p style="font-size:12.5px; color:var(--muted);">Lege Termine an und aktiviere direkt pro Termin Autofahrer-Anfragen oder geteilte Termin-Notizen.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" onclick="testCalendarOrPlanNotification('Kalender')">Erinnerungen aktivieren</button>
+              <button class="btn btn-outline btn-sm" id="ttHeaderBtn" style="display:none;" onclick="openModal('timetreeModal')">TimeTree verknüpfen</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="timetreeStatusCard" style="margin-top:12px; padding:14px 16px; display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
           <div>
             <div style="font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px;">
               <span class="pill pill-green" id="ttStatusPill">TimeTree</span>
@@ -3972,44 +4140,16 @@
             <button class="btn btn-primary btn-sm" onclick="openModal('timetreeModal')">Einrichten</button>
           </div>
         </div>
-
-        <div class="calendar-layout">
-          <div class="card">
-            <div class="section-head">
-              <button class="btn-icon" onclick="changeMonth(-1)">&lsaquo;</button>
-              <div class="section-title" id="calMonthLabel"></div>
-              <button class="btn-icon" onclick="changeMonth(1)">&rsaquo;</button>
-            </div>
-            <div class="cal-grid-head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
-            <div class="cal-grid" id="calGrid"></div>
-            <div style="display:flex; gap:14px; margin-top:12px; font-size:12px; color:var(--muted); flex-wrap:wrap;">
-              <span style="display:flex; align-items:center; gap:5px;"><span class="cal-dot"></span> Öffentlich</span>
-              <span style="display:flex; align-items:center; gap:5px;"><span class="cal-dot tt"></span> TimeTree (Alle)</span>
-              <span style="display:flex; align-items:center; gap:5px;"><span class="cal-dot priv"></span> Nur Gruppe</span>
-              <span style="margin-left:auto; font-size:11.5px; color:var(--copper); font-weight:600;">Doppeltippen auf Tag = Termin anlegen</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="section-head"><div class="section-title" id="calSelectedTitle">Termine</div></div>
-            <div id="calDayEvents"></div>
-          </div>
-        </div>
       </section>
 
       <!-- 5. EVENTS -->
       <section class="view" id="view-events">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Jugend-Ankündigungen &amp; Team-Projekte</div>
-            <h1 class="page-title">Events &amp; Projekte</h1>
-            <p class="page-subtitle">Events aus dem Kalender (wenn angekreuzt) sowie gemeinsame Projekte zum Schreiben &amp; Dokumente teilen.</p>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="segment-bar">
+            <button type="button" class="segment-btn active" id="evSubTabEvents" onclick="setEventsSubTab('events')">Events</button>
+            <button type="button" class="segment-btn" id="evSubTabProjects" onclick="setEventsSubTab('projects')">Projekte</button>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <div class="segment-bar">
-              <button type="button" class="segment-btn active" id="evSubTabEvents" onclick="setEventsSubTab('events')">Events</button>
-              <button type="button" class="segment-btn" id="evSubTabProjects" onclick="setEventsSubTab('projects')">Projekte</button>
-            </div>
+          <div style="display:flex; gap:8px; align-items:center;">
             <button type="button" class="btn btn-primary btn-sm" id="evCreateMainBtn" onclick="openEventModalAsEvent()">+ Neues Event</button>
             <button type="button" class="btn btn-copper btn-sm" id="evCreateProjBtn" style="display:none;" onclick="openEventProjectEditor(null)">+ Neues Projekt</button>
           </div>
@@ -4021,6 +4161,7 @@
         <div id="eventsProjectsPanel" style="display:none;">
           <div class="events-grid" id="eventProjectsGrid"></div>
         </div>
+        <p class="fine-print" style="margin-top:14px;">Jugend-Ankündigungen &amp; Team-Projekte: Events aus dem Kalender (wenn angekreuzt) sowie gemeinsame Projekte zum Schreiben &amp; Dokumente teilen.</p>
       </section>
 
       <!-- 6. SPIELE (ALLE SPIELE, DUELLE, JERUSALEM SCHLÄFT & TOP-3 RANKING) -->
@@ -4211,79 +4352,65 @@
 
       <!-- 7. DIENSTE -->
       <section class="view" id="view-services">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">22 Teams &amp; Verantwortliche</div>
-            <h1 class="page-title">Dienste</h1>
-            <p class="page-subtitle">Verantwortliche eintragen, Aufgaben-Infos pflegen und weitere Dienste hinzufügen.</p>
-          </div>
-          <button class="btn btn-primary" id="addServiceBtn" onclick="openServiceEditModal(null)">+ Dienst hinzufügen</button>
-        </div>
-        <div class="card" style="margin-bottom:14px; padding:13px;">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; margin-bottom:10px;">
-            <input class="input" id="serviceSearchInput" placeholder="Team oder Person suchen..." oninput="renderServices()" style="max-width:360px;" />
-            <div class="segment-bar">
-              <button class="segment-btn active" id="srvModeByService" onclick="setServiceViewMode('services')">Nach Diensten</button>
-              <button class="segment-btn" id="srvModeByPerson" onclick="setServiceViewMode('people')">Nach Personen</button>
+        <div class="card" style="margin-bottom:12px; padding:12px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <input class="input" id="serviceSearchInput" placeholder="Dienst oder Person suchen..." oninput="renderServices()" style="flex:1; min-width:160px;" />
+            <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+              <div class="segment-bar">
+                <button class="segment-btn active" id="srvModeByService" onclick="setServiceViewMode('services')">Nach Diensten</button>
+                <button class="segment-btn" id="srvModeByPerson" onclick="setServiceViewMode('people')">Nach Personen</button>
+              </div>
+              <button class="btn btn-primary btn-sm" id="addServiceBtn" onclick="openServiceEditModal(null)">+ Dienst</button>
             </div>
           </div>
           <div class="filter-row" id="serviceCategoryFilter" style="margin-bottom:0;"></div>
         </div>
         <div class="services-grid" id="servicesGrid"></div>
+        <p class="fine-print" style="margin-top:14px;">Teams &amp; Verantwortliche: Verantwortliche eintragen, Aufgaben-Infos pflegen und weitere Dienste hinzufügen.</p>
       </section>
 
       <!-- 8. FAHRDIENST (KALENDER-GESTEUERT) -->
       <section class="view" id="view-drivers">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Kalender-gesteuerte Fahrgemeinschaften</div>
-            <h1 class="page-title">Fahrdienst</h1>
-            <p class="page-subtitle">Autofahrer werden immer dann angefragt, wenn bei einem Kalendertermin die Option „Anfrage für Autofahrer“ aktiviert wurde.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="navigate('calendar')">Termin mit Fahrdienst anlegen</button>
-            <button class="btn btn-primary btn-sm" onclick="openModal('driverOfferModal')">+ Fahrt anbieten</button>
-          </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="section-title" style="font-size:24px;">Fahrdienst</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('driverOfferModal')">+ Fahrt anbieten</button>
         </div>
-        <div id="driverPendingEventsWrap" style="margin-bottom:16px;"></div>
+        <div id="driverPendingEventsWrap" style="margin-bottom:14px;"></div>
         <div class="driver-grid" id="driversGrid"></div>
+        <div class="card" style="margin-top:14px; padding:13px 15px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="font-size:12.5px; color:var(--muted); flex:1; min-width:200px;">Autofahrer werden immer dann angefragt, wenn bei einem Kalendertermin die Option „Anfrage für Autofahrer“ aktiviert wurde.</div>
+          <button class="btn btn-outline btn-sm" onclick="navigate('calendar')">Termin mit Fahrdienst anlegen</button>
+        </div>
       </section>
 
       <!-- 9. MEDIEN (ALLE BILDER & DATEIEN AUS DEINEN CHATS) -->
       <section class="view" id="view-files">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Bilder · Videos · Audio · PDFs · Word &amp; Dateien</div>
-            <h1 class="page-title">Medien</h1>
-            <p class="page-subtitle">Alle Bilder, Videos, Audios, Sprachnachrichten, PDFs &amp; Dokumente — hier direkt ansehen, bearbeiten, herunterladen oder löschen.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="openModal('chatUploadModal')">+ Bild / Datei teilen</button>
-            <button class="btn btn-soft btn-sm" onclick="openModal('quickNotePdfModal')">Notiz als PDF</button>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              PDF bearbeiten<input type="file" accept="application/pdf" style="display:none;" onchange="openLocalPdfForEditing(event)" />
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div class="section-title" style="font-size:23px;">Medien</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-xs" onclick="openModal('chatUploadModal')">+ Teilen</button>
+            <button class="btn btn-soft btn-xs" onclick="openModal('quickNotePdfModal')">Notiz-PDF</button>
+            <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+              PDF öffnen<input type="file" accept="application/pdf" style="display:none;" onchange="openLocalPdfForEditing(event)" />
             </label>
           </div>
         </div>
-        <div class="filter-row" id="filesChatFilter"></div>
-        <div class="filter-row" id="filesTypeFilter"></div>
+        <div class="filter-row" id="filesChatFilter" style="margin-bottom:8px;"></div>
+        <div class="filter-row" id="filesTypeFilter" style="margin-bottom:12px;"></div>
         <div class="media-grid" id="filesGrid"></div>
+        <p class="fine-print" style="margin-top:14px;">Alle Bilder, Videos, Audios, Sprachnachrichten, PDFs &amp; Dokumente aus deinen Chats — hier direkt ansehen, bearbeiten, herunterladen oder löschen.</p>
       </section>
 
       <!-- 10. BIBEL, NOTIZEN & KI-LESEPLAN -->
       <section class="view" id="view-bible">
-        <div class="word-songs-switch-bar">
+        <div class="word-songs-switch-bar" style="margin-bottom:10px;">
           <button type="button" class="ws-tab active" onclick="navigate('bible')">Bibel &amp; Challenge</button>
           <button type="button" class="ws-tab" onclick="navigate('songs')">Liederbuch</button>
         </div>
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Alle 66 Bücher · DE &amp; RU Parallel · KI-Leseplan</div>
-            <h1 class="page-title">Bibel &amp; Leseplan</h1>
-          </div>
-          <div class="segment-bar">
-            <button class="segment-btn active" id="bTabRead" onclick="setBibleSubTab('read')">Bibel &amp; Notizen</button>
-            <button class="segment-btn" id="bTabPlan" onclick="setBibleSubTab('plan')">KI-Leseplan</button>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="segment-bar" style="width:100%;">
+            <button class="segment-btn active" id="bTabRead" style="flex:1;" onclick="setBibleSubTab('read')">Bibel &amp; Notizen</button>
+            <button class="segment-btn" id="bTabPlan" style="flex:1;" onclick="setBibleSubTab('plan')">KI-Leseplan</button>
           </div>
         </div>
 
@@ -4477,22 +4604,9 @@
 
       <!-- 11. LIEDERBUCH (MODERNE SUCHE OHNE NUMMERN + VOLLBILD PDF-LIEDBLATT) -->
       <section class="view" id="view-songs">
-        <div class="word-songs-switch-bar">
+        <div class="word-songs-switch-bar" style="margin-bottom:10px;">
           <button type="button" class="ws-tab" onclick="navigate('bible')">Bibel &amp; Challenge</button>
           <button type="button" class="ws-tab active" onclick="navigate('songs')">Liederbuch</button>
-        </div>
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Lobpreis &amp; Gemeinschaft</div>
-            <h1 class="page-title">Liederbuch</h1>
-            <p class="page-subtitle">Tippe ein Lied an — es öffnet sich sofort vollflächig wie ein PDF-Liedblatt zum Mitsingen und Zoomen.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              .txt importieren<input type="file" accept=".txt,text/plain" multiple style="display:none;" onchange="importTxtSongs(event)" />
-            </label>
-            <button class="btn btn-primary btn-sm" onclick="openModal('newSongModal')">+ Lied</button>
-          </div>
         </div>
 
         <div class="songs-modern-wrap">
@@ -4504,24 +4618,27 @@
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div class="filter-row" style="margin:0;" id="songLangChips"></div>
-              <span style="font-size:12px; color:var(--muted); font-weight:600;" id="songsCountMeta"></span>
+              <div style="display:flex; align-items:center; gap:7px;">
+                <span style="font-size:12px; color:var(--muted); font-weight:600;" id="songsCountMeta"></span>
+                <button class="btn btn-primary btn-xs" onclick="openModal('newSongModal')">+ Lied</button>
+              </div>
             </div>
             <div id="recentSongsBar" style="display:none; padding-top:6px; border-top:1px solid var(--border);"></div>
           </div>
 
           <div class="song-card-list" id="songsList"></div>
+
+          <div class="card" style="margin-top:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--muted); flex:1; min-width:180px;">Tippe ein Lied an — es öffnet sich vollflächig wie ein Liedblatt zum Mitsingen und Zoomen.</span>
+            <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+              .txt importieren<input type="file" accept=".txt,text/plain" multiple style="display:none;" onchange="importTxtSongs(event)" />
+            </label>
+          </div>
         </div>
       </section>
 
       <!-- 12. APP-FEEDBACK -->
       <section class="view" id="view-feedback">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Wünsche · Ideen · Fehler melden</div>
-            <h1 class="page-title">App-Feedback</h1>
-            <p class="page-subtitle">Hilf mit, die Junef-App noch besser zu machen — dein Feedback geht direkt an das Admin-Team.</p>
-          </div>
-        </div>
         <div class="dashboard-cols">
           <div class="card">
             <div class="section-title" style="margin-bottom:10px;">Feedback senden</div>
@@ -4553,24 +4670,11 @@
             <div id="feedbackListWrap"></div>
           </div>
         </div>
+        <p class="fine-print" style="margin-top:14px;">Wünsche · Ideen · Fehler melden — dein Feedback geht direkt an das Admin-Team.</p>
       </section>
 
       <!-- 13. PROFIL, BENACHRICHTIGUNGEN & ADMIN -->
       <section class="view" id="view-profile">
-        <div class="page-header">
-          <div>
-            <div class="page-kicker">Account · Design · Benachrichtigungen</div>
-            <h1 class="page-title">Profil &amp; Einstellungen</h1>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'whatsnew')">Neuheiten-Rundgang</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'full')">Komplett-Rundgang</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="showWhatsNewModal(true)">Was ist neu?</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="openInstallGuide(null)">App installieren</button>
-            <button class="btn btn-outline btn-sm" onclick="logoutSession()">Abmelden</button>
-          </div>
-        </div>
-
         <div class="dashboard-cols">
           <div class="card">
             <div class="section-title" style="margin-bottom:12px;">Mein Account &amp; Profilbild</div>
@@ -4671,6 +4775,17 @@
               </div>
               <div class="sync-diag-box" id="syncDiagOutput"></div>
             </div>
+          </div>
+        </div>
+      
+        <div class="card" style="margin-top:14px; padding:14px 16px;">
+          <div class="page-kicker" style="margin-bottom:8px;">App-Hilfe &amp; Sitzung</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'whatsnew')">Neuheiten-Rundgang</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'full')">Komplett-Rundgang</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="showWhatsNewModal(true)">Was ist neu?</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openInstallGuide(null)">App installieren</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="logoutSession()">Abmelden</button>
           </div>
         </div>
       </section>
@@ -6205,9 +6320,15 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.26-v26.11';
-    const APP_VERSION_LABEL = 'Update v26.11';
+    const APP_VERSION = '2026.12.26-v26.12';
+    const APP_VERSION_LABEL = 'Update v26.12';
     const APP_UPDATE_GUIDE = [
+      {
+        title: 'Chats +-Button, Chat-Anhebung bei Tastatur & Fokus-Layout',
+        howTo: 'Unter Chats findest du „Gruppe erstellen“, Umfragen & Datei-Upload jetzt unter dem + Button unten rechts (wie im Schnell-Chat). Im Chat hebt sich das Textfeld beim Tippen zuverlässig über die Tastatur und wird extra breit. Außerdem startet auf jeder Seite (Kalender, Chats, Schnell-Chat, Events, Medien, Liederbuch usw.) der Hauptinhalt direkt ganz oben und Infos stehen darunter.',
+        actionLabel: 'Zum Kalender',
+        actionView: 'calendar'
+      },
       {
         title: 'Medien direkt unter „Medien“ bearbeiten & löschen',
         howTo: 'Alle eigenen Uploads (Admins: alle Medien) lassen sich jetzt direkt im Reiter „Medien“ umbenennen, mit Beschreibung versehen, verschieben, ersetzen, als Bild (Drehen/Spiegeln/Filter) oder PDF bearbeiten und komplett löschen — synchronisiert mit dem Chat!',
@@ -25609,13 +25730,6 @@ end $$;`;
         { id: 'extreme', label: 'Sehr schwer', sub: '×4 Pkt' }
       ];
       box.innerHTML = `
-        <div class="page-header" style="margin-bottom:10px;">
-          <div>
-            <div class="page-kicker">Spiele-Startbereich</div>
-            <h1 class="page-title">Spiele</h1>
-            <p class="page-subtitle">Wähle Schwierigkeit &amp; Spiel direkt hier. Solo dient zum Trainieren — <strong>Ranking-Punkte gibt es nur im Online-Modus</strong>.</p>
-          </div>
-        </div>
         <div class="card hub-difficulty-card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <strong style="font-size:13.5px;">Schwierigkeit vorab wählen</strong>
@@ -25646,7 +25760,8 @@ end $$;`;
                 </div>
               </div>
             </div>`).join('')}
-        </div>`;
+        </div>
+        <p class="fine-print" style="margin-top:14px;">Wähle Schwierigkeit &amp; Spiel direkt oben. Solo dient zum Trainieren — <strong>Ranking-Punkte gibt es nur im Online-Modus</strong>.</p>`;
     };
 
     enterGameArena = function(gameId) {
@@ -27508,6 +27623,180 @@ end $$;`;
         if (btn) { btn.disabled = false; btn.textContent = 'In Medien speichern'; }
       }
     }
+
+
+    /* =====================================================================
+       JUNEF V26.12 — CHATS + FAB MENU & ROCK-SOLID CHAT KEYBOARD LIFT
+       ===================================================================== */
+
+    function updateChatFabVisibility() {
+      const fab = document.getElementById('chatFabPlus');
+      if (!fab) return;
+      const inChatsOverview = currentView === 'chats' && !document.body.classList.contains('chat-fullscreen-active');
+      fab.classList.toggle('visible', inChatsOverview);
+      if (!inChatsOverview) closeChatFabMenu();
+    }
+
+    function toggleChatFabMenu() {
+      const menu = document.getElementById('chatFabMenu');
+      const bd = document.getElementById('chatFabBackdrop');
+      const fab = document.getElementById('chatFabPlus');
+      if (!menu || !bd || !fab) return;
+      const open = !menu.classList.contains('open');
+      // Refresh admin-only visibility on #createGroupBtn before opening
+      const role = state.user ? state.user.role : 'member';
+      const cgBtn = document.getElementById('createGroupBtn');
+      if (cgBtn) cgBtn.style.display = (role === 'admin' || role === 'group_admin') ? 'inline-flex' : 'none';
+      menu.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+      fab.classList.toggle('menu-open', open);
+    }
+
+    function closeChatFabMenu() {
+      document.getElementById('chatFabMenu')?.classList.remove('open');
+      document.getElementById('chatFabBackdrop')?.classList.remove('open');
+      document.getElementById('chatFabPlus')?.classList.remove('menu-open');
+    }
+
+    // Hook navigate, openChatGroup, closeActiveChatRoom so Chat + FAB stays perfectly synced
+    const _v2611Navigate = navigate;
+    navigate = function(viewId, fromPopstate) {
+      closeChatFabMenu();
+      const res = _v2611Navigate(viewId, fromPopstate);
+      updateChatFabVisibility();
+      return res;
+    };
+
+    const _v2611OpenChatGroup = openChatGroup;
+    openChatGroup = function(gid) {
+      closeChatFabMenu();
+      const res = _v2611OpenChatGroup(gid);
+      updateChatFabVisibility();
+      setTimeout(syncChatKeyboardLiftV2612, 40);
+      return res;
+    };
+
+    const _v2611CloseActiveChatRoom = closeActiveChatRoom;
+    closeActiveChatRoom = function() {
+      const ci = document.getElementById('chatInput');
+      if (ci && document.activeElement === ci) ci.blur();
+      document.body.classList.remove('chat-typing-active');
+      document.getElementById('chatComposerForm')?.classList.remove('typing-compact');
+      const res = _v2611CloseActiveChatRoom();
+      document.documentElement.style.removeProperty('--junef-chat-h');
+      document.documentElement.style.removeProperty('--junef-chat-top');
+      updateChatFabVisibility();
+      return res;
+    };
+
+    // Wide readable #chatInput while typing + manual expand toggle for attachment icons
+    let chatComposerManuallyExpanded = false;
+
+    function updateChatComposerCompactState() {
+      const form = document.getElementById('chatComposerForm');
+      const ci = document.getElementById('chatInput');
+      if (!form || !ci) return;
+      const focused = (document.activeElement === ci);
+      const hasText = !!(ci.value && ci.value.trim().length > 0);
+      const shouldCompact = (focused || hasText) && !chatComposerManuallyExpanded;
+      form.classList.toggle('typing-compact', shouldCompact);
+      document.body.classList.toggle('chat-typing-active', focused);
+    }
+
+    function toggleChatComposerTools() {
+      chatComposerManuallyExpanded = true;
+      updateChatComposerCompactState();
+    }
+
+    // Rock-solid VisualViewport + baseline height tracker so Chat ALWAYS lifts above keyboard!
+    let junefBaselineViewportH = Math.max(window.innerHeight || 0, (window.visualViewport ? window.visualViewport.height : 0));
+
+    function syncChatKeyboardLiftV2612() {
+      const vv = window.visualViewport;
+      const vvH = vv ? Math.round(vv.height) : window.innerHeight;
+      const vvTop = vv ? Math.max(0, Math.round(vv.offsetTop || 0)) : 0;
+      const activeEl = document.activeElement;
+      const isEditable = !!(activeEl && (activeEl.tagName === 'TEXTAREA' || (activeEl.tagName === 'INPUT' && !['checkbox','radio','file','color','range','hidden','button','submit'].includes((activeEl.type || 'text').toLowerCase()))));
+
+      if (!isEditable && vvH > 320) {
+        junefBaselineViewportH = Math.max(junefBaselineViewportH, vvH);
+      }
+
+      // Detect keyboard open on BOTH resizes-visual (iOS / old Android) AND resizes-content (modern Android PWA)
+      const deltaInner = Math.max(0, Math.round(window.innerHeight - vvH - vvTop));
+      const deltaBase = Math.max(0, Math.round(junefBaselineViewportH - vvH));
+      const kbInset = Math.max(deltaInner, deltaBase);
+      const kbOpen = isEditable && kbInset > 100;
+
+      document.documentElement.style.setProperty('--junef-vv-height', vvH + 'px');
+      document.documentElement.style.setProperty('--junef-vv-top', vvTop + 'px');
+      document.documentElement.style.setProperty('--junef-kb-inset', (kbOpen ? kbInset : 0) + 'px');
+      document.body.classList.toggle('keyboard-open', kbOpen);
+
+      if (document.body.classList.contains('chat-fullscreen-active')) {
+        // Clear any legacy inline styles so our CSS vars win cleanly!
+        const lay = document.getElementById('chatLayout');
+        if (lay) {
+          lay.style.height = '';
+          lay.style.top = '';
+        }
+        document.documentElement.style.setProperty('--junef-chat-h', vvH + 'px');
+        document.documentElement.style.setProperty('--junef-chat-top', vvTop + 'px');
+
+        // Keep iOS body pinned so Safari doesn't scroll the fixed header away
+        if (kbOpen && window.scrollY > 0) {
+          try { window.scrollTo(0, 0); } catch (e) {}
+        }
+
+        const msgBox = document.getElementById('chatMessages');
+        if (msgBox && (activeEl && activeEl.id === 'chatInput')) {
+          requestAnimationFrame(() => {
+            msgBox.scrollTop = msgBox.scrollHeight;
+          });
+        }
+      }
+      updateChatComposerCompactState();
+    }
+
+    (function initChatKeyboardLiftListenersV2612() {
+      const ci = document.getElementById('chatInput');
+      if (ci) {
+        ci.addEventListener('focus', () => {
+          chatComposerManuallyExpanded = false;
+          updateChatComposerCompactState();
+          syncChatKeyboardLiftV2612();
+          [60, 180, 350, 550].forEach(ms => setTimeout(syncChatKeyboardLiftV2612, ms));
+        });
+        ci.addEventListener('input', () => {
+          chatComposerManuallyExpanded = false;
+          updateChatComposerCompactState();
+          const msgBox = document.getElementById('chatMessages');
+          if (msgBox && document.body.classList.contains('chat-fullscreen-active')) {
+            msgBox.scrollTop = msgBox.scrollHeight;
+          }
+        });
+        ci.addEventListener('blur', () => {
+          setTimeout(() => {
+            chatComposerManuallyExpanded = false;
+            updateChatComposerCompactState();
+            syncChatKeyboardLiftV2612();
+          }, 120);
+        });
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncChatKeyboardLiftV2612);
+        window.visualViewport.addEventListener('scroll', syncChatKeyboardLiftV2612);
+      }
+      window.addEventListener('resize', syncChatKeyboardLiftV2612);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          junefBaselineViewportH = Math.max(window.innerHeight || 0, (window.visualViewport ? window.visualViewport.height : 0));
+          syncChatKeyboardLiftV2612();
+        }, 250);
+      });
+      // Initial sync on load
+      setTimeout(updateChatFabVisibility, 80);
+    })();
 
     (async function boot() {
       applyTheme(state.theme || 'light');

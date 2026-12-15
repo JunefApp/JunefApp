@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v26.8 (Spiele Bundle, Top-3 Ranking & Keyboard Autoscroll)
+ * Junef PWA Service Worker v26.8 (Selfie Ringlicht, Spiele-Hub, Top-3 Ranking, Sehr schwer & Smooth Scroll)
  * - Strictly excludes Auth, Supabase, R2 uploads, private/ephemeral chat media
  * - Network-First for HTML navigations (eliminates Update-Laden bug)
  * - Chat notifications display the exact Group/Chat Name & Group/Chat Icon

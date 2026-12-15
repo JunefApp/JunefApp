@@ -3333,214 +3333,252 @@
 
 
     /* =====================================================================
-       JUNEF V26.7 — SELFIE-KAMERA RINGLICHT FIX & STUDIO-UPGRADE
-       - Fixes z-index bug where #selfieRingBackdrop (168) covered snapComposerModal (155)!
-       - 4 tones: Warm, Kalt, Rose, Reinweiß + 3 intensity levels (Sanft / Hell / Max)
+       JUNEF V26.8 — SELFIE RINGLICHT FIX, SPIELE-STARTBEREICH, TOP-3 RANKING,
+       SEHR SCHWER & SMOOTH KEYBOARD/SCROLL ENGINE
        ===================================================================== */
+
+    /* 1. SELFIE RINGLICHT: Fix z-index (#snapComposerModal was 155 < #selfieRingBackdrop 168!)
+          and keep face/preview crystal clear while the screen glows like a real ringlight */
     #selfieRingBackdrop {
-      z-index: 150 !important;
+      z-index: 168 !important;
       pointer-events: none !important;
     }
-    #selfieRingBackdrop.tone-warm  { background: #fff3da !important; }
-    #selfieRingBackdrop.tone-cool  { background: #eef7ff !important; }
-    #selfieRingBackdrop.tone-rose  { background: #ffe4ef !important; }
-    #selfieRingBackdrop.tone-white { background: #ffffff !important; }
-
-    #selfieRingBackdrop.tone-rose .selfie-ring-halo {
-      border-color: #ffdce9;
-      box-shadow: 0 0 95px 46px #ffd4e5, inset 0 0 70px 24px rgba(255, 224, 236, 0.92);
-    }
-
-    /* Full-screen luminous frame on modal backdrop (always stays BEHIND modal-box!) */
-    .modal-backdrop.selfie-ring-active {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-tone-warm  { background: rgba(255, 243, 218, 0.98) !important; }
-    .modal-backdrop.selfie-ring-active.ring-tone-cool  { background: rgba(238, 247, 255, 0.98) !important; }
-    .modal-backdrop.selfie-ring-active.ring-tone-rose  { background: rgba(255, 228, 239, 0.98) !important; }
-    .modal-backdrop.selfie-ring-active.ring-tone-white { background: #ffffff !important; }
-
-    .modal-backdrop.selfie-ring-active.ring-tone-rose .modal-box {
-      background: #fff5f9 !important;
-      box-shadow: 0 0 0 10px rgba(255, 228, 239, 0.96), 0 0 70px 24px rgba(255, 214, 232, 0.98) !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-tone-cool .modal-box {
-      background: #f5fbff !important;
-      box-shadow: 0 0 0 10px rgba(238, 247, 255, 0.96), 0 0 70px 24px rgba(220, 242, 255, 0.98) !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-tone-white .modal-box {
-      background: #ffffff !important;
-      box-shadow: 0 0 0 12px #ffffff, 0 0 80px 28px #ffffff !important;
-    }
-
-    /* Unobstructed glowing Ringlicht frame inside camera preview (edges glow, center stays 100% clear for your face!) */
-    .modal-backdrop.selfie-ring-active .cam-inner-ringlight::after {
-      content: none !important;
-      display: none !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-power-soft .cam-inner-ringlight {
-      border: 10px solid rgba(255, 255, 255, 0.90) !important;
-      box-shadow: inset 0 0 22px 6px rgba(255, 255, 255, 0.72), 0 0 24px 8px rgba(255, 255, 255, 0.85) !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-power-bright .cam-inner-ringlight {
-      border: 18px solid rgba(255, 255, 255, 0.97) !important;
-      box-shadow: inset 0 0 38px 14px rgba(255, 255, 255, 0.88), 0 0 42px 14px rgba(255, 255, 255, 0.96) !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-power-max .cam-inner-ringlight {
-      border: 28px solid #ffffff !important;
-      box-shadow: inset 0 0 58px 24px rgba(255, 255, 255, 0.96), 0 0 64px 24px #ffffff !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-tone-warm .cam-inner-ringlight {
-      border-color: #fff2d6 !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-tone-cool .cam-inner-ringlight {
-      border-color: #eef7ff !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-tone-rose .cam-inner-ringlight {
-      border-color: #ffe2ee !important;
-    }
-    .modal-backdrop.selfie-ring-active.ring-tone-white .cam-inner-ringlight {
-      border-color: #ffffff !important;
-    }
-
-    /* Circle Video Ringlicht Tones & Power */
-    .circle-video-overlay.ringlight-on.ring-tone-warm {
-      background: radial-gradient(circle at 50% 45%, #fff9eb 0%, #fff1d1 55%, #fff6e0 100%) !important;
-    }
-    .circle-video-overlay.ringlight-on.ring-tone-cool {
-      background: radial-gradient(circle at 50% 45%, #f6fbff 0%, #e6f4ff 55%, #f2f9ff 100%) !important;
-    }
-    .circle-video-overlay.ringlight-on.ring-tone-rose {
-      background: radial-gradient(circle at 50% 45%, #fff2f7 0%, #ffdde9 55%, #ffe8f1 100%) !important;
-    }
-    .circle-video-overlay.ringlight-on.ring-tone-white {
-      background: #ffffff !important;
-    }
-    .circle-video-overlay.ringlight-on.ring-power-soft .circle-video-ring {
-      border-width: 6px !important;
-      box-shadow: 0 0 0 6px rgba(255,255,255,0.75), 0 0 32px 10px rgba(255,255,255,0.85) !important;
-    }
-    .circle-video-overlay.ringlight-on.ring-power-bright .circle-video-ring {
-      border-width: 12px !important;
-      box-shadow: 0 0 0 10px rgba(255,255,255,0.9), 0 0 54px 20px rgba(255,255,255,0.96) !important;
-    }
-    .circle-video-overlay.ringlight-on.ring-power-max .circle-video-ring {
-      border-width: 18px !important;
-      box-shadow: 0 0 0 16px #ffffff, 0 0 80px 32px #ffffff !important;
-    }
-
-
-    /* =====================================================================
-       JUNEF V26.8 — SELFIE RINGLICHT, TOP-3 RANKING & KEYBOARD AUTOSCROLL
-       ===================================================================== */
+    #selfieRingBackdrop.tone-warm { background: #fff3d6 !important; }
+    #selfieRingBackdrop.tone-cool { background: #eaf6ff !important; }
+    #selfieRingBackdrop.tone-rose { background: #ffe5ef !important; }
+    #selfieRingBackdrop.tone-max  { background: #ffffff !important; }
 
     .modal-backdrop.selfie-ring-active {
       z-index: 185 !important;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 252, 240, 0.98) 60%, #ffffff 100%) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
+    .modal-backdrop.selfie-ring-active.ring-tone-warm {
+      background: radial-gradient(circle at 50% 42%, rgba(255, 248, 228, 0.94) 0%, #fff1cd 62%, #fff8e6 100%) !important;
+    }
+    .modal-backdrop.selfie-ring-active.ring-tone-cool {
+      background: radial-gradient(circle at 50% 42%, rgba(242, 250, 255, 0.94) 0%, #dff2ff 62%, #f4fbff 100%) !important;
+    }
+    .modal-backdrop.selfie-ring-active.ring-tone-rose {
+      background: radial-gradient(circle at 50% 42%, rgba(255, 240, 246, 0.94) 0%, #ffd8e7 62%, #fff0f6 100%) !important;
+    }
+    .modal-backdrop.selfie-ring-active.ring-tone-max {
+      background: #ffffff !important;
+    }
     .modal-backdrop.selfie-ring-active .modal-box {
-      position: relative;
-      z-index: 2;
-      border-width: 3px !important;
+      position: relative !important;
+      z-index: 3 !important;
+      background: rgba(255, 254, 250, 0.96) !important;
+      border: 4px solid #ffffff !important;
+      box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.96), 0 0 65px 24px rgba(255, 250, 232, 0.98) !important;
+      color: #17201b !important;
+    }
+    .modal-backdrop.selfie-ring-active .modal-title,
+    .modal-backdrop.selfie-ring-active .btn-icon {
+      color: #17201b !important;
     }
     .modal-backdrop.selfie-ring-active .camera-box {
-      border-width: 4px !important;
+      border: 6px solid #ffffff !important;
+      box-shadow: 0 0 34px 10px rgba(255, 255, 255, 0.98) !important;
     }
-    .cam-inner-ringlight {
-      position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      opacity: 0; transition: opacity 0.16s ease; border-radius: 16px;
+    /* Remove center-face-blocking circle; illuminate cleanly around the frame border! */
+    .modal-backdrop.selfie-ring-active .cam-inner-ringlight::after {
+      display: none !important;
+      content: none !important;
     }
     .modal-backdrop.selfie-ring-active .cam-inner-ringlight {
-      opacity: 1;
-      border: 18px solid rgba(255, 255, 255, 0.96);
-      box-shadow: inset 0 0 42px 14px rgba(255, 255, 255, 0.88), 0 0 36px 12px rgba(255, 255, 255, 0.95);
+      opacity: 1 !important;
+      border: 16px solid rgba(255, 255, 255, 0.96) !important;
+      box-shadow: inset 0 0 36px 10px rgba(255, 255, 255, 0.85), 0 0 28px 8px rgba(255, 255, 255, 0.96) !important;
+      border-radius: 16px !important;
     }
     .modal-backdrop.selfie-ring-active.ring-tone-warm .cam-inner-ringlight {
-      border-color: #ffeec7 !important;
-      box-shadow: inset 0 0 44px 16px rgba(255, 235, 186, 0.88), 0 0 38px 12px #ffebc2 !important;
+      border-color: #fff0c7 !important;
+      box-shadow: inset 0 0 38px 10px rgba(255, 236, 186, 0.86), 0 0 32px 10px #ffebbc !important;
     }
     .modal-backdrop.selfie-ring-active.ring-tone-cool .cam-inner-ringlight {
-      border-color: #eaf6ff !important;
-      box-shadow: inset 0 0 44px 16px rgba(224, 244, 255, 0.88), 0 0 38px 12px #dff1ff !important;
+      border-color: #e4f4ff !important;
+      box-shadow: inset 0 0 38px 10px rgba(220, 242, 255, 0.86), 0 0 32px 10px #d8efff !important;
     }
     .modal-backdrop.selfie-ring-active.ring-tone-rose .cam-inner-ringlight {
-      border-color: #ffdce9 !important;
-      box-shadow: inset 0 0 44px 16px rgba(255, 212, 230, 0.88), 0 0 38px 12px #ffd4e6 !important;
+      border-color: #ffd6e6 !important;
+      box-shadow: inset 0 0 38px 10px rgba(255, 206, 226, 0.86), 0 0 32px 10px #ffd0e4 !important;
     }
-    .modal-backdrop.selfie-ring-active.ring-tone-white .cam-inner-ringlight {
+    .modal-backdrop.selfie-ring-active.ring-tone-max .cam-inner-ringlight {
+      border-width: 24px !important;
       border-color: #ffffff !important;
-      box-shadow: inset 0 0 50px 18px rgba(255, 255, 255, 0.94), 0 0 44px 16px #ffffff !important;
+      box-shadow: inset 0 0 54px 18px rgba(255, 255, 255, 0.95), 0 0 50px 18px #ffffff !important;
     }
-    .modal-backdrop.selfie-ring-active.ring-power-max .cam-inner-ringlight {
-      border-width: 28px !important;
-      box-shadow: inset 0 0 66px 24px rgba(255, 255, 255, 0.96), 0 0 64px 24px rgba(255, 255, 255, 1) !important;
+    .circle-video-overlay.ringlight-on.ring-tone-rose {
+      background: radial-gradient(circle at 50% 45%, #fff0f6 0%, #ffd6e6 58%, #fff0f6 100%) !important;
     }
 
-    /* Compact Top-3 Ranking Bar (always visible on top of Spiele, clickable for all ranks) */
-    .top3-compact-card {
+    /* 2. GAMES HUB: Permanent Top-3 Ranking Bar on top + Difficulty Picker before game +
+          Hide inner game-selector bar once inside a specific game */
+    body.games-fullscreen-active #quizPanel-single .single-legacy-controls {
+      display: none !important;
+    }
+    body.games-fullscreen-active #appForestBackdrop {
+      bottom: 0 !important;
+    }
+    body.games-fullscreen-active #androidNavGuard {
+      display: none !important;
+    }
+
+    .top3-permanent-banner {
       margin-bottom: 14px;
-      padding: 13px 15px;
+      padding: 14px 16px;
+      border-radius: 4px 20px 4px 20px;
+      background: linear-gradient(135deg, #1b3127 0%, #2a483a 62%, #7d5738 100%);
+      color: #faf8f4;
+      border: 1.5px solid rgba(226, 170, 120, 0.48);
+      box-shadow: var(--shadow-md);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .top3-compact-card:hover {
-      border-color: var(--copper) !important;
+    .top3-permanent-banner:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(18, 30, 24, 0.24);
     }
-    .top3-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 9px;
+    .top3-permanent-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
     }
-    .top3-slot {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 4px 13px 4px 13px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+    .top3-compact-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    }
+    .top3-compact-slot {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 9px; border-radius: 4px 13px 4px 13px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.20);
       min-width: 0;
     }
-    .top3-slot.r1 {
-      border-color: #c59b43;
-      background: linear-gradient(135deg, rgba(197,155,67,0.18), var(--surface-soft));
+    .top3-compact-slot.rank-1 {
+      background: linear-gradient(135deg, rgba(226, 170, 120, 0.34), rgba(255, 255, 255, 0.14));
+      border-color: #f3cca0;
     }
-    .top3-slot.r2 { border-color: rgba(138,148,142,0.7); }
-    .top3-slot.r3 { border-color: rgba(168,111,73,0.7); }
-    .top3-slot-info { min-width: 0; flex: 1; }
+    .top3-slot-meta { min-width: 0; flex: 1; }
     .top3-slot-name {
-      font-size: 13px; font-weight: 800; color: var(--ink);
+      font-size: 12.5px; font-weight: 800; color: #ffffff;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .top3-slot-pts {
-      font-size: 11px; color: var(--muted); font-weight: 600;
+      font-size: 11px; color: #f6dcbe; font-weight: 700;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    @media (max-width: 640px) {
-      .top3-strip { grid-template-columns: 1fr; gap: 6px; }
+    @media (max-width: 600px) {
+      .top3-compact-grid { grid-template-columns: 1fr; gap: 6px; }
     }
 
-    /* Keyboard-open viewport adjustment so focused inputs & textareas never hide behind mobile keyboard */
+    /* Pre-Game Difficulty Selector in Spiele-Startbereich */
+    .hub-difficulty-card {
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+    .hub-diff-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px; margin-top: 9px;
+    }
+    @media (max-width: 640px) {
+      .hub-diff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .hub-diff-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 9px 6px; border-radius: 3px 12px 3px 12px;
+      background: var(--surface-soft); border: 1.5px solid var(--border-strong);
+      color: var(--ink); font-size: 12.5px; font-weight: 700; transition: all 0.14s;
+      text-align: center;
+    }
+    .hub-diff-btn small { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .hub-diff-btn.active {
+      background: var(--pine-deep); color: #fff; border-color: var(--pine-deep);
+      box-shadow: 2px 3px 0 rgba(166, 116, 76, 0.36);
+    }
+    [data-theme="dark"] .hub-diff-btn.active { color: #101d1b; }
+    .hub-diff-btn.active small { color: rgba(255, 255, 255, 0.84); }
+    [data-theme="dark"] .hub-diff-btn.active small { color: rgba(16, 29, 27, 0.8); }
+    .hub-diff-btn.diff-extreme.active {
+      background: linear-gradient(135deg, #7f1d1d, #b43030) !important;
+      border-color: #b43030 !important;
+      color: #fff !important;
+    }
+    .hub-diff-btn.diff-extreme.active small { color: #fde2e2 !important; }
+
+    /* Game Timer Pill */
+    .game-timer-pill {
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s, color 0.15s;
+    }
+    .game-timer-pill.urgent {
+      background: rgba(180, 48, 48, 0.18) !important;
+      color: #b43030 !important;
+      border: 1px solid rgba(180, 48, 48, 0.4);
+    }
+    [data-theme="dark"] .game-timer-pill.urgent { color: #fca5a5 !important; }
+
+    /* 5-col Memory Grid for Sehr schwer (20 cards) */
+    .memory-grid.mem-extreme {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      max-width: 440px !important;
+      gap: 6px !important;
+    }
+    @media (max-width: 420px) {
+      .memory-grid.mem-extreme { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    }
+
+    /* 3. SMOOTH BUG-FREE SCROLLING + KEYBOARD VIEWPORT ENGINE */
+    html {
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+      touch-action: pan-x pan-y !important;
+    }
+    body, .app-shell, .main-area, .view {
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      touch-action: pan-x pan-y !important;
+    }
+    .modal-box, .sheet-card, .chat-messages, .bible-reader, .bible-col, .songs-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* When software keyboard opens, resize overlays & pad main-area so input stays clearly visible */
     body.keyboard-open .mobile-bottom-nav,
+    body.keyboard-open #androidNavGuard,
     body.keyboard-open #snapFabPlus {
       display: none !important;
     }
     body.keyboard-open .main-area {
-      padding-bottom: calc(var(--junef-kb-inset, 280px) + 32px) !important;
+      padding-bottom: calc(var(--junef-kb-inset, 0px) + 36px) !important;
     }
-    body.keyboard-open .modal-box {
-      max-height: calc(var(--junef-vv-height, 100dvh) - 24px) !important;
-      margin-bottom: auto !important;
+    body.keyboard-open .modal-backdrop.open {
+      top: var(--junef-vv-top, 0px) !important;
+      height: var(--junef-vv-height, 100dvh) !important;
+      bottom: auto !important;
+      align-items: flex-start !important;
+      padding-top: 10px !important;
+      padding-bottom: 10px !important;
     }
-    body.keyboard-open .sheet-card {
+    body.keyboard-open .modal-backdrop.open .modal-box {
+      max-height: calc(var(--junef-vv-height, 100dvh) - 20px) !important;
+      margin: auto 0 !important;
+    }
+    body.keyboard-open .sheet-backdrop.open {
+      top: var(--junef-vv-top, 0px) !important;
+      height: var(--junef-vv-height, 100dvh) !important;
+      bottom: auto !important;
+    }
+    body.keyboard-open .sheet-backdrop.open .sheet-card {
       max-height: calc(var(--junef-vv-height, 100dvh) - 16px) !important;
     }
     body.keyboard-open.chat-fullscreen-active #chatLayout {
+      top: var(--junef-vv-top, 0px) !important;
       height: var(--junef-vv-height, 100dvh) !important;
+      min-height: 0 !important;
       max-height: var(--junef-vv-height, 100dvh) !important;
+      bottom: auto !important;
     }
 
   </style>
@@ -3875,62 +3913,50 @@
         </div>
       </section>
 
-      <!-- 6. BIBELQUIZ & JERUSALEM SCHLAEFT -->
+      <!-- 6. SPIELE (ALLE SPIELE, DUELLE, JERUSALEM SCHLÄFT & TOP-3 RANKING) -->
       <section class="view" id="view-quiz">
-        <!-- V26.5 Vollbild-Spiele-Topbar (nur im aktiven Spielebereich sichtbar) -->
-        <div id="gameArenaTopbar" class="game-arena-topbar" style="display:none;">
-          <button type="button" class="btn btn-soft btn-sm" onclick="exitGameArena()" style="gap:6px;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
-            Spiele verlassen
-          </button>
-          <div style="min-width:0; flex:1; text-align:center;">
-            <div id="gameArenaTitle" style="font-family:var(--font-serif); font-size:20px; font-weight:700; line-height:1.1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Spielebereich</div>
-            <div id="gameArenaSub" style="font-size:11px; color:var(--muted);">Abgetrennter Spielmodus</div>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" id="gameArenaGuideBtn" onclick="openActiveGameGuide()">Anleitung</button>
-        </div>
-
-        <!-- Permanentes Top-3 Ranking direkt oben unter Spiele (Klick öffnet alle Plätze) -->
-        <div id="quizRankingHeroBanner" class="quiz-rank-hero"></div>
-
-        <!-- V26.5 Spiele-Übersicht (alle Spiele inkl. Bibelquiz & Jerusalem schläft) -->
-        <div id="gamesHubOverview"></div>
-
-        <!-- V26.5 Vollbild-Spiele-Topbar (nur im aktiven Spiel sichtbar) -->
+        <!-- V26.8 Vollbild-Spiele-Topbar (nur im aktiven Spiel oder Voll-Ranking sichtbar) -->
         <div id="gameArenaTopbar" class="game-arena-topbar" style="display:none;">
           <button type="button" class="btn btn-soft btn-sm" onclick="exitGameArena()" style="gap:6px;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
             Alle Spiele
           </button>
           <div style="min-width:0; flex:1; text-align:center;">
-            <div id="gameArenaTitle" style="font-family:var(--font-serif); font-size:20px; font-weight:700; line-height:1.1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Spielebereich</div>
-            <div id="gameArenaSub" style="font-size:11px; color:var(--muted);">Abgetrennter Spielmodus</div>
+            <div id="gameArenaTitle" style="font-family:var(--font-serif); font-size:20px; font-weight:700; line-height:1.1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Spiele</div>
+            <div id="gameArenaSub" style="font-size:11px; color:var(--muted);">Spielmodus</div>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="gameArenaGuideBtn" onclick="openActiveGameGuide()">Anleitung</button>
         </div>
 
+        <!-- V26.8 Permanentes Top-3 Ranking ganz oben im Spiele-Startbereich (Tipp öffnet alle Plätze) -->
+        <div id="quizRankingHeroBanner" class="quiz-rank-hero"></div>
+
+        <!-- V26.8 Spiele-Startbereich (Schwierigkeit & Spiel-Auswahl vorab) -->
+        <div id="gamesHubOverview"></div>
+
         <div class="page-header quiz-arena-legacy-head" style="display:none;">
           <div>
-            <div class="page-kicker">Spiele · Bibelquiz · Jerusalem schläft</div>
+            <div class="page-kicker">Spiele · Duelle · Jerusalem schläft</div>
             <h1 class="page-title">Spiele</h1>
-            <p class="page-subtitle">Alle Spiele an einem Ort: Solo, Online-Duelle und Jerusalem schläft.</p>
+            <p class="page-subtitle">Wähle Schwierigkeit und Spiel im Startbereich.</p>
           </div>
           <div class="segment-bar">
             <button type="button" class="segment-btn active" id="qTabSingle" onclick="setQuizTab('single')">Singleplayer</button>
             <button type="button" class="segment-btn" id="qTabMulti" onclick="setQuizTab('multi')">Online Duell</button>
             <button type="button" class="segment-btn" id="qTabJerusalem" onclick="setQuizTab('jerusalem')">Jerusalem schläft</button>
-            <button type="button" class="segment-btn" id="qTabRank" onclick="setQuizTab('rank')">Alle Plätze</button>
+            <button type="button" class="segment-btn" id="qTabRank" onclick="setQuizTab('rank')">Ranking</button>
           </div>
         </div>
 
         <div id="quizPanel-single">
-          <div class="filter-row" style="margin-bottom:8px;">
+          <div class="filter-row single-legacy-controls" style="margin-bottom:8px;">
             <span style="font-size:12px; font-weight:700; color:var(--muted);">Schwierigkeit:</span>
-            <button type="button" class="chip-tab" id="diffBtnEasy" onclick="setGameDifficulty('easy')">Leicht (×1 Pkt)</button>
-            <button type="button" class="chip-tab active" id="diffBtnMedium" onclick="setGameDifficulty('medium')">Mittel (×1.5 Pkt)</button>
-            <button type="button" class="chip-tab" id="diffBtnHard" onclick="setGameDifficulty('hard')">Schwer (×2.5 Pkt)</button>
+            <button type="button" class="chip-tab" id="diffBtnEasy" onclick="setGameDifficulty('easy')">Leicht (×1)</button>
+            <button type="button" class="chip-tab active" id="diffBtnMedium" onclick="setGameDifficulty('medium')">Mittel (×1.5)</button>
+            <button type="button" class="chip-tab" id="diffBtnHard" onclick="setGameDifficulty('hard')">Schwer (×2.5)</button>
+            <button type="button" class="chip-tab" id="diffBtnExtreme" onclick="setGameDifficulty('extreme')">Sehr schwer (×4)</button>
           </div>
-          <div class="filter-row">
+          <div class="filter-row single-legacy-controls">
             <button type="button" class="chip-tab active" id="spBtnWordle" onclick="setSingleGame('wordle')">Bibel-Wordle</button>
             <button type="button" class="chip-tab" id="spBtnDaily" onclick="setSingleGame('daily')">Tägliche Challenge</button>
             <button type="button" class="chip-tab" id="spBtnWho" onclick="setSingleGame('who')">Wer bin ich?</button>
@@ -3977,6 +4003,7 @@
                       <option value="easy">Leicht (×1 Punkte)</option>
                       <option value="medium" selected>Mittel (×1.5 Punkte)</option>
                       <option value="hard">Schwer (×2.5 Punkte)</option>
+                      <option value="extreme">Sehr schwer (×4 Punkte)</option>
                     </select>
                   </div>
                 </div>
@@ -5443,7 +5470,6 @@
             <button type="button" class="cam-glass-btn" onclick="switchSnapCamera()">Drehen</button>
             <button type="button" class="cam-glass-btn" id="snapLightBtn" onclick="cycleSnapLightMode()" title="Optionales Selfie- / Frontkamera-Licht (Aus / Ringlicht / Blitz)">Licht: Aus</button>
             <button type="button" class="cam-glass-btn" id="snapRingToneBtn" style="display:none;" onclick="cycleSelfieRingTone()" title="Ringlicht-Farbton wechseln">Warm</button>
-            <button type="button" class="cam-glass-btn" id="snapRingPowerBtn" style="display:none;" onclick="cycleSelfieRingPower()" title="Ringlicht-Helligkeit anpassen">Hell</button>
             <button type="button" class="cam-glass-btn" id="snapAutoDualBtn" style="display:none;" onclick="toggleSnapAutoDual()" title="2. Foto nach Kameratausch automatisch in 2 Sek. auslösen">Auto 2s: Aus</button>
           </div>
           <span class="cam-glass-btn" id="snapSplitStepBadge" style="display:none; background:rgba(166,116,76,0.88);">1/2 Rückkamera</span>
@@ -5876,7 +5902,6 @@
     <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
       <button type="button" class="cam-glass-btn" id="circleLightToggleBtn" onclick="toggleCircleVideoLight()">Licht: Aus</button>
       <button type="button" class="cam-glass-btn" id="circleRingToneBtn" style="display:none;" onclick="cycleSelfieRingTone()">Warm</button>
-      <button type="button" class="cam-glass-btn" id="circleRingPowerBtn" style="display:none;" onclick="cycleSelfieRingPower()">Hell</button>
       <button type="button" class="cam-glass-btn" id="circleFlipCamBtn" onclick="switchCircleVideoCamera()">Kamera drehen</button>
     </div>
     <div class="circle-video-ring">
@@ -5913,7 +5938,6 @@
             <button type="button" class="cam-glass-btn" onclick="switchChatCamera()">Drehen</button>
             <button type="button" class="cam-glass-btn" id="chatCamLightBtn" onclick="cycleChatCamLightMode()">Licht: Aus</button>
             <button type="button" class="cam-glass-btn" id="chatCamRingToneBtn" style="display:none;" onclick="cycleSelfieRingTone()" title="Ringlicht-Farbton wechseln">Warm</button>
-            <button type="button" class="cam-glass-btn" id="chatCamRingPowerBtn" style="display:none;" onclick="cycleSelfieRingPower()" title="Ringlicht-Helligkeit anpassen">Hell</button>
           </div>
           <span class="cam-glass-btn" id="chatCamFacingBadge" style="background:rgba(30,53,43,0.78);">Frontkamera</span>
         </div>
@@ -6008,16 +6032,16 @@
     const APP_VERSION_LABEL = 'Update v26.8';
     const APP_UPDATE_GUIDE = [
       {
-        title: 'Spiele gebündelt, Top-3-Ranking & Keyboard-Autoscroll',
-        howTo: 'Alle Spiele (inkl. Bibelquiz & Jerusalem schläft) sind unter Spiele gebündelt, Jerusalem schläft ist nicht extra unter Mehr. Das Ranking steht dauerhaft oben (Top 3, bei Klick alle Plätze), und bei ausgeklappter Tastatur scrollt die App automatisch mit.',
+        title: 'Spiele-Startbereich, Top-3-Ranking & „Sehr schwer“',
+        howTo: 'Alle Spiele (inkl. Jerusalem schläft & Quizze) liegen gebündelt unter „Spiele“ (kein extra Punkt unter Mehr). Oben stehen dauerhaft die Top 3 — ein Tipp öffnet alle Plätze. Schwierigkeit (inkl. „Sehr schwer“ ×4 Pkt) wählst du direkt im Startbereich und landest sofort im gewählten Spiel.',
         actionLabel: 'Zu den Spielen',
         actionView: 'quiz'
       },
       {
-        title: 'Selfie-Kamera Ringlicht (4 Farbtöne & 3 Helligkeitsstufen)',
-        howTo: 'In Schnell-Chat, Chat-Kamera und Kreis-Video leuchtet das Ringlicht dein Gesicht jetzt direkt bei der Selfiekamera hell und gleichmäßig aus (inkl. Warmweiß, Tageslicht, Soft Rose & Reinweiß + Stärke-Regler), ohne die Kamera zu verdecken.',
-        actionLabel: 'Zum Schnell-Chat',
-        actionView: 'snaps'
+        title: 'Selfie-Ringlicht & flüssiges Tastatur-Scrollen',
+        howTo: 'Das Selfie-Ringlicht im Schnell-Chat, Chat-Kamera & Kreis-Video leuchtet jetzt sauber um den Rahmen ohne das Bild zu verdecken. Bei ausgeklappter Tastatur bleibt dein Eingabefeld automatisch im Blick, ohne dass das Scrollen hängt.',
+        actionLabel: 'Schnell-Chat öffnen',
+        actionView: 'fastchat'
       },
       {
         title: 'Strenger Account- & Freigabe-Schutz (Zero-Bypass)',
@@ -8066,7 +8090,7 @@
       { id: 'files', label: 'Medien', icon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>' },
       { id: 'bible', label: 'Bibel & Plan', icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
       { id: 'songs', label: 'Liederbuch', icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
-      { id: 'quiz', label: 'Bibelquiz', icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>' },
+      { id: 'quiz', label: 'Spiele', icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>' },
       { id: 'feedback', label: 'App-Feedback', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' }
     ];
 
@@ -8602,7 +8626,7 @@
         events: 'Events',
         services: 'Dienste',
         drivers: 'Fahrt',
-        quiz: 'Quiz',
+        quiz: 'Spiele',
         profile: 'Profil',
         feedback: 'Feedback'
       };
@@ -24047,7 +24071,7 @@ end $$;`;
         events: 'Events',
         services: 'Dienste',
         drivers: 'Fahrt',
-        quiz: 'Quiz',
+        quiz: 'Spiele',
         profile: 'Profil',
         feedback: 'Feedback'
       };
@@ -24621,19 +24645,6 @@ end $$;`;
           'Dein Gegner erhält die Einladung direkt in seiner App.',
           'Beide spielen dieselben Fragen — wer mehr Punkte holt, gewinnt das Duell!'
         ]
-      },
-      {
-        id: 'rank',
-        tab: 'rank',
-        title: 'Ranking & Bestenliste',
-        badge: 'Community-Rangliste',
-        desc: 'Sieh das Podium und alle Punkte aus Bibelquiz, Duellen und Jerusalem schläft.',
-        bg: 'linear-gradient(135deg, #7c5c22 0%, #c59b43 60%, #243c32 100%)',
-        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><rect x="78" y="68" width="48" height="48" rx="6" fill="#d8deda" opacity="0.9"/><text x="102" y="98" text-anchor="middle" fill="#1e352b" font-size="18" font-weight="800" font-family="sans-serif">2</text><rect x="136" y="42" width="48" height="74" rx="6" fill="#f7d774"/><text x="160" y="84" text-anchor="middle" fill="#1e352b" font-size="22" font-weight="800" font-family="sans-serif">1</text><rect x="194" y="80" width="48" height="36" rx="6" fill="#d99a6c"/><text x="218" y="104" text-anchor="middle" fill="#1e352b" font-size="18" font-weight="800" font-family="sans-serif">3</text></svg>`,
-        guide: [
-          'Alle Punkte aus Singleplayer, Duellen und Jerusalem schläft fließen automatisch in die Bestenliste ein.',
-          'Die Top 3 stehen auf dem Community-Podium!'
-        ]
       }
     ];
 
@@ -25140,90 +25151,70 @@ end $$;`;
 
 
     /* =====================================================================
-       JUNEF V26.7 — SELFIE-KAMERA RINGLICHT UPGRADE (4 TÖNE + 3 STÄRKEN)
-       - Screen Ringlicht activates strictly on Selfie-Kamera ('user')
-       - Rear Kamera ('environment') automatically uses Hardware LED Torch
+       JUNEF V26.8 — SELFIE-RINGLICHT FIX, SPIELE-HUB + TOP-3 RANKING,
+       SEHR SCHWER DIFFICULTY, FULL GAMES DEBUG & KEYBOARD-SCROLL ENGINE
        ===================================================================== */
-    let selfieRingPower = 'bright'; // 'soft' | 'bright' | 'max'
 
+    // ---------------------------------------------------------------------
+    // 1. SELFIE-RINGLICHT FIX (SCHNELL-CHAT, CHAT-KAMERA & KREIS-VIDEO)
+    //    - Works cleanly on Frontkamera (Selfie) with 4 tones: Warm, Kalt, Rose, Max
+    //    - Automatically switches to Hardware Torch on Rückkamera (no blinding screen)
+    //    - Never hides buttons or blurs the face preview
+    // ---------------------------------------------------------------------
     getRingToneLabel = function(t) {
-      if (t === 'warm') return 'Warm';
-      if (t === 'cool') return 'Kalt';
-      if (t === 'rose') return 'Rose';
-      return 'Weiß';
+      return t === 'warm' ? 'Warm' : (t === 'cool' ? 'Kalt' : (t === 'rose' ? 'Rose' : 'Max'));
     };
 
-    function getRingPowerLabel(p) {
-      if (p === 'soft') return 'Sanft';
-      if (p === 'max') return 'Studio Max';
-      return 'Hell';
-    }
-
-    function applySelfieRingToneAndPower() {
-      const tones = ['ring-tone-warm', 'ring-tone-cool', 'ring-tone-rose', 'ring-tone-white', 'ring-tone-max'];
-      const bgTones = ['tone-warm', 'tone-cool', 'tone-rose', 'tone-white', 'tone-max'];
-      const powers = ['ring-power-soft', 'ring-power-bright', 'ring-power-max'];
-      const safeTone = ['warm', 'cool', 'rose', 'white'].includes(selfieRingTone) ? selfieRingTone : 'warm';
-      selfieRingTone = safeTone;
-
+    applySelfieRingToneClasses = function() {
+      const tones = ['ring-tone-warm', 'ring-tone-cool', 'ring-tone-rose', 'ring-tone-max'];
+      const bgTones = ['tone-warm', 'tone-cool', 'tone-rose', 'tone-max'];
       const bg = document.getElementById('selfieRingBackdrop');
       if (bg) {
         bg.classList.remove(...bgTones);
-        bg.classList.add('tone-' + safeTone);
+        bg.classList.add('tone-' + selfieRingTone);
       }
       ['snapComposerModal', 'chatCameraModal', 'circleVideoOverlay'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-          el.classList.remove(...tones, ...powers);
-          el.classList.add('ring-tone-' + safeTone, 'ring-power-' + selfieRingPower);
+          el.classList.remove(...tones);
+          el.classList.add('ring-tone-' + selfieRingTone);
         }
       });
-
-      const tLbl = getRingToneLabel(safeTone);
-      const pLbl = getRingPowerLabel(selfieRingPower);
-
-      const snapIsSelfieRing = (snapLightMode === 'ring' && snapFacingMode === 'user' && !snapCapturedImg);
-      const chatIsSelfieRing = (chatCamLightMode === 'ring' && chatCamFacingMode === 'user' && !chatCamCapturedBlob);
-      const circleIsSelfieRing = (!!circleVideoLightOn && circleVideoFacingMode === 'user');
-
-      const pairs = [
-        ['snapRingToneBtn', 'snapRingPowerBtn', snapIsSelfieRing],
-        ['chatCamRingToneBtn', 'chatCamRingPowerBtn', chatIsSelfieRing],
-        ['circleRingToneBtn', 'circleRingPowerBtn', circleIsSelfieRing]
-      ];
-      pairs.forEach(([tId, pId, show]) => {
-        const tb = document.getElementById(tId);
-        const pb = document.getElementById(pId);
-        if (tb) { tb.textContent = tLbl; tb.style.display = show ? 'inline-flex' : 'none'; }
-        if (pb) { pb.textContent = pLbl; pb.style.display = show ? 'inline-flex' : 'none'; }
-      });
-    }
-
-    applySelfieRingToneClasses = applySelfieRingToneAndPower;
-
-    cycleSelfieRingTone = function() {
-      const order = ['warm', 'cool', 'rose', 'white'];
-      const idx = order.indexOf(selfieRingTone);
-      selfieRingTone = order[(idx + 1) % order.length];
-      applySelfieRingToneAndPower();
-      const names = { warm: 'Warmweißes Ringlicht', cool: 'Tageslicht-Ringlicht', rose: 'Soft-Rose Ringlicht', white: 'Reinweißes Studio-Ringlicht' };
-      showToast(names[selfieRingTone] + ' aktiv!');
+      const lbl = getRingToneLabel(selfieRingTone);
+      const b1 = document.getElementById('snapRingToneBtn');
+      const b2 = document.getElementById('chatCamRingToneBtn');
+      const b3 = document.getElementById('circleRingToneBtn');
+      if (b1) {
+        b1.textContent = lbl;
+        b1.style.display = (snapLightMode === 'ring' && snapFacingMode === 'user' && !snapCapturedImg) ? 'inline-flex' : 'none';
+      }
+      if (b2) {
+        b2.textContent = lbl;
+        b2.style.display = (chatCamLightMode === 'ring' && chatCamFacingMode === 'user' && !chatCamCapturedBlob) ? 'inline-flex' : 'none';
+      }
+      if (b3) {
+        b3.textContent = lbl;
+        b3.style.display = (circleVideoLightOn && circleVideoFacingMode === 'user') ? 'inline-flex' : 'none';
+      }
     };
 
-    function cycleSelfieRingPower() {
-      selfieRingPower = selfieRingPower === 'soft' ? 'bright' : (selfieRingPower === 'bright' ? 'max' : 'soft');
-      applySelfieRingToneAndPower();
-      showToast('Ringlicht-Stärke: ' + getRingPowerLabel(selfieRingPower));
-    }
+    cycleSelfieRingTone = function() {
+      const order = ['warm', 'cool', 'rose', 'max'];
+      selfieRingTone = order[(order.indexOf(selfieRingTone) + 1) % order.length];
+      applySelfieRingToneClasses();
+      const desc = selfieRingTone === 'warm' ? 'Warmweißes Ringlicht'
+        : (selfieRingTone === 'cool' ? 'Tageslicht-Ringlicht'
+        : (selfieRingTone === 'rose' ? 'Weiches Rose-Ringlicht' : 'Maximales Studio-Ringlicht'));
+      showToast(desc + ' aktiv!');
+    };
 
-    // Override light UI updaters so Screen Ringlicht is strictly for Selfie-Kamera ('user'), while Rear uses Torch!
     updateSnapLightUI = function() {
       const btn = document.getElementById('snapLightBtn');
-      const modalOpen = document.getElementById('snapComposerModal')?.classList.contains('open');
+      const modalOpen = !!document.getElementById('snapComposerModal')?.classList.contains('open');
       const isEditing = !!snapCapturedImg;
-      const isSelfie = (snapFacingMode === 'user');
-      const ringActive = modalOpen && !isEditing && snapLightMode === 'ring';
-      const screenRingOn = ringActive && isSelfie;
+      const isSelfie = snapFacingMode === 'user';
+      const ringScreenActive = modalOpen && !isEditing && snapLightMode === 'ring' && isSelfie;
+      const torchActive = modalOpen && !isEditing && snapLightMode === 'ring' && !isSelfie;
       if (btn) {
         btn.classList.remove('light-ring', 'light-flash');
         if (snapLightMode === 'ring') {
@@ -25233,24 +25224,22 @@ end $$;`;
           btn.textContent = 'Blitz: An';
           btn.classList.add('light-flash');
         } else {
-          btn.textContent = isSelfie ? 'Ringlicht: Aus' : 'Licht: Aus';
+          btn.textContent = 'Licht: Aus';
         }
       }
-      updateSelfieRingVisual('snapComposerModal', screenRingOn);
-      if (snapStream) {
-        setHardwareTorch(snapStream, ringActive && !isSelfie);
-      }
-      applySelfieRingToneAndPower();
+      updateSelfieRingVisual('snapComposerModal', ringScreenActive);
+      if (snapStream) setHardwareTorch(snapStream, torchActive);
+      applySelfieRingToneClasses();
     };
 
     updateChatCamLightUI = function() {
       const btn = document.getElementById('chatCamLightBtn');
       const badge = document.getElementById('chatCamFacingBadge');
-      const modalOpen = document.getElementById('chatCameraModal')?.classList.contains('open');
+      const modalOpen = !!document.getElementById('chatCameraModal')?.classList.contains('open');
       const hasShot = !!chatCamCapturedBlob;
-      const isSelfie = (chatCamFacingMode === 'user');
-      const ringActive = modalOpen && !hasShot && chatCamLightMode === 'ring';
-      const screenRingOn = ringActive && isSelfie;
+      const isSelfie = chatCamFacingMode === 'user';
+      const ringScreenActive = modalOpen && !hasShot && chatCamLightMode === 'ring' && isSelfie;
+      const torchActive = modalOpen && !hasShot && chatCamLightMode === 'ring' && !isSelfie;
       if (btn) {
         btn.classList.remove('light-ring', 'light-flash');
         if (chatCamLightMode === 'ring') {
@@ -25260,37 +25249,45 @@ end $$;`;
           btn.textContent = 'Blitz: An';
           btn.classList.add('light-flash');
         } else {
-          btn.textContent = isSelfie ? 'Ringlicht: Aus' : 'Licht: Aus';
+          btn.textContent = 'Licht: Aus';
         }
       }
-      if (badge) badge.textContent = isSelfie ? 'Selfiekamera' : 'Rückkamera';
-      updateSelfieRingVisual('chatCameraModal', screenRingOn);
-      if (chatCamStream) {
-        setHardwareTorch(chatCamStream, ringActive && !isSelfie);
-      }
-      applySelfieRingToneAndPower();
+      if (badge) badge.textContent = isSelfie ? 'Frontkamera' : 'Rückkamera';
+      updateSelfieRingVisual('chatCameraModal', ringScreenActive);
+      if (chatCamStream) setHardwareTorch(chatCamStream, torchActive);
+      applySelfieRingToneClasses();
     };
 
     updateCircleVideoLightUI = function() {
       const ov = document.getElementById('circleVideoOverlay');
       const btn = document.getElementById('circleLightToggleBtn');
-      const isSelfie = (circleVideoFacingMode === 'user');
-      const screenRingOn = !!circleVideoLightOn && isSelfie;
-      if (ov) ov.classList.toggle('ringlight-on', screenRingOn);
+      const isSelfie = circleVideoFacingMode === 'user';
+      const ringScreenActive = !!circleVideoLightOn && isSelfie;
+      if (ov) ov.classList.toggle('ringlight-on', ringScreenActive);
       if (btn) {
-        btn.textContent = circleVideoLightOn ? (isSelfie ? 'Ringlicht: An' : 'Licht: An') : (isSelfie ? 'Ringlicht: Aus' : 'Licht: Aus');
+        btn.textContent = circleVideoLightOn ? (isSelfie ? 'Ringlicht: An' : 'Licht: An') : 'Licht: Aus';
         btn.classList.toggle('light-ring', !!circleVideoLightOn);
       }
-      if (circleVideoStream) {
-        setHardwareTorch(circleVideoStream, !!circleVideoLightOn && !isSelfie);
-      }
-      applySelfieRingToneAndPower();
+      if (circleVideoStream) setHardwareTorch(circleVideoStream, !!circleVideoLightOn && !isSelfie);
+      applySelfieRingToneClasses();
     };
 
-
-    /* =====================================================================
-       JUNEF V26.8 — TOP-3 RANKING, SPIELE-BÜNDELUNG & KEYBOARD AUTOSCROLL
-       ===================================================================== */
+    // ---------------------------------------------------------------------
+    // 2. TOP-3 PERMANENT RANKING BAR (CLICK -> FULL LEADERBOARD WITH ALL RANKS)
+    // ---------------------------------------------------------------------
+    function openFullRankingView() {
+      activeArenaGameId = '__ranking__';
+      document.body.classList.add('games-fullscreen-active');
+      const tEl = document.getElementById('gameArenaTitle');
+      const sEl = document.getElementById('gameArenaSub');
+      const gBtn = document.getElementById('gameArenaGuideBtn');
+      if (tEl) tEl.textContent = 'Ranking · Alle Plätze';
+      if (sEl) sEl.textContent = 'Komplette Community-Bestenliste';
+      if (gBtn) gBtn.style.display = 'none';
+      if (typeof setQuizTab === 'function') setQuizTab('rank');
+      pushJunefBackGuard('game-arena');
+      window.scrollTo(0, 0);
+    }
 
     renderQuizRankingHero = function() {
       const box = document.getElementById('quizRankingHeroBanner');
@@ -25299,15 +25296,18 @@ end $$;`;
         .filter(([, v]) => v && ((v.points || 0) > 0 || (v.wins || 0) > 0))
         .sort((a, b) => (b[1].points || 0) - (a[1].points || 0) || (b[1].wins || 0) - (a[1].wins || 0));
 
-      const medals = ['1.', '2.', '3.'];
-      const rankCls = ['r1', 'r2', 'r3'];
-      const top3Html = [0, 1, 2].map(i => {
-        const item = entries[i];
+      const meName = (state.user && state.user.name) || '';
+      const myIdx = entries.findIndex(([n]) => n === meName);
+      const myStats = myIdx >= 0 ? entries[myIdx][1] : { points: 0, wins: 0 };
+
+      const slotsHtml = [0, 1, 2].map(idx => {
+        const item = entries[idx];
+        const rankNum = idx + 1;
         if (!item) {
-          return `<div class="top3-slot ${rankCls[i]}" style="opacity:0.55;">
-            <span class="rank-badge">${medals[i]}</span>
-            <div class="top3-slot-info">
-              <div class="top3-slot-name">Noch frei</div>
+          return `<div class="top3-compact-slot" style="opacity:0.55;">
+            <span class="rank-badge">${rankNum}</span>
+            <div class="top3-slot-meta">
+              <div class="top3-slot-name">Platz ${rankNum} frei</div>
               <div class="top3-slot-pts">0 Pkt</div>
             </div>
           </div>`;
@@ -25315,104 +25315,1257 @@ end $$;`;
         const [name, data] = item;
         const pts = Math.round(data.points || 0);
         const wins = data.wins || 0;
-        return `<div class="top3-slot ${rankCls[i]}">
-          ${renderAvatarHtml(name, 'avatar', 'width:32px;height:32px;font-size:11px;')}
-          <div class="top3-slot-info">
+        const badgeCls = rankNum === 1 ? 'top1' : (rankNum === 2 ? 'top2' : 'top3');
+        return `<div class="top3-compact-slot ${rankNum === 1 ? 'rank-1' : ''}">
+          <span class="rank-badge ${badgeCls}" style="flex-shrink:0;">${rankNum}</span>
+          ${getAvatarHtmlForUser(name, 32)}
+          <div class="top3-slot-meta">
             <div class="top3-slot-name">${escapeHtml(name)}</div>
             <div class="top3-slot-pts">${pts} Pkt · ${wins} ${wins === 1 ? 'Sieg' : 'Siege'}</div>
           </div>
         </div>`;
       }).join('');
 
-      box.className = 'card top3-compact-card';
-      box.onclick = function() {
-        setQuizTab('rank');
-        const el = document.getElementById('quizPanel-rank');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      };
+      box.className = 'top3-permanent-banner';
+      box.setAttribute('role', 'button');
+      box.setAttribute('tabindex', '0');
+      box.onclick = () => openFullRankingView();
+      box.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFullRankingView(); } };
       box.innerHTML = `
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="pill pill-copper">Ranking · Top 3</span>
-            <span style="font-size:12px; color:var(--muted); font-weight:600;">${entries.length ? entries.length + ' Spieler gewertet' : 'Noch keine Punkte'}</span>
+        <div class="top3-permanent-head">
+          <div>
+            <div style="font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:#f3cca0; font-weight:800;">Ranking · Top 3</div>
+            <div style="font-size:12px; opacity:0.9; margin-top:2px;">${myIdx >= 0 ? `Dein Platz: <strong>#${myIdx + 1}</strong> von ${entries.length} (${Math.round(myStats.points || 0)} Pkt)` : (entries.length ? `${entries.length} Spieler im Ranking — tippe für alle Plätze` : 'Spiele eine Runde & hol dir Platz 1!')}</div>
           </div>
-          <button type="button" class="btn btn-soft btn-xs" onclick="event.stopPropagation(); setQuizTab('rank');">Alle Plätze anzeigen →</button>
+          <span class="btn btn-copper btn-xs" style="pointer-events:none;">Alle ${entries.length > 3 ? entries.length + ' ' : ''}Plätze &rarr;</span>
         </div>
-        <div class="top3-strip">${top3Html}</div>
+        <div class="top3-compact-grid">${slotsHtml}</div>
       `;
     };
 
-    const _v267RenderAll = renderAll;
-    renderAll = function() {
-      _v267RenderAll();
-      if (currentView === 'quiz') {
-        try { renderQuizRankingHero(); } catch (e) {}
+    // ---------------------------------------------------------------------
+    // 3. SPIELE-STARTBEREICH: SCHWIERIGKEIT VORAB WÄHLEN (INCL. SEHR SCHWER)
+    //    & DIREKT NUR IM GEWÄHLTEN SPIEL LANDEN
+    // ---------------------------------------------------------------------
+    DIFF_MULT.extreme = 4.0;
+    DIFF_LABEL.extreme = 'Sehr schwer (×4)';
+
+    const DIFF_INFO_TEXT = {
+      easy: 'Entspanntes Tempo, mehr Versuche, Grundfragen (×1 Punkte).',
+      medium: 'Ausgewogener Mix aus Altem & Neuem Testament (×1,5 Punkte).',
+      hard: 'Knackige Detailfragen, weniger Versuche & Zeitdruck (×2,5 Punkte).',
+      extreme: 'Profi-Modus: Seltene Bibel-Details, enge Timer, keine Tipps & Risiko (×4 Punkte)!'
+    };
+
+    let activeGameCountdownTimer = null;
+    let activeMemoryFlipTimer = null;
+
+    function clearAllSingleGameTimers() {
+      if (activeGameCountdownTimer) { clearInterval(activeGameCountdownTimer); activeGameCountdownTimer = null; }
+      if (activeMemoryFlipTimer) { clearTimeout(activeMemoryFlipTimer); activeMemoryFlipTimer = null; }
+    }
+
+    function clearAllSingleGameStates() {
+      clearAllSingleGameTimers();
+      wordleState = null;
+      whoState = null;
+      sortState = null;
+      mcqState = null;
+      tfState = null;
+      verseSprintState = null;
+      memState = null;
+    }
+
+    async function recordSingleplayerRankingPoints(pts) {
+      const add = Math.round(Number(pts) || 0);
+      const me = (state.user && state.user.name) || '';
+      if (!me || add <= 0) return;
+      if (!state.rankings[me]) state.rankings[me] = { wins: 0, played: 0, points: 0 };
+      state.rankings[me].played = (state.rankings[me].played || 0) + 1;
+      state.rankings[me].points = (state.rankings[me].points || 0) + add;
+      saveState();
+      safeCall(renderQuizRankingHero);
+      if (sbClient) {
+        try {
+          const { data: existing } = await sbClient.from('quiz_rankings').select('*').eq('user_name', me).maybeSingle();
+          const wins = existing ? (existing.wins || 0) : (state.rankings[me].wins || 0);
+          const played = (existing ? (existing.duels_played || 0) : 0) + 1;
+          const points = (existing ? (existing.total_points || 0) : 0) + add;
+          state.rankings[me] = { wins, played, points };
+          await sbClient.from('quiz_rankings').upsert({ user_name: me, wins, duels_played: played, total_points: points });
+          saveState();
+          safeCall(renderQuizRankingHero);
+        } catch (e) {}
+      }
+    }
+
+    setGameDifficulty = function(diff) {
+      if (!DIFF_MULT[diff]) diff = 'medium';
+      gameDifficulty = diff;
+      ['Easy', 'Medium', 'Hard', 'Extreme'].forEach(k => {
+        document.getElementById('diffBtn' + k)?.classList.toggle('active', k.toLowerCase() === diff);
+      });
+      document.querySelectorAll('.hub-diff-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.diff === diff);
+      });
+      const infoEl = document.getElementById('hubDiffInfo');
+      if (infoEl) infoEl.textContent = DIFF_INFO_TEXT[diff] || '';
+      // Only restart active single game if user is currently INSIDE a singleplayer game arena
+      if (document.body.classList.contains('games-fullscreen-active') && activeQuizTab === 'single') {
+        setSingleGame(activeSingleGame);
       }
     };
 
-    (function initKeyboardAutoScroll() {
-      function scrollFocusedInputIntoView() {
-        const active = document.activeElement;
-        if (!active) return;
-        const tag = (active.tagName || '').toUpperCase();
-        const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable;
-        if (!isEditable) return;
-        const type = (active.type || '').toLowerCase();
-        if (type === 'checkbox' || type === 'radio' || type === 'file' || type === 'hidden') return;
+    renderGamesHubOverview = function() {
+      const box = document.getElementById('gamesHubOverview');
+      if (!box) return;
+      const diffOpts = [
+        { id: 'easy',    label: 'Leicht',      sub: '×1 Pkt' },
+        { id: 'medium',  label: 'Mittel',      sub: '×1,5 Pkt' },
+        { id: 'hard',    label: 'Schwer',      sub: '×2,5 Pkt' },
+        { id: 'extreme', label: 'Sehr schwer', sub: '×4 Pkt' }
+      ];
+      box.innerHTML = `
+        <div class="page-header" style="margin-bottom:10px;">
+          <div>
+            <div class="page-kicker">Spiele-Startbereich</div>
+            <h1 class="page-title">Spiele</h1>
+            <p class="page-subtitle">Wähle erst deine Schwierigkeit und starte dann direkt dein Spiel — ohne extra Zwischenmenü.</p>
+          </div>
+        </div>
+        <div class="card hub-difficulty-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:13.5px;">Schwierigkeit vorab wählen</strong>
+            <span class="pill ${gameDifficulty === 'extreme' ? 'pill-copper' : ''}" style="font-size:11px;">Aktiv: ${DIFF_LABEL[gameDifficulty] || 'Mittel (×1.5)'}</span>
+          </div>
+          <div class="hub-diff-grid">
+            ${diffOpts.map(o => `
+              <button type="button" class="hub-diff-btn ${o.id === 'extreme' ? 'diff-extreme' : ''} ${gameDifficulty === o.id ? 'active' : ''}" data-diff="${o.id}" onclick="setGameDifficulty('${o.id}'); renderGamesHubOverview();">
+                <span>${o.label}</span>
+                <small>${o.sub}</small>
+              </button>`).join('')}
+          </div>
+          <div id="hubDiffInfo" style="font-size:12px; color:var(--muted); margin-top:8px;">${DIFF_INFO_TEXT[gameDifficulty] || ''}</div>
+        </div>
+        <div class="games-hub-grid">
+          ${GAMES_CATALOG.map(g => `
+            <div class="game-hub-card">
+              <div class="game-hub-art" style="background:${g.bg}; cursor:pointer;" onclick="enterGameArena('${g.id}')">
+                ${g.art}
+                <span class="game-hub-badge">${escapeHtml(g.badge)}</span>
+              </div>
+              <div class="game-hub-body">
+                <div class="game-hub-title">${escapeHtml(g.title)}</div>
+                <div class="game-hub-desc">${escapeHtml(g.desc)}</div>
+                <div style="display:flex; gap:7px; margin-top:4px;">
+                  <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="enterGameArena('${g.id}')">Spielen</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openGameGuide('${g.id}')">Anleitung</button>
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    };
 
-        const scrollParent = active.closest('.modal-box, .sheet-card, .chat-messages, .bible-reader, .view');
-        if (scrollParent && scrollParent.scrollHeight > scrollParent.clientHeight) {
-          const pRect = scrollParent.getBoundingClientRect();
-          const aRect = active.getBoundingClientRect();
-          const vvH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-          const visibleBottom = Math.min(pRect.bottom, vvH - 12);
-          if (aRect.bottom > visibleBottom || aRect.top < pRect.top + 12) {
-            const delta = (aRect.bottom - visibleBottom) + 28;
-            scrollParent.scrollTop += delta;
+    enterGameArena = function(gameId) {
+      const g = GAMES_CATALOG.find(x => x.id === gameId);
+      if (!g) return openFullRankingView();
+      clearAllSingleGameStates();
+      activeArenaGameId = g.id;
+      document.body.classList.add('games-fullscreen-active');
+      const tEl = document.getElementById('gameArenaTitle');
+      const sEl = document.getElementById('gameArenaSub');
+      const gBtn = document.getElementById('gameArenaGuideBtn');
+      if (tEl) tEl.textContent = g.title;
+      if (sEl) sEl.textContent = g.tab === 'single' ? `${g.badge} · ${DIFF_LABEL[gameDifficulty]}` : g.badge;
+      if (gBtn) gBtn.style.display = 'inline-flex';
+
+      // Set activeSingleGame BEFORE setQuizTab so setQuizTab('single') launches the exact chosen game once!
+      if (g.tab === 'single' && g.singleId) {
+        activeSingleGame = g.singleId;
+      }
+      if (typeof setQuizTab === 'function') setQuizTab(g.tab);
+      pushJunefBackGuard('game-arena');
+      window.scrollTo(0, 0);
+    };
+
+    exitGameArena = function() {
+      clearAllSingleGameStates();
+      activeArenaGameId = null;
+      document.body.classList.remove('games-fullscreen-active');
+      const gBtn = document.getElementById('gameArenaGuideBtn');
+      if (gBtn) gBtn.style.display = 'inline-flex';
+      safeCall(renderQuizRankingHero);
+      safeCall(renderGamesHubOverview);
+      window.scrollTo(0, 0);
+    };
+
+    // ---------------------------------------------------------------------
+    // 4. DEBUGGED & UPGRADED GAMES WITH TRUE „SEHR SCHWER“ (EXTREME) MODE
+    // ---------------------------------------------------------------------
+
+    function shuffleFisherYates(arr, rng) {
+      const a = arr.slice();
+      const rand = rng || Math.random;
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Extra challenging 5-letter biblical words for Hard & Sehr schwer Wordle
+    const WORDLE_EXTREME_WORDS = [
+      { w: 'HAGAR', hint: 'Ägyptische Magd Saras, Mutter Ismaels (1. Mose 16)' },
+      { w: 'LABAN', hint: 'Onkel und Schwiegervater Jakobs in Haran (1. Mose 29)' },
+      { w: 'KALEB', hint: 'Treuer Kundschafter neben Josua aus dem Stamm Juda' },
+      { w: 'NAEMI', hint: 'Schwiegermutter von Rut aus Bethlehem' },
+      { w: 'RAHAB', hint: 'Versteckte die zwei Kundschafter in Jericho (Josua 2)' },
+      { w: 'TAMAR', hint: 'Schwiegertochter Judas im Stammbaum Jesu (Matthäus 1,3)' },
+      { w: 'SILAS', hint: 'Begleiter des Paulus im Gefängnis von Philippi' },
+      { w: 'MICHA', hint: 'Prophet, der Bethlehem als Geburtsort des Messias nannte' },
+      { w: 'NAHUM', hint: 'Prophet, der den Fall Ninives ankündigte' },
+      { w: 'HOSEA', hint: 'Prophet, dessen Ehe Gottes Treue zu Israel abbildete' },
+      { w: 'BARAK', hint: 'Feldherr an der Seite der Richterin Debora (Richter 4)' },
+      { w: 'KORAH', hint: 'Anführer eines Aufstands gegen Mose in der Wüste (4. Mose 16)' },
+      { w: 'ZADOK', hint: 'Treuer Priester zur Zeit Davids und Salomos' },
+      { w: 'ASAPH', hint: 'Levit und Verfasser von zwölf Psalmen (u. a. Psalm 73)' },
+      { w: 'SELAH', hint: 'Musikalischer Ruhe- oder Besinnungsvermerk in den Psalmen' },
+      { w: 'MANNA', hint: 'Himmelsbrot für Israel während der Wüstenwanderung' },
+      { w: 'MYRRE', hint: 'Kostbares Geschenk der Weisen aus dem Morgenland' },
+      { w: 'ZEDER', hint: 'Berühmtes Bauholz vom Libanon für Salomos Tempel' },
+      { w: 'LYDIA', hint: 'Purpurhändlerin aus Thyatira, erste Gläubige in Europa' },
+      { w: 'TABEA', hint: 'Wohltätige Jüngerin in Joppe, durch Petrus auferweckt' },
+      { w: 'JOSIA', hint: 'Gottesfürchtiger junger König Judas, fand das Gesetzbuch wieder' },
+      { w: 'ABNER', hint: 'Feldherr König Sauls, Sohn Ners' },
+      { w: 'AARON', hint: 'Erster Hohepriester Israels, Bruder des Mose' },
+      { w: 'HANNA', hint: 'Mutter des Propheten Samuel (1. Samuel 1)' },
+      { w: 'ELIHU', hint: 'Junger vierter Gesprächspartner im Buch Hiob' },
+      { w: 'RUBEN', hint: 'Erstgeborener Sohn Jakobs und Leas' },
+      { w: 'SILOH', hint: 'Ort der Stiftshütte vor der Zeit Jerusalems' },
+      { w: 'BETEL', hint: 'Ort, an dem Jakob die Himmelsleiter im Traum sah' },
+      { w: 'TYRUS', hint: 'Phönizische Hafenstadt im Alten & Neuen Testament' },
+      { w: 'SIDON', hint: 'Küstenstadt nördlich von Tyrus am Mittelmeer' },
+      { w: 'DERBE', hint: 'Stadt in Lykaonien auf der 1. Missionsreise des Paulus' },
+      { w: 'TROAS', hint: 'Hafenstadt, in der Paulus die Vision des Mazedoniers hatte' },
+      { w: 'BEREA', hint: 'Stadt, deren Bewohner täglich forschten, ob es sich so verhielte' },
+      { w: 'KRETA', hint: 'Insel, auf der Titus Älteste einsetzen sollte' },
+      { w: 'MALTA', hint: 'Insel des Schiffbruchs des Paulus (Apostelgeschichte 28)' },
+      { w: 'FELIX', hint: 'Römischer Statthalter in Cäsarea, vor dem Paulus sprach' },
+      { w: 'JEBUS', hint: 'Alter Name Jerusalems vor der Eroberung durch David' },
+      { w: 'TERAH', hint: 'Vater Abrahams aus Ur in Chaldäa' }
+    ];
+    // Register all Wordle words in GERMAN_WORDLE_DICT so validation never rejects valid solutions
+    WORDLE_WORDS.concat(WORDLE_EXTREME_WORDS).forEach(x => {
+      if (x && x.w && x.w.length === 5 && typeof GERMAN_WORDLE_DICT !== 'undefined') {
+        GERMAN_WORDLE_DICT.add(x.w.toUpperCase());
+      }
+    });
+
+    // Enhanced Wordle with Sehr schwer (4 attempts, rare biblical words, no hint, 90s timer)
+    startWordleGame = function(seed, isDaily, targetElId, duelCallback, diff) {
+      clearAllSingleGameTimers();
+      const d = diff || gameDifficulty || 'medium';
+      const rng = seed ? seededRand(seed) : Math.random;
+      let pool = WORDLE_WORDS;
+      if (d === 'extreme') pool = WORDLE_EXTREME_WORDS;
+      else if (d === 'hard') pool = WORDLE_WORDS.concat(WORDLE_EXTREME_WORDS);
+      const entry = pool[Math.floor(rng() * pool.length)];
+      const maxAttempts = d === 'easy' ? 6 : (d === 'medium' ? 5 : 4);
+      const timeLimitSec = d === 'extreme' ? 90 : (d === 'hard' ? 150 : 0);
+      wordleState = {
+        target: entry.w,
+        hint: entry.hint,
+        hintShown: false,
+        guesses: [],
+        current: '',
+        maxAttempts,
+        finished: false,
+        won: false,
+        isDaily: !!isDaily,
+        targetElId: targetElId || 'singleGameStage',
+        startTime: Date.now(),
+        timeLeft: timeLimitSec,
+        timeLimitSec,
+        diff: d,
+        duelCallback: duelCallback || null,
+        invalidMsg: '',
+        shakeRow: false,
+        awardedPts: 0
+      };
+      if (timeLimitSec > 0) {
+        activeGameCountdownTimer = setInterval(() => {
+          if (!wordleState || wordleState.finished) return clearAllSingleGameTimers();
+          wordleState.timeLeft = Math.max(0, wordleState.timeLimitSec - Math.floor((Date.now() - wordleState.startTime) / 1000));
+          const tEl = document.getElementById('wordleTimerPill');
+          if (tEl) {
+            tEl.textContent = `Zeit: ${wordleState.timeLeft}s`;
+            tEl.classList.toggle('urgent', wordleState.timeLeft <= 20);
+          }
+          if (wordleState.timeLeft <= 0) {
+            clearAllSingleGameTimers();
+            wordleState.finished = true;
+            wordleState.won = false;
+            if (wordleState.duelCallback) wordleState.duelCallback(0, wordleState.timeLimitSec);
+            renderWordleUI();
+          }
+        }, 500);
+      }
+      renderWordleUI();
+    };
+
+    handleWordleKey = function(k) {
+      if (!wordleState || wordleState.finished) return;
+      wordleState.invalidMsg = '';
+      wordleState.shakeRow = false;
+      if (k === 'DEL') {
+        wordleState.current = wordleState.current.slice(0, -1);
+        renderWordleUI();
+      } else if (k === 'ENTER') {
+        if (wordleState.current.length !== 5) return showToast(`Noch ${5 - wordleState.current.length} Buchstabe(n) eingeben, dann prüfen.`);
+        if (!isValidGermanWordleWord(wordleState.current)) {
+          wordleState.invalidMsg = `„${wordleState.current}“ — Wort gibt's nicht (zählt nicht als Fehler).`;
+          wordleState.shakeRow = true;
+          renderWordleUI();
+          showToast("Wort gibt's nicht — Versuch zählt nicht.");
+          return;
+        }
+        const evals = evaluateWordleGuess(wordleState.current, wordleState.target);
+        wordleState.guesses.push({ word: wordleState.current, evals });
+        const won = wordleState.current === wordleState.target;
+        wordleState.current = '';
+        if (won || wordleState.guesses.length >= wordleState.maxAttempts) {
+          clearAllSingleGameTimers();
+          wordleState.finished = true;
+          wordleState.won = won;
+          const sec = Math.max(1, Math.round((Date.now() - wordleState.startTime) / 1000));
+          const mult = DIFF_MULT[wordleState.diff] || 1;
+          const baseScore = won ? Math.max(20, (wordleState.maxAttempts + 1 - wordleState.guesses.length) * 22) : 0;
+          const hintPenalty = wordleState.hintShown ? 0.75 : 1;
+          const finalPts = Math.round(baseScore * mult * hintPenalty);
+          wordleState.awardedPts = finalPts;
+          if (won && wordleState.isDaily) {
+            const today = new Date().toISOString().slice(0, 10);
+            if (state.dailyStreak.lastDate !== today) {
+              state.dailyStreak.lastDate = today;
+              state.dailyStreak.count = (state.dailyStreak.count || 0) + 1;
+              saveState();
+            }
+          }
+          if (wordleState.duelCallback) {
+            wordleState.duelCallback(finalPts, sec);
+          } else if (won && finalPts > 0) {
+            recordSingleplayerRankingPoints(finalPts);
           }
         }
-        try {
-          active.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-        } catch (e) {
-          try { active.scrollIntoView(false); } catch (err) {}
+        renderWordleUI();
+      } else if (/^[A-Z]$/.test(k) && wordleState.current.length < 5) {
+        wordleState.current += k;
+        renderWordleUI();
+      }
+    };
+
+    renderWordleUI = function() {
+      const ws = wordleState; if (!ws) return;
+      const el = document.getElementById(ws.targetElId); if (!el) return;
+      const keyStatus = {}, prio = { absent: 1, present: 2, correct: 3 };
+      ws.guesses.forEach(g => { for (let i = 0; i < 5; i++) { const ch = g.word[i], st = g.evals[i]; if (!keyStatus[ch] || prio[st] > prio[keyStatus[ch]]) keyStatus[ch] = st; } });
+      const remaining = Math.max(0, ws.maxAttempts - ws.guesses.length);
+      let rowsHtml = '';
+      for (let r = 0; r < ws.maxAttempts; r++) {
+        const g = ws.guesses[r], isCurr = r === ws.guesses.length && !ws.finished;
+        const shakeCls = (isCurr && ws.shakeRow) ? 'shake' : '';
+        rowsHtml += `<div class="wordle-row ${shakeCls}">`;
+        for (let c = 0; c < 5; c++) {
+          const ch = g ? g.word[c] : (isCurr ? (ws.current[c] || '') : '');
+          const filledCls = (!g && ch) ? 'filled' : '';
+          rowsHtml += `<div class="wordle-cell ${g ? g.evals[c] : filledCls}">${ch}</div>`;
         }
+        rowsHtml += '</div>';
+      }
+      const kb = [['Q','W','E','R','T','Z','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['ENTER','Y','X','C','V','B','N','M','DEL']];
+      const canHint = !ws.duelCallback && !ws.hintShown && ws.diff !== 'extreme';
+      el.innerHTML = `
+        <div style="text-align:center;">
+          <div style="display:flex; justify-content:center; gap:7px; flex-wrap:wrap; align-items:center;">
+            <span class="pill ${ws.duelCallback ? 'pill-green' : 'pill-copper'}">${ws.duelCallback ? 'Online Duell' : (ws.isDaily ? 'Tägliche Challenge · Serie: ' + (state.dailyStreak.count || 0) : 'Bibel-Wordle')} · ${DIFF_LABEL[ws.diff] || ''}</span>
+            <span class="pill">Noch ${remaining}/${ws.maxAttempts} Versuche</span>
+            ${ws.timeLimitSec > 0 ? `<span class="pill game-timer-pill ${ws.timeLeft <= 20 ? 'urgent' : ''}" id="wordleTimerPill">Zeit: ${ws.timeLeft}s</span>` : ''}
+          </div>
+          <p style="font-size:12.5px; color:var(--muted); margin-top:6px;">
+            ${ws.diff === 'extreme' ? 'Sehr schwer: Seltene biblische Wörter, kein Tipp & 90s Limit!' : 'Gib ein 5-Buchstaben-Wort ein. Ungültige Wörter zählen nicht als Fehler.'}
+          </p>
+          ${ws.invalidMsg ? `<div class="wordle-invalid-banner">${escapeHtml(ws.invalidMsg)}</div>` : ''}
+          ${ws.hintShown ? `<div style="margin:8px auto 0; max-width:360px; padding:8px 12px; border-radius:10px; background:var(--copper-tint); font-size:12.5px;"><strong>Tipp:</strong> ${escapeHtml(ws.hint)}</div>` : ''}
+          <div class="wordle-board">${rowsHtml}</div>
+          ${!ws.finished ? `
+            <div style="display:flex; justify-content:center; gap:8px; margin:10px 0 6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="handleWordleKey('ENTER')">Wort prüfen (Enter)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="handleWordleKey('DEL')">Löschen</button>
+              ${canHint ? `<button type="button" class="btn btn-soft btn-sm" onclick="wordleState.hintShown=true; renderWordleUI();">Tipp zeigen</button>` : ''}
+            </div>` : `
+            <div style="margin:12px auto; max-width:380px; padding:14px; border-radius:14px; background:var(--surface-soft); border:1px solid var(--border);">
+              <strong style="font-size:16px;">${ws.won ? `Stark gelöst! +${ws.awardedPts} Ranking-Pkt` : (ws.timeLimitSec > 0 && ws.timeLeft <= 0 ? 'Zeit abgelaufen!' : 'Leider alle Versuche aufgebraucht.')}</strong>
+              <div style="margin-top:4px; font-size:14px;">Lösung: <strong style="color:var(--copper); letter-spacing:0.1em;">${ws.target}</strong></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${escapeHtml(ws.hint)}</div>
+              ${!ws.duelCallback ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="startWordleGame(null, false, 'singleGameStage', null, gameDifficulty)">Nächstes Wort spielen</button></div>` : ''}
+            </div>`}
+          <div class="kb-rows">${kb.map(row => `<div class="kb-row">${row.map(k => `<button type="button" class="kb-key ${(k==='ENTER'||k==='DEL')?'wide':''} ${k==='ENTER'?'enter-key':''} ${keyStatus[k]||''}" onclick="handleWordleKey('${k}')">${k==='DEL'?'Löschen':(k==='ENTER'?'Enter':k)}</button>`).join('')}</div>`).join('')}</div>
+        </div>`;
+    };
+
+    // --- WER BIN ICH? (inkl. Sehr schwer Personen + 6 Optionen + max. 2 Hinweise) ---
+    const BIBLE_WHO_EXTREME = [
+      { name: 'Melchisedek', hints: ['Ich war König von Salem und zugleich Priester Gottes des Höchsten.', 'Ich brachte Abraham Brot und Wein entgegen und segnete ihn.', 'Im Hebräerbrief werde ich als Vorbild für Jesu ewiges Priestertum genannt.'] },
+      { name: 'Gideon', hints: ['Ich drosch heimlich Weizen in der Kelter aus Angst vor den Midianitern.', 'Gott prüfte mein Zeichen zweimal mit einem wollenen Vlies und Tau.', 'Mit nur 300 Männern, Posaunen und Fackeln in Krügen schlug ich ein riesiges Heer.'] },
+      { name: 'Nehemia', hints: ['Ich diente als Mundschenk am Hof des Perserkönigs Artaxerxes.', 'Als ich vom zerstörten Jerusalem hörte, weinte und fastete ich.', 'In nur 52 Tagen bauten wir unter meiner Leitung die Stadtmauer wieder auf.'] },
+      { name: 'Lydia', hints: ['Ich stammte aus Thyatira und handelte mit kostbarem Purpur.', 'Am Fluss bei Philippi öffnete der Herr mein Herz für die Predigt des Paulus.', 'Ich ließ mich mit meinem ganzen Haus taufen und bot den Missionaren Gastfreundschaft.'] },
+      { name: 'Hiskia', hints: ['Ich war König von Juda und entfernte die Götzenhöhen sowie die eherne Schlange.', 'Als Sanherib Jerusalem belagerte, breitete ich seinen Drohbrief im Tempel vor Gott aus.', 'Als Zeichen meiner Heilung ging der Schatten an der Sonnenuhr zehn Stufen zurück.'] },
+      { name: 'Bileam', hints: ['König Balak von Moab ließ mich holen, um Israel zu verfluchen.', 'Unterwegs sah mein Reittier den Engel des Herrn eher als ich.', 'Statt zu fluchen, musste ich Israel mehrfach segnen.'] },
+      { name: 'Elisa', hints: ['Ich pflügte mit zwölf Gespannen Rindern, als mein Lehrer mir seinen Mantel zuwarf.', 'Ich bat um einen doppelten Anteil seines Geistes.', 'Auf meinen Rat hin tauchte der aussätzige Feldherr Naeman siebenmal im Jordan unter.'] },
+      { name: 'Barnabas', hints: ['Mein eigentlicher Name war Josef, und ich stammte aus Zypern.', 'Ich verkaufte einen Acker und legte das Geld den Aposteln zu Füßen.', 'Ich nahm Paulus an die Hand, als die Gemeinde in Jerusalem ihm noch misstraute.'] },
+      { name: 'Priszilla', hints: ['Gemeinsam mit meinem Mann Aquila stellte ich Zelte her.', 'Wir mussten wegen Kaiser Claudius Rom verlassen und trafen Paulus in Korinth.', 'In Ephesus erklärten wir dem gelehrten Apollos den Weg Gottes noch genauer.'] },
+      { name: 'Jeremia', hints: ['Gott berief mich schon in meiner Jugend, obwohl ich sagte, ich könne nicht reden.', 'Wegen meiner Warnungen warf man mich in eine schlammige Zisterne.', 'Ich sagte einen Neuen Bund voraus, der ins Herz geschrieben wird.'] }
+    ];
+
+    startWhoAmIGame = function() {
+      clearAllSingleGameTimers();
+      const d = gameDifficulty || 'medium';
+      const basePool = d === 'extreme' ? BIBLE_WHO_EXTREME : (d === 'hard' ? BIBLE_WHO_POOL.concat(BIBLE_WHO_EXTREME) : BIBLE_WHO_POOL);
+      const shuffled = shuffleFisherYates(basePool);
+      const target = shuffled[0];
+      const optCount = d === 'extreme' ? 6 : 4;
+      const allNamesPool = shuffleFisherYates(BIBLE_WHO_POOL.concat(BIBLE_WHO_EXTREME).map(x => x.name).filter(n => n !== target.name));
+      const options = shuffleFisherYates([target.name, ...allNamesPool.slice(0, optCount - 1)]);
+      whoState = {
+        target,
+        options,
+        cluesShown: 1,
+        maxClues: d === 'extreme' ? 2 : 3,
+        solved: false,
+        failed: false,
+        score: 0,
+        diff: d
+      };
+      renderWhoAmIGame();
+    };
+
+    revealNextWhoClue = function() {
+      if (!whoState || whoState.solved || whoState.failed) return;
+      if (whoState.cluesShown < whoState.maxClues) {
+        whoState.cluesShown++;
+        renderWhoAmIGame();
+      }
+    };
+
+    guessWhoAmI = function(optIdx) {
+      if (!whoState || whoState.solved || whoState.failed) return;
+      const chosen = typeof optIdx === 'number' ? whoState.options[optIdx] : String(optIdx);
+      const mult = DIFF_MULT[whoState.diff] || 1;
+      if (chosen === whoState.target.name) {
+        whoState.solved = true;
+        const base = whoState.cluesShown === 1 ? 30 : (whoState.cluesShown === 2 ? 20 : 12);
+        whoState.score = Math.round(base * mult);
+        recordSingleplayerRankingPoints(whoState.score);
+      } else if (whoState.diff === 'extreme') {
+        whoState.failed = true;
+        showToast('Falsch! Auf „Sehr schwer“ zählt der 1. Tipp sofort.');
+      } else if (whoState.cluesShown < whoState.maxClues) {
+        whoState.cluesShown++;
+        showToast('Nicht ganz — hier ist der nächste Hinweis.');
+      } else {
+        whoState.failed = true;
+      }
+      renderWhoAmIGame();
+    };
+
+    renderWhoAmIGame = function() {
+      const ws = whoState; if (!ws) return;
+      const mult = DIFF_MULT[ws.diff] || 1;
+      const basePot = ws.cluesShown === 1 ? 30 : (ws.cluesShown === 2 ? 20 : 12);
+      const ptsPotential = Math.round(basePot * mult);
+      document.getElementById('singleGameStage').innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span class="pill pill-copper">Wer bin ich? · ${DIFF_LABEL[ws.diff]} · Hinweis ${ws.cluesShown}/${ws.maxClues}</span>
+            <span class="pill">Mögliche Punkte: ${ptsPotential}</span>
+          </div>
+          <h3 style="font-family:var(--font-serif); font-size:25px; margin-bottom:12px;">Welche biblische Person wird gesucht?</h3>
+          ${ws.diff === 'extreme' ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Sehr schwer: 6 Optionen, max. 2 Hinweise — ein Fehlversuch beendet die Runde!</p>` : ''}
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+            ${ws.target.hints.slice(0, ws.cluesShown).map((h, i) => `
+              <div style="padding:11px 14px; border-radius:12px; background:var(--surface-soft); border-left:3px solid var(--copper); font-size:14px;">
+                <strong>Hinweis ${i + 1}:</strong> ${escapeHtml(h)}
+              </div>`).join('')}
+          </div>
+          ${!ws.solved && !ws.failed ? `
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              ${ws.options.map((n, idx) => `<button type="button" class="quiz-opt-btn" style="margin-bottom:0;" onclick="guessWhoAmI(${idx})">${escapeHtml(n)}</button>`).join('')}
+            </div>
+            ${ws.cluesShown < ws.maxClues ? `<button type="button" class="btn btn-soft btn-sm" onclick="revealNextWhoClue()">Weiteren Hinweis aufdecken</button>` : ''}
+          ` : `
+            <div style="padding:14px; border-radius:13px; background:var(--surface-soft); border:1px solid var(--border); text-align:center;">
+              <strong style="font-size:16px;">${ws.solved ? `Richtig! +${ws.score} Ranking-Punkte` : `Gesucht war: ${escapeHtml(ws.target.name)}`}</strong>
+              <div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="startWhoAmIGame()">Nächste Person</button></div>
+            </div>`}
+        </div>`;
+    };
+
+    // --- BIBEL-REIHENFOLGE (Fix Shuffle-Bug + Sehr schwer Sets mit 6-7 Elementen + Punkte) ---
+    const BIBLE_SORT_EXTREME_SETS = [
+      { title: 'Ordne diese 6 Kleinen Propheten in ihrer biblischen Reihenfolge:', items: ['Hosea', 'Amos', 'Jona', 'Habakuk', 'Haggai', 'Maleachi'] },
+      { title: 'Ordne diese 6 Briefe des Paulus in kanonischer Reihenfolge:', items: ['Römer', 'Galater', 'Epheser', 'Kolosser', '1. Timotheus', 'Philemon'] },
+      { title: 'Ordne diese 6 Könige von Israel/Juda zeitlich (frühester zuerst):', items: ['Saul', 'David', 'Salomo', 'Ahab', 'Hiskia', 'Josia'] },
+      { title: 'Ordne diese 6 ägyptischen Plagen in der richtigen Reihenfolge:', items: ['Wasser wird zu Blut', 'Frösche', 'Stechmücken', 'Heuschrecken', 'Dreitägige Finsternis', 'Tod der Erstgeburt'] },
+      { title: 'Ordne diese 6 Bücher des Alten Testaments (von vorne nach hinten):', items: ['3. Mose (Levitikus)', 'Richter', 'Esra', 'Hiob', 'Prediger', 'Daniel'] }
+    ];
+
+    startSortGame = function() {
+      clearAllSingleGameTimers();
+      const d = gameDifficulty || 'medium';
+      const pool = d === 'extreme' ? BIBLE_SORT_EXTREME_SETS : (d === 'hard' ? BIBLE_SORT_SETS.concat(BIBLE_SORT_EXTREME_SETS) : BIBLE_SORT_SETS);
+      const set = pool[Math.floor(Math.random() * pool.length)];
+      let shuffled = shuffleFisherYates(set.items);
+      let guard = 0;
+      while (shuffled.every((v, idx) => v === set.items[idx]) && guard < 10) {
+        shuffled = shuffleFisherYates(set.items);
+        guard++;
+      }
+      sortState = { title: set.title, correct: set.items, current: shuffled, checked: false, diff: d, awardedPts: 0 };
+      renderSortGame();
+    };
+
+    checkSortGame = function() {
+      if (!sortState || sortState.checked) return;
+      sortState.checked = true;
+      const rightCount = sortState.current.filter((x, i) => x === sortState.correct[i]).length;
+      const allCorrect = rightCount === sortState.correct.length;
+      const mult = DIFF_MULT[sortState.diff] || 1;
+      const base = allCorrect ? 35 : (sortState.diff === 'extreme' ? 0 : rightCount * 4);
+      sortState.awardedPts = Math.round(base * mult);
+      if (sortState.awardedPts > 0) recordSingleplayerRankingPoints(sortState.awardedPts);
+      renderSortGame();
+    };
+
+    renderSortGame = function() {
+      const st = sortState; if (!st) return;
+      const rightCount = st.current.filter((x, i) => x === st.correct[i]).length;
+      document.getElementById('singleGameStage').innerHTML = `
+        <div>
+          <span class="pill pill-copper" style="margin-bottom:8px;">Bibel-Reihenfolge · ${DIFF_LABEL[st.diff]}</span>
+          <h3 style="font-family:var(--font-serif); font-size:23px; margin-bottom:12px;">${escapeHtml(st.title)}</h3>
+          ${st.diff === 'extreme' && !st.checked ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Sehr schwer: Alle ${st.correct.length} Positionen müssen 100 % exakt stimmen für die Punkte!</p>` : ''}
+          ${st.current.map((item, i) => {
+            const bg = st.checked ? (item === st.correct[i] ? 'background:rgba(45,122,77,0.16); border-color:#2d7a4d;' : 'background:rgba(168,50,50,0.14); border-color:#a83232;') : '';
+            return `<div class="sort-item" style="${bg}"><div><strong>${i + 1}.</strong> ${escapeHtml(item)}${st.checked && item !== st.correct[i] ? ` <span style="font-size:11.5px; color:var(--muted);">(richtig: #${st.correct.indexOf(item) + 1})</span>` : ''}</div><div style="display:flex; gap:5px;"><button type="button" class="btn-icon" style="width:30px; height:30px;" onclick="moveSortItem(${i},-1)">&uarr;</button><button type="button" class="btn-icon" style="width:30px; height:30px;" onclick="moveSortItem(${i},1)">&darr;</button></div></div>`;
+          }).join('')}
+          <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+            ${!st.checked ? `<button type="button" class="btn btn-primary btn-sm" onclick="checkSortGame()">Reihenfolge prüfen</button>`
+              : `<strong>Ergebnis: ${rightCount}/${st.correct.length} richtig${st.awardedPts ? ` · +${st.awardedPts} Pkt` : ''}.</strong> <button type="button" class="btn btn-soft btn-sm" onclick="startSortGame()">Neue Runde</button>`}
+          </div>
+        </div>`;
+    };
+
+    // --- WISSENS-QUIZ (MCQ mit echten Sehr-schwer-Fragen & 12s Countdown) ---
+    const BIBLE_MCQ_EXTREME = [
+      { q: 'Wie hieß der Diener des Hohenpriesters, dem Petrus in Gethsemane das rechte Ohr abschlug?', opts: ['Malchus', 'Barabbas', 'Kajaphas', 'Alexander'], a: 0, exp: 'Johannes 18,10 nennt seinen Namen ausdrücklich: Malchus.' },
+      { q: 'Welcher König von Juda regierte mit 55 Jahren am längsten über das Südreich?', opts: ['Salomo', 'Hiskia', 'Manasse', 'Usija'], a: 2, exp: '2. Könige 21,1: Manasse war 12 Jahre alt und regierte 55 Jahre in Jerusalem.' },
+      { q: 'Welcher Prophet musste auf Gottes Befehl die untreue Gomer heiraten?', opts: ['Amos', 'Hosea', 'Obadja', 'Joel'], a: 1, exp: 'Hosea 1,2–3: Seine Ehe war ein Zeichen für Israels Untreue und Gottes Treue.' },
+      { q: 'Wie hieß der Großvater König Davids (Sohn von Boas und Rut)?', opts: ['Isai', 'Obed', 'Perez', 'Nahschon'], a: 1, exp: 'Rut 4,17: Obed war der Vater Isais und damit Davids Großvater.' },
+      { q: 'Aus welchem Stamm Israels stammte der Apostel Paulus?', opts: ['Juda', 'Levi', 'Benjamin', 'Ephraim'], a: 2, exp: 'Philipper 3,5: „vom Volk Israel, vom Stamm Benjamin, ein Hebräer von Hebräern“.' },
+      { q: 'In welcher Stadt wurden die Jünger Jesu zum ersten Mal „Christen“ genannt?', opts: ['Jerusalem', 'Antiochia', 'Ephesus', 'Korinth'], a: 1, exp: 'Apostelgeschichte 11,26: In Antiochia nannte man die Jünger zuerst Christen.' },
+      { q: 'Welcher Jünger führte Natanael mit den Worten „Komm und sieh!“ zu Jesus?', opts: ['Andreas', 'Philippus', 'Thomas', 'Matthäus'], a: 1, exp: 'Johannes 1,45–46 berichtet, wie Philippus Natanael zu Jesus bringt.' },
+      { q: 'Wie viele Kapitel umfasst das Buch des Propheten Jesaja?', opts: ['50', '52', '66', '70'], a: 2, exp: 'Das Buch Jesaja hat genau 66 Kapitel (39 + 27, genau wie die Bücher der Bibel).' },
+      { q: 'Wer war der erste König des Nordreichs Israel nach der Reichsteilung?', opts: ['Rehabeam', 'Jerobeam I.', 'Omri', 'Jehu'], a: 1, exp: '1. Könige 12,20: Die zehn Nordstämme machten Jerobeam zum König über Israel.' },
+      { q: 'Welcher Prophet hatte die Vision vom Tal voller verdorrter Totengebeine?', opts: ['Daniel', 'Jesaja', 'Hesekiel', 'Sacharja'], a: 2, exp: 'Hesekiel 37 schildert das Tal der verdorrten Gebeine, die durch Gottes Geist lebendig werden.' },
+      { q: 'Wie hieß der Vater von König Saul?', opts: ['Ner', 'Kisch', 'Abiel', 'Isai'], a: 1, exp: '1. Samuel 9,1–2: Kisch aus dem Stamm Benjamin war Sauls Vater.' },
+      { q: 'Welcher junge König ließ den Tempel ausbessern, wobei das verlorene Gesetzbuch gefunden wurde?', opts: ['Joasch', 'Josia', 'Jotam', 'Asa'], a: 1, exp: '2. Könige 22: Im 18. Regierungsjahr Josias fand der Hohepriester Hilkia das Gesetzbuch.' }
+    ];
+
+    startMcqGame = function(seed, targetElId, duelCallback, diff) {
+      clearAllSingleGameTimers();
+      const d = diff || gameDifficulty || 'medium';
+      const rng = seed ? seededRand(seed) : Math.random;
+      const qCount = d === 'extreme' ? 8 : (d === 'hard' ? 6 : 5);
+      const sourcePool = d === 'extreme' ? BIBLE_MCQ_EXTREME : (d === 'hard' ? BIBLE_MCQ_EXTREME.concat(BIBLE_MCQ_POOL) : BIBLE_MCQ_POOL);
+      const chosen = shuffleFisherYates(sourcePool, rng).slice(0, qCount);
+      const qSec = d === 'extreme' ? 12 : (d === 'hard' ? 20 : 0);
+      mcqState = {
+        questions: chosen,
+        idx: 0,
+        score: 0,
+        correctCount: 0,
+        answered: false,
+        lastChosen: null,
+        timedOut: false,
+        targetElId: targetElId || 'singleGameStage',
+        startTime: Date.now(),
+        qTimeLimit: qSec,
+        qTimeLeft: qSec,
+        diff: d,
+        duelCallback: duelCallback || null
+      };
+      startMcqQuestionTimer();
+      renderMcqGame();
+    };
+
+    function startMcqQuestionTimer() {
+      clearAllSingleGameTimers();
+      if (!mcqState || !mcqState.qTimeLimit || mcqState.answered || mcqState.idx >= mcqState.questions.length) return;
+      mcqState.qTimeLeft = mcqState.qTimeLimit;
+      const qStart = Date.now();
+      activeGameCountdownTimer = setInterval(() => {
+        if (!mcqState || mcqState.answered) return clearAllSingleGameTimers();
+        mcqState.qTimeLeft = Math.max(0, mcqState.qTimeLimit - Math.floor((Date.now() - qStart) / 1000));
+        const tEl = document.getElementById('mcqTimerPill');
+        if (tEl) {
+          tEl.textContent = `${mcqState.qTimeLeft}s`;
+          tEl.classList.toggle('urgent', mcqState.qTimeLeft <= 5);
+        }
+        if (mcqState.qTimeLeft <= 0) {
+          clearAllSingleGameTimers();
+          mcqState.answered = true;
+          mcqState.timedOut = true;
+          mcqState.lastChosen = -1;
+          renderMcqGame();
+        }
+      }, 250);
+    }
+
+    answerMcq = function(optIdx) {
+      if (!mcqState || mcqState.answered) return;
+      clearAllSingleGameTimers();
+      mcqState.answered = true;
+      mcqState.lastChosen = optIdx;
+      mcqState.timedOut = false;
+      const mult = DIFF_MULT[mcqState.diff] || 1;
+      if (optIdx === mcqState.questions[mcqState.idx].a) {
+        mcqState.correctCount += 1;
+        mcqState.score += Math.round(20 * mult);
+      }
+      renderMcqGame();
+    };
+
+    nextMcqQuestion = function() {
+      if (!mcqState) return;
+      mcqState.idx++;
+      mcqState.answered = false;
+      mcqState.lastChosen = null;
+      mcqState.timedOut = false;
+      if (mcqState.idx >= mcqState.questions.length) {
+        clearAllSingleGameTimers();
+        const sec = Math.max(1, Math.round((Date.now() - mcqState.startTime) / 1000));
+        if (mcqState.duelCallback) {
+          mcqState.duelCallback(mcqState.score, sec);
+        } else if (mcqState.score > 0) {
+          recordSingleplayerRankingPoints(mcqState.score);
+        }
+      } else {
+        startMcqQuestionTimer();
+      }
+      renderMcqGame();
+    };
+
+    renderMcqGame = function() {
+      const ms = mcqState; if (!ms) return;
+      const el = document.getElementById(ms.targetElId); if (!el) return;
+      const total = ms.questions.length;
+      if (ms.idx >= total) {
+        el.innerHTML = `<div style="text-align:center; padding:18px;">
+          ${wcIcon('trophy', 42)}
+          <h3 style="font-family:var(--font-serif); font-size:28px; margin-top:6px;">Ergebnis: ${ms.score} Punkte</h3>
+          <p style="font-size:13.5px; color:var(--muted); margin:6px 0 14px;">${ms.correctCount} von ${total} richtig · ${DIFF_LABEL[ms.diff]} · ${ms.duelCallback ? 'Online-Ergebnis gespeichert.' : 'Punkte wurden deinem Ranking gutgeschrieben!'}</p>
+          ${!ms.duelCallback ? `<button type="button" class="btn btn-primary btn-sm" onclick="startMcqGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde spielen</button>` : ''}
+        </div>`;
+        return;
+      }
+      const q = ms.questions[ms.idx];
+      el.innerHTML = `<div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span class="pill ${ms.duelCallback ? 'pill-green' : 'pill-copper'}">${ms.duelCallback ? 'Online-Duell' : 'Wissens-Quiz'} · ${DIFF_LABEL[ms.diff]} · ${ms.idx + 1}/${total}</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${ms.qTimeLimit ? `<span class="pill game-timer-pill ${ms.qTimeLeft <= 5 ? 'urgent' : ''}" id="mcqTimerPill">${ms.qTimeLeft}s</span>` : ''}
+            <strong>${ms.score} Pkt</strong>
+          </div>
+        </div>
+        <h3 style="font-family:var(--font-serif); font-size:24px; margin-bottom:14px;">${escapeHtml(q.q)}</h3>
+        ${q.opts.map((o, i) => `<button type="button" class="quiz-opt-btn ${ms.answered ? (i === q.a ? 'ok' : (i === ms.lastChosen ? 'bad' : '')) : ''}" onclick="answerMcq(${i})">${escapeHtml(o)}</button>`).join('')}
+        ${ms.answered ? `<div style="margin-top:10px; padding:11px 13px; border-radius:11px; background:var(--surface-soft); border:1px solid var(--border); font-size:13px;">${ms.timedOut ? '<strong style="color:#b43030;">Zeit abgelaufen!</strong> ' : ''}<strong>Hintergrund:</strong> ${escapeHtml(q.exp || '')}<div style="margin-top:9px;"><button type="button" class="btn btn-primary btn-sm" onclick="nextMcqQuestion()">${ms.idx < total - 1 ? 'Nächste Frage &rarr;' : 'Auswertung zeigen'}</button></div></div>` : ''}
+      </div>`;
+    };
+
+    // --- WAHR ODER FALSCH (mit Schwierigkeitsfilter, Sehr-schwer-Bank, Timer & Erklärung) ---
+    const TF_EXTREME_BANK = [
+      { s: 'Methusalah wurde laut 1. Mose 5 genau 969 Jahre alt — älter als jeder andere Mensch der Bibel.', a: true, d: 'extreme', exp: '1. Mose 5,27 nennt 969 Jahre für Methusalah.' },
+      { s: 'Der Prophet Obadja ist mit nur einem Kapitel das kürzeste Buch des Alten Testaments.', a: true, d: 'extreme', exp: 'Obadja umfasst lediglich 21 Verse in einem einzigen Kapitel.' },
+      { s: 'Paulus hat alle vier Evangelien persönlich gegengelesen und unterzeichnet.', a: false, d: 'extreme', exp: 'Falsch — die Evangelien stammen von Matthäus, Markus, Lukas und Johannes.' },
+      { s: 'Im Buch Hohelied wird der Name „Gott“ (JHWH) kein einziges Mal direkt ausgeschrieben.', a: true, d: 'extreme', exp: 'Wahr — ähnlich wie im Buch Ester kommt der Gottesname dort nicht explizit vor.' },
+      { s: 'König Salomo ließ den Tempel in genau 40 Jahren errichten.', a: false, d: 'extreme', exp: 'Falsch — der Tempelbau dauerte 7 Jahre (1. Könige 6,38); 40 Jahre war seine Regierungszeit.' },
+      { s: 'Der Brief an Philemon ist kürzer als der Brief an Titus.', a: true, d: 'extreme', exp: 'Wahr — Philemon hat 1 Kapitel (25 Verse), Titus hat 3 Kapitel.' },
+      { s: 'Abraham hatte neben Sara und Hagar später noch eine Frau namens Ketura.', a: true, d: 'extreme', exp: 'Wahr — 1. Mose 25,1 berichtet von Ketura und ihren Söhnen.' },
+      { s: 'Johannes der Täufer war laut Lukas ein Cousin (Verwandter) von Jesus.', a: true, d: 'extreme', exp: 'Wahr — Elisabeth war eine Verwandte Marias (Lukas 1,36).' },
+      { s: 'Das Buch der Richter steht in der Bibel direkt nach den Büchern der Könige.', a: false, d: 'extreme', exp: 'Falsch — Richter steht direkt nach Josua und weit vor den Büchern der Könige.' },
+      { s: 'In der Apostelgeschichte wird Paulus auf Malta von einer giftigen Schlange gebissen, bleibt aber unverletzt.', a: true, d: 'extreme', exp: 'Wahr — Apostelgeschichte 28,3–6.' }
+    ];
+
+    startTrueFalseGame = function(seed, targetElId, duelCb, diff) {
+      clearAllSingleGameTimers();
+      const d = diff || gameDifficulty || 'medium';
+      const rng = seed ? seededRand(seed) : Math.random;
+      let filtered = d === 'extreme'
+        ? TF_EXTREME_BANK.slice()
+        : (d === 'hard' ? TF_BANK.filter(x => x.d === 'hard' || x.d === 'medium').concat(TF_EXTREME_BANK.slice(0, 4))
+        : (d === 'easy' ? TF_BANK.filter(x => x.d === 'easy' || x.d === 'medium') : TF_BANK.slice()));
+      const count = d === 'extreme' ? 10 : (d === 'hard' ? 7 : (d === 'medium' ? 6 : 5));
+      const pool = shuffleFisherYates(filtered, rng).slice(0, count);
+      const qSec = d === 'extreme' ? 10 : (d === 'hard' ? 16 : 0);
+      tfState = {
+        pool, idx: 0, correct: 0, answered: false, lastOk: false, timedOut: false,
+        startTime: Date.now(), qTimeLimit: qSec, qTimeLeft: qSec,
+        targetElId: targetElId || 'singleGameStage', duelCb: duelCb || null, diff: d
+      };
+      startTfTimer();
+      renderTrueFalseGame();
+    };
+
+    function startTfTimer() {
+      clearAllSingleGameTimers();
+      if (!tfState || !tfState.qTimeLimit || tfState.answered || tfState.idx >= tfState.pool.length) return;
+      tfState.qTimeLeft = tfState.qTimeLimit;
+      const t0 = Date.now();
+      activeGameCountdownTimer = setInterval(() => {
+        if (!tfState || tfState.answered) return clearAllSingleGameTimers();
+        tfState.qTimeLeft = Math.max(0, tfState.qTimeLimit - Math.floor((Date.now() - t0) / 1000));
+        const el = document.getElementById('tfTimerPill');
+        if (el) { el.textContent = `${tfState.qTimeLeft}s`; el.classList.toggle('urgent', tfState.qTimeLeft <= 4); }
+        if (tfState.qTimeLeft <= 0) {
+          clearAllSingleGameTimers();
+          tfState.answered = true;
+          tfState.lastOk = false;
+          tfState.timedOut = true;
+          renderTrueFalseGame();
+        }
+      }, 250);
+    }
+
+    answerTrueFalse = function(choice) {
+      if (!tfState || tfState.answered || tfState.idx >= tfState.pool.length) return;
+      clearAllSingleGameTimers();
+      const cur = tfState.pool[tfState.idx];
+      const ok = (cur.a === choice);
+      if (ok) tfState.correct += 1;
+      tfState.answered = true;
+      tfState.lastOk = ok;
+      tfState.timedOut = false;
+      renderTrueFalseGame();
+    };
+
+    function nextTrueFalseQuestion() {
+      if (!tfState) return;
+      tfState.idx += 1;
+      tfState.answered = false;
+      tfState.timedOut = false;
+      if (tfState.idx >= tfState.pool.length) {
+        clearAllSingleGameTimers();
+        const sec = Math.max(1, Math.round((Date.now() - tfState.startTime) / 1000));
+        const mult = DIFF_MULT[tfState.diff] || 1;
+        const pts = Math.round((tfState.correct * 20 + (tfState.correct > 0 ? Math.max(0, 25 - Math.floor(sec / 2)) : 0)) * mult);
+        tfState.finalPts = pts;
+        if (tfState.duelCb) tfState.duelCb(pts, sec);
+        else if (pts > 0) recordSingleplayerRankingPoints(pts);
+      } else {
+        startTfTimer();
+      }
+      renderTrueFalseGame();
+    }
+
+    renderTrueFalseGame = function() {
+      const s = tfState; if (!s) return;
+      const el = document.getElementById(s.targetElId); if (!el) return;
+      if (s.idx >= s.pool.length) {
+        el.innerHTML = `<div style="text-align:center; padding:12px;">
+          ${wcIcon('trophy', 42)}
+          <h3 style="font-family:var(--font-serif); font-size:26px; margin:6px 0;">Runde beendet!</h3>
+          <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} richtig · ${DIFF_LABEL[s.diff]} · <strong>${s.finalPts || 0} Punkte</strong></p>
+          ${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="startTrueFalseGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde</button>` : ''}
+        </div>`;
+        return;
+      }
+      const cur = s.pool[s.idx];
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span class="pill pill-copper">Wahr oder Falsch · ${DIFF_LABEL[s.diff]}</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${s.qTimeLimit ? `<span class="pill game-timer-pill ${s.qTimeLeft <= 4 ? 'urgent' : ''}" id="tfTimerPill">${s.qTimeLeft}s</span>` : ''}
+            <span class="pill">Frage ${s.idx + 1}/${s.pool.length}</span>
+          </div>
+        </div>
+        <div style="font-family:var(--font-serif); font-size:22px; line-height:1.4; margin:14px 0 18px; text-align:center;">${escapeHtml(cur.s)}</div>
+        ${!s.answered ? `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="answerTrueFalse(true)">${wcIcon('check', 18)} Wahr</button>
+            <button type="button" class="btn btn-danger" onclick="answerTrueFalse(false)">Falsch</button>
+          </div>` : `
+          <div style="padding:12px 14px; border-radius:12px; background:${s.lastOk ? 'rgba(45,122,77,0.14)' : 'rgba(180,48,48,0.12)'}; border:1px solid ${s.lastOk ? '#2d7a4d' : '#b43030'}; text-align:center;">
+            <strong>${s.timedOut ? 'Zeit abgelaufen!' : (s.lastOk ? 'Richtig!' : 'Leider falsch!')}</strong>
+            <div style="font-size:13px; color:var(--muted); margin-top:4px;">Antwort: <strong>${cur.a ? 'Wahr' : 'Falsch'}</strong>${cur.exp ? ' — ' + escapeHtml(cur.exp) : ''}</div>
+            <button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="nextTrueFalseQuestion()">${s.idx < s.pool.length - 1 ? 'Nächste Aussage &rarr;' : 'Ergebnis anzeigen'}</button>
+          </div>`}`;
+    };
+
+    // --- BIBELSTELLEN-SPRINT (mit Sehr-schwer-Versen & 10s Countdown) ---
+    const VERSE_SPRINT_EXTREME = [
+      { v: '„Es ist dir gesagt, Mensch, was gut ist und was der HERR von dir fordert: nämlich Gottes Wort halten und Liebe üben und demütig sein vor deinem Gott.“', opts: ['Amos 5', 'Micha 6', 'Hosea 4', 'Jesaja 58'], ans: 1 },
+      { v: '„Die Güte des HERRN ist’s, dass wir nicht gar aus sind, seine Barmherzigkeit hat noch kein Ende, sondern sie ist alle Morgen neu.“', opts: ['Psalm 103', 'Klagelieder 3', 'Jeremia 29', 'Jesaja 40'], ans: 1 },
+      { v: '„Es soll nicht durch Heer oder Kraft, sondern durch meinen Geist geschehen, spricht der HERR Zebaoth.“', opts: ['Haggai 2', 'Sacharja 4', 'Hesekiel 36', 'Maleachi 3'], ans: 1 },
+      { v: '„Lass dir an meiner Gnade genügen; denn meine Kraft ist in den Schwachen mächtig.“', opts: ['Römer 8', '2. Korinther 12', 'Galater 2', 'Epheser 3'], ans: 1 },
+      { v: '„Es ist aber der Glaube eine feste Zuversicht dessen, was man hofft, und ein Nichtzweifeln an dem, was man nicht sieht.“', opts: ['Römer 5', 'Jakobus 2', 'Hebräer 11', '1. Petrus 1'], ans: 2 },
+      { v: '„Ein jegliches hat seine Zeit, und alles Vorhaben unter dem Himmel hat seine Stunde.“', opts: ['Sprüche 16', 'Prediger 3', 'Hiob 14', 'Psalm 90'], ans: 1 },
+      { v: '„Der Gerechte aber wird durch seinen Glauben leben.“', opts: ['Habakuk 2', 'Nahum 1', 'Obadja 1', 'Zefanja 2'], ans: 0 },
+      { v: '„Denn ich habe Lust an der Liebe und nicht am Opfer, an der Erkenntnis Gottes und nicht am Brandopfer.“', opts: ['Joel 2', 'Hosea 6', 'Jona 4', 'Amos 7'], ans: 1 },
+      { v: '„Furcht ist nicht in der Liebe, sondern die vollkommene Liebe treibt die Furcht aus.“', opts: ['1. Korinther 13', '1. Johannes 4', 'Römer 12', 'Philipper 2'], ans: 1 },
+      { v: '„Alles, was ihr tut mit Worten oder mit Werken, das tut alles im Namen des Herrn Jesus.“', opts: ['Epheser 5', 'Kolosser 3', '1. Thessalonicher 5', 'Titus 2'], ans: 1 }
+    ];
+
+    startVerseSprintGame = function(seed, targetElId, duelCb, diff) {
+      clearAllSingleGameTimers();
+      const d = diff || gameDifficulty || 'medium';
+      const rng = seed ? seededRand(seed) : Math.random;
+      const source = d === 'extreme' ? VERSE_SPRINT_EXTREME : (d === 'hard' ? VERSE_SPRINT_EXTREME.concat(VERSE_SPRINT_BANK) : VERSE_SPRINT_BANK);
+      const count = d === 'extreme' ? 8 : (d === 'hard' ? 6 : 5);
+      const pool = shuffleFisherYates(source, rng).slice(0, count);
+      const qSec = d === 'extreme' ? 10 : (d === 'hard' ? 18 : 0);
+      verseSprintState = {
+        pool, idx: 0, correct: 0, streak: 0, maxStreak: 0,
+        startTime: Date.now(), qTimeLimit: qSec, qTimeLeft: qSec,
+        targetElId: targetElId || 'singleGameStage', duelCb: duelCb || null, diff: d
+      };
+      startVerseTimer();
+      renderVerseSprintGame();
+    };
+
+    function startVerseTimer() {
+      clearAllSingleGameTimers();
+      if (!verseSprintState || !verseSprintState.qTimeLimit || verseSprintState.idx >= verseSprintState.pool.length) return;
+      verseSprintState.qTimeLeft = verseSprintState.qTimeLimit;
+      const t0 = Date.now();
+      activeGameCountdownTimer = setInterval(() => {
+        if (!verseSprintState) return clearAllSingleGameTimers();
+        verseSprintState.qTimeLeft = Math.max(0, verseSprintState.qTimeLimit - Math.floor((Date.now() - t0) / 1000));
+        const el = document.getElementById('vsTimerPill');
+        if (el) { el.textContent = `${verseSprintState.qTimeLeft}s`; el.classList.toggle('urgent', verseSprintState.qTimeLeft <= 4); }
+        if (verseSprintState.qTimeLeft <= 0) {
+          clearAllSingleGameTimers();
+          showToast('Zeit abgelaufen! Richtig war: ' + verseSprintState.pool[verseSprintState.idx].opts[verseSprintState.pool[verseSprintState.idx].ans]);
+          verseSprintState.streak = 0;
+          advanceVerseSprint();
+        }
+      }, 250);
+    }
+
+    function advanceVerseSprint() {
+      if (!verseSprintState) return;
+      verseSprintState.idx += 1;
+      if (verseSprintState.idx >= verseSprintState.pool.length) {
+        clearAllSingleGameTimers();
+        const sec = Math.max(1, Math.round((Date.now() - verseSprintState.startTime) / 1000));
+        const mult = DIFF_MULT[verseSprintState.diff] || 1;
+        const pts = Math.round((verseSprintState.correct * 24 + verseSprintState.maxStreak * 8 + (verseSprintState.correct > 0 ? Math.max(0, 35 - Math.floor(sec / 2)) : 0)) * mult);
+        verseSprintState.finalPts = pts;
+        if (verseSprintState.duelCb) verseSprintState.duelCb(pts, sec);
+        else if (pts > 0) recordSingleplayerRankingPoints(pts);
+      } else {
+        startVerseTimer();
+      }
+      renderVerseSprintGame();
+    }
+
+    answerVerseSprint = function(choiceIdx) {
+      if (!verseSprintState || verseSprintState.idx >= verseSprintState.pool.length) return;
+      clearAllSingleGameTimers();
+      const cur = verseSprintState.pool[verseSprintState.idx];
+      const ok = cur.ans === choiceIdx;
+      if (ok) {
+        verseSprintState.correct += 1;
+        verseSprintState.streak += 1;
+        if (verseSprintState.streak > verseSprintState.maxStreak) verseSprintState.maxStreak = verseSprintState.streak;
+      } else {
+        verseSprintState.streak = 0;
+      }
+      showToast(ok ? 'Volltreffer!' : ('Richtig war: ' + cur.opts[cur.ans]));
+      advanceVerseSprint();
+    };
+
+    renderVerseSprintGame = function() {
+      const s = verseSprintState; if (!s) return;
+      const el = document.getElementById(s.targetElId); if (!el) return;
+      if (s.idx >= s.pool.length) {
+        el.innerHTML = `<div style="text-align:center; padding:12px;">
+          ${wcIcon('bible', 42)}
+          <h3 style="font-family:var(--font-serif); font-size:26px; margin:6px 0;">Bibelstellen-Sprint fertig!</h3>
+          <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} erkannt · Beste Serie: ${s.maxStreak} · ${DIFF_LABEL[s.diff]} · <strong>${s.finalPts || 0} Punkte</strong></p>
+          ${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="startVerseSprintGame(null,'singleGameStage',null,gameDifficulty)">Nochmal spielen</button>` : ''}
+        </div>`;
+        return;
+      }
+      const cur = s.pool[s.idx];
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span class="pill pill-copper">Bibelstellen-Sprint · ${DIFF_LABEL[s.diff]}</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${s.qTimeLimit ? `<span class="pill game-timer-pill ${s.qTimeLeft <= 4 ? 'urgent' : ''}" id="vsTimerPill">${s.qTimeLeft}s</span>` : ''}
+            <span class="pill">${s.idx + 1}/${s.pool.length}</span>
+          </div>
+        </div>
+        <div style="font-family:var(--font-serif); font-size:20px; font-style:italic; text-align:center; margin:12px 0 16px;">${escapeHtml(cur.v)}</div>
+        ${cur.opts.map((o, i) => `<button type="button" class="quiz-opt-btn" onclick="answerVerseSprint(${i})">${escapeHtml(o)}</button>`).join('')}`;
+    };
+
+    // --- BIBEL-MEMORY (10 Paare / 20 Karten + 24 Züge Limit & 380ms Peek auf Sehr schwer) ---
+    const MEMORY_PAIRS_FULL = MEMORY_PAIRS.concat([
+      { key: 'star',  label: 'Verheißung' },
+      { key: 'pray',  label: 'Gebet' }
+    ]);
+
+    startMemoryGame = function(seed, targetElId, duelCb, diff) {
+      clearAllSingleGameTimers();
+      const d = diff || gameDifficulty || 'medium';
+      const pairCount = d === 'easy' ? 4 : (d === 'medium' ? 6 : (d === 'hard' ? 8 : 10));
+      const maxMoves = d === 'extreme' ? 24 : 0;
+      const peekMs = d === 'extreme' ? 380 : (d === 'hard' ? 500 : (d === 'medium' ? 650 : 800));
+      const rng = seed ? seededRand(seed) : Math.random;
+      const chosen = MEMORY_PAIRS_FULL.slice(0, pairCount);
+      const deck = shuffleFisherYates(chosen.concat(chosen).map((c, idx) => Object.assign({ uid: idx, matched: false }, c)), rng);
+      memState = {
+        deck, openIdxs: [], moves: 0, maxMoves, peekMs, lock: false, failed: false,
+        startTime: Date.now(), targetElId: targetElId || 'singleGameStage', duelCb: duelCb || null, diff: d
+      };
+      renderMemoryGame();
+    };
+
+    flipMemoryTile = function(pos) {
+      const s = memState;
+      if (!s || s.lock || s.failed || s.openIdxs.includes(pos) || s.deck[pos].matched) return;
+      s.openIdxs.push(pos);
+      renderMemoryGame();
+      if (s.openIdxs.length === 2) {
+        s.moves += 1;
+        s.lock = true;
+        const [a, b] = s.openIdxs;
+        if (s.deck[a].key === s.deck[b].key) {
+          s.deck[a].matched = true;
+          s.deck[b].matched = true;
+          s.openIdxs = [];
+          s.lock = false;
+          if (s.deck.every(c => c.matched)) {
+            const sec = Math.max(1, Math.round((Date.now() - s.startTime) / 1000));
+            const mult = DIFF_MULT[s.diff] || 1;
+            const pts = Math.round(Math.max(25, (190 - s.moves * 4 - Math.floor(sec / 2)) * mult));
+            s.finalPts = pts;
+            if (s.duelCb) s.duelCb(pts, sec);
+            else recordSingleplayerRankingPoints(pts);
+          }
+          renderMemoryGame();
+        } else {
+          activeMemoryFlipTimer = setTimeout(() => {
+            if (!memState) return;
+            memState.openIdxs = [];
+            memState.lock = false;
+            if (memState.maxMoves > 0 && memState.moves >= memState.maxMoves && !memState.deck.every(c => c.matched)) {
+              memState.failed = true;
+              if (memState.duelCb) memState.duelCb(0, Math.max(1, Math.round((Date.now() - memState.startTime) / 1000)));
+            }
+            renderMemoryGame();
+          }, s.peekMs || 650);
+        }
+      }
+    };
+
+    renderMemoryGame = function() {
+      const s = memState; if (!s) return;
+      const el = document.getElementById(s.targetElId); if (!el) return;
+      const done = s.deck.every(c => c.matched);
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <span class="pill pill-copper">Bibel-Memory · ${DIFF_LABEL[s.diff]}</span>
+          <span class="pill ${s.maxMoves > 0 && s.maxMoves - s.moves <= 5 ? 'game-timer-pill urgent' : ''}">Züge: ${s.moves}${s.maxMoves > 0 ? ' / ' + s.maxMoves : ''}</span>
+        </div>
+        ${done ? `<div style="text-align:center; padding:12px;">${wcIcon('trophy', 40)}<h3 style="font-family:var(--font-serif); font-size:25px;">Alle Paare gefunden!</h3><p style="font-size:13.5px; color:var(--muted);">${s.moves} Züge · ${DIFF_LABEL[s.diff]} · <strong>${s.finalPts || 0} Punkte</strong></p>${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="startMemoryGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde</button>` : ''}</div>`
+        : (s.failed ? `<div style="text-align:center; padding:14px;"><h3 style="font-family:var(--font-serif); font-size:24px; color:#b43030;">Zug-Limit (${s.maxMoves}) erreicht!</h3><p style="font-size:13px; color:var(--muted); margin:6px 0 12px;">Auf „Sehr schwer“ hast du maximal ${s.maxMoves} Züge für alle 10 Paare.</p>${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" onclick="startMemoryGame(null,'singleGameStage',null,gameDifficulty)">Nochmal versuchen</button>` : ''}</div>`
+        : `<div class="memory-grid ${s.diff === 'extreme' ? 'mem-extreme' : ''}">${s.deck.map((c, idx) => {
+            const open = c.matched || s.openIdxs.includes(idx);
+            return `<button type="button" class="memory-tile ${open ? 'open' : ''} ${c.matched ? 'matched' : ''}" onclick="flipMemoryTile(${idx})">
+              ${open ? `${wcIcon(c.key, 28)}<span>${escapeHtml(c.label)}</span>` : `<span style="font-family:var(--font-serif);font-size:20px;opacity:0.8;">J</span>`}
+            </button>`;
+          }).join('')}</div>`)}`;
+    };
+
+    // Clean setSingleGame: clears ALL previous game timers & states before starting the chosen one
+    setSingleGame = function(mode) {
+      clearAllSingleGameStates();
+      activeSingleGame = mode;
+      ['Wordle','Daily','Who','Sort','Mcq','Tf','Memory','Verses'].forEach(k => {
+        const b = document.getElementById('spBtn' + k);
+        if (b) b.classList.toggle('active', k.toLowerCase() === mode);
+      });
+      if (mode === 'wordle') startWordleGame(null, false, 'singleGameStage', null, gameDifficulty);
+      else if (mode === 'daily') startWordleGame('DAILY-' + new Date().toISOString().slice(0, 10), true, 'singleGameStage', null, gameDifficulty);
+      else if (mode === 'who') startWhoAmIGame();
+      else if (mode === 'sort') startSortGame();
+      else if (mode === 'mcq') startMcqGame(null, 'singleGameStage', null, gameDifficulty);
+      else if (mode === 'tf') startTrueFalseGame(null, 'singleGameStage', null, gameDifficulty);
+      else if (mode === 'memory') startMemoryGame(null, 'singleGameStage', null, gameDifficulty);
+      else if (mode === 'verses') startVerseSprintGame(null, 'singleGameStage', null, gameDifficulty);
+    };
+
+    cancelActiveSingleGame = function() {
+      clearAllSingleGameStates();
+      const st = document.getElementById('singleGameStage');
+      if (st) {
+        st.innerHTML = `<div class="empty-state" style="padding:26px;">
+          <h3>Spiel abgebrochen</h3>
+          <p>Du kannst sofort neu starten oder zurück in den Spiele-Startbereich wechseln.</p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="setSingleGame(activeSingleGame || 'wordle')">Neue Runde</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exitGameArena()">Alle Spiele</button>
+          </div>
+        </div>`;
+      }
+      showToast('Spiel abgebrochen.');
+    };
+
+    // Debug fix: Online-Duell Lobby mode/difficulty label + openDuelFromInvite entering arena properly
+    const _v266RenderMultiplayerLobby = renderMultiplayerLobby;
+    renderMultiplayerLobby = function() {
+      _v266RenderMultiplayerLobby();
+      const box = document.getElementById('multiDuelsList');
+      if (!box) return;
+      const modeNames = { wordle: 'Bibel-Wordle', quiz: 'Wissens-Quiz', tf: 'Wahr oder Falsch', memory: 'Bibel-Memory', verses: 'Bibelstellen-Sprint' };
+      const list = (state.duels || []).filter(d => d.oScore !== -2);
+      const cards = box.children;
+      list.forEach((d, idx) => {
+        const card = cards[idx];
+        if (!card) return;
+        const parts = String(d.mode || 'quiz:medium').split(':');
+        const mLabel = modeNames[parts[0]] || 'Wissens-Quiz';
+        const dLabel = DIFF_LABEL[parts[1] || 'medium'] || 'Mittel';
+        const metaDiv = card.querySelectorAll('div')[2];
+        if (metaDiv && metaDiv.textContent.includes('Code:')) {
+          const oScoreTxt = (d.oScore === null || d.oScore < 0) ? '–' : d.oScore + ' Pkt';
+          const cScoreTxt = (d.cScore === null) ? '–' : d.cScore + ' Pkt';
+          metaDiv.innerHTML = `${escapeHtml(mLabel)} (${escapeHtml(dLabel)}) · ${escapeHtml(d.challenger)}: ${cScoreTxt} · ${escapeHtml(d.opponent)}: ${oScoreTxt} · Code: ${escapeHtml(d.code)}`;
+        }
+      });
+    };
+
+    openDuelFromInvite = function(code) {
+      const me = (state.user && state.user.name) || '';
+      const duel = (state.duels || []).find(d => (d.code || '').toUpperCase() === String(code || '').toUpperCase() && d.status === 'pending');
+      if (!duel) return showToast('Kein offenes Online-Duell mit diesem Code gefunden.');
+      navigate('quiz');
+      enterGameArena('multi');
+      setTimeout(() => {
+        if (duel.challenger === me && duel.cScore === null) {
+          playMultiplayerDuelRound(duel.id, 'challenger');
+        } else if (duel.opponent === me) {
+          if (duel.oScore === -1) respondToDuelInvite(duel.id, true);
+          else if (duel.oScore === null) playMultiplayerDuelRound(duel.id, 'opponent');
+          else showToast('Du hast deine Runde in diesem Duell bereits gespielt.');
+        } else {
+          showToast(`Dieses Duell läuft zwischen ${duel.challenger} und ${duel.opponent}.`);
+        }
+      }, 60);
+    };
+
+    // Pass difficulty cleanly to startMcqGame in Online Duels (avoid double-multiplying score!)
+    const _v266PlayDuelRound = playMultiplayerDuelRound;
+    playMultiplayerDuelRound = function(duelId, role) {
+      const duel = (state.duels || []).find(d => d.id === duelId);
+      if (!duel) return;
+      const parts = String(duel.mode || 'quiz:medium').split(':');
+      if (parts[0] === 'quiz') {
+        const me = (state.user && state.user.name) || '';
+        if (role === 'challenger' && duel.challenger !== me) return showToast('Nur der Herausforderer spielt diese Runde auf seinem Handy.');
+        if (role === 'opponent' && duel.opponent !== me) return showToast('Nur der eingeladene Gegner spielt diese Runde auf seinem Handy.');
+        const diff = parts[1] || 'medium';
+        const card = document.getElementById('activeDuelPlayCard');
+        if (!card) return;
+        card.style.display = 'block';
+        startMcqGame(duel.seed, 'activeDuelPlayCard', async (score, sec) => {
+          if (sbClient && isUuid(duel.id)) {
+            const { data: fresh } = await sbClient.from('quiz_duels').select('*').eq('id', duel.id).maybeSingle();
+            if (fresh) {
+              duel.cScore = fresh.challenger_score; duel.cTime = fresh.challenger_time_sec;
+              duel.oScore = fresh.opponent_score; duel.oTime = fresh.opponent_time_sec;
+            }
+          }
+          if (role === 'challenger') { duel.cScore = score; duel.cTime = sec; }
+          else { duel.oScore = score; duel.oTime = sec; }
+          const bothDone = (duel.cScore !== null && duel.oScore !== null && duel.oScore >= 0);
+          if (bothDone) {
+            duel.status = 'completed';
+            duel.winner = (duel.cScore > duel.oScore || (duel.cScore === duel.oScore && (duel.cTime || 999) <= (duel.oTime || 999)))
+              ? duel.challenger : duel.opponent;
+            await recordMultiplayerWin(duel.winner, duel.winner === duel.challenger ? duel.cScore : duel.oScore);
+            showToast('Online-Duell beendet! Sieger: ' + duel.winner);
+          } else {
+            showToast(`Deine Runde (${score} Pkt · ${DIFF_LABEL[diff] || ''}) wurde online gespeichert!`);
+          }
+          saveState();
+          if (sbClient) {
+            const upd = {
+              challenger_score: duel.cScore, challenger_time_sec: duel.cTime,
+              opponent_score: duel.oScore, opponent_time_sec: duel.oTime,
+              status: duel.status, winner_name: duel.winner
+            };
+            const { error } = await sbClient.from('quiz_duels').update(upd).eq('id', duel.id);
+            if (error) await sbClient.from('quiz_duels').update(upd).eq('duel_code', duel.code);
+            await upsertAppSetting('duel_sync_' + duel.id, duel);
+          }
+          renderMultiplayerLobby();
+          renderRankingTable();
+          renderHome();
+        }, diff);
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      _v266PlayDuelRound(duelId, role);
+    };
+
+    // Keep renderAll refreshing Top-3 Ranking banner when in Spiele hub
+    const _v266RenderAll = renderAll;
+    renderAll = function() {
+      _v266RenderAll();
+      if (currentView === 'quiz' && !document.body.classList.contains('games-fullscreen-active')) {
+        safeCall(renderQuizRankingHero);
+      }
+    };
+
+    // ---------------------------------------------------------------------
+    // 5. SMOOTH KEYBOARD VIEWPORT & AUTO-SCROLL ENGINE (ZERO SCROLL BUGS!)
+    //    - Never fights user touch-scrolling
+    //    - Keeps focused input/textarea cleanly above mobile keyboard everywhere
+    // ---------------------------------------------------------------------
+    (function initSmoothKeyboardViewport() {
+      let userIsTouching = false;
+      let kbScrollTimeout = null;
+      let lastKbOpen = false;
+
+      function isTextInputEl(el) {
+        if (!el || el.nodeType !== 1) return false;
+        const tag = (el.tagName || '').toUpperCase();
+        if (el.isContentEditable) return true;
+        if (tag === 'TEXTAREA') return !el.readOnly && !el.disabled;
+        if (tag === 'INPUT') {
+          const t = (el.type || 'text').toLowerCase();
+          return !el.readOnly && !el.disabled && !['checkbox', 'radio', 'file', 'hidden', 'button', 'submit', 'reset', 'range', 'color'].includes(t);
+        }
+        return false;
       }
 
-      function updateViewportKeyboardState() {
-        if (!window.visualViewport) return;
-        const vv = window.visualViewport;
-        const heightDiff = Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0));
-        const kbOpen = heightDiff > 110;
-        document.documentElement.style.setProperty('--junef-vv-height', Math.round(vv.height) + 'px');
-        document.documentElement.style.setProperty('--junef-kb-inset', Math.round(heightDiff) + 'px');
-        document.body.classList.toggle('keyboard-open', kbOpen);
-        if (kbOpen) {
-          setTimeout(scrollFocusedInputIntoView, 60);
-          setTimeout(scrollFocusedInputIntoView, 220);
+      function ensureFocusedFieldVisible() {
+        if (userIsTouching) return;
+        const el = document.activeElement;
+        if (!isTextInputEl(el)) return;
+
+        // Fullscreen chat: keep message list scrolled to bottom while composer sits above keyboard
+        if (document.body.classList.contains('chat-fullscreen-active')) {
+          const msgBox = document.getElementById('chatMessages');
+          if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+          return;
         }
+
+        const vv = window.visualViewport;
+        const vvTop = vv ? vv.offsetTop : 0;
+        const vvHeight = vv ? vv.height : window.innerHeight;
+        const visibleBottom = vvTop + vvHeight - 20;
+        const visibleTop = vvTop + 16;
+
+        const rect = el.getBoundingClientRect();
+        const isObscuredBelow = rect.bottom > visibleBottom;
+        const isObscuredAbove = rect.top < visibleTop;
+        if (!isObscuredBelow && !isObscuredAbove) return;
+
+        // If inside a scrollable modal/sheet, scroll that container gently
+        const scrollBox = el.closest('.modal-box, .sheet-card');
+        if (scrollBox && scrollBox.scrollHeight > scrollBox.clientHeight) {
+          const bRect = scrollBox.getBoundingClientRect();
+          const targetBottom = Math.min(bRect.bottom, visibleBottom);
+          if (rect.bottom > targetBottom) {
+            scrollBox.scrollTop += (rect.bottom - targetBottom) + 24;
+          } else if (rect.top < Math.max(bRect.top, visibleTop)) {
+            scrollBox.scrollTop -= (Math.max(bRect.top, visibleTop) - rect.top) + 24;
+          }
+          return;
+        }
+
+        // Otherwise scroll window gently so the typed text sits comfortably above the keyboard
+        const delta = isObscuredBelow
+          ? (rect.bottom - visibleBottom) + 32
+          : -(visibleTop - rect.top) - 24;
+        window.scrollBy({ top: delta, behavior: 'smooth' });
       }
+
+      function syncKeyboardMetrics() {
+        const vv = window.visualViewport;
+        const activeEditable = isTextInputEl(document.activeElement);
+        let kbInset = 0;
+        let vvHeight = window.innerHeight;
+        let vvTop = 0;
+        if (vv) {
+          vvHeight = Math.round(vv.height);
+          vvTop = Math.round(vv.offsetTop || 0);
+          kbInset = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+        }
+        const kbOpen = activeEditable && kbInset > 120;
+        document.documentElement.style.setProperty('--junef-vv-height', vvHeight + 'px');
+        document.documentElement.style.setProperty('--junef-vv-top', vvTop + 'px');
+        document.documentElement.style.setProperty('--junef-kb-inset', (kbOpen ? kbInset : 0) + 'px');
+        document.body.classList.toggle('keyboard-open', kbOpen);
+
+        if (kbOpen && !lastKbOpen) {
+          clearTimeout(kbScrollTimeout);
+          kbScrollTimeout = setTimeout(ensureFocusedFieldVisible, 90);
+        }
+        lastKbOpen = kbOpen;
+      }
+
+      document.addEventListener('touchstart', () => { userIsTouching = true; }, { passive: true });
+      document.addEventListener('touchend', () => { setTimeout(() => { userIsTouching = false; }, 120); }, { passive: true });
+      document.addEventListener('touchcancel', () => { userIsTouching = false; }, { passive: true });
 
       document.addEventListener('focusin', (e) => {
-        const t = e.target;
-        if (!t) return;
-        const tag = (t.tagName || '').toUpperCase();
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) {
-          updateViewportKeyboardState();
-          setTimeout(scrollFocusedInputIntoView, 80);
-          setTimeout(scrollFocusedInputIntoView, 260);
-          setTimeout(scrollFocusedInputIntoView, 450);
-        }
+        if (!isTextInputEl(e.target)) return;
+        syncKeyboardMetrics();
+        clearTimeout(kbScrollTimeout);
+        kbScrollTimeout = setTimeout(ensureFocusedFieldVisible, 260);
       }, true);
 
       document.addEventListener('focusout', () => {
-        setTimeout(updateViewportKeyboardState, 120);
+        setTimeout(() => {
+          if (!isTextInputEl(document.activeElement)) {
+            lastKbOpen = false;
+            document.body.classList.remove('keyboard-open');
+            document.documentElement.style.setProperty('--junef-kb-inset', '0px');
+          } else {
+            syncKeyboardMetrics();
+          }
+        }, 140);
+      }, true);
+
+      // Keep caret visible while typing multi-line text in textareas
+      document.addEventListener('input', (e) => {
+        if (document.body.classList.contains('keyboard-open') && isTextInputEl(e.target)) {
+          clearTimeout(kbScrollTimeout);
+          kbScrollTimeout = setTimeout(ensureFocusedFieldVisible, 80);
+        }
       }, true);
 
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', updateViewportKeyboardState);
-        window.visualViewport.addEventListener('scroll', () => {
+        window.visualViewport.addEventListener('resize', () => {
+          syncKeyboardMetrics();
           if (document.body.classList.contains('keyboard-open')) {
-            setTimeout(scrollFocusedInputIntoView, 40);
+            clearTimeout(kbScrollTimeout);
+            kbScrollTimeout = setTimeout(ensureFocusedFieldVisible, 80);
           }
         });
       }

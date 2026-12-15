@@ -3094,6 +3094,31 @@
     .nav-item * {
       pointer-events: none !important;
     }
+    /* V26.4 Fix: Oberer überstehender Bereich des Schnell-Chat-Kamera-Icons voll klickbar */
+    .mobile-bottom-nav .mnav-center-snap,
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active {
+      margin-top: -24px !important;
+    }
+    .mobile-bottom-nav .mnav-center-orb,
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
+      margin-top: 0 !important;
+      pointer-events: auto !important;
+      cursor: pointer !important;
+      touch-action: manipulation !important;
+    }
+    .mobile-bottom-nav .mnav-center-orb * {
+      pointer-events: none !important;
+    }
+    @media (max-width: 360px) {
+      .mobile-bottom-nav .mnav-center-snap,
+      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active {
+        margin-top: -21px !important;
+      }
+      .mobile-bottom-nav .mnav-center-orb,
+      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
+        margin-top: 0 !important;
+      }
+    }
     .mobile-bottom-nav .mnav-btn {
       transition: background-color 0.08s ease, color 0.08s ease !important;
     }
@@ -3153,9 +3178,162 @@
       }
     }
 
+
+    /* =====================================================================
+       JUNEF V26.5 — FULLSCREEN GAME ARENA, GAME CARDS, LOVERS CHAT &
+       LARGE BIBLE DRAWING STUDIO (PDF + ZOOM)
+       ===================================================================== */
+
+    .mobile-bottom-nav .mnav-center-snap,
+    .mobile-bottom-nav .mnav-center-orb {
+      z-index: 108 !important;
+    }
+
+    body.games-fullscreen-active .sidebar,
+    body.games-fullscreen-active .mobile-header,
+    body.games-fullscreen-active .mobile-bottom-nav,
+    body.games-fullscreen-active #snapFabPlus {
+      display: none !important;
+    }
+    body.games-fullscreen-active .main-area {
+      margin-left: 0 !important;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+      max-width: 980px !important;
+      margin-right: auto !important;
+      margin-left: auto !important;
+    }
+    body.games-fullscreen-active #gamesHubOverview,
+    body.games-fullscreen-active #view-quiz .quiz-arena-legacy-head,
+    body.games-fullscreen-active #quizRankingHeroBanner {
+      display: none !important;
+    }
+    body.games-fullscreen-active #gameArenaTopbar {
+      display: flex !important;
+    }
+    body:not(.games-fullscreen-active) #view-quiz #quizPanel-single,
+    body:not(.games-fullscreen-active) #view-quiz #quizPanel-multi,
+    body:not(.games-fullscreen-active) #view-quiz #quizPanel-jerusalem,
+    body:not(.games-fullscreen-active) #view-quiz #quizPanel-rank,
+    body:not(.games-fullscreen-active) #view-quiz .quiz-arena-legacy-head {
+      display: none !important;
+    }
+
+    .game-arena-topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; margin-bottom: 14px;
+      background: var(--nav-bg); border: 1px solid var(--border-strong);
+      border-radius: 4px 16px 4px 16px; box-shadow: var(--shadow-sm);
+    }
+
+    .games-hub-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 14px; margin-top: 14px;
+    }
+    @media (max-width: 560px) {
+      .games-hub-grid { grid-template-columns: 1fr; gap: 12px; }
+    }
+    .game-hub-card {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 4px 20px 4px 20px; overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .game-hub-card:hover { border-color: var(--copper); transform: translateY(-2px); }
+    .game-hub-art {
+      width: 100%; height: 124px; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .game-hub-art svg { width: 100%; height: 100%; display: block; }
+    .game-hub-badge {
+      position: absolute; top: 9px; left: 10px;
+      padding: 3px 9px; border-radius: 2px 9px 2px 9px;
+      background: rgba(24, 42, 34, 0.84); color: #faf8f4;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    .game-hub-body {
+      padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+    }
+    .game-hub-title {
+      font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.1;
+    }
+    .game-hub-desc {
+      font-size: 12.5px; color: var(--muted); line-height: 1.45; flex: 1;
+    }
+
+    .j-lovers-chat-box {
+      margin-top: 12px; padding: 11px 12px;
+      border-radius: 4px 16px 4px 16px;
+      background: linear-gradient(135deg, rgba(196, 69, 99, 0.10), var(--surface-soft));
+      border: 1.5px solid rgba(196, 69, 99, 0.42);
+    }
+    [data-theme="dark"] .j-lovers-chat-box {
+      background: linear-gradient(135deg, rgba(196, 69, 99, 0.20), var(--surface-soft));
+    }
+
+    .note-draw-studio-box {
+      width: 100% !important; max-width: 1060px !important;
+      height: 94dvh !important; max-height: 94dvh !important;
+      padding: 12px !important; display: flex !important; flex-direction: column !important;
+      gap: 8px; overflow: hidden !important;
+    }
+    .note-draw-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .note-draw-toolbar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 7px 9px; border-radius: 10px; background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .note-draw-viewport {
+      flex: 1; min-height: 0; overflow: auto;
+      background: #232a27; border-radius: 12px; border: 1px solid var(--border-strong);
+      display: flex; align-items: flex-start; justify-content: center; padding: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .note-draw-stage-wrap {
+      position: relative; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.42);
+      transform-origin: top center; flex-shrink: 0;
+    }
+    #noteStudioBgCanvas {
+      display: block; width: 100%; height: 100%; pointer-events: none;
+    }
+    #noteStudioDrawCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      touch-action: none; cursor: crosshair;
+    }
+    #noteStudioDrawCanvas.pan-mode {
+      pointer-events: none; touch-action: auto; cursor: grab;
+    }
+
+
+    /* =====================================================================
+       JUNEF V26.6 — STRICT AUTH & APPROVAL LOCK (ZERO BYPASS)
+       ===================================================================== */
+    body.auth-locked .app-shell,
+    body.auth-locked .sidebar,
+    body.auth-locked .mobile-header,
+    body.auth-locked .mobile-bottom-nav,
+    body.auth-locked .main-area,
+    body.auth-locked #snapFabPlus,
+    body.auth-locked .sheet-backdrop {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    body.auth-locked #authModal,
+    body.auth-locked #pendingApprovalModal {
+      background: rgba(12, 22, 18, 0.88) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      z-index: 250 !important;
+    }
+
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <!-- Global Watercolor SVG Filter & Organic Botanical Washes (Zero-Emoji Icon System) -->
   <svg width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden;" aria-hidden="true">
     <defs>
@@ -3487,7 +3665,23 @@
 
       <!-- 6. BIBELQUIZ & JERUSALEM SCHLAEFT -->
       <section class="view" id="view-quiz">
-        <div class="page-header">
+        <!-- V26.5 Vollbild-Spiele-Topbar (nur im aktiven Spielebereich sichtbar) -->
+        <div id="gameArenaTopbar" class="game-arena-topbar" style="display:none;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="exitGameArena()" style="gap:6px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+            Spiele verlassen
+          </button>
+          <div style="min-width:0; flex:1; text-align:center;">
+            <div id="gameArenaTitle" style="font-family:var(--font-serif); font-size:20px; font-weight:700; line-height:1.1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Spielebereich</div>
+            <div id="gameArenaSub" style="font-size:11px; color:var(--muted);">Abgetrennter Spielmodus</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="gameArenaGuideBtn" onclick="openActiveGameGuide()">Anleitung</button>
+        </div>
+
+        <!-- V26.5 Spiele-Übersicht (Karten mit Grafiken & Anleitungen) -->
+        <div id="gamesHubOverview"></div>
+
+        <div class="page-header quiz-arena-legacy-head">
           <div>
             <div class="page-kicker">Bibelquiz · Duelle · Jerusalem schläft · Ranking</div>
             <h1 class="page-title">Spiele &amp; Bibelquiz</h1>
@@ -3813,15 +4007,20 @@
                 <input class="input" id="noteRef" placeholder="Bibelstelle" style="max-width:125px;" oninput="saveNoteDraft()" />
               </div>
               <textarea class="textarea" id="noteText" rows="4" placeholder="Eigene Notizen eintippen (bleiben bis zum PDF-Export oder Löschen erhalten)..." oninput="saveNoteDraft()"></textarea>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <button type="button" class="btn btn-sm btn-primary" id="noteToolPen" onclick="setNoteTool('pen')">Stift</button>
-                <button type="button" class="btn btn-sm btn-outline" id="noteToolMarker" onclick="setNoteTool('marker')">Marker</button>
-                <button type="button" class="btn btn-sm btn-outline" id="noteToolEraser" onclick="setNoteTool('eraser')">Radierer</button>
-                <input type="color" id="notePenColor" value="#1b2e23" style="width:28px; height:28px; border:none;" />
-                <input type="range" id="notePenSize" min="1" max="15" value="3" style="width:65px;" />
-                <button type="button" class="btn btn-sm btn-outline" onclick="clearNoteCanvas(); saveNoteDraft();" style="margin-left:auto;">Skizze leeren</button>
+              <div class="note-draw-launcher">
+                <button type="button" class="btn btn-soft btn-sm" style="width:100%; justify-content:space-between;" onclick="openNoteDrawStudio()">
+                  <span style="display:inline-flex; align-items:center; gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <strong>Zeichenfeld / PDF-Skizze öffnen</strong>
+                  </span>
+                  <span class="pill" id="noteDrawStatusPill" style="font-size:10.5px;">Groß · Zoom · PDF</span>
+                </button>
+                <div id="noteDrawMiniPreviewWrap" style="display:none; margin-top:8px;">
+                  <div class="canvas-stage" style="cursor:pointer; max-height:130px; overflow:hidden;" onclick="openNoteDrawStudio()" title="Antippen zum Weiterzeichnen">
+                    <canvas id="noteCanvas" width="900" height="520" style="width:100%; height:auto; pointer-events:none;"></canvas>
+                  </div>
+                </div>
               </div>
-              <div class="canvas-stage"><canvas id="noteCanvas" width="600" height="210"></canvas></div>
               <div style="display:flex; gap:7px; flex-wrap:wrap;">
                 <button class="btn btn-primary btn-sm" style="flex:1;" onclick="saveCurrentNote()">Speichern</button>
                 <button class="btn btn-copper btn-sm" onclick="exportCurrentNoteAsPdf()">Als PDF exportieren</button>
@@ -5505,14 +5704,98 @@
     </div>
   </div>
 
-<script>
+
+  <!-- V26.5 SPIEL-ANLEITUNG MODAL -->
+  <div class="modal-backdrop" id="gameGuideModal" style="z-index:175;">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <div class="modal-title" id="gameGuideTitle">Spielanleitung</div>
+        <button type="button" class="btn-icon" onclick="closeModal('gameGuideModal')">&times;</button>
+      </div>
+      <div id="gameGuideBody"></div>
+    </div>
+  </div>
+
+  <!-- V26.5 GROSSES BIBEL-ZEICHENSTUDIO (PDF-MALEN + RAUS-/REINZOOMEN) -->
+  <div class="modal-backdrop" id="noteDrawModal" style="z-index:180; padding:6px;">
+    <div class="modal-box note-draw-studio-box">
+      <div class="note-draw-topbar">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="closeNoteDrawStudio(true)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+            Fertig
+          </button>
+          <strong style="font-family:var(--font-serif); font-size:19px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Zeichenfeld &amp; PDF-Skizze</strong>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-xs" onclick="zoomNoteStudio(-0.2)" title="Rauszoomen">− Zoom</button>
+          <button type="button" class="btn btn-soft btn-xs" id="noteStudioZoomLabel" onclick="zoomNoteStudio(0)">100%</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="zoomNoteStudio(0.2)" title="Reinzoomen">+ Zoom</button>
+        </div>
+      </div>
+
+      <div class="note-draw-toolbar">
+        <button type="button" class="btn btn-xs btn-primary" id="studioToolPen" onclick="setStudioDrawTool('pen')">Stift</button>
+        <button type="button" class="btn btn-xs btn-outline" id="studioToolMarker" onclick="setStudioDrawTool('marker')">Marker</button>
+        <button type="button" class="btn btn-xs btn-outline" id="studioToolEraser" onclick="setStudioDrawTool('eraser')">Radierer</button>
+        <button type="button" class="btn btn-xs btn-outline" id="studioToolPan" onclick="setStudioDrawTool('pan')">Verschieben</button>
+        <input type="color" id="notePenColor" value="#1b2e23" style="width:28px; height:28px; border:none; border-radius:6px; cursor:pointer;" title="Farbe" />
+        <input type="range" id="notePenSize" min="1" max="22" value="4" style="width:74px;" title="Strichstärke" />
+        <label class="btn btn-xs btn-copper" style="cursor:pointer; margin:0;">
+          PDF laden
+          <input type="file" id="noteStudioPdfInput" accept="application/pdf,.pdf" style="display:none;" onchange="loadPdfIntoNoteStudio(event)" />
+        </label>
+        <div id="noteStudioPdfNav" style="display:none; align-items:center; gap:4px;">
+          <button type="button" class="btn btn-xs btn-outline" onclick="changeNoteStudioPdfPage(-1)">◀</button>
+          <span id="noteStudioPdfPageLbl" style="font-size:11.5px; font-weight:700;">1/1</span>
+          <button type="button" class="btn btn-xs btn-outline" onclick="changeNoteStudioPdfPage(1)">▶</button>
+        </div>
+        <button type="button" class="btn btn-xs btn-danger" style="margin-left:auto;" onclick="clearNoteStudioCanvas()">Leeren</button>
+      </div>
+
+      <div class="note-draw-viewport" id="noteDrawViewport">
+        <div class="note-draw-stage-wrap" id="noteDrawStageWrap">
+          <canvas id="noteStudioBgCanvas" width="1200" height="1500"></canvas>
+          <canvas id="noteStudioDrawCanvas" width="1200" height="1500"></canvas>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--border); flex-wrap:wrap;">
+        <span style="font-size:11.5px; color:var(--muted);">Tipp: Mit <strong>− Zoom / + Zoom</strong> raus- &amp; reinzoomen oder PDF laden und direkt darauf malen.</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeNoteDrawStudio(false)">Abbrechen</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeNoteDrawStudio(true)">Skizze übernehmen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
     /* =====================================================================
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.26-v26.3';
-    const APP_VERSION_LABEL = 'Update v26.3';
+    const APP_VERSION = '2026.12.26-v26.6';
+    const APP_VERSION_LABEL = 'Update v26.6';
     const APP_UPDATE_GUIDE = [
+      {
+        title: 'Strenger Account- & Freigabe-Schutz (Zero-Bypass)',
+        howTo: 'Ohne gültigen, vom Admin genehmigten Account bleibt die komplette App unsichtbar und gesperrt. Keine Daten werden vorher geladen, und Umgehungsversuche über Browser-Tools oder LocalStorage werden blockiert.',
+        actionLabel: 'Verstanden',
+        actionView: 'home'
+      },
+      {
+        title: 'Vollbild-Spielebereich, Spiel-Grafiken & Anleitungen',
+        howTo: 'Alle Spiele öffnen jetzt in einer abgetrennten Vollbild-Umgebung ohne untere Navigationsleiste, mit eigenen Illustrationen, klaren Anleitungen und Zurück-Pfeil oben.',
+        actionLabel: 'Spiele entdecken',
+        actionView: 'quiz'
+      },
+      {
+        title: 'Verliebten-Chat in „Jerusalem schläft“ & Großes Bibel-Zeichenstudio',
+        howTo: 'Verliebte (Amor) haben jetzt ihren eigenen geheimen Chat im Online-Spiel. In der Bibel öffnet sich das Zeichenfeld erst per Button — viel größer, mit Raus-/Reinzoomen und direkt auf PDFs malen!',
+        actionLabel: 'Bibel öffnen',
+        actionView: 'bible'
+      },
       {
         title: 'Turbo-Performance & sofortiger Reiterwechsel beim 1. Tipp',
         howTo: 'Die App rendert jetzt nur noch den aktiven Reiter statt aller 13 Bereiche gleichzeitig, schaltet in der Bottom-Navigation direkt beim Antippen um, spart mobile GPU-Last (flüssigeres Scrollen) und lädt die 8.100+ Lieder erst bei Bedarf.',
@@ -8257,7 +8540,7 @@
     // Prevent accidental Safari/mobile pinch & double-tap zoom on the main App UI
     // (ONLY #pdfWorkspace and #songSheetViewport are allowed to zoom!)
     (function lockAppUiZoom() {
-      const isZoomZone = (el) => !!(el && el.closest && (el.closest('#pdfWorkspace') || el.closest('#songSheetViewport') || el.closest('#snapEditCanvas') || el.closest('#avatarCropStage')));
+      const isZoomZone = (el) => !!(el && el.closest && (el.closest('#pdfWorkspace') || el.closest('#songSheetViewport') || el.closest('#snapEditCanvas') || el.closest('#avatarCropStage') || el.closest('#noteDrawViewport')));
       document.addEventListener('gesturestart', (e) => { if (!isZoomZone(e.target)) e.preventDefault(); }, { passive: false });
       document.addEventListener('gesturechange', (e) => { if (!isZoomZone(e.target)) e.preventDefault(); }, { passive: false });
       document.addEventListener('touchmove', (e) => {
@@ -21807,7 +22090,27 @@ end $$;`;
           ${isHost ? `<button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="roomResetToLobby('${room.code}')">Neue Runde mit dieser Gruppe</button>` : ''}`;
       }
 
+      const amILover = Array.isArray(room.lovers) && room.lovers.length === 2 && room.lovers.includes(u.id);
+      const myPartnerObj = amILover ? (room.players || []).find(p => p.id !== u.id && room.lovers.includes(p.id)) : null;
+      const loversChatHtml = amILover ? `
+        <div class="j-lovers-chat-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+            <div class="field-label" style="margin:0; color:#b33b5b;">&#10084; Geheimer Verliebten-Chat (${escapeHtml(myPartnerObj ? myPartnerObj.name : 'Partner')})</div>
+            <span class="pill" style="font-size:10px; background:rgba(196,69,99,0.14); color:#b33b5b;">Nur für euch zwei</span>
+          </div>
+          <div class="j-chat-box" id="jOnlineLoversChatBox" style="max-height:140px; border-color:rgba(196,69,99,0.32);">
+            ${(room.loversChat || []).length
+              ? (room.loversChat || []).slice(-30).map(c => `<div class="j-chat-line"><strong>${escapeHtml(c.sender)}</strong> <span style="font-size:10px;opacity:0.65;">${escapeHtml(c.time||'')}</span>: ${escapeHtml(c.text)}</div>`).join('')
+              : '<div style="font-size:12px; color:var(--muted); padding:4px 0;">Ihr seid durch Amor verbunden. Schreibt euch hier geheim, ohne dass andere mitlesen können!</div>'}
+          </div>
+          <form onsubmit="jOnlineSendLoversChat(event,'${room.code}')" style="display:flex; gap:6px;">
+            <input class="input" id="jOnlineLoversChatInput" placeholder="Geheime Nachricht an deinen Partner..." autocomplete="off" style="padding:8px 10px; font-size:13px;" />
+            <button type="submit" class="btn btn-copper btn-sm">Senden</button>
+          </form>
+        </div>` : '';
+
       const chatHtml = `
+        ${loversChatHtml}
         <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
           <div class="field-label" style="margin-bottom:6px;">Spiel-Chat &amp; Chronik</div>
           <div class="j-chat-box" id="jOnlineChatBox">
@@ -23845,16 +24148,773 @@ end $$;`;
       }, true);
     })();
 
+
+    /* =====================================================================
+       JUNEF V26.5 — SCHNELL-CHAT UPPER-ORB HITBOX FIX, VERLIEBTEN-CHAT,
+       VOLLBILD-SPIELEBEREICH MIT GRAFIKEN & ANLEITUNGEN,
+       GROSSES BIBEL-ZEICHENSTUDIO MIT PDF-MALEN & RAUS-/REINZOOMEN
+       ===================================================================== */
+
+    // --- 1. 100% KUGELSICHERER TREFFERBEREICH FÜR SCHNELL-CHAT KAMERA-ICON (AUCH OBEN!) ---
+    (function bindGlobalSnapOrbHitFix() {
+      if (window.__snapOrbHitFixBound) return;
+      window.__snapOrbHitFixBound = true;
+      let orbDown = false, sx = 0, sy = 0, st = 0;
+
+      function isPointInSnapOrb(x, y) {
+        const nav = document.getElementById('mobileBottomNav');
+        const orb = nav && nav.querySelector('.mnav-center-orb');
+        if (!nav || !orb) return false;
+        const navStyle = window.getComputedStyle(nav);
+        if (navStyle.display === 'none' || navStyle.visibility === 'hidden') return false;
+        if (document.querySelector('.modal-backdrop.open')) return false;
+        const r = orb.getBoundingClientRect();
+        if (!r || r.width < 10 || r.height < 10) return false;
+        return (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 6);
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        if (isPointInSnapOrb(e.clientX, e.clientY)) {
+          orbDown = true;
+          sx = e.clientX;
+          sy = e.clientY;
+          st = Date.now();
+        } else {
+          orbDown = false;
+        }
+      }, true);
+
+      document.addEventListener('pointerup', (e) => {
+        if (!orbDown) return;
+        orbDown = false;
+        const dist = Math.hypot(e.clientX - sx, e.clientY - sy);
+        if (dist > 24 || (Date.now() - st) > 750) return;
+        if (!isPointInSnapOrb(e.clientX, e.clientY)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const btn = document.querySelector('#mobileBottomNav .mnav-center-snap');
+        if (btn) btn.dataset.fastTappedAt = String(Date.now());
+        if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          try { document.activeElement.blur(); } catch (err) {}
+        }
+        navigate('fastchat');
+      }, true);
+
+      document.addEventListener('pointercancel', () => { orbDown = false; }, true);
+    })();
+
+    // --- 2. JERUSALEM SCHLÄFT: GEHEIMER VERLIEBTEN-CHAT (AMOR) ---
+    async function jOnlineSendLoversChat(e, code) {
+      e.preventDefault();
+      const inp = document.getElementById('jOnlineLoversChatInput');
+      const txt = (inp?.value || '').trim();
+      if (!txt || !state.user) return;
+      const room = await fetchFreshRoom(code);
+      if (!room || !Array.isArray(room.lovers) || !room.lovers.includes(state.user.id)) return;
+      room.loversChat = Array.isArray(room.loversChat) ? room.loversChat : [];
+      room.loversChat.push({
+        id: 'jlc_' + Date.now(),
+        sender: state.user.name,
+        senderId: state.user.id,
+        text: txt,
+        time: new Date().toTimeString().slice(0, 5)
+      });
+      if (room.loversChat.length > 60) room.loversChat = room.loversChat.slice(-60);
+      if (inp) inp.value = '';
+      await saveJerusalemRoomOnline(room);
+      renderJerusalemOnlineStage();
+      const lcBox = document.getElementById('jOnlineLoversChatBox');
+      if (lcBox) lcBox.scrollTop = lcBox.scrollHeight;
+    }
+
+    // --- 3. ABGETRENNTER VOLLBILD-SPIELEBEREICH + GRAFIKEN & ANLEITUNGEN ---
+    const GAMES_CATALOG = [
+      {
+        id: 'jerusalem',
+        tab: 'jerusalem',
+        title: 'Jerusalem schläft',
+        badge: 'Gruppe · Lokal & Online',
+        desc: 'Das beliebte Rollen- & Deduktionsspiel für die Jugend: Mörder, Dorfbewohner, Arzt, Prophet, Amor & Verliebte (mit Geheim-Chat), Jäger und Bürgermeister.',
+        bg: 'linear-gradient(135deg, #1a3329 0%, #304d3e 55%, #a6744c 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="jg1" cx="75%" cy="28%" r="55%"><stop offset="0%" stop-color="#f7d794" stop-opacity="0.9"/><stop offset="100%" stop-color="#1a3329" stop-opacity="0"/></radialGradient></defs><rect width="320" height="140" fill="url(#jg1)"/><circle cx="242" cy="38" r="20" fill="#f7e2b3" opacity="0.92"/><circle cx="250" cy="34" r="17" fill="#284438"/><path d="M0 140 L0 102 L28 102 L28 84 L54 84 L54 102 L82 102 L82 72 Q102 52 122 72 L122 102 L155 102 L155 62 L176 62 L176 82 L205 82 L205 102 L238 102 L238 78 Q256 62 274 78 L274 102 L320 102 L320 140 Z" fill="#13261f" opacity="0.88"/><circle cx="62" cy="34" r="2" fill="#fff"/><circle cx="118" cy="24" r="2.2" fill="#fff"/><circle cx="182" cy="32" r="1.8" fill="#fff"/><circle cx="288" cy="48" r="2" fill="#fff"/></svg>`,
+        guide: [
+          'Wähle zwischen <strong>Lokal (1 Handy weitergeben)</strong> oder <strong>Online (jeder auf seinem Handy)</strong>.',
+          'Verteile die Rollen (Mörder, Dorfbewohner, Apostel, Arzt, Prophet, Amor, Jäger, Bürgermeister).',
+          '<strong>Nachtphase:</strong> Alle schlafen. Amor verliebt zwei Spieler (im Online-Spiel können die Verliebten geheim miteinander schreiben!), Mörder wählen ein Opfer, Arzt kann 1× retten &amp; 1× vergiften, Prophet prüft eine Person.',
+          '<strong>Tagphase:</strong> Das Dorf diskutiert im Spiel-Chat und stimmt ab, wer verdächtig ist (Bürgermeister hat 2 Stimmen).',
+          '<strong>Ziel:</strong> Das Dorf gewinnt, wenn alle Mörder enttarnt sind. Die Mörder gewinnen, sobald sie in der Überzahl sind.'
+        ]
+      },
+      {
+        id: 'wordle',
+        tab: 'single',
+        singleId: 'wordle',
+        title: 'Bibel-Wordle',
+        badge: 'Singleplayer · Wortspiel',
+        desc: 'Errate das gesuchte 5-Buchstaben-Bibelwort in maximal 6 Versuchen mit Farbhilfen.',
+        bg: 'linear-gradient(135deg, #214033 0%, #3a6b54 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g transform="translate(52,32)"><rect x="0" y="0" width="38" height="38" rx="8" fill="#2d7a4d" stroke="#fff" stroke-opacity="0.3"/><text x="19" y="26" text-anchor="middle" fill="#fff" font-size="20" font-weight="800" font-family="sans-serif">B</text><rect x="44" y="0" width="38" height="38" rx="8" fill="#c58b43" stroke="#fff" stroke-opacity="0.3"/><text x="63" y="26" text-anchor="middle" fill="#fff" font-size="20" font-weight="800" font-family="sans-serif">I</text><rect x="88" y="0" width="38" height="38" rx="8" fill="#2d7a4d" stroke="#fff" stroke-opacity="0.3"/><text x="107" y="26" text-anchor="middle" fill="#fff" font-size="20" font-weight="800" font-family="sans-serif">B</text><rect x="132" y="0" width="38" height="38" rx="8" fill="#5a635e" stroke="#fff" stroke-opacity="0.3"/><text x="151" y="26" text-anchor="middle" fill="#fff" font-size="20" font-weight="800" font-family="sans-serif">E</text><rect x="176" y="0" width="38" height="38" rx="8" fill="#2d7a4d" stroke="#fff" stroke-opacity="0.3"/><text x="195" y="26" text-anchor="middle" fill="#fff" font-size="20" font-weight="800" font-family="sans-serif">L</text><rect x="22" y="46" width="172" height="10" rx="5" fill="#fff" opacity="0.22"/><rect x="48" y="64" width="120" height="8" rx="4" fill="#fff" opacity="0.16"/></g></svg>`,
+        guide: [
+          'Gib ein deutsches Wort mit 5 Buchstaben ein und bestätige mit <strong>Enter</strong>.',
+          '<strong>Grün:</strong> Buchstabe ist an der richtigen Stelle.',
+          '<strong>Gelb/Ocker:</strong> Buchstabe kommt im Wort vor, aber an einer anderen Stelle.',
+          '<strong>Grau:</strong> Buchstabe kommt im gesuchten Wort nicht vor.',
+          'Je weniger Versuche du brauchst (und je höher die Schwierigkeit), desto mehr Ranking-Punkte erhältst du!'
+        ]
+      },
+      {
+        id: 'daily',
+        tab: 'single',
+        singleId: 'daily',
+        title: 'Tägliche Challenge',
+        badge: 'Tages-Aufgabe',
+        desc: 'Jeden Tag eine neue, gemischte Bibel-Herausforderung mit Bonus-Punkten fürs Ranking.',
+        bg: 'linear-gradient(135deg, #8f5d38 0%, #c98d58 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><circle cx="160" cy="70" r="42" fill="#fff" opacity="0.14"/><circle cx="160" cy="70" r="24" fill="#fff6e0" opacity="0.92"/><g stroke="#fff6e0" stroke-width="4" stroke-linecap="round" opacity="0.85"><line x1="160" y1="14" x2="160" y2="30"/><line x1="160" y1="110" x2="160" y2="126"/><line x1="104" y1="70" x2="120" y2="70"/><line x1="200" y1="70" x2="216" y2="70"/><line x1="120" y1="30" x2="132" y2="42"/><line x1="188" y1="98" x2="200" y2="110"/><line x1="200" y1="30" x2="188" y2="42"/><line x1="132" y1="98" x2="120" y2="110"/></g></svg>`,
+        guide: [
+          'Jeden Tag wartet eine neue Tagesfrage auf dich.',
+          'Wähle die richtige Antwort aus und sichere dir deinen täglichen Punkte-Bonus.',
+          'Perfekt für eine kurze 1-Minuten-Runde zwischendurch!'
+        ]
+      },
+      {
+        id: 'who',
+        tab: 'single',
+        singleId: 'who',
+        title: 'Wer bin ich?',
+        badge: 'Personen-Rätsel',
+        desc: 'Erkenne biblische Persönlichkeiten anhand von Hinweisen — je schneller, desto mehr Punkte.',
+        bg: 'linear-gradient(135deg, #273e34 0%, #527060 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><circle cx="160" cy="54" r="22" fill="#f4efe6" opacity="0.9"/><path d="M118 118 C118 88 202 88 202 118 Z" fill="#f4efe6" opacity="0.88"/><circle cx="222" cy="44" r="18" fill="#e2aa78" opacity="0.95"/><text x="222" y="51" text-anchor="middle" fill="#1b2e23" font-size="22" font-weight="800" font-family="sans-serif">?</text></svg>`,
+        guide: [
+          'Du bekommst Schritt für Schritt Hinweise zu einer biblischen Person.',
+          'Wähle die richtige Person aus den Antwortmöglichkeiten.',
+          'Schwierigkeit Leicht/Mittel/Schwer bestimmt den Punkte-Multiplikator.'
+        ]
+      },
+      {
+        id: 'sort',
+        tab: 'single',
+        singleId: 'sort',
+        title: 'Bibel-Reihenfolge',
+        badge: 'Chronologie',
+        desc: 'Bringe biblische Ereignisse oder Bücher in die richtige zeitliche Reihenfolge.',
+        bg: 'linear-gradient(135deg, #2b453a 0%, #6d5843 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><rect x="64" y="24" width="192" height="24" rx="7" fill="#faf8f4" opacity="0.92"/><text x="80" y="40" fill="#1e352b" font-size="13" font-weight="800" font-family="sans-serif">1. Schöpfung</text><rect x="64" y="58" width="192" height="24" rx="7" fill="#f2dec4" opacity="0.92"/><text x="80" y="74" fill="#1e352b" font-size="13" font-weight="800" font-family="sans-serif">2. Auszug aus Ägypten</text><rect x="64" y="92" width="192" height="24" rx="7" fill="#e2aa78" opacity="0.95"/><text x="80" y="108" fill="#1e352b" font-size="13" font-weight="800" font-family="sans-serif">3. Pfingsten</text></svg>`,
+        guide: [
+          'Verschiebe die Ereignisse mit den Pfeiltasten nach oben oder unten.',
+          'Ordne sie von <strong>frühestens (oben)</strong> bis <strong>spätestens (unten)</strong>.',
+          'Tippe auf „Reihenfolge prüfen“, um deine Punkte einzusammeln.'
+        ]
+      },
+      {
+        id: 'mcq',
+        tab: 'single',
+        singleId: 'mcq',
+        title: 'Wissens-Quiz',
+        badge: 'Multiple Choice',
+        desc: 'Teste dein Bibelwissen mit abwechslungsreichen Fragen aus Altem und Neuem Testament.',
+        bg: 'linear-gradient(135deg, #1d352a 0%, #2f5b48 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><path d="M160 30 C130 22 98 26 78 36 L78 108 C98 98 130 94 160 104 C190 94 222 98 242 108 L242 36 C222 26 190 22 160 30 Z" fill="#faf8f4" opacity="0.92"/><line x1="160" y1="30" x2="160" y2="104" stroke="#a6744c" stroke-width="3"/><line x1="96" y1="54" x2="144" y2="54" stroke="#3a5649" stroke-width="3" stroke-linecap="round"/><line x1="96" y1="70" x2="140" y2="70" stroke="#3a5649" stroke-width="3" stroke-linecap="round"/><line x1="176" y1="54" x2="224" y2="54" stroke="#a6744c" stroke-width="3" stroke-linecap="round"/><line x1="176" y1="70" x2="218" y2="70" stroke="#a6744c" stroke-width="3" stroke-linecap="round"/></svg>`,
+        guide: [
+          'Lies die Frage in Ruhe durch und wähle eine der vier Antworten.',
+          'Richtige Antworten werden grün markiert und bringen sofort Punkte fürs Ranking.',
+          'Auf „Schwer“ gibt es den 2,5-fachen Punkte-Multiplikator!'
+        ]
+      },
+      {
+        id: 'tf',
+        tab: 'single',
+        singleId: 'tf',
+        title: 'Wahr oder Falsch',
+        badge: 'Schnellrunde',
+        desc: 'Entscheide blitzschnell, ob eine Aussage wirklich so in der Bibel steht oder nicht.',
+        bg: 'linear-gradient(135deg, #2b5a42 0%, #8f473e 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><circle cx="112" cy="70" r="32" fill="#2d7a4d" stroke="#fff" stroke-width="3"/><polyline points="98,70 108,80 128,58" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="208" cy="70" r="32" fill="#b43b3b" stroke="#fff" stroke-width="3"/><line x1="195" y1="57" x2="221" y2="83" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="221" y1="57" x2="195" y2="83" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`,
+        guide: [
+          'Dir wird eine Aussage zur Bibel angezeigt.',
+          'Tippe auf <strong>Wahr</strong> oder <strong>Falsch</strong>.',
+          'Direkt danach siehst du die Auflösung und kannst weiterklicken.'
+        ]
+      },
+      {
+        id: 'memory',
+        tab: 'single',
+        singleId: 'memory',
+        title: 'Bibel-Memory',
+        badge: 'Gedächtnis',
+        desc: 'Finde zusammengehörende Bibel-Paare mit möglichst wenigen Zügen.',
+        bg: 'linear-gradient(135deg, #354c42 0%, #a6744c 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g transform="translate(86,20)"><rect x="0" y="0" width="44" height="44" rx="9" fill="#faf8f4" opacity="0.94"/><rect x="52" y="0" width="44" height="44" rx="9" fill="#1e352b" stroke="#e2aa78" stroke-width="2"/><rect x="104" y="0" width="44" height="44" rx="9" fill="#1e352b" stroke="#e2aa78" stroke-width="2"/><rect x="0" y="52" width="44" height="44" rx="9" fill="#1e352b" stroke="#e2aa78" stroke-width="2"/><rect x="52" y="52" width="44" height="44" rx="9" fill="#faf8f4" opacity="0.94"/><rect x="104" y="52" width="44" height="44" rx="9" fill="#2d7a4d" stroke="#fff" stroke-width="2"/></g></svg>`,
+        guide: [
+          'Decke immer zwei Karten auf und finde passende Paare.',
+          'Bleiben sie offen, hast du ein Paar gefunden.',
+          'Löse das gesamte Feld mit möglichst wenigen Zügen!'
+        ]
+      },
+      {
+        id: 'verses',
+        tab: 'single',
+        singleId: 'verses',
+        title: 'Bibelstellen-Sprint',
+        badge: 'Speed-Quiz',
+        desc: 'Ordne bekannte Bibelverse dem richtigen Buch zu — schnell und präzise.',
+        bg: 'linear-gradient(135deg, #243c32 0%, #4b6e5d 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><circle cx="160" cy="74" r="38" fill="none" stroke="#faf8f4" stroke-width="5"/><line x1="160" y1="74" x2="160" y2="50" stroke="#e2aa78" stroke-width="5" stroke-linecap="round"/><line x1="160" y1="74" x2="180" y2="82" stroke="#faf8f4" stroke-width="4" stroke-linecap="round"/><rect x="148" y="24" width="24" height="8" rx="4" fill="#e2aa78"/></svg>`,
+        guide: [
+          'Lies den angezeigten Bibelvers.',
+          'Wähle so schnell wie möglich das passende Bibelbuch aus.',
+          'Sammle Serien-Bonuspunkte bei mehreren richtigen Antworten hintereinander!'
+        ]
+      },
+      {
+        id: 'multi',
+        tab: 'multi',
+        title: 'Online-Duell',
+        badge: '1 gegen 1 · Live',
+        desc: 'Fordere ein Mitglied direkt auf dem eigenen Handy heraus — jeder spielt seine Runde.',
+        bg: 'linear-gradient(135deg, #1d352a 0%, #8f5c39 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><circle cx="106" cy="70" r="28" fill="#faf8f4" opacity="0.92"/><text x="106" y="77" text-anchor="middle" fill="#1e352b" font-size="18" font-weight="800" font-family="sans-serif">DU</text><circle cx="214" cy="70" r="28" fill="#e2aa78" opacity="0.95"/><text x="214" y="77" text-anchor="middle" fill="#1e352b" font-size="18" font-weight="800" font-family="sans-serif">VS</text><path d="M142 70 L178 70" stroke="#fff" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/></svg>`,
+        guide: [
+          'Wähle einen Gegner aus der Mitgliederliste und starte eine Duell-Anfrage.',
+          'Dein Gegner erhält die Einladung direkt in seiner App.',
+          'Beide spielen dieselben Fragen — wer mehr Punkte holt, gewinnt das Duell!'
+        ]
+      },
+      {
+        id: 'rank',
+        tab: 'rank',
+        title: 'Ranking & Bestenliste',
+        badge: 'Community-Rangliste',
+        desc: 'Sieh das Podium und alle Punkte aus Bibelquiz, Duellen und Jerusalem schläft.',
+        bg: 'linear-gradient(135deg, #7c5c22 0%, #c59b43 60%, #243c32 100%)',
+        art: `<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><rect x="78" y="68" width="48" height="48" rx="6" fill="#d8deda" opacity="0.9"/><text x="102" y="98" text-anchor="middle" fill="#1e352b" font-size="18" font-weight="800" font-family="sans-serif">2</text><rect x="136" y="42" width="48" height="74" rx="6" fill="#f7d774"/><text x="160" y="84" text-anchor="middle" fill="#1e352b" font-size="22" font-weight="800" font-family="sans-serif">1</text><rect x="194" y="80" width="48" height="36" rx="6" fill="#d99a6c"/><text x="218" y="104" text-anchor="middle" fill="#1e352b" font-size="18" font-weight="800" font-family="sans-serif">3</text></svg>`,
+        guide: [
+          'Alle Punkte aus Singleplayer, Duellen und Jerusalem schläft fließen automatisch in die Bestenliste ein.',
+          'Die Top 3 stehen auf dem Community-Podium!'
+        ]
+      }
+    ];
+
+    let activeArenaGameId = null;
+
+    function renderGamesHubOverview() {
+      const box = document.getElementById('gamesHubOverview');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="page-header" style="margin-bottom:10px;">
+          <div>
+            <div class="page-kicker">Abgetrennter Vollbild-Spielebereich</div>
+            <h1 class="page-title">Spiele &amp; Bibelquiz</h1>
+            <p class="page-subtitle">Tippe auf ein Spiel — es startet im übersichtlichen Vollbild-Modus ohne untere Leiste. Jedes Spiel hat eine eigene Anleitung.</p>
+          </div>
+        </div>
+        <div class="games-hub-grid">
+          ${GAMES_CATALOG.map(g => `
+            <div class="game-hub-card">
+              <div class="game-hub-art" style="background:${g.bg}; cursor:pointer;" onclick="enterGameArena('${g.id}')">
+                ${g.art}
+                <span class="game-hub-badge">${escapeHtml(g.badge)}</span>
+              </div>
+              <div class="game-hub-body">
+                <div class="game-hub-title">${escapeHtml(g.title)}</div>
+                <div class="game-hub-desc">${escapeHtml(g.desc)}</div>
+                <div style="display:flex; gap:7px; margin-top:4px;">
+                  <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="enterGameArena('${g.id}')">Spielen</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openGameGuide('${g.id}')">Anleitung</button>
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function enterGameArena(gameId) {
+      const g = GAMES_CATALOG.find(x => x.id === gameId) || GAMES_CATALOG[0];
+      activeArenaGameId = g.id;
+      document.body.classList.add('games-fullscreen-active');
+      const tEl = document.getElementById('gameArenaTitle');
+      const sEl = document.getElementById('gameArenaSub');
+      if (tEl) tEl.textContent = g.title;
+      if (sEl) sEl.textContent = g.badge;
+
+      if (typeof setQuizTab === 'function') setQuizTab(g.tab);
+      if (g.tab === 'single' && g.singleId && typeof setSingleGame === 'function') {
+        setSingleGame(g.singleId);
+      }
+      pushJunefBackGuard('game-arena');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function exitGameArena() {
+      activeArenaGameId = null;
+      document.body.classList.remove('games-fullscreen-active');
+      renderGamesHubOverview();
+      safeCall(renderQuizRankingHero);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openGameGuide(gameId) {
+      const g = GAMES_CATALOG.find(x => x.id === gameId) || GAMES_CATALOG[0];
+      const titleEl = document.getElementById('gameGuideTitle');
+      const bodyEl = document.getElementById('gameGuideBody');
+      if (titleEl) titleEl.textContent = g.title + ' — Anleitung';
+      if (bodyEl) {
+        bodyEl.innerHTML = `
+          <div class="game-hub-art" style="background:${g.bg}; border-radius:14px; margin-bottom:12px; height:112px;">
+            ${g.art}
+            <span class="game-hub-badge">${escapeHtml(g.badge)}</span>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted); margin-bottom:12px;">${escapeHtml(g.desc)}</p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+            ${(g.guide || []).map((step, idx) => `
+              <div class="guide-step-card">
+                <div class="guide-step-num">${idx + 1}</div>
+                <div style="font-size:13px; line-height:1.45;">${step}</div>
+              </div>`).join('')}
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('gameGuideModal')">Schließen</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('gameGuideModal'); enterGameArena('${g.id}')">Jetzt spielen</button>
+          </div>`;
+      }
+      openModal('gameGuideModal');
+    }
+
+    function openActiveGameGuide() {
+      openGameGuide(activeArenaGameId || 'jerusalem');
+    }
+
+    openJerusalemShortcut = function() {
+      navigate('quiz');
+      setTimeout(() => enterGameArena('jerusalem'), 30);
+    };
+
+    const _v264NavigateV265 = navigate;
+    navigate = function(viewId, fromPopstate) {
+      if (viewId !== 'quiz') {
+        activeArenaGameId = null;
+        document.body.classList.remove('games-fullscreen-active');
+      }
+      _v264NavigateV265(viewId, fromPopstate);
+      if (viewId === 'quiz' && !document.body.classList.contains('games-fullscreen-active')) {
+        requestAnimationFrame(() => {
+          safeCall(renderGamesHubOverview);
+          safeCall(renderQuizRankingHero);
+        });
+      }
+    };
+
+    window.addEventListener('popstate', () => {
+      if (document.body.classList.contains('games-fullscreen-active')) {
+        exitGameArena();
+        pushJunefBackGuard('quiz');
+      }
+    }, true);
+
+    // --- 4. GROSSES BIBEL-ZEICHENSTUDIO (ERST PER BUTTON, PDF-MALEN, RAUS-/REINZOOMEN) ---
+    let studioTool = 'pen';
+    let studioZoom = 1.0;
+    let studioDrawing = false;
+    let studioPdfDoc = null;
+    let studioPdfPageNum = 1;
+    let studioPdfTotalPages = 0;
+
+    function setStudioDrawTool(t) {
+      studioTool = t;
+      ['Pen', 'Marker', 'Eraser', 'Pan'].forEach(k => {
+        const b = document.getElementById('studioTool' + k);
+        if (b) b.className = 'btn btn-xs ' + (k.toLowerCase() === t ? 'btn-primary' : 'btn-outline');
+      });
+      const dc = document.getElementById('noteStudioDrawCanvas');
+      if (dc) dc.classList.toggle('pan-mode', t === 'pan');
+    }
+
+    function applyNoteStudioZoom() {
+      const wrap = document.getElementById('noteDrawStageWrap');
+      const bgC = document.getElementById('noteStudioBgCanvas');
+      const vp = document.getElementById('noteDrawViewport');
+      if (!wrap || !bgC || !vp) return;
+      const baseW = Math.min(vp.clientWidth - 28, 760);
+      const aspect = bgC.height / (bgC.width || 1);
+      const w = Math.max(220, Math.round(baseW * studioZoom));
+      const h = Math.round(w * aspect);
+      wrap.style.width = w + 'px';
+      wrap.style.height = h + 'px';
+      const lbl = document.getElementById('noteStudioZoomLabel');
+      if (lbl) lbl.textContent = Math.round(studioZoom * 100) + '%';
+    }
+
+    function zoomNoteStudio(delta) {
+      if (delta === 0) studioZoom = 1.0;
+      else studioZoom = Math.min(3.0, Math.max(0.4, Number((studioZoom + delta).toFixed(2))));
+      applyNoteStudioZoom();
+    }
+
+    function openNoteDrawStudio() {
+      openModal('noteDrawModal');
+      setStudioDrawTool('pen');
+      studioZoom = 1.0;
+      requestAnimationFrame(() => {
+        const bgC = document.getElementById('noteStudioBgCanvas');
+        const drC = document.getElementById('noteStudioDrawCanvas');
+        const mini = document.getElementById('noteCanvas');
+        if (bgC && drC && mini) {
+          const bCtx = bgC.getContext('2d');
+          const dCtx = drC.getContext('2d');
+          if (!studioPdfDoc) {
+            bgC.width = 1200; bgC.height = 1500;
+            drC.width = 1200; drC.height = 1500;
+            bCtx.fillStyle = '#ffffff';
+            bCtx.fillRect(0, 0, bgC.width, bgC.height);
+            bCtx.strokeStyle = 'rgba(30,53,43,0.08)';
+            bCtx.lineWidth = 1;
+            for (let y = 60; y < bgC.height; y += 48) {
+              bCtx.beginPath(); bCtx.moveTo(28, y); bCtx.lineTo(bgC.width - 28, y); bCtx.stroke();
+            }
+          }
+          dCtx.clearRect(0, 0, drC.width, drC.height);
+          if (mini.dataset.hasSketch === '1') {
+            try { dCtx.drawImage(mini, 0, 0, drC.width, drC.height); } catch (e) {}
+          }
+        }
+        applyNoteStudioZoom();
+      });
+    }
+
+    function clearNoteStudioCanvas() {
+      const drC = document.getElementById('noteStudioDrawCanvas');
+      if (drC) drC.getContext('2d').clearRect(0, 0, drC.width, drC.height);
+      showToast('Zeichnung geleert.');
+    }
+
+    async function loadPdfIntoNoteStudio(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!window.pdfjsLib) {
+        showToast('PDF-Engine wird geladen — bitte kurz warten.');
+        return;
+      }
+      try {
+        showToast('PDF wird geladen…');
+        const buf = await file.arrayBuffer();
+        if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        studioPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+        studioPdfTotalPages = studioPdfDoc.numPages || 1;
+        studioPdfPageNum = 1;
+        await renderNoteStudioPdfPage(1);
+        const nav = document.getElementById('noteStudioPdfNav');
+        if (nav) nav.style.display = studioPdfTotalPages > 1 ? 'inline-flex' : 'none';
+        showToast(`PDF geladen (${studioPdfTotalPages} Seite${studioPdfTotalPages > 1 ? 'n' : ''}) — du kannst direkt darauf malen!`);
+      } catch (err) {
+        showToast('PDF konnte nicht geöffnet werden.');
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    async function renderNoteStudioPdfPage(num) {
+      if (!studioPdfDoc) return;
+      studioPdfPageNum = Math.min(studioPdfTotalPages, Math.max(1, num));
+      const page = await studioPdfDoc.getPage(studioPdfPageNum);
+      const vp = page.getViewport({ scale: 1.8 });
+      const bgC = document.getElementById('noteStudioBgCanvas');
+      const drC = document.getElementById('noteStudioDrawCanvas');
+      if (!bgC || !drC) return;
+      bgC.width = Math.round(vp.width);
+      bgC.height = Math.round(vp.height);
+      drC.width = bgC.width;
+      drC.height = bgC.height;
+      const bCtx = bgC.getContext('2d');
+      bCtx.fillStyle = '#ffffff';
+      bCtx.fillRect(0, 0, bgC.width, bgC.height);
+      await page.render({ canvasContext: bCtx, viewport: vp }).promise;
+      const lbl = document.getElementById('noteStudioPdfPageLbl');
+      if (lbl) lbl.textContent = `${studioPdfPageNum}/${studioPdfTotalPages}`;
+      applyNoteStudioZoom();
+    }
+
+    function changeNoteStudioPdfPage(delta) {
+      if (!studioPdfDoc) return;
+      renderNoteStudioPdfPage(studioPdfPageNum + delta);
+    }
+
+    function closeNoteDrawStudio(applyChanges) {
+      if (applyChanges) {
+        const bgC = document.getElementById('noteStudioBgCanvas');
+        const drC = document.getElementById('noteStudioDrawCanvas');
+        const mini = document.getElementById('noteCanvas');
+        if (bgC && drC && mini) {
+          mini.width = Math.min(1200, bgC.width);
+          mini.height = Math.round(mini.width * (bgC.height / (bgC.width || 1)));
+          const mCtx = mini.getContext('2d');
+          mCtx.clearRect(0, 0, mini.width, mini.height);
+          mCtx.drawImage(bgC, 0, 0, mini.width, mini.height);
+          mCtx.drawImage(drC, 0, 0, mini.width, mini.height);
+          mini.dataset.hasSketch = '1';
+          const wrap = document.getElementById('noteDrawMiniPreviewWrap');
+          if (wrap) wrap.style.display = 'block';
+          const pill = document.getElementById('noteDrawStatusPill');
+          if (pill) pill.textContent = 'Skizze aktiv · Tippen zum Bearbeiten';
+          saveNoteDraft();
+        }
+      }
+      closeModal('noteDrawModal');
+    }
+
+    (function bindNoteStudioDrawing() {
+      const drC = document.getElementById('noteStudioDrawCanvas');
+      const vp = document.getElementById('noteDrawViewport');
+      if (!drC || !vp) return;
+      const ctx = drC.getContext('2d');
+      let lx = 0, ly = 0;
+
+      const gp = (e) => {
+        const r = drC.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (drC.width / r.width), y: (e.clientY - r.top) * (drC.height / r.height) };
+      };
+
+      drC.addEventListener('pointerdown', (e) => {
+        if (studioTool === 'pan') return;
+        e.preventDefault();
+        drC.setPointerCapture(e.pointerId);
+        studioDrawing = true;
+        const p = gp(e);
+        lx = p.x; ly = p.y;
+      });
+
+      drC.addEventListener('pointermove', (e) => {
+        if (!studioDrawing || studioTool === 'pan') return;
+        e.preventDefault();
+        const p = gp(e);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const baseSize = parseInt(document.getElementById('notePenSize')?.value, 10) || 4;
+        const color = document.getElementById('notePenColor')?.value || '#1b2e23';
+        if (studioTool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = baseSize * 4;
+        } else if (studioTool === 'marker') {
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = baseSize * 4;
+        } else {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = baseSize * 1.4;
+        }
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        ctx.restore();
+        lx = p.x; ly = p.y;
+      });
+
+      const stopDraw = () => { studioDrawing = false; };
+      drC.addEventListener('pointerup', stopDraw);
+      drC.addEventListener('pointercancel', stopDraw);
+
+      let pinchDist0 = 0, pinchZoom0 = 1;
+      vp.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 2) {
+          studioDrawing = false;
+          pinchDist0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchZoom0 = studioZoom;
+        }
+      }, { passive: true });
+      vp.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length === 2 && pinchDist0 > 10) {
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          studioZoom = Math.min(3.0, Math.max(0.4, Number((pinchZoom0 * (d / pinchDist0)).toFixed(2))));
+          applyNoteStudioZoom();
+        }
+      }, { passive: false });
+      vp.addEventListener('touchend', () => { pinchDist0 = 0; }, { passive: true });
+    })();
+
+
+    /* =====================================================================
+       JUNEF V26.6 — STRENGER ACCOUNT- & FREIGABE-SCHUTZ (ZERO-BYPASS)
+       ===================================================================== */
+    let __junefAuthSessionVerified = false;
+    let __junefAuthUserId = null;
+
+    function isStrictApprovedUser() {
+      return !!(
+        __junefAuthSessionVerified &&
+        __junefAuthUserId &&
+        state.user &&
+        state.user.id === __junefAuthUserId &&
+        state.user.approvalStatus === 'approved'
+      );
+    }
+
+    function enforceStrictAuthLock() {
+      if (isStrictApprovedUser()) {
+        document.body.classList.remove('auth-locked');
+        const am = document.getElementById('authModal');
+        const pm = document.getElementById('pendingApprovalModal');
+        if (am) am.classList.remove('open');
+        if (pm) pm.classList.remove('open');
+        return true;
+      }
+      document.body.classList.add('auth-locked');
+      // Hide any other open modals except auth/pending/linkApproval
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+        if (!['authModal', 'pendingApprovalModal', 'linkApprovalModal'].includes(m.id)) {
+          m.classList.remove('open');
+        }
+      });
+      if (pendingLinkApproval) {
+        return false;
+      }
+      if (__junefAuthSessionVerified && state.user && state.user.id === __junefAuthUserId && state.user.approvalStatus !== 'approved') {
+        const am = document.getElementById('authModal');
+        if (am) am.classList.remove('open');
+        showPendingModal(false);
+      } else {
+        const pm = document.getElementById('pendingApprovalModal');
+        if (pm) pm.classList.remove('open');
+        const am = document.getElementById('authModal');
+        if (am) am.classList.add('open');
+      }
+      return false;
+    }
+
+    // Override checkAuthGate to use strict lock
+    checkAuthGate = function() {
+      enforceStrictAuthLock();
+    };
+
+    // Block closing mandatory auth/pending modals when not strictly approved
+    const _v265CloseModal = closeModal;
+    closeModal = function(id) {
+      if ((id === 'authModal' || id === 'pendingApprovalModal') && !isStrictApprovedUser()) {
+        enforceStrictAuthLock();
+        return;
+      }
+      _v265CloseModal(id);
+    };
+
+    // Block navigation when not strictly approved
+    const _v265Navigate = navigate;
+    navigate = function(viewId, fromPopstate) {
+      if (!isStrictApprovedUser()) {
+        enforceStrictAuthLock();
+        return;
+      }
+      _v265Navigate(viewId, fromPopstate);
+    };
+
+    // Block rendering private data into DOM when not strictly approved
+    const _v265RenderAll = renderAll;
+    renderAll = function() {
+      if (!isStrictApprovedUser()) {
+        enforceStrictAuthLock();
+        return;
+      }
+      _v265RenderAll();
+    };
+
+    // Block Supabase data sync for unauthenticated or unapproved users
+    const _v265SyncFromSupabase = syncFromSupabase;
+    syncFromSupabase = async function(isBackground) {
+      if (!sbClient) return;
+      try {
+        const { data: sessData } = await sbClient.auth.getSession();
+        const authUser = sessData && sessData.session && sessData.session.user;
+        if (!authUser) {
+          __junefAuthSessionVerified = false;
+          __junefAuthUserId = null;
+          state.user = null;
+          saveState();
+          enforceStrictAuthLock();
+          return;
+        }
+        // Always re-verify approval status live from server
+        await loadProfileFromSupabase(authUser);
+        __junefAuthSessionVerified = true;
+        __junefAuthUserId = authUser.id;
+        if (!state.user || state.user.approvalStatus !== 'approved') {
+          enforceStrictAuthLock();
+          return;
+        }
+      } catch (e) {
+        if (!isStrictApprovedUser()) {
+          enforceStrictAuthLock();
+          return;
+        }
+      }
+      document.body.classList.remove('auth-locked');
+      return _v265SyncFromSupabase(isBackground);
+    };
+
+    // Wrap loadProfileFromSupabase to mark verified session & immediately lock if revoked
+    const _v265LoadProfile = loadProfileFromSupabase;
+    loadProfileFromSupabase = async function(authUser) {
+      await _v265LoadProfile(authUser);
+      if (authUser && state.user && state.user.id === authUser.id) {
+        __junefAuthSessionVerified = true;
+        __junefAuthUserId = authUser.id;
+      } else {
+        __junefAuthSessionVerified = false;
+        __junefAuthUserId = null;
+      }
+      enforceStrictAuthLock();
+    };
+
+    // Block Escape key from closing auth/pending modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !isStrictApprovedUser()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        enforceStrictAuthLock();
+      }
+    }, true);
+
+    // Anti-DevTools DOM Tamper Watchdog: if someone removes auth-locked or hides authModal, re-lock immediately!
+    (function startAuthTamperGuard() {
+      const obs = new MutationObserver(() => {
+        if (!isStrictApprovedUser()) {
+          if (!document.body.classList.contains('auth-locked')) {
+            document.body.classList.add('auth-locked');
+          }
+          const am = document.getElementById('authModal');
+          const pm = document.getElementById('pendingApprovalModal');
+          const lm = document.getElementById('linkApprovalModal');
+          const anyAuthOpen = (am && am.classList.contains('open')) || (pm && pm.classList.contains('open')) || (lm && lm.classList.contains('open'));
+          if (!anyAuthOpen) {
+            enforceStrictAuthLock();
+          }
+        }
+      });
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
+      setInterval(() => {
+        if (!isStrictApprovedUser()) enforceStrictAuthLock();
+      }, 1500);
+    })();
+
     (async function boot() {
       applyTheme(state.theme || 'light');
+      enforceStrictAuthLock();
       upgradeNativeInputsToAppPickers();
       restoreNoteDraft();
       restoreQuickNoteDraft();
-      renderAll();
-      checkAllReminders();
-      setInterval(() => { purgeExpiredSnaps(); purgeExpiredGameInvites().then(ch => { if (ch) renderAll(); }); checkAllReminders(); }, 10000);
+      setInterval(() => {
+        if (!isStrictApprovedUser()) return;
+        purgeExpiredSnaps();
+        purgeExpiredGameInvites().then(ch => { if (ch) renderAll(); });
+        checkAllReminders();
+      }, 10000);
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) { checkAllReminders(); syncFromSupabase(true); checkForLiveGitHubUpdate(); }
+        if (!document.hidden) {
+          if (isStrictApprovedUser()) checkAllReminders();
+          syncFromSupabase(true);
+          checkForLiveGitHubUpdate();
+        }
       });
       setTimeout(checkForLiveGitHubUpdate, 3500);
       setInterval(checkForLiveGitHubUpdate, 60000);
@@ -23869,21 +24929,36 @@ end $$;`;
         }
         if (conf && conf.url && conf.key && window.supabase) {
           await initSupabase(conf.url, conf.key, true);
+          // Strict verification: require real active Supabase Auth session
+          const { data: sessData } = await sbClient.auth.getSession();
+          const authUser = sessData && sessData.session && sessData.session.user;
+          if (authUser) {
+            await loadProfileFromSupabase(authUser);
+          } else {
+            __junefAuthSessionVerified = false;
+            __junefAuthUserId = null;
+            state.user = null;
+            saveState();
+          }
         }
-      } catch (e) {}
+      } catch (e) {
+        __junefAuthSessionVerified = false;
+        __junefAuthUserId = null;
+      }
 
       if (pendingLinkApproval) {
         openLinkApprovalDialog();
-      } else if (!state.installGuideSeen) {
-        openInstallGuide(null);
-      } else {
-        checkAuthGate();
-        if (state.user && state.user.approvalStatus === 'approved') {
-          if (pendingJoinJerusalemCode) { const c = pendingJoinJerusalemCode; pendingJoinJerusalemCode = null; joinJerusalemOnlineRoom(c); }
-          else if (pendingJoinDuelCode) { const c = pendingJoinDuelCode; pendingJoinDuelCode = null; openDuelFromInvite(c); }
-          else {
-            maybeShowWhatsNewOrTour();
-          }
+      } else if (enforceStrictAuthLock()) {
+        renderAll();
+        checkAllReminders();
+        if (!state.installGuideSeen) {
+          openInstallGuide(null);
+        } else if (pendingJoinJerusalemCode) {
+          const c = pendingJoinJerusalemCode; pendingJoinJerusalemCode = null; joinJerusalemOnlineRoom(c);
+        } else if (pendingJoinDuelCode) {
+          const c = pendingJoinDuelCode; pendingJoinDuelCode = null; openDuelFromInvite(c);
+        } else {
+          maybeShowWhatsNewOrTour();
         }
       }
     })();

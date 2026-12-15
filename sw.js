@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v26.1 (Group/Chat Notifications & Clean Updates)
+ * Junef PWA Service Worker v26.2 (Group/Chat Notifications & Clean Updates)
  * - Strictly excludes Auth, Supabase, R2 uploads, private/ephemeral chat media
  * - Network-First for HTML navigations (eliminates Update-Laden bug)
  * - Chat notifications display the exact Group/Chat Name & Group/Chat Icon
@@ -9,7 +9,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v26-1';
+const CACHE_VERSION = 'junef-shell-v26-2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -19,7 +19,8 @@ const CORE_SHELL_URLS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './badge-96.png'
+  './badge-96.png',
+  './songs-db.json'
 ];
 
 const NEVER_CACHE_HOSTS = [

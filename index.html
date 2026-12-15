@@ -2044,7 +2044,8 @@
       }
     }
 
-    /* JUNEF V25.9 — DYNAMIC BOTTOM BAR:
+    /* JUNEF V25.10 — DYNAMIC BOTTOM BAR:
+       - Larger icons framed in distinct rounded-square badges (.mnav-ico-box)
        - Dead-center stationary circular Schnell-Chat button (zero movement)
        - Enlarged & lifted active tab on symmetric left/right halves
        - Remains visible & clickable when Bibel/Lied or Mehr is open */
@@ -2058,8 +2059,8 @@
       background: #f8f7f3 !important;
       border-top: 1px solid var(--border-strong) !important;
       border-bottom: none !important;
-      padding: 5px clamp(3px, 1vw, 8px) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-      min-height: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+      padding: 6px clamp(3px, 1vw, 8px) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+      min-height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
       box-shadow: 0 -4px 18px rgba(18, 28, 22, 0.08) !important;
       overflow: visible !important;
       transition: background-color 0.18s ease;
@@ -2074,7 +2075,7 @@
       /* Keep bottom tab bar visible above Bibel/Lied & Mehr sheets! */
       #wordSongsSheet,
       #mobileMoreSheet {
-        bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
         z-index: 95 !important;
       }
       #mobileMoreSheet .sheet-card {
@@ -2098,12 +2099,12 @@
       color: var(--muted) !important;
       background: transparent !important;
       border: 1.5px solid transparent !important;
-      padding: 5px 1px 4px !important;
-      gap: 2px !important;
+      padding: 4px 1px 4px !important;
+      gap: 3px !important;
       line-height: 1.05 !important;
-      border-radius: 4px 12px 4px 12px !important;
+      border-radius: 6px 14px 6px 14px !important;
       overflow: visible !important;
-      opacity: 0.82;
+      opacity: 0.90;
       transform: translateY(0) scale(1);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
                   background 0.2s ease,
@@ -2111,17 +2112,36 @@
                   opacity 0.18s ease,
                   padding 0.2s ease !important;
     }
-    .mobile-bottom-nav .mnav-btn span:not(.unread-badge):not(.mnav-center-orb) {
+    .mobile-bottom-nav .mnav-btn span:not(.unread-badge):not(.mnav-center-orb):not(.mnav-ico-box) {
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       transition: font-size 0.18s ease, color 0.18s ease;
     }
+    /* Rounded-square graphic frame around each tab icon */
+    .mobile-bottom-nav .mnav-ico-box {
+      width: clamp(32px, 8.4vw, 36px) !important;
+      height: clamp(32px, 8.4vw, 36px) !important;
+      border-radius: 10px !important;
+      background: rgba(30, 53, 43, 0.075) !important;
+      border: 1.25px solid rgba(30, 53, 43, 0.18) !important;
+      color: var(--pine-deep) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      transition: width 0.2s ease, height 0.2s ease, background 0.18s ease, border-color 0.18s ease, border-radius 0.18s ease !important;
+    }
+    [data-theme="dark"] .mobile-bottom-nav .mnav-ico-box {
+      background: rgba(226, 170, 120, 0.11) !important;
+      border-color: rgba(226, 170, 120, 0.24) !important;
+      color: var(--copper) !important;
+    }
     .mobile-bottom-nav .mnav-btn svg {
-      width: clamp(17px, 4.5vw, 19px) !important;
-      height: clamp(17px, 4.5vw, 19px) !important;
-      stroke-width: 1.85;
+      width: clamp(20px, 5.2vw, 22px) !important;
+      height: clamp(20px, 5.2vw, 22px) !important;
+      stroke-width: 2;
       transition: width 0.2s ease, height 0.2s ease, stroke-width 0.18s ease;
     }
 
@@ -2144,8 +2164,8 @@
     .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
       width: 56px !important;
       height: 56px !important;
-      margin-top: -25px !important;
-      margin-bottom: 2px !important;
+      margin-top: -24px !important;
+      margin-bottom: 3px !important;
       border-radius: 50% !important;
       background: linear-gradient(135deg, #1e352b, #a6744c) !important;
       color: #ffffff !important;
@@ -2170,28 +2190,28 @@
     }
     .mobile-bottom-nav .mnav-center-orb svg,
     .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb svg {
-      width: 24px !important;
-      height: 24px !important;
+      width: 25px !important;
+      height: 25px !important;
       stroke-width: 2.1 !important;
       transform: none !important;
       transition: none !important;
     }
-    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active span:not(.unread-badge):not(.mnav-center-orb) {
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active span:not(.unread-badge):not(.mnav-center-orb):not(.mnav-ico-box) {
       color: var(--pine-deep) !important;
       font-size: clamp(9.5px, 2.5vw, 10.6px) !important;
       font-weight: 800 !important;
     }
 
-    /* ACTIVE STANDARD TAB: Noticeably larger, lifted pill without shifting center circle */
+    /* ACTIVE STANDARD TAB: Noticeably larger, lifted pill with prominent icon frame */
     .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active {
       opacity: 1 !important;
       z-index: 4 !important;
       width: calc(100% + 6px) !important;
       margin-left: -3px !important;
       transform: translateY(-9px) !important;
-      padding: 7px 3px 6px !important;
+      padding: 6px 3px 6px !important;
       gap: 3px !important;
-      border-radius: 5px 16px 5px 16px !important;
+      border-radius: 6px 16px 6px 16px !important;
       background: linear-gradient(135deg, #1e352b, #a6744c) !important;
       color: #ffffff !important;
       border: 2px solid #f8f7f3 !important;
@@ -2203,19 +2223,32 @@
       border-color: #121817 !important;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52) !important;
     }
+    .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active .mnav-ico-box {
+      width: clamp(36px, 9.4vw, 40px) !important;
+      height: clamp(36px, 9.4vw, 40px) !important;
+      border-radius: 11px !important;
+      background: rgba(255, 255, 255, 0.20) !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
+      color: #ffffff !important;
+    }
+    [data-theme="dark"] .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active .mnav-ico-box {
+      background: rgba(16, 25, 22, 0.16) !important;
+      border-color: rgba(16, 25, 22, 0.32) !important;
+      color: #101916 !important;
+    }
     .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active svg {
-      width: clamp(22px, 5.8vw, 25px) !important;
-      height: clamp(22px, 5.8vw, 25px) !important;
+      width: clamp(23px, 6vw, 26px) !important;
+      height: clamp(23px, 6vw, 26px) !important;
       stroke-width: 2.25 !important;
     }
-    .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge) {
+    .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge):not(.mnav-ico-box) {
       font-size: clamp(10px, 2.75vw, 11.5px) !important;
       font-weight: 800 !important;
       letter-spacing: 0.01em !important;
     }
     .mobile-bottom-nav .mnav-btn .unread-badge {
       top: 0px !important;
-      right: 6% !important;
+      right: calc(50% - 21px) !important;
       z-index: 6 !important;
     }
     @media (max-width: 360px) {
@@ -2223,12 +2256,16 @@
         grid-template-columns: repeat(3, minmax(0, 1fr)) 54px repeat(3, minmax(0, 1fr)) !important;
       }
       .mobile-bottom-nav .mnav-btn { font-size: 7.4px !important; }
+      .mobile-bottom-nav .mnav-ico-box { width: 29px !important; height: 29px !important; border-radius: 9px !important; }
+      .mobile-bottom-nav .mnav-btn svg { width: 18px !important; height: 18px !important; }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active .mnav-ico-box { width: 33px !important; height: 33px !important; }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active svg { width: 21px !important; height: 21px !important; }
       .mobile-bottom-nav .mnav-center-orb,
       .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
-        width: 50px !important; height: 50px !important; margin-top: -22px !important;
+        width: 50px !important; height: 50px !important; margin-top: -21px !important;
       }
-      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active { padding: 6px 2px 5px !important; }
-      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge) { font-size: 9.4px !important; }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active { padding: 5px 2px 5px !important; }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge):not(.mnav-ico-box) { font-size: 9.4px !important; }
     }
 
     /* Bibel Lesefeld Entry Card + True Fullscreen Bible Reader (like WhatsApp Chat!) */
@@ -3553,16 +3590,16 @@
   <div id="androidNavGuard" aria-hidden="true"></div>
   <nav class="mobile-bottom-nav" id="mobileBottomNav">
     <button class="mnav-btn active" data-mnav="home" onclick="navigate('home')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
       <span>Start</span>
     </button>
     <button class="mnav-btn" data-mnav="chats" onclick="navigate('chats')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
       <span>Chats</span>
       <span class="unread-badge" id="mnavChatsUnread" style="display:none;">0</span>
     </button>
     <button class="mnav-btn" data-mnav="word" onclick="openWordSongsSheet()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7v6"/><circle cx="10.5" cy="13" r="1.5"/></svg>
+      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7v6"/><circle cx="10.5" cy="13" r="1.5"/></svg></span>
       <span>Bibel/Lied</span>
     </button>
     <button class="mnav-btn mnav-center-snap" data-mnav="fastchat" onclick="navigate('fastchat')" aria-label="Schnell-Chat">
@@ -3572,15 +3609,15 @@
       <span>Schnell-Chat</span>
     </button>
     <button class="mnav-btn" data-mnav="calendar" onclick="navigate('calendar')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
       <span>Kalender</span>
     </button>
     <button class="mnav-btn" data-mnav="files" onclick="navigate('files')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
       <span>Medien</span>
     </button>
     <button class="mnav-btn" data-mnav="more" onclick="openMoreSheet()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
       <span>Mehr</span>
     </button>
   </nav>
@@ -4726,8 +4763,8 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.25-v25.9';
-    const APP_VERSION_LABEL = 'Update v25.9';
+    const APP_VERSION = '2026.12.25-v25.10';
+    const APP_VERSION_LABEL = 'Update v25.10';
     const APP_UPDATE_GUIDE = [
       {
         title: 'Runder Schnell-Chat-Kreis & dauerhafte Reiterleiste',
@@ -7202,7 +7239,7 @@
         const isBaseMatch = !isWordSheetOpen && !isMoreSheetOpen && (key === currentView);
         const isActive = (isBaseMatch || (key === 'word' && isWordTarget) || (key === 'more' && isMoreTarget));
         btn.classList.toggle('active', isActive);
-        const lbl = btn.querySelector('span:not(.unread-badge):not(.mnav-center-orb)');
+        const lbl = btn.querySelector('span:not(.unread-badge):not(.mnav-center-orb):not(.mnav-ico-box)');
         if (lbl) {
           if (key === 'word') {
             lbl.textContent = isWordSheetOpen ? 'Bibel/Lied' : ((currentView === 'bible') ? 'Bibel' : (currentView === 'songs' ? 'Lieder' : 'Bibel/Lied'));

@@ -2141,6 +2141,140 @@
       position: relative; z-index: 60;
       transition: box-shadow 0.25s ease;
     }
+
+    /* =====================================================================
+       JUNEF V25.2 — SCHNELL-CHAT DUAL-CAMERA SPLITSCREEN STUDIO
+       ===================================================================== */
+    .snap-split-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .snap-split-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 3px; border-radius: 3px 10px 3px 10px;
+      background: var(--surface-soft); border: 1.5px solid var(--border);
+      color: var(--muted); font-size: 9.5px; font-weight: 700; line-height: 1.1;
+      transition: all 0.14s ease;
+    }
+    .snap-split-btn svg { width: 20px; height: 20px; stroke-width: 1.8; }
+    .snap-split-btn.active {
+      background: var(--pine-deep); color: #fff; border-color: var(--copper);
+      box-shadow: 0 3px 10px rgba(24, 42, 34, 0.22);
+    }
+    [data-theme="dark"] .snap-split-btn.active { color: #111615; }
+    @media (max-width: 400px) {
+      .snap-split-bar { gap: 3px; }
+      .snap-split-btn { font-size: 8.5px; padding: 5px 2px; }
+    }
+
+    /* Live Split Preview inside #snapCameraBox */
+    #snapCameraBox {
+      position: relative;
+      overflow: hidden;
+    }
+    #snapCameraBox #snapVideo {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;
+      transition: all 0.18s ease;
+    }
+    #snapCameraBox #snapEditCanvas {
+      position: relative; z-index: 3; width: 100%; height: 100%; object-fit: contain;
+      background: #0c140f;
+    }
+    .snap-split-first-preview {
+      position: absolute; object-fit: cover; z-index: 2; pointer-events: none;
+      display: none;
+    }
+
+    /* Step 2 Live Split Layout Positioning (Shot 1 frozen + Live Video in Slot 2) */
+    #snapCameraBox.split-step2.mode-tb .snap-split-first-preview {
+      display: block; top: 0; left: 0; width: 100%; height: 50%;
+      border-bottom: 2px solid var(--copper);
+    }
+    #snapCameraBox.split-step2.mode-tb #snapVideo {
+      top: 50%; left: 0; width: 100%; height: 50%;
+    }
+
+    #snapCameraBox.split-step2.mode-lr .snap-split-first-preview {
+      display: block; top: 0; left: 0; width: 50%; height: 100%;
+      border-right: 2px solid var(--copper);
+    }
+    #snapCameraBox.split-step2.mode-lr #snapVideo {
+      top: 0; left: 50%; width: 50%; height: 100%;
+    }
+
+    #snapCameraBox.split-step2.mode-pip .snap-split-first-preview {
+      display: block; inset: 0; width: 100%; height: 100%; z-index: 1;
+    }
+    #snapCameraBox.split-step2.mode-pip #snapVideo {
+      z-index: 3; top: 52px; left: 14px; right: auto; bottom: auto;
+      width: 34%; height: 35%; border-radius: 14px;
+      border: 2.5px solid #f9f8f4; box-shadow: 0 8px 24px rgba(0,0,0,0.52);
+    }
+
+    #snapCameraBox.split-step2.mode-circle .snap-split-first-preview {
+      display: block; inset: 0; width: 100%; height: 100%; z-index: 1;
+    }
+    #snapCameraBox.split-step2.mode-circle #snapVideo {
+      z-index: 3; top: 52px; left: 14px; right: auto; bottom: auto;
+      width: 118px; height: 118px; border-radius: 50%;
+      border: 3px solid var(--copper); box-shadow: 0 8px 24px rgba(0,0,0,0.52);
+    }
+
+    #snapCameraBox.split-step2.mode-diag .snap-split-first-preview {
+      display: block; inset: 0; width: 100%; height: 100%; z-index: 2;
+      clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%);
+    }
+    #snapCameraBox.split-step2.mode-diag #snapVideo {
+      inset: 0; width: 100%; height: 100%; z-index: 1;
+    }
+
+    /* Subtle Composition Guide Lines during Step 1 framing */
+    .snap-split-guide {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none;
+    }
+    #snapCameraBox.split-step1.mode-tb .snap-split-guide {
+      display: block;
+      background: linear-gradient(180deg, transparent calc(50% - 1px), rgba(226,170,120,0.85) 50%, transparent calc(50% + 1px));
+    }
+    #snapCameraBox.split-step1.mode-lr .snap-split-guide {
+      display: block;
+      background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(226,170,120,0.85) 50%, transparent calc(50% + 1px));
+    }
+    #snapCameraBox.split-step1.mode-diag .snap-split-guide {
+      display: block;
+      background: linear-gradient(166deg, transparent calc(49.6%), rgba(226,170,120,0.85) 50%, transparent calc(50.4%));
+    }
+    #snapCameraBox.split-step1.mode-pip .snap-split-guide::after {
+      content: ""; position: absolute; top: 52px; left: 14px; width: 34%; height: 35%;
+      border-radius: 14px; border: 2px dashed rgba(249,248,244,0.75);
+      background: rgba(0,0,0,0.12);
+    }
+    #snapCameraBox.split-step1.mode-pip .snap-split-guide { display: block; }
+    #snapCameraBox.split-step1.mode-circle .snap-split-guide::after {
+      content: ""; position: absolute; top: 52px; left: 14px; width: 118px; height: 118px;
+      border-radius: 50%; border: 2px dashed rgba(226,170,120,0.85);
+      background: rgba(0,0,0,0.12);
+    }
+    #snapCameraBox.split-step1.mode-circle .snap-split-guide { display: block; }
+
+    .snap-countdown-overlay {
+      position: absolute; inset: 0; z-index: 8; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(10, 18, 15, 0.35); pointer-events: none;
+      font-family: var(--font-serif); font-size: 86px; font-weight: 800;
+      color: #fff; text-shadow: 0 6px 24px rgba(0,0,0,0.65);
+    }
+    .snap-countdown-overlay.show { display: flex; }
+
+    .snap-dual-editor-bar {
+      display: none; gap: 6px; flex-wrap: wrap; margin-bottom: 9px;
+      padding: 8px 10px; border-radius: 4px 12px 4px 12px;
+      background: var(--surface-soft); border: 1px solid var(--border-strong);
+      align-items: center; justify-content: space-between;
+    }
+    .snap-dual-editor-bar.show { display: flex; }
   </style>
 </head>
 <body>
@@ -3854,10 +3988,41 @@
         <div class="modal-title" style="font-size:23px;">Neuer Schnell-Chat Post</div>
         <button type="button" class="btn-icon" onclick="closeSnapComposerModal()">&times;</button>
       </div>
-      <div class="camera-box" id="snapCameraBox" style="height:360px;">
+      <!-- DUAL-KAMERA SPLITSCREEN AUSWAHL -->
+      <div class="snap-split-bar" id="snapSplitBar" role="group" aria-label="Splitscreen-Layout">
+        <button type="button" class="snap-split-btn active" data-split="single" onclick="setSnapSplitMode('single')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/></svg>
+          <span>Einzel</span>
+        </button>
+        <button type="button" class="snap-split-btn" data-split="tb" onclick="setSnapSplitMode('tb')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+          <span>Oben/Unten</span>
+        </button>
+        <button type="button" class="snap-split-btn" data-split="lr" onclick="setSnapSplitMode('lr')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          <span>Links/Rechts</span>
+        </button>
+        <button type="button" class="snap-split-btn" data-split="pip" onclick="setSnapSplitMode('pip')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><rect x="6.5" y="5.5" width="5.5" height="7" rx="1.5" fill="currentColor" fill-opacity="0.28"/></svg>
+          <span>Bild-in-Bild</span>
+        </button>
+        <button type="button" class="snap-split-btn" data-split="diag" onclick="setSnapSplitMode('diag')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="4" y1="15" x2="20" y2="9"/></svg>
+          <span>Diagonal</span>
+        </button>
+        <button type="button" class="snap-split-btn" data-split="circle" onclick="setSnapSplitMode('circle')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="9.5" cy="8.5" r="3.2" fill="currentColor" fill-opacity="0.28"/></svg>
+          <span>Kreis</span>
+        </button>
+      </div>
+
+      <div class="camera-box" id="snapCameraBox" style="height:370px;">
         <video id="snapVideo" autoplay playsinline muted></video>
+        <img id="snapSplitFirstPreview" class="snap-split-first-preview" alt="Erstes Foto" />
+        <div id="snapSplitGuide" class="snap-split-guide"></div>
+        <div id="snapCountdownOverlay" class="snap-countdown-overlay"></div>
         <canvas id="snapEditCanvas" style="display:none;"></canvas>
-        <div id="snapCameraPlaceholder" style="display:none; text-align:center; padding:20px; color:#ddd;">
+        <div id="snapCameraPlaceholder" style="display:none; text-align:center; padding:20px; color:#ddd; position:relative; z-index:5;">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-bottom:8px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           <p style="font-size:13px; margin-bottom:12px;">Kamera starten oder Foto vom Gerät wählen</p>
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
@@ -3867,18 +4032,30 @@
             </label>
           </div>
         </div>
-        <div class="camera-overlay-top">
-          <button type="button" class="cam-glass-btn" onclick="switchSnapCamera()">Drehen</button>
+        <div class="camera-overlay-top" id="snapTopOverlay">
+          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="cam-glass-btn" onclick="switchSnapCamera()">Drehen</button>
+            <button type="button" class="cam-glass-btn" id="snapAutoDualBtn" style="display:none;" onclick="toggleSnapAutoDual()" title="2. Foto nach Kameratausch automatisch in 2 Sek. auslösen">Auto 2s: Aus</button>
+          </div>
+          <span class="cam-glass-btn" id="snapSplitStepBadge" style="display:none; background:rgba(166,116,76,0.88);">1/2 Rückkamera</span>
           <label class="cam-glass-btn" style="cursor:pointer;">
             Galerie<input type="file" accept="image/*" style="display:none;" onchange="loadSnapFromFile(event)" />
           </label>
         </div>
         <div class="camera-overlay-bottom" id="snapCaptureBar">
+          <button type="button" class="cam-glass-btn" id="snapRedoFirstBtn" style="display:none;" onclick="redoSnapFirstShot()">1. Foto neu</button>
           <button type="button" class="shutter-btn" onclick="captureSnapPhoto()" title="Foto aufnehmen" aria-label="Foto aufnehmen"></button>
         </div>
       </div>
 
       <div id="snapEditorTools" style="margin-top:10px; display:none;">
+        <div class="snap-dual-editor-bar" id="snapDualEditorBar">
+          <span style="font-size:11.5px; font-weight:700; color:var(--muted);">Front + Back Splitscreen:</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-xs" onclick="swapSnapDualImages()">Front / Back tauschen</button>
+            <button type="button" class="btn btn-outline btn-xs" id="snapPipPosBtn" style="display:none;" onclick="cycleSnapPipCorner()">Ecke wechseln</button>
+          </div>
+        </div>
         <div class="field-group" style="margin-bottom:8px;">
           <input class="input" id="snapOverlayTextInput" placeholder="Text direkt im Bild (optional)..." oninput="redrawSnapComposite()" />
         </div>
@@ -4175,9 +4352,15 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.25-v25.1';
-    const APP_VERSION_LABEL = 'Update v25.1';
+    const APP_VERSION = '2026.12.25-v25.2';
+    const APP_VERSION_LABEL = 'Update v25.2';
     const APP_UPDATE_GUIDE = [
+      {
+        title: 'Dual-Kamera Splitscreen im Schnell-Chat',
+        howTo: 'Wähle beim Foto-Aufnehmen zwischen Oben/Unten, Links/Rechts, Bild-in-Bild, Diagonal oder Kreis-Selfie — Front- und Rückkamera wechseln automatisch und lassen sich danach tauschen.',
+        actionLabel: 'Schnell-Chat öffnen',
+        actionView: 'fastchat'
+      },
       {
         title: 'Bibel-Vollbild über eigenes Lesefeld',
         howTo: 'Tippe unter Bibel auf das Lesefeld — die Bibel öffnet sich vollflächig wie im Chat mit Zurück-Pfeil und schneller Bibelstellen-Auswahl.',
@@ -16429,6 +16612,435 @@ end $$;`;
     // Init V25 back guard & Bible entry card UI immediately on load
     installV25BackGuard();
     setTimeout(updateBibleEntryCardUI, 250);
+
+
+    /* =====================================================================
+       JUNEF V25.2 — DUAL-CAMERA SPLITSCREEN ENGINE FOR SCHNELL-CHAT
+       Supports Single, Top/Bottom, Left/Right, Picture-in-Picture (BeReal),
+       Diagonal & Circle-Selfie using Front + Back Camera (and Gallery!).
+       ===================================================================== */
+    let snapSplitMode = 'single'; // 'single' | 'tb' | 'lr' | 'pip' | 'diag' | 'circle'
+    let snapDualStep = 1;         // 1 = waiting shot A, 2 = waiting shot B, 3 = editor
+    let snapDualImgA = null;
+    let snapDualImgB = null;
+    let snapPipCorner = 'tl';     // 'tl' | 'tr' | 'br' | 'bl'
+    let snapAutoDual = false;
+    let snapCountdownTimer = null;
+
+    function clearSnapCountdown() {
+      if (snapCountdownTimer) {
+        clearInterval(snapCountdownTimer);
+        snapCountdownTimer = null;
+      }
+      const ov = document.getElementById('snapCountdownOverlay');
+      if (ov) { ov.classList.remove('show'); ov.textContent = ''; }
+    }
+
+    function drawCoverInRect(ctx, img, dx, dy, dw, dh) {
+      if (!img || !img.width || !img.height) return;
+      const iw = img.width, ih = img.height;
+      const tr = dw / dh, ir = iw / ih;
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (ir > tr) {
+        sw = ih * tr;
+        sx = (iw - sw) / 2;
+      } else {
+        sh = iw / tr;
+        sy = (ih - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+
+    function traceRoundedRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    function updateSnapSplitUI() {
+      document.querySelectorAll('#snapSplitBar .snap-split-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.split === snapSplitMode);
+      });
+
+      const box = document.getElementById('snapCameraBox');
+      if (box) {
+        box.classList.remove('mode-single', 'mode-tb', 'mode-lr', 'mode-pip', 'mode-diag', 'mode-circle', 'split-step1', 'split-step2');
+        box.classList.add('mode-' + snapSplitMode);
+        if (snapSplitMode !== 'single' && !snapCapturedImg) {
+          box.classList.add(snapDualStep === 2 ? 'split-step2' : 'split-step1');
+        }
+      }
+
+      const prev = document.getElementById('snapSplitFirstPreview');
+      if (prev) {
+        if (snapSplitMode !== 'single' && snapDualStep === 2 && snapDualImgA && !snapCapturedImg) {
+          prev.src = snapDualImgA.src;
+          prev.style.display = 'block';
+        } else {
+          prev.style.display = 'none';
+        }
+      }
+
+      const badge = document.getElementById('snapSplitStepBadge');
+      const autoBtn = document.getElementById('snapAutoDualBtn');
+      const redoBtn = document.getElementById('snapRedoFirstBtn');
+      const topOv = document.getElementById('snapTopOverlay');
+      if (topOv) topOv.style.display = snapCapturedImg ? 'none' : 'flex';
+
+      const camLabel = (snapFacingMode === 'user') ? 'Frontkamera' : 'Rückkamera';
+      if (badge) {
+        if (snapSplitMode !== 'single' && !snapCapturedImg) {
+          badge.style.display = 'inline-flex';
+          badge.textContent = `${snapDualStep}/2 ${camLabel}`;
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+      if (autoBtn) {
+        autoBtn.style.display = (snapSplitMode !== 'single' && !snapCapturedImg) ? 'inline-flex' : 'none';
+        autoBtn.textContent = snapAutoDual ? 'Auto 2s: An' : 'Auto 2s: Aus';
+        autoBtn.style.background = snapAutoDual ? 'rgba(166,116,76,0.92)' : 'rgba(0,0,0,0.58)';
+      }
+      if (redoBtn) {
+        redoBtn.style.display = (snapSplitMode !== 'single' && snapDualStep === 2 && !snapCapturedImg) ? 'inline-flex' : 'none';
+      }
+
+      const dualBar = document.getElementById('snapDualEditorBar');
+      const pipBtn = document.getElementById('snapPipPosBtn');
+      const hasDualReady = !!(snapCapturedImg && snapDualImgA && snapDualImgB && snapSplitMode !== 'single');
+      if (dualBar) dualBar.classList.toggle('show', hasDualReady);
+      if (pipBtn) pipBtn.style.display = (hasDualReady && (snapSplitMode === 'pip' || snapSplitMode === 'circle')) ? 'inline-flex' : 'none';
+    }
+
+    function toggleSnapAutoDual() {
+      snapAutoDual = !snapAutoDual;
+      updateSnapSplitUI();
+      showToast(snapAutoDual ? 'Auto-Auslöser aktiv: 2. Foto wird automatisch nach 2 Sek. aufgenommen.' : 'Manueller Auslöser für das 2. Foto aktiv.');
+    }
+
+    function setSnapSplitMode(mode) {
+      const valid = ['single', 'tb', 'lr', 'pip', 'diag', 'circle'];
+      if (!valid.includes(mode)) mode = 'single';
+      clearSnapCountdown();
+
+      // If ALREADY in editor with BOTH photos captured: switch layout LIVE!
+      if (snapCapturedImg && snapDualImgA && snapDualImgB) {
+        snapSplitMode = mode;
+        updateSnapSplitUI();
+        redrawSnapComposite();
+        return;
+      }
+
+      // If in editor with only a single photo and user picks a split layout: use current photo as Photo A & open Camera for Photo B!
+      if (snapCapturedImg && !snapDualImgB && mode !== 'single') {
+        snapDualImgA = snapCapturedImg;
+        snapCapturedImg = null;
+        snapDualStep = 2;
+        snapSplitMode = mode;
+        snapFacingMode = (snapFacingMode === 'user') ? 'environment' : 'user';
+        updateSnapSplitUI();
+        startSnapCamera(true);
+        showToast('1. Foto übernommen — nimm jetzt das 2. Foto auf!');
+        return;
+      }
+
+      const wasSingle = (snapSplitMode === 'single');
+      snapSplitMode = mode;
+      if (mode === 'single') {
+        snapDualStep = 1;
+        snapDualImgA = null;
+        snapDualImgB = null;
+      } else if (wasSingle && snapDualStep === 1 && !snapCapturedImg && snapFacingMode === 'user') {
+        // Default dual-shot order: Back camera first, then Front camera automatically
+        snapFacingMode = 'environment';
+        startSnapCamera(true);
+      }
+      updateSnapSplitUI();
+    }
+
+    function swapSnapDualImages() {
+      if (!snapDualImgA || !snapDualImgB) return;
+      const tmp = snapDualImgA;
+      snapDualImgA = snapDualImgB;
+      snapDualImgB = tmp;
+      redrawSnapComposite();
+      showToast('Front- und Rückkamera getauscht!');
+    }
+
+    function cycleSnapPipCorner() {
+      const order = ['tl', 'tr', 'br', 'bl'];
+      const labels = { tl: 'Oben links', tr: 'Oben rechts', br: 'Unten rechts', bl: 'Unten links' };
+      snapPipCorner = order[(order.indexOf(snapPipCorner) + 1) % order.length];
+      redrawSnapComposite();
+      showToast('Position: ' + labels[snapPipCorner]);
+    }
+
+    function redoSnapFirstShot() {
+      clearSnapCountdown();
+      snapDualImgA = null;
+      snapDualImgB = null;
+      snapDualStep = 1;
+      snapFacingMode = 'environment';
+      updateSnapSplitUI();
+      startSnapCamera(true);
+    }
+
+    function grabCurrentVideoFrameImage(cb) {
+      const video = document.getElementById('snapVideo');
+      if (!video || !video.videoWidth) {
+        showToast('Kamera noch nicht aktiv — nutze sonst „Galerie“.');
+        return;
+      }
+      const off = document.createElement('canvas');
+      off.width = 1080; off.height = 1350;
+      const ctx = off.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const vw = video.videoWidth, vh = video.videoHeight, tr = 4 / 5, cr = vw / vh;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (cr > tr) { sw = vh * tr; sx = (vw - sw) / 2; }
+      else { sh = vw / tr; sy = (vh - sh) / 2; }
+      if (snapFacingMode === 'user') { ctx.translate(off.width, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, off.width, off.height);
+      const img = new Image();
+      img.onload = () => cb(img);
+      img.src = off.toDataURL('image/png');
+    }
+
+    function advanceDualCaptureWithImage(img) {
+      if (snapSplitMode === 'single') {
+        snapDualImgA = img;
+        snapDualImgB = null;
+        snapDualStep = 3;
+        enterSnapEditor(img);
+        return;
+      }
+      if (snapDualStep === 1) {
+        snapDualImgA = img;
+        snapDualStep = 2;
+        snapFacingMode = (snapFacingMode === 'user') ? 'environment' : 'user';
+        updateSnapSplitUI();
+        startSnapCamera(true).then(() => {
+          updateSnapSplitUI();
+          if (snapAutoDual && snapDualStep === 2 && !snapCapturedImg) {
+            startSnapAutoCountdown();
+          } else {
+            showToast(snapFacingMode === 'user' ? '1/2 fertig! Jetzt Frontkamera aufnehmen.' : '1/2 fertig! Jetzt Rückkamera aufnehmen.');
+          }
+        });
+      } else {
+        clearSnapCountdown();
+        snapDualImgB = img;
+        snapDualStep = 3;
+        enterSnapEditor(snapDualImgA || img);
+      }
+    }
+
+    function startSnapAutoCountdown() {
+      clearSnapCountdown();
+      const ov = document.getElementById('snapCountdownOverlay');
+      let sec = 2;
+      if (ov) { ov.textContent = String(sec); ov.classList.add('show'); }
+      snapCountdownTimer = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          if (ov) ov.textContent = String(sec);
+        } else {
+          clearSnapCountdown();
+          if (snapDualStep === 2 && !snapCapturedImg) {
+            captureSnapPhoto();
+          }
+        }
+      }, 950);
+    }
+
+    // Override capture, file pick, switch, retake, enterEditor, redraw, close
+    captureSnapPhoto = function() {
+      clearSnapCountdown();
+      grabCurrentVideoFrameImage(img => advanceDualCaptureWithImage(img));
+    };
+
+    loadSnapFromFile = function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      clearSnapCountdown();
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => advanceDualCaptureWithImage(img);
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    const _v25SwitchSnapCamera = switchSnapCamera;
+    switchSnapCamera = function() {
+      if (snapCameraSwitching || snapCapturedImg) return;
+      clearSnapCountdown();
+      snapFacingMode = (snapFacingMode === 'user') ? 'environment' : 'user';
+      updateSnapSplitUI();
+      startSnapCamera(true).then(updateSnapSplitUI);
+    };
+
+    const _v25EnterSnapEditor = enterSnapEditor;
+    enterSnapEditor = function(img) {
+      clearSnapCountdown();
+      _v25EnterSnapEditor(img);
+      updateSnapSplitUI();
+    };
+
+    retakeSnap = function() {
+      clearSnapCountdown();
+      snapCapturedImg = null;
+      snapDualImgA = null;
+      snapDualImgB = null;
+      snapDualStep = 1;
+      snapPlacedBadges = [];
+      if (snapSplitMode !== 'single') snapFacingMode = 'environment';
+      updateSnapSplitUI();
+      startSnapCamera();
+    };
+
+    const _v25CloseSnapComposerModal = closeSnapComposerModal;
+    closeSnapComposerModal = function() {
+      clearSnapCountdown();
+      _v25CloseSnapComposerModal();
+    };
+
+    redrawSnapComposite = function() {
+      if (!snapCapturedImg) return;
+      const c = document.getElementById('snapEditCanvas');
+      c.width = 1080; c.height = 1350;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#0c140f';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const imgA = snapDualImgA || snapCapturedImg;
+      const imgB = snapDualImgB;
+      const dual = !!(imgA && imgB && snapSplitMode !== 'single');
+
+      if (!dual) {
+        drawCoverInRect(ctx, imgA, 0, 0, c.width, c.height);
+      } else if (snapSplitMode === 'tb') {
+        const halfH = Math.round(c.height / 2);
+        drawCoverInRect(ctx, imgA, 0, 0, c.width, halfH);
+        drawCoverInRect(ctx, imgB, 0, halfH, c.width, c.height - halfH);
+        ctx.fillStyle = '#f9f8f4';
+        ctx.fillRect(0, halfH - 4, c.width, 8);
+        ctx.fillStyle = '#a6744c';
+        ctx.fillRect(0, halfH - 1.5, c.width, 3);
+      } else if (snapSplitMode === 'lr') {
+        const halfW = Math.round(c.width / 2);
+        drawCoverInRect(ctx, imgA, 0, 0, halfW, c.height);
+        drawCoverInRect(ctx, imgB, halfW, 0, c.width - halfW, c.height);
+        ctx.fillStyle = '#f9f8f4';
+        ctx.fillRect(halfW - 4, 0, 8, c.height);
+        ctx.fillStyle = '#a6744c';
+        ctx.fillRect(halfW - 1.5, 0, 3, c.height);
+      } else if (snapSplitMode === 'diag') {
+        const yRight = 520, yLeft = 830;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(c.width, 0); ctx.lineTo(c.width, yRight); ctx.lineTo(0, yLeft);
+        ctx.closePath(); ctx.clip();
+        drawCoverInRect(ctx, imgA, 0, 0, c.width, yLeft + 40);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, yLeft); ctx.lineTo(c.width, yRight); ctx.lineTo(c.width, c.height); ctx.lineTo(0, c.height);
+        ctx.closePath(); ctx.clip();
+        drawCoverInRect(ctx, imgB, 0, yRight - 40, c.width, c.height - (yRight - 40));
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = '#f9f8f4'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(0, yLeft); ctx.lineTo(c.width, yRight); ctx.stroke();
+        ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, yLeft); ctx.lineTo(c.width, yRight); ctx.stroke();
+        ctx.restore();
+      } else if (snapSplitMode === 'pip') {
+        drawCoverInRect(ctx, imgA, 0, 0, c.width, c.height);
+        const pw = 340, ph = 430, pad = 42;
+        const px = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (c.width - pw - pad) : pad;
+        const py = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (c.height - ph - pad) : pad;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+        traceRoundedRect(ctx, px, py, pw, ph, 36);
+        ctx.fillStyle = '#0c140f'; ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        traceRoundedRect(ctx, px, py, pw, ph, 36);
+        ctx.clip();
+        drawCoverInRect(ctx, imgB, px, py, pw, ph);
+        ctx.restore();
+
+        ctx.save();
+        traceRoundedRect(ctx, px, py, pw, ph, 36);
+        ctx.strokeStyle = '#f9f8f4'; ctx.lineWidth = 8; ctx.stroke();
+        traceRoundedRect(ctx, px + 3, py + 3, pw - 6, ph - 6, 33);
+        ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.restore();
+      } else if (snapSplitMode === 'circle') {
+        drawCoverInRect(ctx, imgA, 0, 0, c.width, c.height);
+        const rad = 195, pad = 44;
+        const cx = (snapPipCorner === 'tr' || snapPipCorner === 'br') ? (c.width - rad - pad) : (rad + pad);
+        const cy = (snapPipCorner === 'bl' || snapPipCorner === 'br') ? (c.height - rad - pad) : (rad + pad);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.50)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fillStyle = '#0c140f'; ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.clip();
+        drawCoverInRect(ctx, imgB, cx - rad, cy - rad, rad * 2, rad * 2);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = '#f9f8f4'; ctx.lineWidth = 9; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, rad - 4, 0, Math.PI * 2);
+        ctx.strokeStyle = '#a6744c'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw placed badges on top
+      snapPlacedBadges.forEach(s => {
+        ctx.font = '800 38px Plus Jakarta Sans, sans-serif';
+        const tw = ctx.measureText(s.label).width;
+        ctx.fillStyle = 'rgba(27, 46, 35, 0.88)';
+        ctx.fillRect(s.x - tw/2 - 24, s.y - 32, tw + 48, 64);
+        ctx.fillStyle = '#e5be9b';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(s.label, s.x, s.y);
+      });
+
+      // Draw overlay text banner on top
+      const overlayTxt = document.getElementById('snapOverlayTextInput').value.trim();
+      if (overlayTxt) {
+        ctx.fillStyle = 'rgba(17, 27, 21, 0.74)';
+        ctx.fillRect(0, c.height * 0.72, c.width, 114);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 44px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(overlayTxt.slice(0, 44), c.width / 2, c.height * 0.72 + 57);
+      }
+    };
 
     (async function boot() {
       applyTheme(state.theme || 'light');

@@ -3076,6 +3076,83 @@
       display: flex; justify-content: center; padding: 14px 0 6px;
     }
 
+
+    /* =====================================================================
+       JUNEF V26.3 — PERFORMANCE-TURBO & 1ST-TAP RESPONSIVENESS
+       - Direct pointer hits on bottom-nav tabs (child elements never swallow taps)
+       - Removes expensive mobile backdrop-filter blur over fixed forest backdrop
+       - Snappy zero-lag tab transitions on smartphones
+       ===================================================================== */
+    .mobile-bottom-nav .mnav-btn,
+    .nav-item {
+      touch-action: manipulation !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      cursor: pointer !important;
+    }
+    .mobile-bottom-nav .mnav-btn *,
+    .nav-item * {
+      pointer-events: none !important;
+    }
+    .mobile-bottom-nav .mnav-btn {
+      transition: background-color 0.08s ease, color 0.08s ease !important;
+    }
+    .mobile-bottom-nav .mnav-ico-box,
+    .mobile-bottom-nav .mnav-btn svg,
+    .mobile-bottom-nav .mnav-btn span {
+      transition: none !important;
+    }
+    .mobile-bottom-nav .mnav-btn:active {
+      opacity: 0.72 !important;
+    }
+
+    @media (max-width: 860px) {
+      .view {
+        animation: none !important;
+      }
+      .card, .service-card, .event-card, .driver-card, .stat-card,
+      .song-item-card, .word-songs-switch-bar, .chat-mode-switcher,
+      .mobile-header, .mobile-bottom-nav, .modal-box, .lyrics-box,
+      .song-sheet-page, .song-sheet-topbar, .song-sheet-footbar,
+      .hero-card, .sheet-backdrop, .modal-backdrop {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .card, .service-card, .event-card, .driver-card, .stat-card,
+      .song-item-card, .word-songs-switch-bar, .chat-mode-switcher {
+        background: rgba(252, 250, 245, 0.90) !important;
+      }
+      [data-theme="dark"] .card,
+      [data-theme="dark"] .service-card,
+      [data-theme="dark"] .event-card,
+      [data-theme="dark"] .driver-card,
+      [data-theme="dark"] .stat-card,
+      [data-theme="dark"] .song-item-card,
+      [data-theme="dark"] .word-songs-switch-bar,
+      [data-theme="dark"] .chat-mode-switcher {
+        background: rgba(15, 29, 28, 0.90) !important;
+      }
+      .hero-card {
+        background: linear-gradient(180deg, rgba(252,251,248,0.74) 0%, rgba(252,251,248,0.52) 100%) !important;
+      }
+      [data-theme="dark"] .hero-card {
+        background: linear-gradient(180deg, rgba(16,30,29,0.76) 0%, rgba(16,30,29,0.54) 100%) !important;
+      }
+      .mobile-header {
+        background: rgba(248, 247, 243, 0.96) !important;
+      }
+      [data-theme="dark"] .mobile-header {
+        background: rgba(18, 24, 23, 0.96) !important;
+      }
+      .lyrics-box, .song-sheet-page {
+        background: rgba(252, 251, 247, 0.93) !important;
+      }
+      [data-theme="dark"] .lyrics-box,
+      [data-theme="dark"] .song-sheet-page {
+        background: rgba(14, 28, 27, 0.93) !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3860,7 +3937,7 @@
           <div class="card song-search-hero">
             <div class="song-search-input-wrap">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input class="input" id="songSearchInput" placeholder="Nr. (z. B. 80), Titel oder Textzeile suchen..." oninput="renderSongsList()" />
+              <input class="input" id="songSearchInput" placeholder="Nr. (z. B. 80), Titel oder Textzeile suchen..." oninput="debouncedRenderSongsList()" />
               <button type="button" id="songSearchClearBtn" style="position:absolute; right:8px; display:none; padding:4px 8px; color:var(--muted); font-size:16px;" onclick="document.getElementById('songSearchInput').value=''; renderSongsList();">&times;</button>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -4125,7 +4202,7 @@
 
           <div class="song-search-input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input class="input" id="wsFastSongSearch" placeholder="Lied-Nr. (z. B. 80) oder Titel suchen..." oninput="renderFastSongsList()" style="padding:8px 30px 8px 36px !important; font-size:13.5px !important;" />
+            <input class="input" id="wsFastSongSearch" placeholder="Lied-Nr. (z. B. 80) oder Titel suchen..." oninput="debouncedRenderFastSongsList()" style="padding:8px 30px 8px 36px !important; font-size:13.5px !important;" />
             <button type="button" id="wsFastSongClearBtn" style="position:absolute; right:6px; display:none; padding:4px 7px; color:var(--muted); font-size:16px;" onclick="document.getElementById('wsFastSongSearch').value=''; renderFastSongsList();">&times;</button>
           </div>
 
@@ -5433,9 +5510,15 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.26-v26.2';
-    const APP_VERSION_LABEL = 'Update v26.2';
+    const APP_VERSION = '2026.12.26-v26.3';
+    const APP_VERSION_LABEL = 'Update v26.3';
     const APP_UPDATE_GUIDE = [
+      {
+        title: 'Turbo-Performance & sofortiger Reiterwechsel beim 1. Tipp',
+        howTo: 'Die App rendert jetzt nur noch den aktiven Reiter statt aller 13 Bereiche gleichzeitig, schaltet in der Bottom-Navigation direkt beim Antippen um, spart mobile GPU-Last (flüssigeres Scrollen) und lädt die 8.100+ Lieder erst bei Bedarf.',
+        actionLabel: 'Direkt testen',
+        actionView: 'home'
+      },
       {
         title: 'Jerusalem schläft — Vollständiges Spielsystem (Lokal & Online)',
         howTo: 'Mit Mördern, Dorfbewohnern, Aposteln, Arzt (1× Retten & 1× Gift), Prophet, Jäger, Amor & Verliebten (inkl. Rollenübernahme), Bürgermeister (2 Stimmen), Story-Hintergrund, Online-Voting mit Begründung und Spiel-Chat.',
@@ -6193,7 +6276,7 @@
         if (sbClient && document.visibilityState === 'visible') {
           syncFromSupabase(true);
         }
-      }, 3000);
+      }, 15000);
     }
 
     function generateApprovalToken() {
@@ -6423,6 +6506,8 @@
         const remoteFallbackDuels = [];
         const remoteBibleChallenges = [];
         const { data: settings } = await sbClient.from('app_settings').select('*');
+        window.__lastSyncAppSettings = Array.isArray(settings) ? settings : null;
+        window.__lastSyncAppSettingsTs = Date.now();
         if (settings) {
           state.jerusalemRooms = state.jerusalemRooms || {};
           settings.forEach(row => {
@@ -6869,7 +6954,11 @@
     function setupRealtimeSubscriptions() {
       if (!sbClient) return;
       if (sbRealtimeChannel) { try { sbClient.removeChannel(sbRealtimeChannel); } catch (e) {} }
-      const onChange = () => syncFromSupabase(true);
+      let _rtDebounceTimer = null;
+      const onChange = () => {
+        if (_rtDebounceTimer) clearTimeout(_rtDebounceTimer);
+        _rtDebounceTimer = setTimeout(() => { _rtDebounceTimer = null; syncFromSupabase(true); }, 1100);
+      };
       sbRealtimeChannel = sbClient.channel('junef-live-v5')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'groups' }, onChange)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'group_members' }, onChange)
@@ -16458,7 +16547,9 @@ end $$;`;
       if (!sbClient) return;
       ensureV24State();
       try {
-        const { data: settings } = await sbClient.from('app_settings').select('*');
+        let settings = (Array.isArray(window.__lastSyncAppSettings) && (Date.now() - (window.__lastSyncAppSettingsTs || 0)) < 8000)
+          ? window.__lastSyncAppSettings
+          : (await sbClient.from('app_settings').select('*')).data;
         if (!Array.isArray(settings)) return;
         const remoteDrivers = new Map();
         const remoteProjects = [];
@@ -16595,12 +16686,11 @@ end $$;`;
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
       const anyModalOpen = !!document.querySelector('.modal-backdrop.open, .sheet-backdrop.open');
       if (!inInput && !anyModalOpen) {
-        safeCall(renderDrivers);
-        safeCall(renderEvents);
-        safeCall(renderEventProjects);
-        safeCall(renderChatList);
-        if (currentView === 'chats') safeCall(renderActiveChat);
-        if (currentView === 'quiz' && activeQuizTab === 'rank') safeCall(renderRankingTable);
+        if (currentView === 'drivers') safeCall(renderDrivers);
+        else if (currentView === 'events') { safeCall(renderEvents); if (eventsSubTab === 'projects') safeCall(renderEventProjects); }
+        else if (currentView === 'chats') { safeCall(renderChatList); safeCall(renderActiveChat); }
+        else if (currentView === 'quiz' && activeQuizTab === 'rank') safeCall(renderRankingTable);
+        else safeCall(updateUnreadNavBadges);
       }
     };
 
@@ -17825,7 +17915,9 @@ end $$;`;
       if (!sbClient) return;
       ensureV25State();
       try {
-        const { data: settings } = await sbClient.from('app_settings').select('*');
+        let settings = (Array.isArray(window.__lastSyncAppSettings) && (Date.now() - (window.__lastSyncAppSettingsTs || 0)) < 8000)
+          ? window.__lastSyncAppSettings
+          : (await sbClient.from('app_settings').select('*')).data;
         if (!Array.isArray(settings)) return;
         settings.forEach(row => {
           if (!row || !row.key || !row.value) return;
@@ -23287,7 +23379,9 @@ end $$;`;
       await _v261Sync262(isBackground);
       if (sbClient) {
         try {
-          const { data: editRows } = await sbClient.from('app_settings').select('key, value').like('key', 'song_edit_%');
+          const editRows = (Array.isArray(window.__lastSyncAppSettings) && (Date.now() - (window.__lastSyncAppSettingsTs || 0)) < 8000)
+            ? window.__lastSyncAppSettings.filter(r => r && r.key && r.key.startsWith('song_edit_'))
+            : ((await sbClient.from('app_settings').select('key, value').like('key', 'song_edit_%')).data || []);
           if (Array.isArray(editRows) && editRows.length) {
             ensureSongEditsState();
             let changed = false;
@@ -23315,8 +23409,441 @@ end $$;`;
       }
     };
 
-    // Start loading songs-db.json automatically shortly after boot so all 8,521 songs are ready!
-    setTimeout(() => { safeCall(loadExtraSongsDb); }, 600);
+    // V26.3 Performance: songs-db.json (11 MB) wird erst bei Bedarf geladen (Liederbuch / Bibel-Lied-Sheet), um den App-Start & andere Reiter nicht zu blockieren!
+
+
+    /* =====================================================================
+       JUNEF V26.3 — PERFORMANCE-TURBO ENGINE
+       1. Selektives Rendering: renderAll() rendert nur noch den aktiven Reiter
+       2. 2-Phasen-Navigation: Reiter wechselt visuell in <3ms, Inhalt im nächsten Frame
+       3. Sofort-Tipp (pointerup) auf der Bottom-Navigation (kein 2–3× Tippen mehr)
+       4. Debounced saveState() + Such-Debouncing (kein Blockieren des Haupt-Threads)
+       5. Optimiertes renderNav() ohne unnötigen DOM-Neuaufbau
+       ===================================================================== */
+
+    // --- 1. DEBOUNCED SEARCH INPUTS (Songs / Bibel-Lied) ---
+    let _songSearchTimer = null;
+    function debouncedRenderSongsList() {
+      if (_songSearchTimer) clearTimeout(_songSearchTimer);
+      _songSearchTimer = setTimeout(() => { _songSearchTimer = null; safeCall(renderSongsList); }, 110);
+    }
+    let _fastSongSearchTimer = null;
+    function debouncedRenderFastSongsList() {
+      if (_fastSongSearchTimer) clearTimeout(_fastSongSearchTimer);
+      _fastSongSearchTimer = setTimeout(() => { _fastSongSearchTimer = null; safeCall(renderFastSongsList); }, 110);
+    }
+
+    // --- 2. DEBOUNCED saveState() (mit sofortigem Flush beim Verlassen/Wechseln) ---
+    const _v262SaveStateImmediate = saveState;
+    let _saveStateTimer = null;
+    let _saveStateDirty = false;
+
+    function flushSaveStateNow() {
+      if (_saveStateTimer) { clearTimeout(_saveStateTimer); _saveStateTimer = null; }
+      if (_saveStateDirty) {
+        _saveStateDirty = false;
+        _v262SaveStateImmediate();
+      }
+    }
+
+    saveState = function(immediate) {
+      if (immediate === true) {
+        if (_saveStateTimer) { clearTimeout(_saveStateTimer); _saveStateTimer = null; }
+        _saveStateDirty = false;
+        _v262SaveStateImmediate();
+        return;
+      }
+      _saveStateDirty = true;
+      if (_saveStateTimer) clearTimeout(_saveStateTimer);
+      _saveStateTimer = setTimeout(() => {
+        _saveStateTimer = null;
+        if (_saveStateDirty) {
+          _saveStateDirty = false;
+          _v262SaveStateImmediate();
+        }
+      }, 360);
+    };
+
+    window.addEventListener('pagehide', flushSaveStateNow);
+    window.addEventListener('beforeunload', flushSaveStateNow);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushSaveStateNow();
+    });
+
+    // --- 3. FAST, DIFF-AWARE renderNav() ---
+    let _lastDesktopNavFp = '';
+    let _lastMoreGridFp = '';
+    let _lastProfileNavFp = '';
+
+    renderNav = function() {
+      const totalUnread = getTotalUnreadMessages();
+      const pendingBadgeCnt = (state.user && (state.user.role === 'admin' || state.user.role === 'group_admin')) ? (state.pendingUsers || []).length : 0;
+      const isDesktop = window.innerWidth > 860;
+
+      // Desktop sidebar only needs rebuilding on desktop AND when fingerprint changed
+      if (isDesktop) {
+        const dFp = `${currentView}|${totalUnread}|${pendingBadgeCnt}|${(state.services || []).length}`;
+        if (dFp !== _lastDesktopNavFp) {
+          _lastDesktopNavFp = dFp;
+          const dEl = document.getElementById('desktopNav');
+          if (dEl) {
+            dEl.innerHTML = NAV_ITEMS.map(i => {
+              let badge = '';
+              if (i.id === 'chats') badge = `<span class="nav-badge" id="dnavChatsUnread" style="background:#c44536; color:#fff; display:${totalUnread>0?'inline-flex':'none'};">${totalUnread>99?'99+':totalUnread}</span>`;
+              else if (i.id === 'services') badge = `<span class="nav-badge">${state.services.length}</span>`;
+              return `<button class="nav-item ${currentView === i.id ? 'active' : ''}" onclick="navigate('${i.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${i.icon}</svg><span>${i.label}</span>${badge}</button>`;
+            }).join('') +
+            `<button class="nav-item ${currentView === 'profile' ? 'active' : ''}" onclick="openMoreSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Mehr</span>${pendingBadgeCnt>0?`<span class="nav-badge" style="background:#c44536; color:#fff;">${pendingBadgeCnt}</span>`:''}</button>`;
+          }
+        }
+      }
+
+      // Lightweight mobile bottom-nav class toggle (no innerHTML wipe!)
+      const moreShortLabels = {
+        events: 'Events',
+        services: 'Dienste',
+        drivers: 'Fahrt',
+        quiz: 'Quiz',
+        profile: 'Profil',
+        feedback: 'Feedback'
+      };
+      const isWordSheetOpen = !!document.getElementById('wordSongsSheet')?.classList.contains('open');
+      const isMoreSheetOpen = !!document.getElementById('mobileMoreSheet')?.classList.contains('open');
+      document.querySelectorAll('#mobileBottomNav .mnav-btn').forEach(btn => {
+        const key = btn.dataset.mnav;
+        const isWordTarget = !isMoreSheetOpen && (isWordSheetOpen || currentView === 'bible' || currentView === 'songs');
+        const isMoreTarget = !isWordSheetOpen && (isMoreSheetOpen || !['home','chats','bible','songs','fastchat','calendar','files'].includes(currentView));
+        const isBaseMatch = !isWordSheetOpen && !isMoreSheetOpen && (key === currentView);
+        const isActive = (isBaseMatch || (key === 'word' && isWordTarget) || (key === 'more' && isMoreTarget));
+        if (btn.classList.contains('active') !== isActive) btn.classList.toggle('active', isActive);
+        const lbl = btn.querySelector('span:not(.unread-badge):not(.mnav-center-orb):not(.mnav-ico-box)');
+        if (lbl) {
+          let nextTxt = lbl.textContent;
+          if (key === 'word') {
+            nextTxt = isWordSheetOpen ? 'Bibel/Lied' : ((currentView === 'bible') ? 'Bibel' : (currentView === 'songs' ? 'Lieder' : 'Bibel/Lied'));
+          } else if (key === 'more') {
+            nextTxt = isMoreSheetOpen ? 'Mehr' : ((isMoreTarget && moreShortLabels[currentView]) ? moreShortLabels[currentView] : 'Mehr');
+          }
+          if (lbl.textContent !== nextTxt) lbl.textContent = nextTxt;
+        }
+      });
+      updateUnreadNavBadges();
+
+      // Only rebuild Mehr sheet grid when Mehr sheet is open (or first time)
+      if (isMoreSheetOpen || !_lastMoreGridFp) {
+        const mFp = `${currentView}|${pendingBadgeCnt}`;
+        if (mFp !== _lastMoreGridFp) {
+          _lastMoreGridFp = mFp;
+          const mGrid = document.getElementById('mobileMoreGrid');
+          if (mGrid) {
+            const drawerIds = ['quiz','events','services','drivers','bible','songs','feedback'];
+            mGrid.innerHTML =
+              `<button class="more-tile ${currentView==='profile'?'active':''}" onclick="closeMoreSheet(); navigate('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil bearbeiten</span></button>` +
+              drawerIds.map(id => {
+                const item = NAV_ITEMS.find(x => x.id === id);
+                return `<button class="more-tile ${currentView === id ? 'active' : ''}" onclick="closeMoreSheet(); navigate('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${item.icon}</svg><span>${item.label}</span></button>`;
+              }).join('') +
+              `<button class="more-tile" onclick="closeMoreSheet(); openJerusalemShortcut()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Jerusalem schläft</span></button>` +
+              `<button class="more-tile" onclick="closeMoreSheet(); openInstallGuide(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>App installieren</span></button>`;
+          }
+        }
+      }
+
+      // Only rebuild profile avatar/name in header & sidebar when user data actually changed
+      const u = state.user || { name: 'Anmelden', role: 'member', avatar: '' };
+      const pFp = `${u.name}|${u.role}|${u.avatar ? u.avatar.length + ':' + u.avatar.slice(0, 28) : ''}`;
+      if (pFp !== _lastProfileNavFp) {
+        _lastProfileNavFp = pFp;
+        const roleMap = { admin: 'Haupt-Admin', group_admin: 'Gruppen-Admin', member: 'Mitglied' };
+        const sp = document.getElementById('sidebarProfile');
+        if (sp) {
+          sp.innerHTML = `
+            ${renderAvatarEl(u.name, u.avatar, 38)}
+            <div style="min-width:0; flex:1;"><div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.name)}</div>
+            <div style="font-size:11px; color:var(--muted);">${roleMap[u.role] || 'Mitglied'}</div></div>`;
+        }
+        const mAv = document.getElementById('mobileHeaderAvatar');
+        if (mAv) mAv.innerHTML = renderAvatarEl(u.name, u.avatar, 34);
+      }
+    };
+
+    // --- 4. SELECTIVE ACTIVE-VIEW RENDERER (statt 13 versteckte Reiter mitzurendern!) ---
+    function renderActiveViewOnly(viewId) {
+      const v = viewId || currentView || 'home';
+      switch (v) {
+        case 'home':
+          safeCall(renderHome);
+          break;
+        case 'fastchat':
+          safeCall(renderFastChatFeed);
+          break;
+        case 'chats':
+          safeCall(renderChats);
+          break;
+        case 'calendar':
+          safeCall(renderCalendar);
+          break;
+        case 'events':
+          safeCall(renderEvents);
+          if (typeof eventsSubTab !== 'undefined' && eventsSubTab === 'projects') safeCall(renderEventProjects);
+          break;
+        case 'services':
+          safeCall(renderServices);
+          break;
+        case 'drivers':
+          safeCall(renderDrivers);
+          break;
+        case 'files':
+          safeCall(renderFiles);
+          break;
+        case 'bible':
+          safeCall(renderSavedNotes);
+          safeCall(renderBibleChallenges);
+          safeCall(updateBibleEntryCardUI);
+          break;
+        case 'songs':
+          safeCall(renderSongs);
+          break;
+        case 'feedback':
+          safeCall(renderFeedback);
+          break;
+        case 'profile':
+          safeCall(renderProfile);
+          break;
+        case 'quiz':
+          safeCall(renderQuizRankingHero);
+          if (activeQuizTab === 'multi') safeCall(renderMultiplayerLobby);
+          else if (activeQuizTab === 'jerusalem') safeCall(renderJerusalemView);
+          else if (activeQuizTab === 'rank') safeCall(renderRankingTable);
+          else safeCall(renderQuizCurrentTab);
+          break;
+        default:
+          safeCall(renderHome);
+      }
+    }
+
+    renderAll = function(forceAll) {
+      safeCall(purgeExpiredPrayers);
+      safeCall(recomputeAllowedUserGroups);
+      safeCall(renderNav);
+      if (forceAll === true) {
+        safeCall(renderHome);
+        safeCall(renderFastChatFeed);
+        safeCall(renderEvents);
+        safeCall(renderChats);
+        safeCall(renderCalendar);
+        safeCall(renderServices);
+        safeCall(renderDrivers);
+        safeCall(renderFiles);
+        safeCall(renderSavedNotes);
+        safeCall(renderBibleChallenges);
+        safeCall(renderSongs);
+        safeCall(renderFeedback);
+        safeCall(renderProfile);
+      } else {
+        renderActiveViewOnly(currentView);
+      }
+      if (document.getElementById('eventModal')?.classList.contains('open')) {
+        safeCall(renderEventArtPresetGrid);
+      }
+    };
+
+    // Refresh custom pickers inside modal when opening it (instead of scanning entire DOM on every tab switch)
+    const _v262OpenModal = openModal;
+    openModal = function(id) {
+      _v262OpenModal(id);
+      requestAnimationFrame(() => {
+        const m = document.getElementById(id);
+        if (m) {
+          m.querySelectorAll('[data-custom-upgraded="1"]').forEach(el => {
+            if (el.id) safeCall(() => refreshSingleCustomTrigger(el.id));
+          });
+        }
+      });
+    };
+
+    // --- 5. INSTANT 2-PHASE navigate() (Visueller Wechsel in <3ms, Inhalt im rAF) ---
+    let _navRenderRaf = 0;
+    let _navSeq = 0;
+
+    navigate = function(viewId, fromPopstate) {
+      if (!viewId) return;
+      if (viewId === 'word-fast') {
+        openWordSongsSheet();
+        return;
+      }
+
+      // Close quick sheets immediately
+      document.getElementById('wordSongsSheet')?.classList.remove('open');
+      document.getElementById('mobileMoreSheet')?.classList.remove('open');
+
+      const prevView = currentView;
+      const mem = viewMemory[viewId];
+      const within3s = !!(mem && (Date.now() - mem.leftAt) <= VIEW_MEMORY_MS);
+
+      if (viewId !== 'bible') document.body.classList.remove('bible-fullscreen-active');
+      if (viewId !== 'chats') document.body.classList.remove('chat-fullscreen-active');
+
+      if (prevView && prevView !== viewId) {
+        captureViewState(prevView);
+        if (prevView === 'fastchat') safeCall(stopSnapCamera);
+      }
+
+      currentView = viewId;
+
+      // Phase 1 (Synchronously): Flip active .view & highlight tab IMMEDIATELY!
+      const prevEl = prevView ? document.getElementById('view-' + prevView) : null;
+      if (prevEl && prevEl.id !== 'view-' + viewId) prevEl.classList.remove('active');
+      document.querySelectorAll('.view.active').forEach(v => {
+        if (v.id !== 'view-' + viewId) v.classList.remove('active');
+      });
+      const el = document.getElementById('view-' + viewId);
+      if (el) el.classList.add('active');
+
+      const fab = document.getElementById('snapFabPlus');
+      if (fab) fab.classList.toggle('visible', viewId === 'fastchat');
+
+      safeCall(renderNav);
+      if (!fromPopstate && viewId !== 'home') pushJunefBackGuard(viewId);
+
+      // Phase 2 (Next animation frame): Render ONLY the active view; cancel stale rapid taps!
+      if (_navRenderRaf) cancelAnimationFrame(_navRenderRaf);
+      const seq = ++_navSeq;
+      _navRenderRaf = requestAnimationFrame(() => {
+        _navRenderRaf = 0;
+        if (seq !== _navSeq || currentView !== viewId) return;
+
+        safeCall(purgeExpiredPrayers);
+        safeCall(recomputeAllowedUserGroups);
+
+        if (viewId === 'chats') {
+          safeCall(closeActiveChatRoom);
+          safeCall(renderChats);
+        } else if (viewId === 'fastchat') {
+          safeCall(purgeExpiredSnaps);
+          safeCall(renderFastChatFeed);
+        } else if (viewId === 'bible') {
+          safeCall(renderSavedNotes);
+          safeCall(renderBibleChallenges);
+          safeCall(updateBibleEntryCardUI);
+          safeCall(initBibleControls);
+          safeCall(initPlanBookPicker);
+          safeCall(restoreNoteDraft);
+          if (bibleSubTab === 'read') {
+            if (!within3s || !document.getElementById('bibleReader')?.querySelector('.verse-item')) {
+              safeCall(loadBibleChapter);
+            }
+          } else {
+            safeCall(renderReadingPlan);
+          }
+        } else if (viewId === 'quiz') {
+          safeCall(renderQuizRankingHero);
+          if (!within3s) safeCall(renderQuizCurrentTab);
+          else {
+            if (activeQuizTab === 'multi') safeCall(renderMultiplayerLobby);
+            else if (activeQuizTab === 'jerusalem') safeCall(renderJerusalemView);
+            else if (activeQuizTab === 'rank') safeCall(renderRankingTable);
+          }
+        } else {
+          renderActiveViewOnly(viewId);
+        }
+
+        // Scroll memory restore or instant top reset
+        if (within3s && mem) {
+          const savedY = mem.scrollY || 0;
+          const savedInners = Object.assign({}, mem.innerScrolls || {});
+          const doRestore = () => {
+            window.scrollTo({ top: savedY, behavior: 'instant' });
+            Object.entries(savedInners).forEach(([id, top]) => {
+              const innerEl = document.getElementById(id);
+              if (innerEl && typeof top === 'number') innerEl.scrollTop = top;
+            });
+          };
+          doRestore();
+          setTimeout(doRestore, 60);
+        } else {
+          delete viewMemory[viewId];
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+          if (typeof resetInnerScrollsToTop === 'function') resetInnerScrollsToTop(viewId);
+        }
+      });
+    };
+
+    // Fast-open Bibel/Lied sheet (visual open first, populate list in rAF)
+    openWordSongsSheet = function() {
+      const sh = document.getElementById('wordSongsSheet');
+      if (!sh) return navigate('bible');
+      if (sh.classList.contains('open')) { closeWordSongsSheet(); return; }
+      document.getElementById('mobileMoreSheet')?.classList.remove('open');
+      sh.classList.add('open');
+      safeCall(renderNav);
+      requestAnimationFrame(() => {
+        try {
+          const sInp = document.getElementById('wsFastSongSearch');
+          if (sInp) sInp.value = '';
+          renderFastBiblePane();
+          renderFastSongsList();
+          pushJunefBackGuard('word-fast');
+        } catch (e) {
+          console.warn('openWordSongsSheet error:', e);
+        }
+      });
+    };
+
+    // --- 6. INSTANT 1ST-TAP POINTER ENGINE ON MOBILE BOTTOM-NAV ---
+    (function bindInstantBottomNavTaps() {
+      const nav = document.getElementById('mobileBottomNav');
+      if (!nav || nav.dataset.fastTapBound === '1') return;
+      nav.dataset.fastTapBound = '1';
+
+      let downBtn = null, startX = 0, startY = 0, startTs = 0;
+
+      nav.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') return;
+        const btn = e.target && e.target.closest ? e.target.closest('.mnav-btn') : null;
+        if (!btn) return;
+        downBtn = btn;
+        startX = e.clientX;
+        startY = e.clientY;
+        startTs = Date.now();
+      }, { passive: true });
+
+      nav.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse' || !downBtn) return;
+        const btn = downBtn;
+        downBtn = null;
+        const dist = Math.hypot((e.clientX - startX), (e.clientY - startY));
+        const dt = Date.now() - startTs;
+        if (dist > 22 || dt > 700) return;
+
+        // Prevent synthetic delayed click & dismiss active keyboard/input focus so 1st tap ALWAYS wins
+        e.preventDefault();
+        btn.dataset.fastTappedAt = String(Date.now());
+        if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          try { document.activeElement.blur(); } catch (err) {}
+        }
+
+        const key = btn.dataset.mnav;
+        if (key === 'word') openWordSongsSheet();
+        else if (key === 'more') openMoreSheet();
+        else if (key) navigate(key);
+      }, { passive: false });
+
+      nav.addEventListener('pointercancel', () => { downBtn = null; }, { passive: true });
+
+      // Suppress duplicate synthetic click right after a fast pointerup tap
+      nav.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('.mnav-btn') : null;
+        if (!btn) return;
+        const last = Number(btn.dataset.fastTappedAt || 0);
+        if (last && (Date.now() - last) < 550) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }, true);
+    })();
 
     (async function boot() {
       applyTheme(state.theme || 'light');

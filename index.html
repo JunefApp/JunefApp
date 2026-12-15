@@ -2031,7 +2031,7 @@
         left: 0; right: 0; bottom: -60px;
         height: calc(118px + env(safe-area-inset-bottom, 0px));
         background: #f8f7f3;
-        z-index: 54;
+        z-index: 101;
         pointer-events: none;
         transition: background-color 0.18s ease;
       }
@@ -2044,13 +2044,17 @@
       }
     }
 
-    /* JUNEF V25.7 — DYNAMIC BOTTOM BAR: ACTIVE TAB ALWAYS ENLARGED & RAISED */
+    /* JUNEF V25.8 — DYNAMIC BOTTOM BAR:
+       - Protruding circular Schnell-Chat button in the center
+       - Enlarged & lifted active tab
+       - Remains visible & clickable when Bibel/Lied or Mehr is open */
     .mobile-bottom-nav {
       position: fixed !important;
       bottom: 0 !important;
       left: 0 !important;
       right: 0 !important;
       width: 100% !important;
+      z-index: 102 !important;
       background: #f8f7f3 !important;
       border-top: 1px solid var(--border-strong) !important;
       border-bottom: none !important;
@@ -2066,6 +2070,15 @@
         align-items: flex-end !important;
         justify-content: space-between !important;
         gap: 3px !important;
+      }
+      /* Keep bottom tab bar visible above Bibel/Lied & Mehr sheets! */
+      #wordSongsSheet,
+      #mobileMoreSheet {
+        bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 95 !important;
+      }
+      #mobileMoreSheet .sheet-card {
+        padding-bottom: 18px !important;
       }
     }
     [data-theme="dark"] .mobile-bottom-nav {
@@ -2090,7 +2103,7 @@
       line-height: 1.05 !important;
       border-radius: 4px 12px 4px 12px !important;
       overflow: visible !important;
-      opacity: 0.78;
+      opacity: 0.82;
       transform: translateY(0) scale(1);
       transition: flex 0.24s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
@@ -2099,12 +2112,12 @@
                   opacity 0.18s ease,
                   padding 0.22s ease !important;
     }
-    .mobile-bottom-nav .mnav-btn span:not(.unread-badge) {
+    .mobile-bottom-nav .mnav-btn span:not(.unread-badge):not(.mnav-center-orb) {
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      transition: font-size 0.2s ease;
+      transition: font-size 0.2s ease, color 0.18s ease;
     }
     .mobile-bottom-nav .mnav-btn svg {
       width: clamp(17px, 4.5vw, 19px) !important;
@@ -2112,28 +2125,76 @@
       stroke-width: 1.85;
       transition: width 0.22s ease, height 0.22s ease, stroke-width 0.2s ease;
     }
-    /* Camera button blends evenly when inactive so ONLY the active tab pops up larger */
+
+    /* CENTER SCHNELL-CHAT BUTTON: Protruding true circle above the bar */
     .mobile-bottom-nav .mnav-center-snap {
+      flex: 1.24 1 0 !important;
+      opacity: 1 !important;
+      z-index: 5 !important;
       margin-top: 0 !important;
-      padding: 5px 1px 4px !important;
+      padding: 0 2px 4px !important;
+      overflow: visible !important;
     }
     .mobile-bottom-nav .mnav-center-orb {
-      width: auto !important;
-      height: auto !important;
-      border-radius: 0 !important;
-      background: transparent !important;
-      color: inherit !important;
-      border: none !important;
-      box-shadow: none !important;
-      margin: 0 !important;
+      width: 54px !important;
+      height: 54px !important;
+      margin-top: -25px !important;
+      margin-bottom: 2px !important;
+      border-radius: 50% !important;
+      background: linear-gradient(135deg, #1e352b, #a6744c) !important;
+      color: #ffffff !important;
+      border: 2.5px solid #f8f7f3 !important;
+      box-shadow: 0 8px 20px rgba(24, 42, 34, 0.36) !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      transform: none !important;
+      flex-shrink: 0 !important;
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin-top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease !important;
     }
-    /* ACTIVE TAB: Noticeably larger, lifted pill with bigger icon & bold label */
-    .mobile-bottom-nav .mnav-btn.active {
-      flex: 1.75 1 0 !important;
+    [data-theme="dark"] .mobile-bottom-nav .mnav-center-orb {
+      background: linear-gradient(135deg, #e2aa78, #c48b5c) !important;
+      color: #101916 !important;
+      border-color: #121817 !important;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55) !important;
+    }
+    .mobile-bottom-nav .mnav-center-orb svg {
+      width: 23px !important;
+      height: 23px !important;
+      stroke-width: 2.05 !important;
+    }
+    /* When Schnell-Chat is active: circle grows larger & protrudes even further */
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active {
+      flex: 1.38 1 0 !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      transform: none !important;
+      padding: 0 2px 4px !important;
+    }
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
+      width: 62px !important;
+      height: 62px !important;
+      margin-top: -33px !important;
+      border-radius: 50% !important;
+      box-shadow: 0 0 0 3.5px var(--copper), 0 12px 26px rgba(24, 42, 34, 0.46) !important;
+    }
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb svg {
+      width: 26px !important;
+      height: 26px !important;
+      stroke-width: 2.25 !important;
+    }
+    .mobile-bottom-nav .mnav-btn.mnav-center-snap.active span:not(.unread-badge):not(.mnav-center-orb) {
+      color: var(--pine-deep) !important;
+      font-size: clamp(10px, 2.7vw, 11.2px) !important;
+      font-weight: 800 !important;
+    }
+
+    /* ACTIVE STANDARD TAB: Noticeably larger, lifted pill with bigger icon & bold label */
+    .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active {
+      flex: 1.72 1 0 !important;
       opacity: 1 !important;
       z-index: 4 !important;
       transform: translateY(-9px) !important;
@@ -2145,18 +2206,18 @@
       border: 2px solid #f8f7f3 !important;
       box-shadow: 0 8px 18px rgba(24, 42, 34, 0.30) !important;
     }
-    [data-theme="dark"] .mobile-bottom-nav .mnav-btn.active {
+    [data-theme="dark"] .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active {
       background: linear-gradient(135deg, #e2aa78, #c48b5c) !important;
       color: #101916 !important;
       border-color: #121817 !important;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52) !important;
     }
-    .mobile-bottom-nav .mnav-btn.active svg {
+    .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active svg {
       width: clamp(22px, 6vw, 26px) !important;
       height: clamp(22px, 6vw, 26px) !important;
       stroke-width: 2.25 !important;
     }
-    .mobile-bottom-nav .mnav-btn.active span:not(.unread-badge) {
+    .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge) {
       font-size: clamp(10.5px, 2.9vw, 12px) !important;
       font-weight: 800 !important;
       letter-spacing: 0.015em !important;
@@ -2168,8 +2229,10 @@
     }
     @media (max-width: 360px) {
       .mobile-bottom-nav .mnav-btn { font-size: 7.4px !important; }
-      .mobile-bottom-nav .mnav-btn.active { flex: 1.65 1 0 !important; padding: 6px 4px 5px !important; }
-      .mobile-bottom-nav .mnav-btn.active span:not(.unread-badge) { font-size: 9.8px !important; }
+      .mobile-bottom-nav .mnav-center-orb { width: 48px !important; height: 48px !important; margin-top: -21px !important; }
+      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb { width: 56px !important; height: 56px !important; margin-top: -28px !important; }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active { flex: 1.62 1 0 !important; padding: 6px 4px 5px !important; }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active span:not(.unread-badge) { font-size: 9.8px !important; }
     }
 
     /* Bibel Lesefeld Entry Card + True Fullscreen Bible Reader (like WhatsApp Chat!) */
@@ -3510,7 +3573,7 @@
       <span class="mnav-center-orb">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </span>
-      <span>Kamera</span>
+      <span>Schnell-Chat</span>
     </button>
     <button class="mnav-btn" data-mnav="calendar" onclick="navigate('calendar')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -4667,14 +4730,14 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.25-v25.7';
-    const APP_VERSION_LABEL = 'Update v25.7';
+    const APP_VERSION = '2026.12.25-v25.8';
+    const APP_VERSION_LABEL = 'Update v25.8';
     const APP_UPDATE_GUIDE = [
       {
-        title: 'Aktiver Reiter in der unteren Leiste hervorgehoben',
-        howTo: 'In der unteren Navigationsleiste wird der Reiter, auf dem du gerade bist, jetzt automatisch größer und erhöht angezeigt — inklusive exaktem Namen (z. B. Bibel, Lieder, Dienste, Quiz).',
-        actionLabel: 'Ausprobieren',
-        actionView: 'home'
+        title: 'Runder Schnell-Chat-Kreis & dauerhafte Reiterleiste',
+        howTo: 'Der Schnell-Chat-Button ragt jetzt als runder Kreis deutlich oben heraus, und auch bei Bibel/Lieder sowie Mehr bleibt die untere Reiterleiste sichtbar.',
+        actionLabel: 'Schnell-Chat öffnen',
+        actionView: 'fastchat'
       },
       {
         title: 'Systemleiste passt sich Tag- & Nachtdesign an',
@@ -7134,18 +7197,21 @@
         profile: 'Profil',
         feedback: 'Feedback'
       };
+      const isWordSheetOpen = !!document.getElementById('wordSongsSheet')?.classList.contains('open');
+      const isMoreSheetOpen = !!document.getElementById('mobileMoreSheet')?.classList.contains('open');
       document.querySelectorAll('.mnav-btn').forEach(btn => {
         const key = btn.dataset.mnav;
-        const isWordTarget = (currentView === 'bible' || currentView === 'songs');
-        const isMoreTarget = !['home','chats','bible','songs','fastchat','calendar','files'].includes(currentView);
-        const isActive = (key === currentView || (key === 'word' && isWordTarget) || (key === 'more' && isMoreTarget));
+        const isWordTarget = !isMoreSheetOpen && (isWordSheetOpen || currentView === 'bible' || currentView === 'songs');
+        const isMoreTarget = !isWordSheetOpen && (isMoreSheetOpen || !['home','chats','bible','songs','fastchat','calendar','files'].includes(currentView));
+        const isBaseMatch = !isWordSheetOpen && !isMoreSheetOpen && (key === currentView);
+        const isActive = (isBaseMatch || (key === 'word' && isWordTarget) || (key === 'more' && isMoreTarget));
         btn.classList.toggle('active', isActive);
         const lbl = btn.querySelector('span:not(.unread-badge):not(.mnav-center-orb)');
         if (lbl) {
           if (key === 'word') {
-            lbl.textContent = (currentView === 'bible') ? 'Bibel' : (currentView === 'songs' ? 'Lieder' : 'Bibel/Lied');
+            lbl.textContent = isWordSheetOpen ? 'Bibel/Lied' : ((currentView === 'bible') ? 'Bibel' : (currentView === 'songs' ? 'Lieder' : 'Bibel/Lied'));
           } else if (key === 'more') {
-            lbl.textContent = (isMoreTarget && moreShortLabels[currentView]) ? moreShortLabels[currentView] : 'Mehr';
+            lbl.textContent = isMoreSheetOpen ? 'Mehr' : ((isMoreTarget && moreShortLabels[currentView]) ? moreShortLabels[currentView] : 'Mehr');
           }
         }
       });
@@ -7172,8 +7238,18 @@
       if (mAv) mAv.innerHTML = renderAvatarEl(u.name, u.avatar, 34);
     }
 
-    function openMoreSheet() { document.getElementById('mobileMoreSheet').classList.add('open'); }
-    function closeMoreSheet() { document.getElementById('mobileMoreSheet').classList.remove('open'); }
+    function openMoreSheet() {
+      const sh = document.getElementById('mobileMoreSheet');
+      if (!sh) return;
+      if (sh.classList.contains('open')) { closeMoreSheet(); return; }
+      document.getElementById('wordSongsSheet')?.classList.remove('open');
+      sh.classList.add('open');
+      if (typeof renderNav === 'function') renderNav();
+    }
+    function closeMoreSheet() {
+      document.getElementById('mobileMoreSheet')?.classList.remove('open');
+      if (typeof renderNav === 'function') renderNav();
+    }
 
 
     /* =====================================================================
@@ -18435,11 +18511,14 @@ end $$;`;
       }, 40);
     }
 
-    // Override openWordSongsSheet to ALWAYS open the Splitscreen Fast-Ansicht reliably
+    // Override openWordSongsSheet & closeWordSongsSheet so bottom tab bar stays visible & highlighted
     openWordSongsSheet = function() {
       const sh = document.getElementById('wordSongsSheet');
       if (!sh) return navigate('bible');
+      if (sh.classList.contains('open')) { closeWordSongsSheet(); return; }
+      document.getElementById('mobileMoreSheet')?.classList.remove('open');
       sh.classList.add('open');
+      if (typeof renderNav === 'function') renderNav();
       try {
         const sInp = document.getElementById('wsFastSongSearch');
         if (sInp) sInp.value = '';
@@ -18451,13 +18530,21 @@ end $$;`;
       }
     };
 
-    // Allow APP_UPDATE_GUIDE actionView === 'word-fast' to open the Fast-Ansicht
+    const _v25CloseWordSongsSheet = closeWordSongsSheet;
+    closeWordSongsSheet = function() {
+      _v25CloseWordSongsSheet();
+      if (typeof renderNav === 'function') renderNav();
+    };
+
+    // Allow APP_UPDATE_GUIDE actionView === 'word-fast' & auto-close sheets when tapping any other tab
     const _v25Navigate = navigate;
     navigate = function(viewId, skipHistory) {
       if (viewId === 'word-fast') {
         openWordSongsSheet();
         return;
       }
+      document.getElementById('wordSongsSheet')?.classList.remove('open');
+      document.getElementById('mobileMoreSheet')?.classList.remove('open');
       return _v25Navigate(viewId, skipHistory);
     };
 

@@ -1,59 +1,362 @@
-// Junef PWA Service Worker v2 — Network-first with offline app-shell cache for true WebAPK installation
-const CACHE_NAME = 'junef-pwa-v23-new-logo';
-const APP_SHELL = [
+/* ============================================================================
+ * Junef PWA Service Worker v24 (Hardened, Clean Update Handshake & BG Push)
+ * - Strictly excludes Auth, Supabase, R2 uploads, private/ephemeral chat media
+ * - Network-First for HTML navigations (eliminates Update-Laden bug)
+ * - Uses full watercolor icon ('./icon-192.png') + monochrome transparent
+ *   J-Cross badge ('./badge-96.png') so Android NEVER shows a white square
+ * - Supports Web Push, Periodic Background Sync & Background Sync
+ * ============================================================================ */
+
+'use strict';
+
+const CACHE_VERSION = 'junef-shell-v24';
+const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const META_CACHE = 'junef-sw-meta-v1';
+
+const CORE_SHELL_URLS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png'
+  './badge-96.png'
 ];
+
+const NEVER_CACHE_HOSTS = [
+  'supabase.co',
+  'supabase.in',
+  'r2.cloudflarestorage.com',
+  'workers.dev'
+];
+
+const NEVER_CACHE_PATHS = [
+  '/auth/v1/',
+  '/rest/v1/',
+  '/realtime/',
+  '/storage/v1/',
+  '/chat-media/',
+  '/private/',
+  '/presign',
+  '/upload'
+];
+
+function isSensitiveOrDynamicRequest(request, url) {
+  if (request.method !== 'GET') return true;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return true;
+  if (request.headers.has('Authorization') || request.headers.has('Range')) return true;
+  if (
+    url.searchParams.has('ephemeral') ||
+    url.searchParams.has('token') ||
+    url.searchParams.has('X-Amz-Signature') ||
+    url.searchParams.has('vcheck') ||
+    url.searchParams.has('upd')
+  ) {
+    return true;
+  }
+  const host = url.hostname.toLowerCase();
+  if (NEVER_CACHE_HOSTS.some((h) => host === h || host.endsWith('.' + h))) return true;
+  const path = url.pathname.toLowerCase();
+  if (NEVER_CACHE_PATHS.some((p) => path.includes(p))) return true;
+  return false;
+}
+
+function isCacheableResponse(response, sameOrigin) {
+  if (!response || !response.ok) return false;
+  if (sameOrigin && response.type !== 'basic') return false;
+  const cc = (response.headers.get('Cache-Control') || '').toLowerCase();
+  if (cc.includes('no-store') || cc.includes('private')) return false;
+  return true;
+}
+
+async function saveSwMeta(key, obj) {
+  try {
+    const cache = await caches.open(META_CACHE);
+    await cache.put(
+      new Request('./__sw_meta_' + key),
+      new Response(JSON.stringify(obj), { headers: { 'Content-Type': 'application/json' } })
+    );
+  } catch (e) {}
+}
+
+async function loadSwMeta(key) {
+  try {
+    const cache = await caches.open(META_CACHE);
+    const res = await cache.match(new Request('./__sw_meta_' + key));
+    if (!res) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .catch(() => {})
-      .then(() => self.skipWaiting())
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) =>
+        Promise.allSettled(
+          CORE_SHELL_URLS.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' }))
+          )
+        )
+      )
+      .catch(() => undefined)
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
-  );
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      if (clients.length) return clients[0].focus();
-      return self.clients.openWindow('./');
-    })
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith('junef-') && key !== STATIC_CACHE && key !== META_CACHE)
+          .map((key) => caches.delete(key))
+      );
+      await self.clients.claim();
+    })()
   );
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+
+  if (data.type === 'CLEAR_USER_CACHES') {
+    event.waitUntil(
+      caches.keys().then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k !== STATIC_CACHE && k !== META_CACHE)
+            .map((k) => caches.delete(k))
+        )
+      )
+    );
+    return;
+  }
+
+  if (data.type === 'SYNC_CONFIG' && data.config) {
+    event.waitUntil(saveSwMeta('config', data.config));
+    return;
+  }
+
+  if (data.type === 'CHECK_BG_NOTIFS') {
+    event.waitUntil(checkBackgroundUpdatesInSW());
+  }
+});
+
+async function showJunefNotification(title, body, tag, extraData) {
+  const opts = {
+    body: body || '',
+    icon: './icon-192.png',
+    badge: './badge-96.png',
+    tag: tag || ('junef-bg-' + Date.now()),
+    renotify: true,
+    vibrate: [160, 70, 160],
+    data: Object.assign({ url: './index.html' }, extraData || {})
+  };
+  return self.registration.showNotification(title || 'Junef', opts);
+}
+
+async function checkBackgroundUpdatesInSW() {
+  try {
+    const cfg = await loadSwMeta('config');
+    if (!cfg || !cfg.url || !cfg.key) return;
+
+    const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (winClients.some((c) => c.focused || c.visibilityState === 'visible')) return;
+
+    const lastState = (await loadSwMeta('last_check')) || { since: new Date(Date.now() - 15 * 60 * 1000).toISOString() };
+    const sinceIso = lastState.since || new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const headers = {
+      apikey: cfg.key,
+      Authorization: 'Bearer ' + (cfg.accessToken || cfg.key),
+      Accept: 'application/json'
+    };
+
+    const meName = String(cfg.userName || '').trim().toLowerCase();
+    const myGroups = Array.isArray(cfg.groupIds) ? cfg.groupIds : [];
+
+    // 1. New chat messages
+    const msgUrl = `${cfg.url}/rest/v1/messages?select=id,group_id,sender_name,content,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=5`;
+    const msgRes = await fetch(msgUrl, { headers, cache: 'no-store' });
+    if (msgRes.ok) {
+      const msgs = await msgRes.json();
+      if (Array.isArray(msgs)) {
+        for (const m of msgs) {
+          if (!m || !m.id) continue;
+          if (m.content && m.content.startsWith('__DELETED__:')) continue;
+          if (meName && String(m.sender_name || '').trim().toLowerCase() === meName) continue;
+          if (myGroups.length && m.group_id && !myGroups.includes(m.group_id)) continue;
+          let preview = m.content || 'Neue Nachricht';
+          if (preview.startsWith('__MEDIA__:')) preview = 'Neues Medium / Sprachnachricht';
+          else if (preview.startsWith('__JINVITE__:')) preview = 'Neue Spieleinladung';
+          else if (preview.startsWith('__RPS__:')) preview = 'Schere-Stein-Papier Runde';
+          else if (preview.startsWith('__PRAYER__:')) preview = 'Neues Gebetsanliegen';
+          else if (preview.startsWith('__COLLAB__:')) preview = 'Gemeinsame Notiz / Tabelle';
+          else if (preview.startsWith('__STICKER__:')) preview = 'Neuer Sticker / GIF';
+          else if (preview.startsWith('__REPLY__:')) {
+            try { preview = JSON.parse(preview.slice(10)).text || 'Neue Antwort'; } catch (e) { preview = 'Neue Antwort'; }
+          }
+          await showJunefNotification('Junef Chat', `${m.sender_name || 'Mitglied'}: ${preview.slice(0, 90)}`, 'bg-msg-' + m.id, { view: 'chats', groupId: m.group_id });
+          break;
+        }
+      }
+    }
+
+    // 2. New events
+    const evUrl = `${cfg.url}/rest/v1/events?select=id,title,event_date,event_time,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=3`;
+    const evRes = await fetch(evUrl, { headers, cache: 'no-store' });
+    if (evRes.ok) {
+      const evs = await evRes.json();
+      if (Array.isArray(evs) && evs.length > 0) {
+        const ev = evs[0];
+        await showJunefNotification('Neuer Termin in Junef', `${ev.title || 'Termin'} (${ev.event_date || ''})`, 'bg-ev-' + ev.id, { view: 'calendar' });
+      }
+    }
+
+    await saveSwMeta('last_check', { since: new Date().toISOString() });
+  } catch (e) {}
+}
+
+self.addEventListener('push', (event) => {
+  let payload = { title: 'Junef — Jugend Hennef', body: 'Es gibt Neuigkeiten in Junef.', tag: 'junef-push', url: './index.html' };
+  if (event.data) {
+    try {
+      payload = Object.assign(payload, event.data.json());
+    } catch {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+  event.waitUntil(
+    showJunefNotification(payload.title, payload.body, payload.tag, { url: payload.url || './index.html', view: payload.view || '' })
+  );
+});
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'junef-bg-sync') {
+    event.waitUntil(checkBackgroundUpdatesInSW());
+  }
+});
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'junef-bg-sync') {
+    event.waitUntil(checkBackgroundUpdatesInSW());
+  }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          if (event.notification.data && event.notification.data.view) {
+            client.postMessage({ type: 'NAVIGATE_FROM_NOTIF', data: event.notification.data });
+          }
+          return;
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
+  );
+});
+
+function buildOfflineFallbackResponse() {
+  const html = `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Junef - Offline</title>
+  <style>
+    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#f5f3ee; color:#1d352a; font-family:Georgia,serif; padding:24px; }
+    .card { max-width:400px; background:rgba(255,255,255,0.92); border:1px solid rgba(29,53,42,0.18); border-radius:4px 18px 4px 18px; padding:26px; text-align:center; }
+    h1 { margin:12px 0 8px; font-size:1.35rem; }
+    p { margin:0 0 18px; line-height:1.5; font-family:system-ui,sans-serif; font-size:0.93rem; color:#4f5b54; }
+    button { background:#1d352a; color:#fff; border:0; border-radius:3px 10px 3px 10px; padding:11px 20px; font-size:0.93rem; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <svg width="46" height="46" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="#6b8e6e" fill-opacity="0.24"/>
+      <path d="M16 6.5 10.5 15h3.2l-4.2 6.8h13L18.3 15h3.2L16 6.5Z" stroke="#1d352a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M16 21.8v4.2M12 26h8" stroke="#1d352a" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <h1>Gerade offline</h1>
+    <p>Junef konnte gerade keine Verbindung herstellen. Sobald du wieder Netz hast, lade kurz neu.</p>
+    <button type="button" onclick="location.reload()">Erneut versuchen</button>
+  </div>
+</body>
+</html>`;
+  return new Response(html, {
+    status: 503,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  let url;
+  try { url = new URL(request.url); } catch { return; }
+
+  if (isSensitiveOrDynamicRequest(request, url)) return;
+
+  const sameOrigin = url.origin === self.location.origin;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        try {
+          const networkResponse = await fetch(request, { cache: 'no-cache' });
+          if (isCacheableResponse(networkResponse, sameOrigin)) {
+            const cache = await caches.open(STATIC_CACHE);
+            cache.put('./index.html', networkResponse.clone()).catch(() => undefined);
+          }
+          return networkResponse;
+        } catch {
+          const cached =
+            (await caches.match(request)) ||
+            (await caches.match('./index.html')) ||
+            (await caches.match('./'));
+          return cached || buildOfflineFallbackResponse();
+        }
+      })()
+    );
+    return;
+  }
+
+  if (!sameOrigin) return;
+
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(STATIC_CACHE);
+      const cached = await cache.match(request);
+
+      const fetchPromise = fetch(request)
+        .then((networkResponse) => {
+          if (isCacheableResponse(networkResponse, true)) {
+            cache.put(request, networkResponse.clone()).catch(() => undefined);
+          }
+          return networkResponse;
+        })
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(fetchPromise);
+        return cached;
+      }
+
+      const fresh = await fetchPromise;
+      return fresh || new Response('Offline', { status: 503, statusText: 'Offline' });
+    })()
+  );
 });

@@ -9777,26 +9777,17 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v29.4';
-    const APP_VERSION_LABEL = 'Update v29.4';
+    const APP_VERSION = '2026.12.28-v29.5';
+    const APP_VERSION_LABEL = 'Update v29.5';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v294_jerusalem_atmosphere',
-        title: 'Jerusalem schläft Online: Lebendige Tag- & Nacht-Szenerie',
-        howTo: 'Im Online-Spiel verwandelt sich jetzt der gesamte Bildschirm passend zur Phase: Nachts wird es dunkel mit Mond & Sternen, morgens geht die Sonne auf und tagsüber strahlt warmes Tageslicht — inklusive klarer Rollen-Leiste und „Du bist dran!“-Signal.',
-        view: 'quiz',
-        selector: '#gamesHubOverview',
-        actionLabel: 'Spiele öffnen',
-        actionView: 'quiz'
-      },
-      {
-        id: 'v294_jerusalem_scroll_fix',
-        title: 'Flüssiges Scrollen in Jerusalem Online & Lobby',
-        howTo: 'Das Scrollen in Jerusalem schläft (Online-Übersicht, Spiel erstellen, Lobby & laufende Runde) wurde komplett repariert — Hintergrund-Syncs unterbrechen dein Scrollen nicht mehr.',
-        view: 'quiz',
-        selector: '#gamesHubOverview',
-        actionLabel: 'Ausprobieren',
-        actionView: 'quiz'
+        id: 'v295_chat_scroll_fixed',
+        title: 'Chat bleibt beim Hochscrollen ruhig stehen',
+        howTo: 'Wenn du im Gruppenchat nach oben scrollst, um ältere Nachrichten zu lesen, springt der Chat jetzt nicht mehr beim Hintergrund-Sync automatisch nach unten zurück.',
+        view: 'chats',
+        selector: '#chatRoomList',
+        actionLabel: 'Chats öffnen',
+        actionView: 'chats'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -37628,7 +37619,7 @@ end $$;`;
           inp.placeholder = locked ? 'Nur Admins können hier schreiben…' : 'Nachricht schreiben...';
         }
 
-        if (wasNearBottom || !expandedMsgIdV286) {
+        if (wasNearBottom) {
           box.scrollTop = box.scrollHeight;
         }
         if (typeof updateDualRecButtonUI === 'function') updateDualRecButtonUI();
@@ -42836,6 +42827,80 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V29.5 — CHAT SCROLL STABILITY ENGINE
+       - Verhindert jedes ungewollte Zurückspringen nach unten beim Hochscrollen
+       - Touch-Guard pausiert Hintergrund-Re-Renders während man im Chat scrollt
+       - Hält die exakte Lese-Position beim Live-Sync & springt nur beim Raumwechsel
+         oder eigenen Senden nach ganz unten
+       ===================================================================== */
+    (function initJunefV295ChatScrollFix() {
+      let _chatLastRenderedGroup = '';
+      let _chatUserTouching = false;
+      let _chatDeferredRender = false;
+      let _chatForceBottomOnce = false;
+
+      const msgBoxEl = document.getElementById('chatMessages');
+      if (msgBoxEl) {
+        msgBoxEl.addEventListener('touchstart', () => { _chatUserTouching = true; }, { passive: true });
+        msgBoxEl.addEventListener('touchend', () => {
+          setTimeout(() => {
+            _chatUserTouching = false;
+            if (_chatDeferredRender) {
+              _chatDeferredRender = false;
+              try { renderMessages(); } catch (e) {}
+            }
+          }, 180);
+        }, { passive: true });
+        msgBoxEl.addEventListener('touchcancel', () => { _chatUserTouching = false; }, { passive: true });
+      }
+
+      if (typeof renderMessages === 'function') {
+        const _origRenderMsgsV295 = renderMessages;
+        renderMessages = function() {
+          const box = document.getElementById('chatMessages');
+          const curGrp = String(activeGroupId || '');
+          const switchedRoom = (curGrp !== _chatLastRenderedGroup);
+
+          if (_chatUserTouching && !switchedRoom && !_chatForceBottomOnce) {
+            _chatDeferredRender = true;
+            return;
+          }
+
+          let prevTop = 0;
+          let wasAtBottom = true;
+          if (box && !switchedRoom) {
+            prevTop = box.scrollTop;
+            const distFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
+            wasAtBottom = (box.scrollHeight <= box.clientHeight + 20) || (distFromBottom < 75);
+          }
+
+          const res = _origRenderMsgsV295();
+          _chatLastRenderedGroup = curGrp;
+
+          if (box) {
+            if (switchedRoom || _chatForceBottomOnce || wasAtBottom) {
+              _chatForceBottomOnce = false;
+              box.scrollTop = box.scrollHeight;
+            } else {
+              box.scrollTop = prevTop;
+            }
+          }
+          return res;
+        };
+      }
+
+      if (typeof sendChatMessage === 'function') {
+        const _origSendMsgV295 = sendChatMessage;
+        sendChatMessage = async function(e) {
+          _chatForceBottomOnce = true;
+          return _origSendMsgV295(e);
+        };
+      }
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -42960,4 +43025,5 @@ end $$;`;
 
 
 
-<!-- Junef v29.4 -->
+
+<!-- Junef v29.5 -->

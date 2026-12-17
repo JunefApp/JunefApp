@@ -5884,6 +5884,33 @@
       padding-top: 2px;
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.8 — CHAT RETRY PILL & CLEAN SINGLE LIVE-NOTIFICATION POPUP
+       ===================================================================== */
+    .msg-failed-retry-btn {
+      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: 3px 10px 3px 10px;
+      background: rgba(196, 69, 54, 0.14);
+      border: 1px solid rgba(196, 69, 54, 0.42);
+      color: #c44536;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    [data-theme="dark"] .msg-failed-retry-btn {
+      background: rgba(244, 137, 137, 0.16);
+      color: #fca5a5;
+      border-color: rgba(252, 165, 165, 0.4);
+    }
+    .msg-failed-retry-btn:active {
+      transform: scale(0.97);
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -8518,13 +8545,20 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.7';
-    const APP_VERSION_LABEL = 'Update v28.7';
+    const APP_VERSION = '2026.12.28-v28.8';
+    const APP_VERSION_LABEL = 'Update v28.8';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v287_home_events_accordion',
-        title: 'Aufklappbarer Events-Punkt auf Start',
-        howTo: 'Alle anstehenden Events sind jetzt wieder kompakt als Punkt auf dem Startbildschirm sichtbar. Tippe auf „Events“ zum Ausklappen, tippe auf ein Event-Feld für den App-Kalender oder füge es mit 1 Tipp deinem Handy-Kalender hinzu.',
+        id: 'v288_chat_send_recv_fix',
+        title: 'Chat-Senden, Live-Empfang & Auto-Retry repariert',
+        howTo: 'Nachrichten bleiben nicht mehr auf „Wird gesendet…“ hängen: schnellerer Chat-Sync, reparierter Realtime-Kanal, automatisches Nachsenden bei Verbindungsabbruch und direkter „Erneut senden“-Button bei Fehlern.',
+        actionLabel: 'Chats öffnen',
+        actionView: 'chats'
+      },
+      {
+        id: 'v288_bundled_clean_notifs',
+        title: 'Gebündelte & aufgeräumte Benachrichtigungen',
+        howTo: 'Keine doppelten oder unnötigen Meldungen mehr: mehrere gleichzeitige Nachrichten oder Updates werden ab sofort sauber zu einer einzigen Sammel-Benachrichtigung zusammengefasst.',
         actionLabel: 'Zum Start',
         actionView: 'home'
       }
@@ -9431,8 +9465,17 @@
     }
 
     async function syncFromSupabase(isBackground) {
-      if (!sbClient || liveSyncBusy) return;
+      if (!sbClient) return;
+      if (liveSyncBusy) {
+        // Watchdog: never let a stalled mobile request freeze live sync forever (>15s)!
+        if (window.__liveSyncBusySince && (Date.now() - window.__liveSyncBusySince) > 15000) {
+          liveSyncBusy = false;
+        } else {
+          return;
+        }
+      }
       liveSyncBusy = true;
+      window.__liveSyncBusySince = Date.now();
       const _sDot = document.getElementById('liveSyncDotMob'); if (_sDot) _sDot.classList.add('syncing');
       try {
         const remotePendingReqs = {};
@@ -9729,7 +9772,15 @@
               }
               addM(Object.assign({}, m, { own: !!(state.user && (m.senderId ? m.senderId === state.user.id : m.sender === state.user.name)) }));
             });
-            (prevMsgsByGrp[gid] || []).filter(m => m.localPending).forEach(addM);
+            (prevMsgsByGrp[gid] || []).filter(m => m && (m.localPending || m.sendFailed)).forEach(pm => {
+              const alreadyOnServer = merged.some(sm =>
+                sm && !sm.localPending && !sm.sendFailed &&
+                String(sm.sender || '').trim() === String(pm.sender || '').trim() &&
+                String(sm.text || '').trim() === String(pm.text || '').trim() &&
+                Math.abs((sm.createdAt || 0) - (pm.createdAt || 0)) < 120000
+              );
+              if (!alreadyOnServer) addM(pm);
+            });
             merged.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
             byGrp[gid] = merged;
           });
@@ -35905,19 +35956,22 @@ end $$;`;
 
       // Also send push on Chat Media/Voice & Polls & New Account Registration!
       const _origSendMediaV286 = sendChatMediaBlob;
-      sendChatMediaBlob = async function(blob, fileName, mediaType, caption, extraMeta) {
-        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
-        const res = await _origSendMediaV286(blob, fileName, mediaType, caption, extraMeta);
+      sendChatMediaBlob = async function(opts) {
+        const argObj = (opts && typeof opts === 'object') ? opts : {};
+        const gid = argObj.gid || activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        const res = await _origSendMediaV286.apply(this, arguments);
         broadcastChatPing(gid);
         const grp = getGroupById(gid);
-        const label = (extraMeta && extraMeta.isVoice) ? 'Sprachnachricht'
-          : ((extraMeta && extraMeta.isCircleVideo) ? 'Kreis-Video' : (mediaType === 'image' ? 'Foto' : 'Datei'));
+        const mime = String(argObj.mimeType || (argObj.blob && argObj.blob.type) || '');
+        const label = argObj.isVoice ? 'Sprachnachricht'
+          : (mime.startsWith('image/') ? 'Foto' : (mime.startsWith('video/') ? 'Video' : 'Datei'));
+        const cap = String(argObj.caption || '').trim();
         window.triggerServerWebPush({
           scope: isPublicMainGroup(grp) ? 'all' : 'group',
           groupId: gid,
           groupName: (grp && grp.name) || 'Gruppenchat',
           title: (grp && grp.name) || 'Gruppenchat',
-          body: `${(state.user && state.user.name) || 'Mitglied'}: ${caption ? caption.slice(0, 80) : label}`,
+          body: `${(state.user && state.user.name) || 'Mitglied'}: ${cap ? cap.slice(0, 80) : label}`,
           view: 'chats'
         });
         return res;
@@ -36052,7 +36106,9 @@ end $$;`;
               ${canDel ? `<button type="button" class="msg-tap-act danger" onclick="deleteChatMessage('${escapeHtml(midStr)}')">Löschen</button>` : ''}
             </div>`;
 
-          const pendingNotice = (m.own && m.localPending) ? `<div class="msg-pending-tag">Wird gesendet…</div>` : '';
+          const pendingNotice = (m.own && m.sendFailed)
+            ? `<button type="button" class="msg-failed-retry-btn" onclick="event.stopPropagation(); retryFailedChatMessageV288('${escapeHtml(grp.id)}','${escapeHtml(midStr)}')" title="${escapeHtml(m.sendError || 'Fehler beim Senden')}">Nicht gesendet · Erneut senden</button>`
+            : ((m.own && m.localPending) ? `<div class="msg-pending-tag">Wird gesendet…</div>` : '');
 
           const wrappedContent = isBubbleEl
             ? `<div class="msg-bubble ${isOpen ? 'msg-expanded' : ''}" data-mid="${escapeHtml(midStr)}" onclick="toggleMsgDetailV286('${escapeHtml(midStr)}', event)">${innerCardHtml}</div>`
@@ -36450,6 +36506,888 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V28.8 — BULLETPROOF CHAT SEND/RECEIVE/RETRY + REALTIME FIX +
+       GEBÜNDELTE, AUFGERÄUMTE BENACHRICHTIGUNGEN OHNE DOPPELUNGEN & SPAM
+       ===================================================================== */
+    (function initJunefV288Engine() {
+      const APP_BOOT_TS_V288 = Date.now();
+      let fastChatSyncBusy = false;
+      let fastChatSyncBusySince = 0;
+      let activeChatPollTimer = null;
+      let retryingPendingBusy = false;
+
+      // -------------------------------------------------------------------
+      // 1. TIMEOUT HELPER & AUTO-CONNECT SUPABASE FOR CHAT
+      // -------------------------------------------------------------------
+      function withTimeoutV288(promise, ms, label) {
+        let timer = null;
+        return Promise.race([
+          Promise.resolve(promise),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error((label || 'Anfrage') + ' Zeitüberschreitung')), ms);
+          })
+        ]).finally(() => { if (timer) clearTimeout(timer); });
+      }
+
+      async function ensureSupabaseReadyForChat() {
+        try {
+          if (!sbClient) {
+            let tries = 0;
+            while (!window.supabase && tries < 40) {
+              await new Promise(r => setTimeout(r, 100));
+              tries++;
+            }
+            if (window.supabase) {
+              let conf = null;
+              try { conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null'); } catch (e) {}
+              if ((!conf || !conf.key) && DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_KEY) {
+                conf = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+              }
+              if (conf && conf.url && conf.key) {
+                await withTimeoutV288(initSupabase(conf.url, conf.key, true), 6000, 'Server-Verbindung').catch(() => {});
+              }
+            }
+          }
+          if (!sbClient) return false;
+          // Ensure auth token is fresh if session exists (never hangs >3.5s)
+          try {
+            const { data } = await withTimeoutV288(sbClient.auth.getSession(), 3500, 'Session');
+            if (!data || !data.session) {
+              await withTimeoutV288(sbClient.auth.refreshSession(), 3500, 'Token-Refresh').catch(() => {});
+            }
+          } catch (e) {}
+          return !!sbClient;
+        } catch (e) {
+          return !!sbClient;
+        }
+      }
+
+      function resolveTargetGroupUuidV288(gid) {
+        if (isUuid(gid)) return gid;
+        const pubGrp = (state.groups || []).find(g => g && isUuid(g.id) && isPublicMainGroup(g));
+        if (pubGrp) return pubGrp.id;
+        const firstUuidGrp = (state.groups || []).find(g => g && isUuid(g.id));
+        return firstUuidGrp ? firstUuidGrp.id : DEFAULT_MAIN_GROUP_ID;
+      }
+
+      function broadcastChatPingV288(gid) {
+        try {
+          if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+            sbRealtimeChannel.send({
+              type: 'broadcast',
+              event: 'chat_ping',
+              payload: { gid, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      // -------------------------------------------------------------------
+      // 2. REALTIME SUBSCRIPTIONS FIXED (BROADCAST REGISTERED BEFORE SUBSCRIBE!)
+      // -------------------------------------------------------------------
+      setupRealtimeSubscriptions = function() {
+        if (!sbClient) return;
+        if (sbRealtimeChannel) {
+          try { sbClient.removeChannel(sbRealtimeChannel); } catch (e) {}
+          sbRealtimeChannel = null;
+        }
+        let _rtFullTimer = null;
+        let _rtChatTimer = null;
+        const onGeneralChange = () => {
+          if (_rtFullTimer) clearTimeout(_rtFullTimer);
+          _rtFullTimer = setTimeout(() => { _rtFullTimer = null; syncFromSupabase(true); }, 1000);
+        };
+        const onChatChange = () => {
+          if (_rtChatTimer) clearTimeout(_rtChatTimer);
+          _rtChatTimer = setTimeout(() => { _rtChatTimer = null; syncChatMessagesFast(); }, 280);
+        };
+        sbRealtimeChannel = sbClient.channel('junef-live-v6', {
+          config: { broadcast: { self: false } }
+        })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, onChatChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'groups' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'group_members' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'fast_chats' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'event_notes' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'driver_checkins' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'songs' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_duels' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_rankings' }, onGeneralChange)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, onGeneralChange)
+          .on('broadcast', { event: 'chat_ping' }, (ev) => {
+            const sid = ev && ev.payload && ev.payload.senderId;
+            if (sid && state.user && String(sid) === String(state.user.id)) return;
+            onChatChange();
+          })
+          .subscribe();
+      };
+
+      // -------------------------------------------------------------------
+      // 3. ULTRA-FAST CHAT-ONLY SYNC (BYPASSES 14-TABLE SYNC & liveSyncBusy!)
+      // -------------------------------------------------------------------
+      function decodeRawServerMessageV288(m) {
+        const isDel = !!(m.content && m.content.startsWith('__DELETED__:'));
+        let mediaPayload = null;
+        let invitePayload = null;
+        let replyTo = null;
+        let sticker = null;
+        let prayerId = null;
+        let rpsId = null;
+        let collabId = null;
+        let collabMeta = null;
+        let textVal = isDel ? '' : (m.content || '');
+
+        if (!isDel && typeof m.content === 'string') {
+          if (m.content.startsWith('__MEDIA__:')) {
+            try { mediaPayload = JSON.parse(m.content.slice(10)); textVal = (mediaPayload && mediaPayload.caption) || ''; } catch (e) {}
+          } else if (m.content.startsWith('__JINVITE__:')) {
+            try { invitePayload = JSON.parse(m.content.slice(12)); textVal = ''; } catch (e) {}
+          } else if (m.content.startsWith('__REPLY__:')) {
+            try { const p = JSON.parse(m.content.slice(10)); textVal = p.text || ''; replyTo = p.replyTo || null; } catch (e) {}
+          } else if (m.content.startsWith('__STICKER__:')) {
+            try { sticker = JSON.parse(m.content.slice(12)); textVal = ''; } catch (e) {}
+          } else if (m.content.startsWith('__PRAYER__:')) {
+            try { prayerId = JSON.parse(m.content.slice(11)).id; textVal = ''; } catch (e) {}
+          } else if (m.content.startsWith('__RPS__:')) {
+            try { rpsId = JSON.parse(m.content.slice(8)).id; textVal = ''; } catch (e) {}
+          } else if (m.content.startsWith('__COLLAB__:')) {
+            try { collabMeta = JSON.parse(m.content.slice(11)); collabId = collabMeta.id; textVal = ''; } catch (e) {}
+          }
+        }
+
+        const createdTs = m.created_at ? new Date(m.created_at).getTime() : Date.now();
+        return {
+          id: m.id,
+          sender: m.sender_name || 'Mitglied',
+          senderId: m.sender_id || '',
+          text: textVal,
+          media: mediaPayload,
+          invite: invitePayload,
+          replyTo,
+          sticker,
+          prayerId,
+          rpsId,
+          collabId,
+          collabMeta,
+          deletedBy: isDel ? m.content.replace('__DELETED__:', '') : null,
+          time: new Date(createdTs).toTimeString().slice(0, 5),
+          createdAt: createdTs,
+          own: !!(state.user && (m.sender_id ? m.sender_id === state.user.id : m.sender_name === state.user.name)),
+          poll: m.poll_data || null,
+          attachment: m.attachment_name || null
+        };
+      }
+
+      window.syncChatMessagesFast = async function() {
+        if (!sbClient || !state.user) return false;
+        if (fastChatSyncBusy) {
+          if (Date.now() - fastChatSyncBusySince > 10000) fastChatSyncBusy = false;
+          else return false;
+        }
+        fastChatSyncBusy = true;
+        fastChatSyncBusySince = Date.now();
+        try {
+          const [msgRes, fbRes] = await withTimeoutV288(Promise.allSettled([
+            sbClient.from('messages').select('*').order('created_at', { ascending: false }).limit(250),
+            sbClient.from('app_settings').select('key, value').like('key', 'chat_sync_%')
+          ]), 8000, 'Chat-Sync');
+
+          const rawMsgs = (msgRes && msgRes.status === 'fulfilled' && msgRes.value && Array.isArray(msgRes.value.data))
+            ? msgRes.value.data.slice().reverse() : null;
+          const fbRows = (fbRes && fbRes.status === 'fulfilled' && fbRes.value && Array.isArray(fbRes.value.data))
+            ? fbRes.value.data : [];
+
+          if (!rawMsgs && !fbRows.length) return false;
+
+          const byGrp = {};
+          (state.groups || []).forEach(g => { if (g && g.id) byGrp[g.id] = []; });
+          if (rawMsgs) {
+            rawMsgs.forEach(m => {
+              if (!m || !m.group_id) return;
+              byGrp[m.group_id] = byGrp[m.group_id] || [];
+              byGrp[m.group_id].push(decodeRawServerMessageV288(m));
+            });
+          }
+
+          const remoteFb = {};
+          fbRows.forEach(r => {
+            if (!r || !r.key || !r.value) return;
+            try {
+              const arr = JSON.parse(r.value);
+              if (Array.isArray(arr)) remoteFb[r.key.slice(10)] = arr;
+            } catch (e) {}
+          });
+
+          const prevMsgsByGrp = state.messages || {};
+          const allGids = new Set([...Object.keys(byGrp), ...Object.keys(remoteFb), ...Object.keys(prevMsgsByGrp)]);
+          let anyChanged = false;
+
+          allGids.forEach(gid => {
+            const merged = [];
+            const seenIds = new Set();
+            const addM = (m) => {
+              if (!m) return;
+              const sig = String(m.id || `${m.sender}|${m.createdAt}|${m.text}`);
+              if (seenIds.has(sig)) return;
+              seenIds.add(sig);
+              merged.push(m);
+            };
+            (byGrp[gid] || []).forEach(addM);
+            (remoteFb[gid] || []).forEach(m => {
+              if (!m) return;
+              addM(Object.assign({}, m, {
+                own: !!(state.user && (m.senderId ? m.senderId === state.user.id : m.sender === state.user.name))
+              }));
+            });
+            // Keep truly unsent local messages, but drop duplicates already present on server!
+            (prevMsgsByGrp[gid] || []).filter(m => m && (m.localPending || m.sendFailed)).forEach(pm => {
+              const dupOnServer = merged.some(sm =>
+                sm && !sm.localPending && !sm.sendFailed &&
+                String(sm.sender || '').trim() === String(pm.sender || '').trim() &&
+                String(sm.text || '').trim() === String(pm.text || '').trim() &&
+                Math.abs((sm.createdAt || 0) - (pm.createdAt || 0)) < 120000
+              );
+              if (!dupOnServer) addM(pm);
+            });
+            merged.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+            const prevArr = prevMsgsByGrp[gid] || [];
+            const prevLast = prevArr.length ? prevArr[prevArr.length - 1] : null;
+            const nextLast = merged.length ? merged[merged.length - 1] : null;
+            if (prevArr.length !== merged.length || (prevLast && prevLast.id) !== (nextLast && nextLast.id)) {
+              anyChanged = true;
+            }
+            byGrp[gid] = merged;
+          });
+
+          state.messages = byGrp;
+          if (anyChanged) {
+            saveState();
+            detectAndNotifyLiveUpdates();
+            updateUnreadNavBadges();
+            if (currentView === 'chats') {
+              const lay = document.getElementById('chatLayout');
+              const inRoom = document.body.classList.contains('chat-fullscreen-active') || (lay && lay.classList.contains('mobile-in-room'));
+              if (inRoom && activeGroupId) markGroupAsRead(activeGroupId);
+              try { renderChatList(); } catch (e) {}
+              try { renderActiveChat(); } catch (e) {}
+            }
+          }
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          fastChatSyncBusy = false;
+        }
+      };
+
+      // Active 4s live poll while inside an open chat room (instant reception even if WebSocket drops on 4G/5G!)
+      function startActiveChatFastPoll() {
+        if (activeChatPollTimer) clearInterval(activeChatPollTimer);
+        activeChatPollTimer = setInterval(() => {
+          if (!sbClient || !state.user || document.visibilityState !== 'visible') return;
+          if (currentView === 'chats') {
+            syncChatMessagesFast();
+          }
+        }, 4000);
+      }
+      startActiveChatFastPoll();
+
+      // -------------------------------------------------------------------
+      // 4. BULLETPROOF CHAT SENDING + MULTI-STRATEGY INSERT + RETRY QUEUE
+      // -------------------------------------------------------------------
+      async function sendSingleChatMessageToServer(gid, msgObj) {
+        const ready = await ensureSupabaseReadyForChat();
+        if (!ready || !sbClient || !state.user) {
+          msgObj.localPending = false;
+          msgObj.sendFailed = true;
+          msgObj.sendError = 'Keine Server-Verbindung (bitte Internet/Login prüfen)';
+          return false;
+        }
+
+        const dbGid = resolveTargetGroupUuidV288(gid);
+        const wireContent = msgObj.replyTo
+          ? ('__REPLY__:' + JSON.stringify({ text: msgObj.text, replyTo: msgObj.replyTo }))
+          : msgObj.text;
+
+        const basePayload = {
+          group_id: dbGid,
+          sender_id: isUuid(state.user.id) ? state.user.id : null,
+          sender_name: msgObj.sender || (state.user && state.user.name) || 'Mitglied',
+          content: wireContent
+        };
+
+        let lastErrText = '';
+        let sentOk = false;
+
+        // Strategy 1: Standard insert + select().single() (with 10s timeout)
+        try {
+          const { data, error } = await withTimeoutV288(
+            sbClient.from('messages').insert(basePayload).select().single(),
+            10000,
+            'Nachricht senden'
+          );
+          if (!error && data && data.id) {
+            msgObj.id = data.id;
+            __seenMsgIds.add(String(data.id));
+            sentOk = true;
+          } else if (error) {
+            lastErrText = error.message || error.code || 'Insert fehlgeschlagen';
+          }
+        } catch (err) {
+          lastErrText = (err && err.message) || 'Zeitüberschreitung';
+        }
+
+        // Strategy 2: Insert WITHOUT .select().single() (works even if RLS blocks returning row or FK on sender_id fails)
+        if (!sentOk) {
+          try {
+            const p2 = Object.assign({}, basePayload);
+            if (/foreign key|sender_id/i.test(lastErrText)) p2.sender_id = null;
+            const { error: err2 } = await withTimeoutV288(
+              sbClient.from('messages').insert(p2),
+              8000,
+              'Direkt-Insert'
+            );
+            if (!err2) {
+              sentOk = true;
+            } else {
+              lastErrText = err2.message || lastErrText;
+            }
+          } catch (err2) {
+            lastErrText = (err2 && err2.message) || lastErrText;
+          }
+        }
+
+        // Strategy 3: app_settings fallback (chat_sync_<gid>)
+        if (!sentOk) {
+          try {
+            const fbOk = await withTimeoutV288(
+              persistChatMessageFallback(gid, Object.assign({}, msgObj, { localPending: false, sendFailed: false, sendError: '' })),
+              8000,
+              'Fallback-Sync'
+            );
+            if (fbOk) sentOk = true;
+          } catch (err3) {
+            lastErrText = (err3 && err3.message) || lastErrText;
+          }
+        }
+
+        if (sentOk) {
+          msgObj.localPending = false;
+          msgObj.sendFailed = false;
+          msgObj.sendError = '';
+          __seenMsgIds.add(String(msgObj.id));
+          broadcastChatPingV288(gid);
+        } else {
+          msgObj.localPending = false;
+          msgObj.sendFailed = true;
+          msgObj.sendError = lastErrText || 'Senden fehlgeschlagen';
+        }
+        saveState();
+        return sentOk;
+      }
+
+      sendChatMessage = async function(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const t = (inp && inp.value || '').trim();
+        if (!t) return;
+        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        activeGroupId = gid;
+
+        const sender = (state.user && state.user.name) || 'Ich';
+        const now = Date.now();
+        const localId = 'm_' + now + '_' + Math.floor(Math.random() * 9999);
+        const replyCopy = (typeof replyingToMsg !== 'undefined' && replyingToMsg) ? Object.assign({}, replyingToMsg) : null;
+        if (typeof clearChatReply === 'function') clearChatReply();
+
+        state.messages[gid] = state.messages[gid] || [];
+        const msgObj = {
+          id: localId,
+          sender,
+          senderId: state.user ? state.user.id : '',
+          text: t,
+          replyTo: replyCopy,
+          deletedBy: null,
+          time: new Date(now).toTimeString().slice(0, 5),
+          createdAt: now,
+          own: true,
+          localPending: true,
+          sendFailed: false,
+          sendError: ''
+        };
+        state.messages[gid].push(msgObj);
+        if (inp) inp.value = '';
+        markGroupAsRead(gid);
+        saveState();
+        renderActiveChat();
+        try { renderChatList(); } catch (err) {}
+
+        const sentOk = await sendSingleChatMessageToServer(gid, msgObj);
+        renderActiveChat();
+        try { renderChatList(); } catch (err) {}
+
+        if (sentOk) {
+          const grp = getGroupById(gid);
+          if (typeof window.triggerServerWebPush === 'function') {
+            window.triggerServerWebPush({
+              scope: isPublicMainGroup(grp) ? 'all' : 'group',
+              groupId: gid,
+              groupName: (grp && grp.name) || 'Gruppenchat',
+              title: (grp && grp.name) || 'Gruppenchat',
+              body: `${sender}: ${t.slice(0, 95)}`,
+              view: 'chats'
+            });
+          }
+          // Pull latest server IDs cleanly after short delay
+          setTimeout(() => { syncChatMessagesFast(); }, 900);
+        } else {
+          showToast('Nachricht konnte nicht gesendet werden — tippe unter der Nachricht auf „Erneut senden“.');
+        }
+      };
+
+      window.retryFailedChatMessageV288 = async function(gid, mid) {
+        const arr = (state.messages && state.messages[gid]) || [];
+        const msgObj = arr.find(x => x && String(x.id) === String(mid));
+        if (!msgObj) return;
+        msgObj.localPending = true;
+        msgObj.sendFailed = false;
+        msgObj.sendError = '';
+        saveState();
+        renderActiveChat();
+
+        const ok = await sendSingleChatMessageToServer(gid, msgObj);
+        renderActiveChat();
+        if (ok) {
+          showToast('Nachricht erfolgreich gesendet!');
+          const grp = getGroupById(gid);
+          if (typeof window.triggerServerWebPush === 'function') {
+            window.triggerServerWebPush({
+              scope: isPublicMainGroup(grp) ? 'all' : 'group',
+              groupId: gid,
+              groupName: (grp && grp.name) || 'Gruppenchat',
+              title: (grp && grp.name) || 'Gruppenchat',
+              body: `${msgObj.sender || 'Mitglied'}: ${String(msgObj.text || '').slice(0, 95)}`,
+              view: 'chats'
+            });
+          }
+          setTimeout(() => { syncChatMessagesFast(); }, 700);
+        } else {
+          showToast('Senden fehlgeschlagen: ' + (msgObj.sendError || 'Keine Verbindung'));
+        }
+      };
+
+      window.flushPendingChatMessagesV288 = async function() {
+        if (retryingPendingBusy || !state.user) return;
+        const cutoff = Date.now() - 24 * 3600 * 1000;
+        const toRetry = [];
+        Object.entries(state.messages || {}).forEach(([gid, arr]) => {
+          (arr || []).forEach(m => {
+            if (m && m.own && (m.localPending || m.sendFailed) && (m.createdAt || 0) >= cutoff && m.text) {
+              toRetry.push({ gid, m });
+            }
+          });
+        });
+        if (!toRetry.length) return;
+        retryingPendingBusy = true;
+        try {
+          let anyOk = false;
+          for (const item of toRetry) {
+            const ok = await sendSingleChatMessageToServer(item.gid, item.m);
+            if (ok) anyOk = true;
+          }
+          if (anyOk && currentView === 'chats') {
+            try { renderActiveChat(); renderChatList(); } catch (e) {}
+          }
+        } finally {
+          retryingPendingBusy = false;
+        }
+      };
+
+      // Sync & clear SW bundle immediately when opening a chat room
+      const _origOpenChatV288 = openChatGroup;
+      openChatGroup = function(gid) {
+        const res = _origOpenChatV288(gid);
+        clearSwNotifBundleV288();
+        setTimeout(() => {
+          syncChatMessagesFast();
+          flushPendingChatMessagesV288();
+        }, 120);
+        return res;
+      };
+
+      window.addEventListener('online', () => {
+        setTimeout(() => {
+          flushPendingChatMessagesV288();
+          syncChatMessagesFast();
+        }, 500);
+      });
+
+      // -------------------------------------------------------------------
+      // 5. GEBÜNDELTE, AUFGERÄUMTE BENACHRICHTIGUNGEN (KEINE DOPPELUNGEN,
+      //    KEIN SPAM, MEHRERE GLEICHZEITIGE ALS EINE SAMMEL-MELDUNG!)
+      // -------------------------------------------------------------------
+      function clearSwNotifBundleV288() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+          navigator.serviceWorker.getRegistration().then(reg => {
+            const sw = (reg && (reg.active || reg.waiting)) || navigator.serviceWorker.controller;
+            if (sw) sw.postMessage({ type: 'CLEAR_NOTIF_BUNDLE' });
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) clearSwNotifBundleV288();
+      });
+      window.addEventListener('focus', () => clearSwNotifBundleV288());
+
+      // Single clean TopActionPopup (max 1 visible at once — updates cleanly instead of stacking!)
+      const _origShowTopPopupV288 = window.showTopActionPopup;
+      window.showTopActionPopup = function(opts) {
+        if (!opts || !opts.title) return;
+        const host = document.getElementById('topLivePopupHost');
+        if (host) host.innerHTML = '';
+        if (typeof _origShowTopPopupV288 === 'function') {
+          _origShowTopPopupV288(opts);
+        }
+      };
+
+      // Clean sendDeviceNotification:
+      // - App OPEN in foreground -> ONLY 1 clean in-app banner (NO duplicate OS banner!)
+      // - App HIDDEN (or explicit user test) -> OS notification with PNG icon & smart tag
+      sendDeviceNotification = async function(title, body, tag, extraOpts) {
+        const optsIn = extraOpts || {};
+        const isExplicitTest = !!optsIn.forceSystem || /^junef-(test|enabled)/i.test(String(tag || ''));
+        const info = (typeof inferDeepLinkFromTagAndText === 'function')
+          ? inferDeepLinkFromTagAndText(tag, title, body, optsIn.data || optsIn)
+          : { view: 'home' };
+        const msgBody = body || '';
+
+        if (info.view === 'chats' && info.groupId && typeof isGroupMuted === 'function' && isGroupMuted(info.groupId)) {
+          return;
+        }
+
+        // Foreground: show ONLY ONE clickable in-app popup (never also spam OS tray!)
+        if (!document.hidden && !isExplicitTest) {
+          if (typeof window.showTopActionPopup === 'function') {
+            const kMap = {
+              calendar: 'Kalender', chats: 'Chat', fastchat: 'Schnell-Chat',
+              quiz: 'Spiele · Online-Duell', profile: 'Admin · Anfrage',
+              bible: 'Bibel & Leseplan', drivers: 'Fahrdienst', feedback: 'Feedback'
+            };
+            window.showTopActionPopup({
+              kicker: optsIn.kicker || kMap[info.view] || 'Junef',
+              title: title || 'Junef',
+              body: msgBody,
+              action: () => {
+                if (typeof handleNotificationDeepLink === 'function') handleNotificationDeepLink(info);
+              }
+            });
+          } else {
+            showToast((title || 'Junef') + (msgBody ? ' — ' + msgBody : ''));
+          }
+          return;
+        }
+
+        if (isExplicitTest && !document.hidden) {
+          showToast((title || 'Junef') + (msgBody ? ' — ' + msgBody : ''));
+        }
+
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+        // Always use standard PNG icon (iOS Safari drops canvas/SVG data URIs!)
+        const safeIcon = (optsIn.icon && /^https?:|^\.\//.test(optsIn.icon)) ? optsIn.icon : './icon-192.png';
+        const swOpts = {
+          body: msgBody,
+          icon: safeIcon,
+          badge: './badge-96.png',
+          tag: tag || 'junef-bundle',
+          renotify: true,
+          vibrate: [160, 70, 160],
+          data: info
+        };
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && reg.showNotification) {
+              await reg.showNotification(title || 'Junef', swOpts);
+              return;
+            }
+          }
+        } catch (e) {}
+        try {
+          const n = new Notification(title || 'Junef', { body: msgBody, icon: safeIcon, badge: './badge-96.png', tag: swOpts.tag });
+          n.onclick = () => {
+            try { window.focus(); } catch (e) {}
+            if (typeof handleNotificationDeepLink === 'function') handleNotificationDeepLink(info);
+            try { n.close(); } catch (e) {}
+          };
+        } catch (e) {}
+      };
+
+      // Coalescing / Bundling Queue (collects simultaneous events within 1.4s -> emits ONE notification!)
+      let notifBundleQueue = [];
+      let notifBundleTimer = null;
+
+      function flushBundledNotificationsV288() {
+        notifBundleTimer = null;
+        if (!notifBundleQueue.length) return;
+        const batch = notifBundleQueue.splice(0, notifBundleQueue.length);
+
+        // Single notification -> show clean direct alert
+        if (batch.length === 1) {
+          const it = batch[0];
+          sendDeviceNotification(it.title, it.body, it.tag, { kicker: it.kicker, data: it.data });
+          return;
+        }
+
+        // Multiple notifications -> check if all belong to the SAME chat group
+        const allSameChat = batch.every(it => it.type === 'chat' && it.groupId && it.groupId === batch[0].groupId);
+        if (allSameChat) {
+          const last = batch[batch.length - 1];
+          const grpName = last.title || 'Gruppenchat';
+          sendDeviceNotification(
+            grpName,
+            `${batch.length} neue Nachrichten · ${last.body}`,
+            'chat-' + last.groupId,
+            { kicker: `${grpName} · ${batch.length} neu`, data: { view: 'chats', groupId: last.groupId } }
+          );
+          return;
+        }
+
+        // Multiple notifications across chats / categories -> ONE clean Sammel-Benachrichtigung!
+        const counts = new Map();
+        batch.forEach(it => {
+          const key = it.summaryLabel || it.title || 'Update';
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+        const summaryParts = Array.from(counts.entries())
+          .slice(0, 3)
+          .map(([lbl, cnt]) => cnt > 1 ? `${cnt}× ${lbl}` : lbl);
+        if (counts.size > 3) summaryParts.push('…');
+
+        const primary = batch.find(x => x.type === 'chat') || batch[batch.length - 1];
+        sendDeviceNotification(
+          `Junef · ${batch.length} neue Benachrichtigungen`,
+          summaryParts.join(' · '),
+          'junef-bundle',
+          { kicker: 'Gesammelte Updates', data: primary.data || { view: 'home' } }
+        );
+      }
+
+      function enqueueBundledNotifV288(item) {
+        if (!item) return;
+        // Dedupe exact same item already queued
+        if (notifBundleQueue.some(x => x.dedupeKey && x.dedupeKey === item.dedupeKey)) return;
+        notifBundleQueue.push(item);
+        if (notifBundleTimer) clearTimeout(notifBundleTimer);
+        notifBundleTimer = setTimeout(flushBundledNotificationsV288, 1300);
+      }
+
+      // Unified, zero-duplicate detectAndNotifyLiveUpdates (replaces v26 + v27 + v28.3 chains!)
+      detectAndNotifyLiveUpdates = function() {
+        const meId = (state.user && state.user.id) || '';
+        const meName = ((state.user && state.user.name) || '').trim().toLowerCase();
+        const isMine = (sName, sId) =>
+          (sId && meId && String(sId) === String(meId)) ||
+          (sName && meName && String(sName).trim().toLowerCase() === meName);
+
+        const now = Date.now();
+        const isWarmup = !__liveNotifBaselineReady || (now - APP_BOOT_TS_V288) < 4000;
+
+        if (isWarmup) {
+          Object.values(state.messages || {}).forEach(arr => (arr || []).forEach(m => { if (m && m.id) __seenMsgIds.add(String(m.id)); }));
+          (state.events || []).forEach(ev => { if (ev && ev.id) __seenEventIds.add(String(ev.id)); });
+          (state.fastChats || []).forEach(sp => { if (sp && sp.id) __seenSnapIds.add(String(sp.id)); });
+          (state.duels || []).forEach(d => { if (d && d.id) __seenDuelIds.add(String(d.id)); });
+          (state.bibleChallenges || []).forEach(c => { if (c && c.id) __seenChallengeIds.add(String(c.id)); });
+          (state.pendingUsers || []).forEach(p => { if (p && p.id) __seenPendingIds.add(String(p.id)); });
+          __liveNotifBaselineReady = true;
+          return;
+        }
+
+        const FRESH_WINDOW_MS = 15 * 60 * 1000; // Ignore stale history items older than 15 min
+        const freshBatch = [];
+
+        // 1. New Chat Messages (skip own, muted, deleted, stale, or currently open chat room!)
+        const myGroups = (state.user && Array.isArray(state.user.groups)) ? state.user.groups : [];
+        Object.entries(state.messages || {}).forEach(([gid, arr]) => {
+          if (gid !== DEFAULT_MAIN_GROUP_ID && !isAppAdmin() && myGroups.length && !myGroups.includes(gid)) return;
+          if (typeof isGroupMuted === 'function' && isGroupMuted(gid)) {
+            (arr || []).forEach(m => { if (m && m.id) __seenMsgIds.add(String(m.id)); });
+            return;
+          }
+          const grp = getGroupById(gid);
+          const grpName = (grp && grp.name) || 'Gruppenchat';
+          const inSameRoomVisible = !document.hidden && currentView === 'chats' && activeGroupId === gid && document.body.classList.contains('chat-fullscreen-active');
+
+          (arr || []).forEach(m => {
+            if (!m || !m.id) return;
+            const sid = String(m.id);
+            if (__seenMsgIds.has(sid)) return;
+            __seenMsgIds.add(sid);
+            if (m.deletedBy || m.own || isMine(m.sender, m.senderId)) return;
+            if (inSameRoomVisible) return;
+            if (m.createdAt && (now - m.createdAt) > FRESH_WINDOW_MS) return;
+
+            const preview = m.poll ? ('Umfrage: ' + (m.poll.question || ''))
+              : (m.media ? (m.media.isVoice ? 'Sprachnachricht' : (m.media.isCircleVideo ? 'Kreis-Video' : 'Neues Medium'))
+              : (m.invite ? (m.invite.title || 'Spieleinladung')
+              : (m.sticker ? 'Sticker' : (m.text || 'Neue Nachricht'))));
+
+            freshBatch.push({
+              type: 'chat',
+              dedupeKey: 'msg-' + sid,
+              groupId: gid,
+              kicker: grpName,
+              title: grpName,
+              summaryLabel: grpName,
+              body: `${m.sender || 'Mitglied'}: ${String(preview).slice(0, 85)}`,
+              tag: 'chat-' + gid,
+              data: { view: 'chats', groupId: gid }
+            });
+          });
+        });
+
+        // 2. Direct Online Duel Invites (important personal invite)
+        (state.duels || []).forEach(d => {
+          if (!d || !d.id) return;
+          const did = String(d.id);
+          if (__seenDuelIds.has(did)) return;
+          __seenDuelIds.add(did);
+          if (d.status === 'pending' && String(d.opponent || '').trim().toLowerCase() === meName && !isMine(d.challenger, '')) {
+            freshBatch.push({
+              type: 'duel',
+              dedupeKey: 'duel-' + did,
+              kicker: 'Online-Duell',
+              title: 'Neue Spielanfrage',
+              summaryLabel: 'Spielanfrage',
+              body: `${d.challenger} fordert dich heraus!`,
+              tag: 'junef-duel',
+              data: { view: 'quiz', arena: 'multi', duelId: did }
+            });
+          }
+        });
+
+        // 3. Direct Bibel-Challenge Invites
+        (state.bibleChallenges || []).forEach(c => {
+          if (!c || !c.id) return;
+          const cid = String(c.id);
+          if (__seenChallengeIds.has(cid)) return;
+          __seenChallengeIds.add(cid);
+          if (c.status === 'pending' && ((meId && c.partnerId === meId) || (c.partnerName && c.partnerName.trim().toLowerCase() === meName))) {
+            freshBatch.push({
+              type: 'challenge',
+              dedupeKey: 'bchal-' + cid,
+              kicker: 'Bibel-Challenge',
+              title: 'Einladung zur Bibel-Challenge',
+              summaryLabel: 'Bibel-Challenge',
+              body: `${c.creatorName} lädt dich ein!`,
+              tag: 'junef-challenge',
+              data: { view: 'bible' }
+            });
+          }
+        });
+
+        // 4. Schnell-Chat posts (only genuinely fresh ones within 15 min)
+        (state.fastChats || []).forEach(sp => {
+          if (!sp || !sp.id) return;
+          const sid = String(sp.id);
+          if (__seenSnapIds.has(sid)) return;
+          __seenSnapIds.add(sid);
+          if (sp.deletedBy || isMine(sp.sender, sp.senderId)) return;
+          if (sp.createdAt && (now - sp.createdAt) > FRESH_WINDOW_MS) return;
+          freshBatch.push({
+            type: 'snap',
+            dedupeKey: 'snap-' + sid,
+            kicker: 'Schnell-Chat',
+            title: 'Neuer Schnell-Chat',
+            summaryLabel: 'Schnell-Chat',
+            body: `${sp.sender || 'Mitglied'} hat einen Moment geteilt`,
+            tag: 'junef-snap',
+            data: { view: 'fastchat', snapId: sid }
+          });
+        });
+
+        // 5. New Calendar Events (skip bulk TimeTree imports & only notify truly newly added ones!)
+        const newEvs = [];
+        getVisibleEvents().forEach(ev => {
+          if (!ev || !ev.id) return;
+          const eid = String(ev.id);
+          if (__seenEventIds.has(eid)) return;
+          __seenEventIds.add(eid);
+          if (ev.source === 'timetree' || isMine(ev.creatorName, ev.creatorId)) return;
+          newEvs.push(ev);
+        });
+        // Guard against initial bulk event load (>3 events at once = sync, not a live newly created event)
+        if (newEvs.length > 0 && newEvs.length <= 3) {
+          newEvs.forEach(ev => {
+            freshBatch.push({
+              type: 'event',
+              dedupeKey: 'ev-' + ev.id,
+              kicker: 'Kalender',
+              title: 'Neuer Termin: ' + (ev.title || 'Termin'),
+              summaryLabel: 'Neuer Termin',
+              body: `${formatEventDateRange(ev)}${ev.time ? ' · ' + ev.time + ' Uhr' : ''}`,
+              tag: 'junef-event',
+              data: { view: 'calendar', date: ev.date || '' }
+            });
+          });
+        }
+
+        // 6. Admin: New Pending Account Requests
+        if (isAppAdmin()) {
+          (state.pendingUsers || []).forEach(p => {
+            if (!p || !p.id) return;
+            const pid = String(p.id);
+            if (__seenPendingIds.has(pid)) return;
+            __seenPendingIds.add(pid);
+            freshBatch.push({
+              type: 'pending',
+              dedupeKey: 'pend-' + pid,
+              kicker: 'Admin · Freigabe',
+              title: 'Neue Account-Anfrage',
+              summaryLabel: 'Account-Anfrage',
+              body: `${p.name || 'Neues Mitglied'} wartet auf Freigabe`,
+              tag: 'junef-pending',
+              data: { view: 'profile', action: 'pending' }
+            });
+          });
+        }
+
+        // Anti-flood guard: if a reconnect suddenly brought >15 items, silently absorb old flood
+        if (freshBatch.length > 15) return;
+        freshBatch.forEach(enqueueBundledNotifV288);
+      };
+
+      // Also sync mutedGroups into SW config so background checks respect muted chats!
+      const _origSyncSwV288 = syncSwNotificationConfig;
+      syncSwNotificationConfig = async function() {
+        await _origSyncSwV288();
+        try {
+          if (!('serviceWorker' in navigator)) return;
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sw = (reg && (reg.active || reg.waiting)) || navigator.serviceWorker.controller;
+          if (sw) {
+            sw.postMessage({
+              type: 'SYNC_MUTED_GROUPS',
+              mutedGroups: Array.isArray(state.mutedGroups) ? state.mutedGroups : []
+            });
+          }
+        } catch (e) {}
+      };
+
+      // Flush any unsent messages shortly after boot finishes
+      setTimeout(() => { flushPendingChatMessagesV288(); }, 3500);
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -36560,4 +37498,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.7 -->
+
+<!-- Junef v28.8 -->

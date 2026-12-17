@@ -1,19 +1,16 @@
 /* ============================================================================
- * Junef PWA Service Worker v28.7
+ * Junef PWA Service Worker v28.8
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
  * - Deep-Link Notification Clicks (works both when app is open AND closed!)
- * - Web Push (VAPID) + Background checks for:
- *   1) Chat messages (with Group/Chat Name & Group Icon)
- *   2) Calendar events (opens directly on that date!)
- *   3) Account Approval / Rejection notices & Admin Pending Requests
- *   4) Online Game Duel invites (opens Online Duels directly to accept!)
- *   5) Schnell-Chat uploads
+ * - Smart Notification Bundling (multiple simultaneous pushes / updates appear
+ *   as ONE clean grouped notification instead of notification spam!)
+ * - iOS-compatible PNG icons (./icon-192.png) & muted-group filtering
  * ============================================================================ */
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v28-7';
+const CACHE_VERSION = 'junef-shell-v28-8';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -95,11 +92,6 @@ async function loadSwMeta(key) {
   }
 }
 
-function buildFallbackGroupSvgIcon(_groupName) {
-  // iOS Safari Web Push & Samsung Notification Manager require standard PNG icons (SVG data-URIs get silently dropped on iOS!)
-  return './icon-192.png';
-}
-
 function buildDeepLinkUrl(data) {
   const d = data || {};
   const qs = new URLSearchParams();
@@ -172,6 +164,24 @@ self.addEventListener('message', (event) => {
     return;
   }
 
+  if (data.type === 'SYNC_MUTED_GROUPS' && Array.isArray(data.mutedGroups)) {
+    event.waitUntil(saveSwMeta('muted_groups', { ids: data.mutedGroups }));
+    return;
+  }
+
+  if (data.type === 'CLEAR_NOTIF_BUNDLE') {
+    event.waitUntil(
+      (async () => {
+        await saveSwMeta('push_bundle', { items: [], updatedAt: Date.now() });
+        try {
+          const openNotifs = await self.registration.getNotifications();
+          openNotifs.forEach((n) => { try { n.close(); } catch (e) {} });
+        } catch (e) {}
+      })()
+    );
+    return;
+  }
+
   if (data.type === 'CHECK_BG_NOTIFS') {
     event.waitUntil(checkBackgroundUpdatesInSW());
   }
@@ -183,7 +193,7 @@ async function showJunefNotification(title, body, tag, extraData, customIcon) {
     body: body || '',
     icon: (customIcon && /^https?:|^\.\//.test(customIcon)) ? customIcon : './icon-192.png',
     badge: './badge-96.png',
-    tag: tag || ('junef-bg-' + Date.now()),
+    tag: tag || 'junef-bundle',
     renotify: true,
     vibrate: [160, 70, 160],
     data: mergedData
@@ -191,21 +201,88 @@ async function showJunefNotification(title, body, tag, extraData, customIcon) {
   return self.registration.showNotification(title || 'Junef', opts);
 }
 
+// Bundles multiple closed-app notifications into ONE clean summary notification!
+async function showBundledNotificationInSW(incomingItems) {
+  if (!Array.isArray(incomingItems) || !incomingItems.length) return;
+  const now = Date.now();
+  const prev = (await loadSwMeta('push_bundle')) || { items: [], updatedAt: 0 };
+  const activeItems = (now - (prev.updatedAt || 0)) < 20 * 60 * 1000 && Array.isArray(prev.items)
+    ? prev.items.slice(-20)
+    : [];
+
+  incomingItems.forEach((it) => {
+    if (!it) return;
+    const dup = activeItems.some((x) =>
+      x && x.title === it.title && x.body === it.body && Math.abs((x.ts || 0) - now) < 12000
+    );
+    if (!dup) activeItems.push(Object.assign({ ts: now }, it));
+  });
+
+  await saveSwMeta('push_bundle', { items: activeItems, updatedAt: now });
+
+  if (activeItems.length === 1) {
+    const one = activeItems[0];
+    const tag = one.groupId ? ('chat-' + one.groupId) : (one.tag || 'junef-bundle');
+    return showJunefNotification(one.title, one.body, tag, one.data, './icon-192.png');
+  }
+
+  // Close separate stale individual notifications so only 1 clean bundled notification remains!
+  try {
+    const existing = await self.registration.getNotifications();
+    existing.forEach((n) => {
+      if (n && n.tag && n.tag !== 'junef-bundle' && !n.tag.startsWith('approval-')) {
+        try { n.close(); } catch (e) {}
+      }
+    });
+  } catch (e) {}
+
+  const allSameChat = activeItems.every((x) => x.groupId && x.groupId === activeItems[0].groupId);
+  if (allSameChat) {
+    const last = activeItems[activeItems.length - 1];
+    return showJunefNotification(
+      `${last.title || 'Gruppenchat'} (${activeItems.length} neue Nachrichten)`,
+      last.body || 'Tippen zum Lesen',
+      'chat-' + last.groupId,
+      last.data || { view: 'chats', groupId: last.groupId },
+      './icon-192.png'
+    );
+  }
+
+  const counts = new Map();
+  activeItems.forEach((it) => {
+    const lbl = it.summaryLabel || it.title || 'Update';
+    counts.set(lbl, (counts.get(lbl) || 0) + 1);
+  });
+  const parts = Array.from(counts.entries())
+    .slice(0, 3)
+    .map(([lbl, cnt]) => (cnt > 1 ? `${cnt}× ${lbl}` : lbl));
+  if (counts.size > 3) parts.push('…');
+
+  const primary = activeItems.find((x) => x.groupId) || activeItems[activeItems.length - 1];
+  return showJunefNotification(
+    `Junef (${activeItems.length} neue Benachrichtigungen)`,
+    parts.join(' · '),
+    'junef-bundle',
+    primary.data || { view: 'home' },
+    './icon-192.png'
+  );
+}
+
 async function resolveGroupMetaInSW(cfg, headers, groupId) {
   const cached = cfg && cfg.groupMeta && groupId && cfg.groupMeta[groupId];
-  if (cached && cached.name) return { name: cached.name, icon: cached.icon || buildFallbackGroupSvgIcon(cached.name) };
+  if (cached && cached.name) return { name: cached.name, icon: './icon-192.png' };
   if (groupId && cfg && cfg.url) {
     try {
       const gRes = await fetch(`${cfg.url}/rest/v1/groups?select=id,name&id=eq.${encodeURIComponent(groupId)}&limit=1`, { headers, cache: 'no-store' });
       if (gRes.ok) {
         const rows = await gRes.json();
         if (Array.isArray(rows) && rows[0] && rows[0].name) {
-          return { name: rows[0].name, icon: buildFallbackGroupSvgIcon(rows[0].name) };
+          return { name: rows[0].name, icon: './icon-192.png' };
         }
       }
     } catch (e) {}
   }
-  return { name: 'Gruppenchat', icon: buildFallbackGroupSvgIcon('Chat') };
+  return { name: 'Gruppenchat', icon: './icon-192.png' };
 }
 
 async function checkBackgroundUpdatesInSW() {
@@ -215,6 +292,9 @@ async function checkBackgroundUpdatesInSW() {
 
     const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (winClients.some((c) => c.focused || c.visibilityState === 'visible')) return;
+
+    const mutedMeta = (await loadSwMeta('muted_groups')) || { ids: [] };
+    const mutedSet = new Set(Array.isArray(mutedMeta.ids) ? mutedMeta.ids : []);
 
     const lastState = (await loadSwMeta('last_check')) || { since: new Date(Date.now() - 15 * 60 * 1000).toISOString() };
     const sinceIso = lastState.since || new Date(Date.now() - 15 * 60 * 1000).toISOString();
@@ -227,8 +307,9 @@ async function checkBackgroundUpdatesInSW() {
     const meName = String(cfg.userName || '').trim().toLowerCase();
     const meId = String(cfg.userId || '').trim();
     const myGroups = Array.isArray(cfg.groupIds) ? cfg.groupIds : [];
+    const collected = [];
 
-    // 1. Account Approval / Rejection Notice (for waiting users)
+    // 1. Account Approval / Rejection Notice
     if (meId) {
       try {
         const appUrl = `${cfg.url}/rest/v1/app_settings?select=key,value&key=eq.${encodeURIComponent('approval_notice_' + meId)}&limit=1`;
@@ -253,63 +334,65 @@ async function checkBackgroundUpdatesInSW() {
       } catch (e) {}
     }
 
-    // 1b. Admin: New Pending Account Requests (deep-links directly to Admin Approvals!)
+    // 1b. Admin: New Pending Account Requests
     if (cfg.isAdmin) {
       try {
         const pUrl = `${cfg.url}/rest/v1/profiles?select=id,name,created_at&approval_status=eq.pending&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=3`;
         const pRes = await fetch(pUrl, { headers, cache: 'no-store' });
         if (pRes.ok) {
           const pRows = await pRes.json();
-          if (Array.isArray(pRows) && pRows.length > 0) {
-            const p = pRows[0];
-            await showJunefNotification(
-              'Neue Account-Anfrage',
-              `${p.name || 'Neues Mitglied'} wartet auf Freigabe — tippen zum Akzeptieren`,
-              'pend-' + p.id,
-              { view: 'profile', action: 'pending' }
-            );
-          }
+          (Array.isArray(pRows) ? pRows : []).forEach((p) => {
+            if (!p || !p.id) return;
+            collected.push({
+              title: 'Neue Account-Anfrage',
+              summaryLabel: 'Account-Anfrage',
+              body: `${p.name || 'Neues Mitglied'} wartet auf Freigabe`,
+              tag: 'junef-pending',
+              data: { view: 'profile', action: 'pending' }
+            });
+          });
         }
       } catch (e) {}
     }
 
-    // 2. New Chat Messages — show Group/Chat Name & Icon
+    // 2. New Chat Messages (all collected and bundled cleanly!)
     try {
-      const msgUrl = `${cfg.url}/rest/v1/messages?select=id,group_id,sender_name,content,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=5`;
+      const msgUrl = `${cfg.url}/rest/v1/messages?select=id,group_id,sender_name,content,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=10`;
       const msgRes = await fetch(msgUrl, { headers, cache: 'no-store' });
       if (msgRes.ok) {
         const msgs = await msgRes.json();
         if (Array.isArray(msgs)) {
-          for (const m of msgs) {
+          for (const m of msgs.reverse()) {
             if (!m || !m.id) continue;
             if (m.content && m.content.startsWith('__DELETED__:')) continue;
             if (meName && String(m.sender_name || '').trim().toLowerCase() === meName) continue;
-            if (myGroups.length && m.group_id && !myGroups.includes(m.group_id)) continue;
+            if (m.group_id && mutedSet.has(m.group_id)) continue;
+            if (!cfg.isAdmin && myGroups.length && m.group_id && !myGroups.includes(m.group_id)) continue;
             let preview = m.content || 'Neue Nachricht';
             if (preview.startsWith('__MEDIA__:')) preview = 'Neues Medium / Sprachnachricht';
             else if (preview.startsWith('__JINVITE__:')) preview = 'Neue Spieleinladung';
             else if (preview.startsWith('__RPS__:')) preview = 'Schere-Stein-Papier Runde';
             else if (preview.startsWith('__PRAYER__:')) preview = 'Neues Gebetsanliegen';
             else if (preview.startsWith('__COLLAB__:')) preview = 'Gemeinsame Notiz / Tabelle';
-            else if (preview.startsWith('__STICKER__:')) preview = 'Neuer Sticker / GIF';
+            else if (preview.startsWith('__STICKER__:')) preview = 'Neuer Sticker';
             else if (preview.startsWith('__REPLY__:')) {
               try { preview = JSON.parse(preview.slice(10)).text || 'Neue Antwort'; } catch (e) { preview = 'Neue Antwort'; }
             }
             const grpInfo = await resolveGroupMetaInSW(cfg, headers, m.group_id);
-            await showJunefNotification(
-              grpInfo.name,
-              `${m.sender_name || 'Mitglied'}: ${preview.slice(0, 90)}`,
-              'chat-' + (m.group_id || m.id),
-              { view: 'chats', groupId: m.group_id },
-              grpInfo.icon
-            );
-            break;
+            collected.push({
+              groupId: m.group_id || '',
+              title: grpInfo.name,
+              summaryLabel: grpInfo.name,
+              body: `${m.sender_name || 'Mitglied'}: ${preview.slice(0, 85)}`,
+              tag: 'chat-' + (m.group_id || m.id),
+              data: { view: 'chats', groupId: m.group_id }
+            });
           }
         }
       }
     } catch (e) {}
 
-    // 3. New Online Game Duel Requests (deep-links directly to Online Duels to accept!)
+    // 3. New Online Game Duel Requests
     if (meName) {
       try {
         const duelUrl = `${cfg.url}/rest/v1/quiz_duels?select=id,challenger_name,opponent_name,mode,created_at&status=eq.pending&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=5`;
@@ -320,12 +403,13 @@ async function checkBackgroundUpdatesInSW() {
             (d) => d && String(d.opponent_name || '').trim().toLowerCase() === meName
           );
           if (mine) {
-            await showJunefNotification(
-              'Neue Online-Spielanfrage',
-              `${mine.challenger_name || 'Jemand'} fordert dich zum Duell heraus — tippen zum Annehmen!`,
-              'duel-' + mine.id,
-              { view: 'quiz', arena: 'multi', duelId: mine.id }
-            );
+            collected.push({
+              title: 'Neue Online-Spielanfrage',
+              summaryLabel: 'Spielanfrage',
+              body: `${mine.challenger_name || 'Jemand'} fordert dich zum Duell heraus!`,
+              tag: 'junef-duel',
+              data: { view: 'quiz', arena: 'multi', duelId: mine.id }
+            });
           }
         }
       } catch (e) {}
@@ -341,40 +425,47 @@ async function checkBackgroundUpdatesInSW() {
           (s) => s && s.id && (!meName || String(s.sender_name || '').trim().toLowerCase() !== meName)
         );
         if (fresh) {
-          await showJunefNotification(
-            'Neuer Schnell-Chat Beitrag',
-            `${fresh.sender_name || 'Mitglied'}: ${(fresh.caption || 'Hat einen neuen Moment geteilt').slice(0, 80)}`,
-            'snap-' + fresh.id,
-            { view: 'fastchat', snapId: fresh.id }
-          );
+          collected.push({
+            title: 'Neuer Schnell-Chat',
+            summaryLabel: 'Schnell-Chat',
+            body: `${fresh.sender_name || 'Mitglied'}: ${(fresh.caption || 'Hat einen Moment geteilt').slice(0, 80)}`,
+            tag: 'junef-snap',
+            data: { view: 'fastchat', snapId: fresh.id }
+          });
         }
       }
     } catch (e) {}
 
-    // 5. New Calendar Events (deep-links directly to Calendar on that date!)
+    // 5. New Calendar Events (max 2 to avoid bulk-import spam)
     try {
-      const evUrl = `${cfg.url}/rest/v1/events?select=id,title,event_date,event_time,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=3`;
+      const evUrl = `${cfg.url}/rest/v1/events?select=id,title,event_date,event_time,source,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=3`;
       const evRes = await fetch(evUrl, { headers, cache: 'no-store' });
       if (evRes.ok) {
-        const evs = await evRes.json();
-        if (Array.isArray(evs) && evs.length > 0) {
-          const ev = evs[0];
-          await showJunefNotification(
-            'Neuer Termin im Kalender',
-            `${ev.title || 'Termin'} (${ev.event_date || ''})`,
-            'bg-ev-' + ev.id,
-            { view: 'calendar', date: ev.event_date || '' }
-          );
+        const evs = (await evRes.json()) || [];
+        const manualEvs = Array.isArray(evs) ? evs.filter((e) => e && e.source !== 'timetree') : [];
+        if (manualEvs.length > 0 && manualEvs.length <= 2) {
+          const ev = manualEvs[0];
+          collected.push({
+            title: 'Neuer Termin im Kalender',
+            summaryLabel: 'Neuer Termin',
+            body: `${ev.title || 'Termin'}${ev.event_date ? ' (' + ev.event_date + ')' : ''}`,
+            tag: 'junef-event',
+            data: { view: 'calendar', date: ev.event_date || '' }
+          });
         }
       }
     } catch (e) {}
+
+    if (collected.length) {
+      await showBundledNotificationInSW(collected);
+    }
 
     await saveSwMeta('last_check', { since: new Date().toISOString() });
   } catch (e) {}
 }
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'Junef', body: 'Neue Aktivität in Junef.', tag: 'junef-push', view: 'home' };
+  let payload = { title: 'Junef', body: 'Neue Aktivität in Junef.', tag: 'junef-bundle', view: 'home' };
   if (event.data) {
     try {
       payload = Object.assign(payload, event.data.json());
@@ -382,26 +473,40 @@ self.addEventListener('push', (event) => {
       payload.body = event.data.text() || payload.body;
     }
   }
-  const pushTitle = payload.groupName || payload.chatName || payload.title || 'Junef';
-  const pushIcon = payload.icon || ((payload.groupName || payload.chatName || payload.view === 'chats') ? buildFallbackGroupSvgIcon(pushTitle) : './icon-192.png');
-  const navData = {
-    view: payload.view || 'home',
-    groupId: payload.groupId || '',
-    date: payload.date || '',
-    arena: payload.arena || '',
-    snapId: payload.snapId || '',
-    action: payload.action || '',
-    subTab: payload.subTab || '',
-    duelId: payload.duelId || ''
-  };
+
   event.waitUntil(
-    showJunefNotification(
-      pushTitle,
-      payload.body,
-      payload.groupId ? ('chat-' + payload.groupId) : payload.tag,
-      navData,
-      pushIcon
-    )
+    (async () => {
+      // Respect muted groups & skip system notification if user already has app open in foreground!
+      const mutedMeta = (await loadSwMeta('muted_groups')) || { ids: [] };
+      const mutedSet = new Set(Array.isArray(mutedMeta.ids) ? mutedMeta.ids : []);
+      if (payload.groupId && mutedSet.has(payload.groupId)) return;
+
+      const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const appVisible = winClients.some((c) => c.focused || c.visibilityState === 'visible');
+      const isTestPush = /test|funktioniert/i.test(String(payload.title || ''));
+      if (appVisible && !isTestPush) return;
+
+      const pushTitle = payload.groupName || payload.chatName || payload.title || 'Junef';
+      const navData = {
+        view: payload.view || 'home',
+        groupId: payload.groupId || '',
+        date: payload.date || '',
+        arena: payload.arena || '',
+        snapId: payload.snapId || '',
+        action: payload.action || '',
+        subTab: payload.subTab || '',
+        duelId: payload.duelId || ''
+      };
+
+      await showBundledNotificationInSW([{
+        groupId: payload.groupId || '',
+        title: pushTitle,
+        summaryLabel: pushTitle,
+        body: payload.body || 'Neue Aktivität in Junef',
+        tag: payload.groupId ? ('chat-' + payload.groupId) : (payload.tag || 'junef-bundle'),
+        data: navData
+      }]);
+    })()
   );
 });
 
@@ -422,7 +527,9 @@ self.addEventListener('notificationclick', (event) => {
   const data = (event.notification && event.notification.data) || {};
   const deepUrl = buildDeepLinkUrl(data);
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+    (async () => {
+      await saveSwMeta('push_bundle', { items: [], updatedAt: Date.now() });
+      const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of clientList) {
         if ('focus' in client) {
           client.focus();
@@ -431,7 +538,7 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (self.clients.openWindow) return self.clients.openWindow(deepUrl);
-    })
+    })()
   );
 });
 
@@ -521,4 +628,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v28.7
+// Junef SW v28.8

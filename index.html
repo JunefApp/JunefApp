@@ -3907,11 +3907,14 @@
       overflow-y: auto !important;
       -webkit-overflow-scrolling: touch;
     }
-    body.ios-device.chat-fullscreen-active,
-    body.ios-device.games-fullscreen-active {
+    body.ios-device.chat-fullscreen-active {
       overflow: hidden !important;
       position: fixed !important;
       width: 100% !important;
+    }
+    body.ios-device.games-fullscreen-active {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
     }
     body.chat-fullscreen-active #chatLayout {
       top: var(--junef-chat-top, 0px) !important;
@@ -4289,6 +4292,325 @@
       justify-content: center;
     }
     .snap-emoji-pick:hover { border-color: var(--copper); transform: scale(1.1); }
+
+  
+    /* =====================================================================
+       JUNEF V28.0 — AKKORD-FILTER, 1-KLICK AKKORD-EDITOR, WORDLE FULL-FIT
+       (FELD + TASTATUR IMMER GLEICHZEITIG SICHTBAR) & iOS/CROSS-OS POLISH
+       ===================================================================== */
+
+    /* 1. Akkord-Filter Haken (Ja/Nein) */
+    .song-chord-filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 3px 10px 3px 10px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: all 0.14s ease;
+    }
+    .song-chord-filter-toggle.active {
+      background: var(--copper-tint);
+      border-color: var(--copper);
+      color: var(--pine-deep);
+    }
+    .song-chord-filter-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--copper);
+      margin: 0;
+      cursor: pointer;
+    }
+    .song-qs-chord-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      flex-shrink: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .song-qs-chord-toggle input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--copper);
+      margin: 0;
+    }
+
+    /* 2. 1-Klick Visueller Akkord-Editor */
+    .visual-chord-lines {
+      max-height: 50vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 10px;
+      border-radius: 4px 14px 4px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vcl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 5px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--border);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    [data-theme="dark"] .vcl-row {
+      background: rgba(16, 30, 28, 0.55);
+    }
+    .vcl-row.vcl-empty {
+      min-height: 8px;
+      padding: 0;
+      background: transparent;
+      border: none;
+    }
+    .vcl-row.vcl-section {
+      background: var(--pine-tint);
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--pine-deep);
+      padding: 4px 8px;
+    }
+    .vcl-chord-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      min-height: 28px;
+      border-radius: 7px;
+      background: var(--copper);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 2px 5px rgba(166, 116, 76, 0.3);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    [data-theme="dark"] .vcl-chord-btn { color: #101d1b; }
+    .vcl-chord-btn:hover, .vcl-chord-btn.selected {
+      transform: scale(1.07);
+      outline: 2px solid var(--pine-deep);
+      outline-offset: 1px;
+    }
+    .vcl-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--surface-solid);
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+    .vcl-add-btn:hover, .vcl-add-btn.selected {
+      opacity: 1;
+      border-color: var(--copper);
+      color: var(--copper);
+      background: var(--copper-tint);
+    }
+    .vcl-word {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .visual-chord-popover {
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      border-radius: 4px 14px 4px 14px;
+      background: var(--surface-solid);
+      border: 2px solid var(--copper);
+      box-shadow: var(--shadow-md);
+    }
+    .visual-chord-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 5px;
+    }
+    .visual-chord-opt {
+      padding: 7px 4px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+    }
+    .visual-chord-opt:hover, .visual-chord-opt.active {
+      background: var(--pine-deep);
+      color: #fff;
+      border-color: var(--pine-deep);
+    }
+    [data-theme="dark"] .visual-chord-opt.active { color: #101d1b; }
+
+    /* 3. WORDLE FULL-SCREEN FIT: FELD + TASTATUR IMMER GLEICHZEITIG SICHTBAR! */
+    body.games-fullscreen-active.wordle-active-mode #view-quiz {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #gameArenaTopbar {
+      margin-bottom: 6px !important;
+      padding: 6px 10px !important;
+      flex-shrink: 0 !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #gameArenaTitle {
+      font-size: 17px !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #quizPanel-single,
+    body.games-fullscreen-active.wordle-active-mode #quizPanel-multi {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      max-width: 560px !important;
+      margin: 0 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #singleGameStage,
+    body.games-fullscreen-active.wordle-active-mode #activeDuelPlayCard {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      max-height: 100% !important;
+      overflow: hidden !important;
+      padding: 8px 8px 8px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #singleGameStage > *,
+    body.games-fullscreen-active.wordle-active-mode #activeDuelPlayCard > * {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+    }
+    .wordle-fit-shell {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      gap: 4px;
+    }
+    .wordle-fit-head {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .wordle-fit-mid {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .wordle-fit-shell .wordle-board {
+      display: grid !important;
+      gap: var(--w-gap, 5px) !important;
+      width: auto !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      justify-content: center !important;
+    }
+    .wordle-fit-shell .wordle-row {
+      display: grid !important;
+      gap: var(--w-gap, 5px) !important;
+      justify-content: center !important;
+    }
+    .wordle-fit-shell .wordle-cell {
+      width: var(--w-cell, 44px) !important;
+      height: var(--w-cell, 44px) !important;
+      aspect-ratio: auto !important;
+      font-size: calc(var(--w-cell, 44px) * 0.48) !important;
+      border-radius: 8px !important;
+      line-height: 1 !important;
+    }
+    .wordle-fit-foot {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .wordle-fit-shell .kb-rows {
+      margin: 0 auto !important;
+      gap: 4px !important;
+      max-width: 460px !important;
+      width: 100% !important;
+    }
+    .wordle-fit-shell .kb-key {
+      height: clamp(35px, 5.2dvh, 45px) !important;
+      font-size: clamp(12px, 3.2vw, 14px) !important;
+    }
+    .wordle-fit-shell .kb-key.wide {
+      font-size: clamp(10.5px, 2.8vw, 12px) !important;
+    }
+    .wordle-fit-shell .wordle-len-bar {
+      margin: 2px 0 0 !important;
+      gap: 3px !important;
+    }
+    .wordle-fit-shell .wordle-len-btn {
+      padding: 3px 8px !important;
+      font-size: 11px !important;
+    }
+    .wordle-fit-shell .wordle-invalid-banner {
+      margin: 2px auto !important;
+      padding: 3px 10px !important;
+      font-size: 11.5px !important;
+    }
+
+    /* 4. iOS & Cross-Platform General View Polish */
+    @supports (height: 100dvh) {
+      .song-sheet-modal { height: 100dvh; }
+      .pdf-modal-box { height: 94dvh; }
+    }
+    .song-sheet-modal, .modal-backdrop, .sheet-backdrop {
+      overscroll-behavior: contain;
+    }
+    .song-sheet-topbar {
+      padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+    }
+    .modal-box {
+      max-height: min(92dvh, calc(var(--junef-vv-height, 92vh) - 16px)) !important;
+      -webkit-overflow-scrolling: touch;
+    }
 
   </style>
 </head>
@@ -5090,6 +5412,11 @@
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div class="filter-row" style="margin:0;" id="songLangChips"></div>
+              <label class="song-chord-filter-toggle" id="songChordFilterLabel" title="Nur Lieder anzeigen, die Akkorde haben">
+                <input type="checkbox" id="songOnlyChordsCb" onchange="toggleSongChordsOnlyFilter(this.checked)" />
+                <span>Nur mit Akkorden</span>
+                <span class="pill pill-copper" id="songsWithChordsCountPill" style="font-size:10px; padding:1px 6px;">0</span>
+              </label>
               <div style="display:flex; align-items:center; gap:7px;">
                 <span style="font-size:12px; color:var(--muted); font-weight:600;" id="songsCountMeta"></span>
                 <button class="btn btn-primary btn-xs" onclick="openModal('newSongModal')">+ Lied</button>
@@ -5102,9 +5429,14 @@
 
           <div class="card" style="margin-top:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <span style="font-size:12px; color:var(--muted); flex:1; min-width:180px;">Tippe ein Lied an — es öffnet sich vollflächig wie ein Liedblatt zum Mitsingen und Zoomen.</span>
-            <label class="btn btn-outline btn-xs" style="cursor:pointer;">
-              .txt importieren<input type="file" accept=".txt,text/plain" multiple style="display:none;" onchange="importTxtSongs(event)" />
-            </label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <label class="btn btn-soft btn-xs" style="cursor:pointer;" title="PDF-Liederbuch mit Akkorden einlesen">
+                PDF mit Akkorden importieren<input type="file" accept=".pdf,application/pdf" multiple style="display:none;" onchange="importPdfSongsWithChords(event)" />
+              </label>
+              <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+                .txt importieren<input type="file" accept=".txt,text/plain" multiple style="display:none;" onchange="importTxtSongs(event)" />
+              </label>
+            </div>
           </div>
         </div>
       </section>
@@ -6525,6 +6857,10 @@
 
     <div class="song-sheet-quicksearch" id="songSheetQuickSearchBar">
       <input class="input" id="songSheetQuickInput" placeholder="Lied-Nr. oder Titel direkt suchen &amp; springen..." oninput="renderSongSheetQuickSearch()" autocomplete="off" />
+      <label class="song-qs-chord-toggle" title="Nur Lieder mit Akkorden durchsuchen">
+        <input type="checkbox" id="songSheetQsChordsCb" onchange="renderSongSheetQuickSearch()" />
+        <span>Akk.</span>
+      </label>
       <span class="pill" id="songSheetPosPill" style="flex-shrink:0; font-size:11px;">1 / 1</span>
       <button type="button" class="btn btn-outline btn-xs" id="songSheetQsClear" style="display:none;" onclick="clearSongSheetQuickSearch()">&times;</button>
       <div class="song-sheet-qs-results" id="songSheetQsResults"></div>
@@ -6553,49 +6889,75 @@
       </div>
       <form id="editSongForm" onsubmit="saveEditedSong(event); return false;">
         <input type="hidden" id="editSongId" />
-        <div class="field-row-2">
-          <div class="field-group"><label class="field-label">Nr.</label><input class="input" id="editSongNum" placeholder="z. B. 42" /></div>
-          <div class="field-group"><label class="field-label">Titel *</label><input class="input" id="editSongTitle" required /></div>
+        <div class="segment-bar" style="display:flex; width:100%; margin-bottom:10px;">
+          <button type="button" class="segment-btn active" id="editSongTabChords" style="flex:1;" onclick="switchEditSongTab('chords')">1-Klick Akkorde</button>
+          <button type="button" class="segment-btn" id="editSongTabText" style="flex:1;" onclick="switchEditSongTab('text')">Text &amp; Basisdaten</button>
         </div>
-        <div class="field-row-2">
-          <div class="field-group"><label class="field-label">Sprache</label>
-            <select class="select" id="editSongLang">
-              <option value="DE">DE</option>
-              <option value="RU">RU</option>
-              <option value="DE/RU">DE/RU</option>
-              <option value="EN">EN</option>
-            </select>
+
+        <!-- TAB 1: SUPER-EINFACHER 1-KLICK AKKORD-EDITOR -->
+        <div id="editSongPaneChords">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--muted);">Tippe auf einen <strong>Akkord</strong> zum Ändern oder auf <strong>+</strong> zum Einfügen.</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--muted);">Tonart:</span>
+              <input class="input" id="editSongKeyQuick" placeholder="z. B. G" style="width:72px; padding:5px 8px; font-size:13px;" oninput="syncEditSongKeyFields(this.value)" />
+            </div>
           </div>
-          <div class="field-group"><label class="field-label">Tonart / Grundakkord <span class="field-hint">(z. B. G, Am, D)</span></label><input class="input" id="editSongKey" placeholder="z. B. G, Am, D-Dur" /></div>
+
+          <!-- Inline 1-Click Chord Picker Popover (appears immediately when tapping a chord or +) -->
+          <div id="visualChordPopover" class="visual-chord-popover" style="display:none;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px;">
+              <strong id="visualChordPopTitle" style="font-size:13px; color:var(--pine-deep);">Akkord wählen</strong>
+              <button type="button" class="btn btn-outline btn-xs" onclick="closeVisualChordPopover()">Schließen</button>
+            </div>
+            <label id="visualChordReplaceAllRow" style="display:none; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--ink); margin-bottom:7px; cursor:pointer;">
+              <input type="checkbox" id="visualChordReplaceAllCb" />
+              <span id="visualChordReplaceAllLbl">Alle gleichen Akkorde im Lied ersetzen</span>
+            </label>
+            <div class="visual-chord-grid" id="visualChordGrid"></div>
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center;">
+              <input class="input" id="visualCustomChordInp" placeholder="Eigener (z. B. F#m7, Asus4)" style="flex:1; min-width:120px; padding:6px 9px; font-size:13px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); applyVisualChordChoice(this.value);}" />
+              <button type="button" class="btn btn-primary btn-xs" onclick="applyVisualChordChoice(document.getElementById('visualCustomChordInp').value)">Übernehmen</button>
+              <button type="button" class="btn btn-danger btn-xs" id="visualChordDeleteBtn" style="display:none;" onclick="deleteActiveVisualChord()">Entfernen</button>
+            </div>
+          </div>
+
+          <div id="visualChordLinesContainer" class="visual-chord-lines"></div>
         </div>
-        <div class="field-group" style="margin-bottom:8px;">
-          <label class="field-label">Akkord schnell an Cursor-Position einfügen <span class="field-hint">(Format [Am] oder eigene Akkordzeile)</span></label>
-          <div class="chord-insert-row" id="editSongChordChips"></div>
+
+        <!-- TAB 2: TEXT & BASISDATEN (NR, TITEL, SPRACHE, ROHTEXT) -->
+        <div id="editSongPaneText" style="display:none;">
+          <div class="field-row-2">
+            <div class="field-group"><label class="field-label">Nr.</label><input class="input" id="editSongNum" placeholder="z. B. 42" /></div>
+            <div class="field-group"><label class="field-label">Titel *</label><input class="input" id="editSongTitle" required /></div>
+          </div>
+          <div class="field-row-2">
+            <div class="field-group"><label class="field-label">Sprache</label>
+              <select class="select" id="editSongLang">
+                <option value="DE">DE</option>
+                <option value="RU">RU</option>
+                <option value="DE/RU">DE/RU</option>
+                <option value="EN">EN</option>
+              </select>
+            </div>
+            <div class="field-group"><label class="field-label">Tonart / Grundakkord</label><input class="input" id="editSongKey" placeholder="z. B. G, Am, D" oninput="syncEditSongKeyFields(this.value)" /></div>
+          </div>
+          <div class="field-group" style="margin-bottom:8px;">
+            <label class="field-label">Schnell einfügen an Cursor-Position</label>
+            <div class="chord-insert-row" id="editSongChordChips"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Liedtext &amp; Akkorde *</label>
+            <textarea class="textarea" id="editSongLyrics" rows="10" required oninput="updateEditSongLivePreview()" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; line-height:1.48;"></textarea>
+            <div class="chord-live-preview" id="editSongLivePreview" style="display:none;"></div>
+          </div>
         </div>
-        <div class="field-group">
-          <label class="field-label">Liedtext &amp; Akkorde *</label>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:7px; align-items:center;">
-            <input class="input" id="editCustomChordInp" placeholder="Eigener Akkord (z. B. F#m7, Asus4)" style="flex:1; min-width:130px; padding:7px 10px; font-size:13px;" />
-            <button type="button" class="btn btn-soft btn-xs" onclick="insertCustomChordIntoEditTextarea()">+ Einfügen</button>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; align-items:center; padding:7px 9px; border-radius:9px; background:var(--surface-soft); border:1px solid var(--border);">
-            <span style="font-size:11.5px; font-weight:700; color:var(--muted);">Akkord tauschen:</span>
-            <input class="input" id="swapChordFromInp" placeholder="Alt (z. B. Am)" style="width:92px; padding:5px 8px; font-size:12.5px;" />
-            <span style="font-weight:800; color:var(--copper);">&rarr;</span>
-            <input class="input" id="swapChordToInp" placeholder="Neu (z. B. Em)" style="width:92px; padding:5px 8px; font-size:12.5px;" />
-            <button type="button" class="btn btn-copper btn-xs" onclick="swapChordInEditTextarea()">Im Lied ersetzen</button>
-          </div>
-          <textarea class="textarea" id="editSongLyrics" rows="9" required oninput="updateEditSongLivePreview()" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; line-height:1.48;"></textarea>
-          <div style="margin-top:6px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted);">Live-Vorschau (so sehen es alle im Lied):</div>
-            <div class="chord-live-preview" id="editSongLivePreview"></div>
-          </div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline btn-xs" id="editSongResetBtn" style="display:none;" onclick="resetEditedSongToOriginal()">Auf Original zurücksetzen</button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-xs" id="editSongResetBtn" style="display:none;" onclick="resetEditedSongToOriginal()">Original</button>
           <div style="display:flex; gap:8px; margin-left:auto;">
-            <button type="button" class="btn btn-outline" onclick="closeModal('editSongModal')">Abbrechen</button>
-            <button type="submit" class="btn btn-primary">Änderungen speichern</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('editSongModal')">Abbrechen</button>
+            <button type="submit" class="btn btn-primary btn-sm">Speichern</button>
           </div>
         </div>
       </form>
@@ -6828,8 +7190,8 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.27-v27.0';
-    const APP_VERSION_LABEL = 'Update v27.0';
+    const APP_VERSION = '2026.12.28-v28.0';
+    const APP_VERSION_LABEL = 'Update v28.0';
     const APP_UPDATE_GUIDE = [
       {
         title: 'Kalender-Wochenansicht, Privat- & Gruppentermine',
@@ -6838,7 +7200,7 @@
         actionView: 'calendar'
       },
       {
-        title: 'Liederbuch-Upgrade & gemeinsamer Akkord-Editor',
+        title: 'Liederbuch: Akkord-Filter (Ja/Nein) & 1-Klick-Akkord-Wechsel',
         howTo: 'Im geöffneten Lied gibt es jetzt oben eine Schnellsuche, klares Vor/Zurück-Blättern und einen verbesserten Akkord-Editor (Akkorde einfügen, komplett tauschen & offline speichern mit automatischem Sync).',
         actionLabel: 'Liederbuch öffnen',
         actionView: 'songs'
@@ -29243,12 +29605,12 @@ end $$;`;
       }
 
       // Stamp registeredAtMs when a new user registers
-      const _v26SubmitAuth = (typeof submitAuth === 'function') ? submitAuth : null;
-      if (_v26SubmitAuth) {
-        submitAuth = async function(e) {
+      const _v26SubmitReg = (typeof submitAccountRegistration === 'function') ? submitAccountRegistration : null;
+      if (_v26SubmitReg) {
+        submitAccountRegistration = async function(e) {
           const isReg = (typeof authMode !== 'undefined' && authMode === 'register');
-          await _v26SubmitAuth(e);
-          if (isReg && state.user) {
+          await _v26SubmitReg(e);
+          if (isReg && state.user && !state.user.registeredAtMs) {
             state.user.registeredAtMs = Date.now();
             saveState();
           }
@@ -30570,6 +30932,579 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V28.0 — AKKORD-FILTER (JA/NEIN), PDF-AKKORD-IMPORT,
+       SUPER-EINFACHER 1-KLICK AKKORD-EDITOR, WORDLE FULLSCREEN FIT
+       (FELD + TASTATUR IMMER GLEICHZEITIG) & KOMPLETTES iOS/CROSS-OS DEBUG
+       ===================================================================== */
+    (function initJunefV28Engine() {
+      // -------------------------------------------------------------------
+      // 1. AKKORDE-FILTER (JA / NEIN HAKEN) IM LIEDERBUCH & IN DER SCHNELLSUCHE
+      // -------------------------------------------------------------------
+      window.songOnlyChordsFilter = false;
+
+      window.countSongsWithChords = function() {
+        let cnt = 0;
+        const all = state.songs || [];
+        for (let i = 0; i < all.length; i++) {
+          const s = all[i];
+          if (!s) continue;
+          indexSongForFastSearch(s);
+          if (s._chInfo && s._chInfo.hasChords) cnt++;
+        }
+        return cnt;
+      };
+
+      window.updateSongsChordsFilterBadge = function() {
+        const cb = document.getElementById('songOnlyChordsCb');
+        const lbl = document.getElementById('songChordFilterLabel');
+        const pill = document.getElementById('songsWithChordsCountPill');
+        if (cb) cb.checked = !!window.songOnlyChordsFilter;
+        if (lbl) lbl.classList.toggle('active', !!window.songOnlyChordsFilter);
+        if (pill) pill.textContent = String(countSongsWithChords());
+      };
+
+      window.toggleSongChordsOnlyFilter = function(checked) {
+        window.songOnlyChordsFilter = !!checked;
+        songsRenderLimit = 80;
+        updateSongsChordsFilterBadge();
+        renderSongsList();
+      };
+
+      const _v27GetFilteredSongs = getFilteredSongs;
+      getFilteredSongs = function() {
+        let list = _v27GetFilteredSongs();
+        if (window.songOnlyChordsFilter) {
+          list = list.filter(s => {
+            if (!s) return false;
+            indexSongForFastSearch(s);
+            return !!(s._chInfo && s._chInfo.hasChords);
+          });
+        }
+        return list;
+      };
+
+      const _v27RenderSongsList = renderSongsList;
+      renderSongsList = function() {
+        updateSongsChordsFilterBadge();
+        return _v27RenderSongsList();
+      };
+
+      const _v27RenderSongSheetQS = window.renderSongSheetQuickSearch;
+      window.renderSongSheetQuickSearch = function() {
+        const inp = document.getElementById('songSheetQuickInput');
+        const resBox = document.getElementById('songSheetQsResults');
+        const clrBtn = document.getElementById('songSheetQsClear');
+        const onlyCh = !!document.getElementById('songSheetQsChordsCb')?.checked;
+        if (!inp || !resBox) return;
+        const q = (inp.value || '').trim().toLowerCase();
+        if (clrBtn) clrBtn.style.display = q ? 'inline-flex' : 'none';
+        if (!q && !onlyCh) { resBox.classList.remove('open'); resBox.innerHTML = ''; return; }
+        const numQ = q.replace(/^(nr\.?|nummer|#)\s*/i, '').trim();
+        const isNum = /^\d+$/.test(numQ);
+        const matches = [];
+        const all = state.songs || [];
+        for (let i = 0; i < all.length; i++) {
+          const s = all[i];
+          if (!s) continue;
+          indexSongForFastSearch(s);
+          if (onlyCh && !(s._chInfo && s._chInfo.hasChords)) continue;
+          if (q) {
+            const sn = String(s.num || '').trim();
+            const hit = isNum ? (sn === numQ || sn.startsWith(numQ) || s._search.includes(q)) : s._search.includes(q);
+            if (!hit) continue;
+          }
+          matches.push(s);
+          if (matches.length >= 30) break;
+        }
+        if (isNum) {
+          matches.sort((a, b) => (String(a.num) === numQ ? 0 : 1) - (String(b.num) === numQ ? 0 : 1));
+        }
+        resBox.innerHTML = matches.length
+          ? matches.map(s => `<button type="button" class="song-sheet-qs-item" onclick="clearSongSheetQuickSearch(); openSongFullscreen('${s.id}');">
+              ${s.num ? `<span class="song-num-badge" style="min-width:38px; padding:2px 6px; font-size:11px;">Nr. ${escapeHtml(s.num)}</span>` : ''}
+              <strong style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s.title)}</strong>
+              ${s._chInfo && s._chInfo.hasChords ? `<span class="pill pill-copper" style="font-size:10px;">${escapeHtml(s._chInfo.key || 'Akk.')}</span>` : ''}
+            </button>`).join('')
+          : `<div style="padding:12px; font-size:12.5px; color:var(--muted); text-align:center;">${onlyCh ? 'Kein passendes Lied mit Akkorden gefunden.' : 'Kein passendes Lied gefunden.'}</div>`;
+        resBox.classList.add('open');
+      };
+
+      // -------------------------------------------------------------------
+      // 2. PDF-AKKORD-IMPORT DIREKT IN DER APP (FALLS EIN AKKORD-PDF VORLIEGT)
+      // -------------------------------------------------------------------
+      window.importPdfSongsWithChords = async function(e) {
+        const files = Array.from((e && e.target && e.target.files) || []);
+        if (!files.length) return;
+        if (!window.pdfjsLib) {
+          showToast('PDF-Engine wird geladen — bitte kurz erneut versuchen.');
+          return;
+        }
+        showToast('Lese PDF-Lieder & Akkorde ein…');
+        let importedCount = 0;
+        let updatedExisting = 0;
+        try {
+          for (const file of files) {
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            const pageTexts = [];
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const tc = await page.getTextContent();
+              // Reconstruct lines by Y coordinate
+              const rows = [];
+              (tc.items || []).forEach(it => {
+                const str = String(it.str || '');
+                if (!str) return;
+                const y = Math.round((it.transform && it.transform[5]) || 0);
+                const x = Math.round((it.transform && it.transform[4]) || 0);
+                let row = rows.find(r => Math.abs(r.y - y) <= 4);
+                if (!row) { row = { y, items: [] }; rows.push(row); }
+                row.items.push({ x, str });
+              });
+              rows.sort((a, b) => b.y - a.y);
+              const lines = rows.map(r => {
+                r.items.sort((a, b) => a.x - b.x);
+                let line = '';
+                let lastX = null;
+                r.items.forEach(it => {
+                  if (lastX !== null && it.x - lastX > 14) line += '  ';
+                  else if (lastX !== null && !line.endsWith(' ') && !it.str.startsWith(' ')) line += ' ';
+                  line += it.str;
+                  lastX = it.x + it.str.length * 5;
+                });
+                return line.trimEnd();
+              }).filter(l => l.trim().length > 0);
+              if (lines.length) pageTexts.push(lines.join('\n'));
+            }
+            // Treat each page as a song (or whole PDF if 1-2 pages)
+            const blocks = (pageTexts.length <= 2) ? [pageTexts.join('\n\n')] : pageTexts;
+            for (const blk of blocks) {
+              const lns = blk.split('\n').map(x => x.trimEnd()).filter(Boolean);
+              if (lns.length < 2) continue;
+              const first = lns[0].trim();
+              const mNum = first.match(/^(?:Nr\.?\s*)?(\d{1,4})[.\s:\-]+(.+)$/i);
+              const num = mNum ? mNum[1] : '';
+              const title = (mNum ? mNum[2] : first).replace(/\.pdf$/i, '').trim().slice(0, 100);
+              const lyrics = lns.slice(1).join('\n').trim();
+              if (!title || !lyrics) continue;
+              const normT = title.toLowerCase();
+              const existing = (state.songs || []).find(x => x && ((num && String(x.num) === num) || String(x.title || '').trim().toLowerCase() === normT));
+              if (existing) {
+                ensureSongEditsState();
+                const ch = extractSongChords({ lyrics, key: existing.key || '' });
+                const ed = {
+                  id: existing.id, num: existing.num || num, title: existing.title || title,
+                  lang: existing.lang || 'DE', key: ch.key || existing.key || '',
+                  lyrics, editedBy: (state.user && state.user.name) || 'PDF-Import', updatedAt: Date.now()
+                };
+                state.songEdits[existing.id] = ed;
+                applySavedEditToSong(existing);
+                if (sbClient && navigator.onLine) {
+                  try { await upsertAppSetting('song_edit_' + String(existing.id).replace(/[^a-zA-Z0-9_-]/g, '_'), ed); } catch (err) {}
+                }
+                updatedExisting++;
+              } else {
+                const ch = extractSongChords({ lyrics, key: '' });
+                const ns = {
+                  id: 'pdf_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+                  num, title, lang: /[а-яА-ЯёЁ]/.test(lyrics) ? 'RU' : 'DE',
+                  key: ch.key || '', lyrics, uploaderName: (state.user && state.user.name) || 'PDF-Import',
+                  uploaderId: (state.user && state.user.id) || ''
+                };
+                indexSongForFastSearch(ns);
+                state.songs.unshift(ns);
+                importedCount++;
+              }
+            }
+          }
+          saveState();
+          updateSongsChordsFilterBadge();
+          renderSongsList();
+          showToast(`PDF importiert: ${updatedExisting} Lieder mit Akkorden ergänzt, ${importedCount} neu!`);
+        } catch (err) {
+          showToast('PDF konnte nicht vollständig gelesen werden: ' + (err && err.message || 'Fehler'));
+        } finally {
+          if (e && e.target) e.target.value = '';
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 3. SUPER-EINFACHER 1-KLICK AKKORD-EDITOR (EIN KLICK AUF AKKORD -> TAUSCHEN!)
+      // -------------------------------------------------------------------
+      const QUICK_1CLICK_CHORDS = [
+        'C', 'Cm', 'C7', 'C#m',
+        'D', 'Dm', 'D7', 'D/F#', 'Dsus4',
+        'E', 'Em', 'E7', 'Eb',
+        'F', 'Fm', 'F#m', 'F#',
+        'G', 'Gm', 'G7', 'G/H', 'Gsus4',
+        'A', 'Am', 'A7', 'Asus4',
+        'H', 'Hm', 'H7', 'Bb', 'Cadd9'
+      ];
+
+      let visualChordAction = null; // { type: 'replace'|'insert', lineIdx, tokenIdx, rawToken, oldChord, charOffset }
+      let visualEditLines = [];     // Parsed editable representation synced with #editSongLyrics
+
+      window.syncEditSongKeyFields = function(val) {
+        const k1 = document.getElementById('editSongKey');
+        const k2 = document.getElementById('editSongKeyQuick');
+        if (k1 && document.activeElement !== k1) k1.value = val;
+        if (k2 && document.activeElement !== k2) k2.value = val;
+      };
+
+      window.switchEditSongTab = function(tab) {
+        const isChords = (tab !== 'text');
+        document.getElementById('editSongTabChords')?.classList.toggle('active', isChords);
+        document.getElementById('editSongTabText')?.classList.toggle('active', !isChords);
+        const pC = document.getElementById('editSongPaneChords');
+        const pT = document.getElementById('editSongPaneText');
+        if (pC) pC.style.display = isChords ? 'block' : 'none';
+        if (pT) pT.style.display = isChords ? 'none' : 'block';
+        if (isChords) renderVisualChordEditor();
+        else {
+          closeVisualChordPopover();
+          updateEditSongLivePreview();
+        }
+      };
+
+      // Convert standalone chord lines + inline [Chord] into unified visual tokens per line
+      function parseLyricsForVisualEditor(rawText) {
+        const lines = String(rawText || '').split('\n');
+        return lines.map((line, li) => {
+          const trimmed = line.trim();
+          if (!trimmed) return { kind: 'empty', raw: line };
+          if (/^(vers|strophe|refrain|chorus|bridge|pre-chorus|intro|outro|kupplet|припев|куплет)\b/i.test(trimmed) && trimmed.length < 30 && !/\[/.test(trimmed)) {
+            return { kind: 'section', raw: line };
+          }
+          if (isStandaloneChordLine(line)) {
+            // Tokenize chord line preserving chords as clickable items
+            const items = [];
+            const re = new RegExp(CHORD_TOKEN_SRC, 'g');
+            let m;
+            while ((m = re.exec(line)) !== null) {
+              if (isValidChordToken(m[0])) {
+                items.push({ type: 'chord', chord: m[0], start: m.index, end: m.index + m[0].length, style: 'standalone' });
+              }
+            }
+            return { kind: 'chordline', raw: line, items };
+          }
+          // Normal lyric line: split into inline [Chord] / (Chord) tokens and text segments
+          const segs = [];
+          const inlineRe = /\[([A-H][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-H][#b]?)?)\]|\(([A-H][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-H][#b]?)?)\)/g;
+          let last = 0, m;
+          while ((m = inlineRe.exec(line)) !== null) {
+            const ch = m[1] || m[2];
+            if (!isValidChordToken(ch)) continue;
+            if (m.index > last) segs.push({ type: 'text', text: line.slice(last, m.index), start: last, end: m.index });
+            segs.push({ type: 'chord', chord: ch, start: m.index, end: m.index + m[0].length, style: m[1] ? 'bracket' : 'paren' });
+            last = m.index + m[0].length;
+          }
+          if (last < line.length) segs.push({ type: 'text', text: line.slice(last), start: last, end: line.length });
+          return { kind: 'lyric', raw: line, segs };
+        });
+      }
+
+      window.renderVisualChordEditor = function() {
+        const box = document.getElementById('visualChordLinesContainer');
+        const ta = document.getElementById('editSongLyrics');
+        if (!box || !ta) return;
+        visualEditLines = parseLyricsForVisualEditor(ta.value || '');
+        box.innerHTML = visualEditLines.map((row, li) => {
+          if (row.kind === 'empty') return `<div class="vcl-row vcl-empty"></div>`;
+          if (row.kind === 'section') return `<div class="vcl-row vcl-section">${escapeHtml(row.raw.trim())}</div>`;
+          if (row.kind === 'chordline') {
+            return `<div class="vcl-row" style="background:var(--copper-tint); border-color:rgba(166,116,76,0.35);">
+              ${row.items.map((it, ti) =>
+                `<button type="button" class="vcl-chord-btn" onclick="openVisualChordPopover('replace', ${li}, ${ti})">${escapeHtml(it.chord)}</button>`
+              ).join('')}
+              <button type="button" class="vcl-add-btn" title="Akkord zu dieser Zeile hinzufügen" onclick="openVisualChordPopover('insert_end', ${li}, 0)">+</button>
+            </div>`;
+          }
+          // Lyric line: show clickable existing chords + "+" button at start (and between words if short)
+          let inner = `<button type="button" class="vcl-add-btn" title="Akkord am Zeilenanfang einfügen" onclick="openVisualChordPopover('insert_at', ${li}, 0)">+</button>`;
+          row.segs.forEach((seg, si) => {
+            if (seg.type === 'chord') {
+              inner += `<button type="button" class="vcl-chord-btn" onclick="openVisualChordPopover('replace', ${li}, ${si})">${escapeHtml(seg.chord)}</button>`;
+            } else {
+              // Split text into clickable word chunks so user can place a chord right before ANY word with 1 tap!
+              const words = seg.text.match(/\S+\s*/g) || [seg.text];
+              let runningOffset = seg.start;
+              words.forEach((w, wi) => {
+                const off = runningOffset;
+                runningOffset += w.length;
+                if (wi > 0 && w.trim().length > 0) {
+                  inner += `<span class="vcl-word" style="cursor:pointer;" title="Tippen um Akkord vor „${escapeHtml(w.trim())}“ einzufügen" onclick="openVisualChordPopover('insert_at', ${li}, ${off})">${escapeHtml(w)}</span>`;
+                } else {
+                  inner += `<span class="vcl-word" style="cursor:pointer;" title="Tippen um Akkord vor „${escapeHtml(w.trim())}“ einzufügen" onclick="openVisualChordPopover('insert_at', ${li}, ${off})">${escapeHtml(w)}</span>`;
+                }
+              });
+            }
+          });
+          return `<div class="vcl-row">${inner}</div>`;
+        }).join('');
+      };
+
+      window.openVisualChordPopover = function(mode, lineIdx, idxOrOffset) {
+        const pop = document.getElementById('visualChordPopover');
+        const titleEl = document.getElementById('visualChordPopTitle');
+        const gridEl = document.getElementById('visualChordGrid');
+        const repRow = document.getElementById('visualChordReplaceAllRow');
+        const repCb = document.getElementById('visualChordReplaceAllCb');
+        const repLbl = document.getElementById('visualChordReplaceAllLbl');
+        const delBtn = document.getElementById('visualChordDeleteBtn');
+        const custInp = document.getElementById('visualCustomChordInp');
+        if (!pop || !gridEl) return;
+
+        const row = visualEditLines[lineIdx];
+        if (!row) return;
+        let curChord = '';
+        if (mode === 'replace') {
+          const item = row.kind === 'chordline' ? row.items[idxOrOffset] : row.segs[idxOrOffset];
+          if (!item) return;
+          curChord = item.chord;
+          visualChordAction = { mode, lineIdx, idx: idxOrOffset, item, oldChord: curChord };
+          if (titleEl) titleEl.textContent = `Akkord „${curChord}“ ändern — einfach neuen antippen:`;
+          if (repRow) repRow.style.display = 'flex';
+          if (repCb) repCb.checked = false;
+          if (repLbl) repLbl.textContent = `Alle „${curChord}“ im ganzen Lied ersetzen`;
+          if (delBtn) delBtn.style.display = 'inline-flex';
+        } else {
+          visualChordAction = { mode, lineIdx, offset: idxOrOffset };
+          if (titleEl) titleEl.textContent = 'Neuen Akkord per 1 Klick einfügen:';
+          if (repRow) repRow.style.display = 'none';
+          if (delBtn) delBtn.style.display = 'none';
+        }
+        if (custInp) custInp.value = '';
+        gridEl.innerHTML = QUICK_1CLICK_CHORDS.map(c =>
+          `<button type="button" class="visual-chord-opt ${c === curChord ? 'active' : ''}" onclick="applyVisualChordChoice('${c}')">${c}</button>`
+        ).join('');
+        pop.style.display = 'block';
+        pop.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+
+      window.closeVisualChordPopover = function() {
+        const pop = document.getElementById('visualChordPopover');
+        if (pop) pop.style.display = 'none';
+        visualChordAction = null;
+      };
+
+      window.applyVisualChordChoice = function(newChordRaw) {
+        const newCh = String(newChordRaw || '').trim().replace(/^\[|\]$/g, '');
+        if (!newCh || !visualChordAction) return;
+        const ta = document.getElementById('editSongLyrics');
+        if (!ta) return;
+        const lines = ta.value.split('\n');
+        const act = visualChordAction;
+
+        if (act.mode === 'replace') {
+          const replaceAll = !!document.getElementById('visualChordReplaceAllCb')?.checked;
+          if (replaceAll && act.oldChord) {
+            const esc = act.oldChord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            let txt = ta.value;
+            txt = txt.replace(new RegExp('\\[' + esc + '\\]', 'g'), `[${newCh}]`);
+            txt = txt.replace(new RegExp('\\(' + esc + '\\)', 'g'), `(${newCh})`);
+            txt = txt.split('\n').map(ln => {
+              if (!isStandaloneChordLine(ln)) return ln;
+              return ln.replace(new RegExp('(^|[\\s,|])' + esc + '(?=[\\s,|]|$)', 'g'), (m, pre) => pre + newCh);
+            }).join('\n');
+            ta.value = txt;
+            showToast(`Alle „${act.oldChord}“ durch „${newCh}“ ersetzt!`);
+          } else {
+            const ln = lines[act.lineIdx] || '';
+            const it = act.item;
+            const repl = it.style === 'standalone' ? newCh : (it.style === 'paren' ? `(${newCh})` : `[${newCh}]`);
+            lines[act.lineIdx] = ln.slice(0, it.start) + repl + ln.slice(it.end);
+            ta.value = lines.join('\n');
+          }
+        } else if (act.mode === 'insert_end') {
+          lines[act.lineIdx] = (lines[act.lineIdx] || '').trimEnd() + '   ' + newCh;
+          ta.value = lines.join('\n');
+        } else {
+          const ln = lines[act.lineIdx] || '';
+          const off = Math.max(0, Math.min(ln.length, act.offset || 0));
+          lines[act.lineIdx] = ln.slice(0, off) + `[${newCh}]` + ln.slice(off);
+          ta.value = lines.join('\n');
+        }
+
+        // Auto-fill key if empty
+        const kInp = document.getElementById('editSongKey');
+        if (kInp && !kInp.value.trim()) syncEditSongKeyFields(newCh);
+
+        closeVisualChordPopover();
+        renderVisualChordEditor();
+      };
+
+      window.deleteActiveVisualChord = function() {
+        if (!visualChordAction || visualChordAction.mode !== 'replace') return;
+        const ta = document.getElementById('editSongLyrics');
+        if (!ta) return;
+        const lines = ta.value.split('\n');
+        const act = visualChordAction;
+        const ln = lines[act.lineIdx] || '';
+        const it = act.item;
+        const updated = (ln.slice(0, it.start) + ln.slice(it.end)).replace(/\s{2,}/g, ' ').trimEnd();
+        lines[act.lineIdx] = updated;
+        ta.value = lines.join('\n');
+        closeVisualChordPopover();
+        renderVisualChordEditor();
+      };
+
+      // Hook openEditActiveSongModal to open in clean 1-Click Chords mode!
+      const _v27OpenEditSong = openEditActiveSongModal;
+      openEditActiveSongModal = function() {
+        _v27OpenEditSong();
+        const kVal = document.getElementById('editSongKey')?.value || '';
+        syncEditSongKeyFields(kVal);
+        closeVisualChordPopover();
+        switchEditSongTab('chords');
+      };
+
+      // -------------------------------------------------------------------
+      // 4. WORDLE — IMMER FELD + TASTATUR GLEICHZEITIG SICHTBAR (iOS/AND/MAC/WIN)
+      // -------------------------------------------------------------------
+      function updateWordleFitGeometry() {
+        const activeWordle = document.body.classList.contains('games-fullscreen-active') &&
+          !!wordleState &&
+          document.getElementById(wordleState.targetElId || 'singleGameStage')?.querySelector('.wordle-fit-shell');
+        document.body.classList.toggle('wordle-active-mode', !!activeWordle);
+        if (!activeWordle || !wordleState) return;
+
+        const shell = document.getElementById(wordleState.targetElId || 'singleGameStage')?.querySelector('.wordle-fit-shell');
+        const mid = shell && shell.querySelector('.wordle-fit-mid');
+        if (!shell || !mid) return;
+
+        const cols = wordleState.wordLen || 5;
+        const rows = wordleState.maxAttempts || 6;
+        const gap = cols >= 7 ? 4 : 5;
+        const availW = Math.max(220, mid.clientWidth - 8);
+        const availH = Math.max(160, mid.clientHeight - 6);
+        const maxByW = Math.floor((availW - (cols - 1) * gap) / cols);
+        const maxByH = Math.floor((availH - (rows - 1) * gap) / rows);
+        const cell = Math.max(26, Math.min(54, maxByW, maxByH));
+
+        shell.style.setProperty('--w-cell', cell + 'px');
+        shell.style.setProperty('--w-gap', gap + 'px');
+      }
+
+      window.addEventListener('resize', () => {
+        if (document.body.classList.contains('wordle-active-mode')) {
+          requestAnimationFrame(updateWordleFitGeometry);
+        }
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (document.body.classList.contains('wordle-active-mode')) {
+            requestAnimationFrame(updateWordleFitGeometry);
+          }
+        });
+      }
+
+      // Override renderWordleUI to use the guaranteed single-screen 100dvh flex layout!
+      const WORDLE_MIN_LEN_V28 = { easy: 4, medium: 4, hard: 5, extreme: 6 };
+      renderWordleUI = function() {
+        const ws = wordleState; if (!ws) return;
+        const el = document.getElementById(ws.targetElId); if (!el) return;
+        document.body.classList.add('wordle-active-mode');
+        const n = ws.wordLen || 5;
+        const minL = WORDLE_MIN_LEN_V28[ws.diff] || 4;
+        const keyStatus = {}, prio = { absent: 1, present: 2, correct: 3 };
+        ws.guesses.forEach(g => {
+          for (let i = 0; i < n; i++) {
+            const ch = g.word[i], st = g.evals[i];
+            if (!keyStatus[ch] || prio[st] > prio[keyStatus[ch]]) keyStatus[ch] = st;
+          }
+        });
+        const remaining = Math.max(0, ws.maxAttempts - ws.guesses.length);
+        let rowsHtml = '';
+        for (let r = 0; r < ws.maxAttempts; r++) {
+          const g = ws.guesses[r], isCurr = r === ws.guesses.length && !ws.finished;
+          rowsHtml += `<div class="wordle-row ${(isCurr && ws.shakeRow) ? 'shake' : ''}" style="grid-template-columns:repeat(${n}, var(--w-cell, 44px));">`;
+          for (let c = 0; c < n; c++) {
+            const ch = g ? g.word[c] : (isCurr ? (ws.current[c] || '') : '');
+            const filledCls = (!g && ch) ? 'filled' : '';
+            rowsHtml += `<div class="wordle-cell ${g ? g.evals[c] : filledCls}">${ch}</div>`;
+          }
+          rowsHtml += '</div>';
+        }
+        const kb = [
+          ['Q','W','E','R','T','Z','U','I','O','P'],
+          ['A','S','D','F','G','H','J','K','L'],
+          ['ENTER','Y','X','C','V','B','N','M','DEL']
+        ];
+        const canHint = !ws.duelCallback && !ws.hintShown && ws.diff !== 'extreme';
+        const lenBarHtml = (!ws.isDaily && !ws.duelCallback) ? `
+          <div class="wordle-len-bar">
+            ${[4,5,6,7,8].map(L => `<button type="button" class="wordle-len-btn ${n===L?'active':''}" ${L < minL ? 'disabled title="Ab ' + minL + ' Buchstaben auf dieser Stufe"' : ''} onclick="setWordleWordLength(${L})">${L} B.</button>`).join('')}
+            ${canHint && !ws.finished ? `<button type="button" class="wordle-len-btn" style="border-color:var(--copper); color:var(--copper);" onclick="wordleState.hintShown=true; renderWordleUI();">Tipp</button>` : ''}
+          </div>` : (canHint && !ws.finished ? `<button type="button" class="wordle-len-btn" style="border-color:var(--copper); color:var(--copper);" onclick="wordleState.hintShown=true; renderWordleUI();">Tipp zeigen</button>` : '');
+
+        el.innerHTML = `
+          <div class="wordle-fit-shell">
+            <div class="wordle-fit-head">
+              <div style="display:flex; justify-content:center; gap:5px; flex-wrap:wrap; align-items:center;">
+                <span class="pill ${ws.duelCallback ? 'pill-green' : 'pill-copper'}" style="font-size:10.5px; padding:3px 8px;">${ws.duelCallback ? 'Online Duell' : (ws.isDaily ? 'Tag · Serie ' + (state.dailyStreak.count || 0) : 'Wordle')} · ${DIFF_LABEL[ws.diff] || ''}</span>
+                <span class="pill" style="font-size:10.5px; padding:3px 8px;">${remaining}/${ws.maxAttempts}</span>
+                ${ws.timeLimitSec > 0 ? `<span class="pill game-timer-pill ${ws.timeLeft <= 20 ? 'urgent' : ''}" id="wordleTimerPill" style="font-size:10.5px; padding:3px 8px;">${ws.timeLeft}s</span>` : ''}
+              </div>
+              ${lenBarHtml}
+              ${ws.invalidMsg ? `<div class="wordle-invalid-banner">${escapeHtml(ws.invalidMsg)}</div>` : ''}
+              ${ws.hintShown ? `<div style="max-width:400px; padding:4px 9px; border-radius:8px; background:var(--copper-tint); font-size:11.5px; text-align:center;"><strong>Tipp:</strong> ${escapeHtml(ws.hint)}</div>` : ''}
+            </div>
+
+            <div class="wordle-fit-mid">
+              ${ws.finished ? `
+                <div class="quiz-exp-box" style="margin:4px auto; max-width:400px; width:100%; padding:11px 13px; border-radius:12px; background:var(--surface-soft); border:1.5px solid var(--copper); text-align:center;">
+                  <strong style="font-size:15px;">${ws.won ? (ws.duelCallback ? `Gelöst! ${ws.awardedPts} Duell-Pkt` : 'Stark gelöst!') : (ws.timeLimitSec > 0 && ws.timeLeft <= 0 ? 'Zeit abgelaufen!' : 'Alle Versuche aufgebraucht.')}</strong>
+                  <div style="margin-top:3px; font-size:14px;">Lösung: <strong style="color:var(--copper); letter-spacing:0.1em;">${ws.target}</strong></div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:3px; line-height:1.4;"><strong>Biblischer Hintergrund:</strong> ${escapeHtml(ws.hint)}</div>
+                  ${!ws.duelCallback ? `<div style="margin-top:8px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-xs" onclick="startWordleGame(null, false, 'singleGameStage', null, gameDifficulty)">Nächstes Wort</button>
+                    <button type="button" class="btn btn-copper btn-xs" onclick="openQuickOnlineInviteForGame('wordle')">Online-Duell</button>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="openGameHistoryListModal()">Verlauf</button>
+                  </div>` : ''}
+                </div>` : ''}
+              <div class="wordle-board">${rowsHtml}</div>
+            </div>
+
+            <div class="wordle-fit-foot">
+              <div class="kb-rows">${kb.map(row => `<div class="kb-row">${row.map(k => `<button type="button" class="kb-key ${(k==='ENTER'||k==='DEL')?'wide':''} ${k==='ENTER'?'enter-key':''} ${keyStatus[k]||''}" onclick="handleWordleKey('${k}')">${k==='DEL'?'&#9003;':(k==='ENTER'?'Enter':k)}</button>`).join('')}</div>`).join('')}</div>
+              ${!ws.duelCallback && !ws.finished ? `<div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-xs" style="font-size:10.5px; padding:3px 9px;" onclick="openQuickOnlineInviteForGame('wordle')">Online-Anfrage senden</button>
+                <button type="button" class="btn btn-outline btn-xs" style="font-size:10.5px; padding:3px 9px;" onclick="openGameHistoryListModal()">Verlauf</button>
+              </div>` : ''}
+            </div>
+          </div>`;
+
+        requestAnimationFrame(updateWordleFitGeometry);
+        setTimeout(updateWordleFitGeometry, 80);
+      };
+
+      // Cleanly exit wordle-active-mode whenever leaving Wordle or Game Arena
+      const _v27ExitArena = exitGameArena;
+      exitGameArena = function() {
+        document.body.classList.remove('wordle-active-mode');
+        return _v27ExitArena();
+      };
+      const _v27EnterArena = enterGameArena;
+      enterGameArena = function(gameId) {
+        if (gameId !== 'wordle' && gameId !== 'daily') {
+          document.body.classList.remove('wordle-active-mode');
+        }
+        return _v27EnterArena(gameId);
+      };
+      const _v27Navigate = navigate;
+      navigate = function(viewId, fromPopstate) {
+        if (viewId !== 'quiz') document.body.classList.remove('wordle-active-mode');
+        return _v27Navigate(viewId, fromPopstate);
+      };
+
+      // Initial chord count badge refresh once songs load
+      setTimeout(updateSongsChordsFilterBadge, 600);
+      setTimeout(updateSongsChordsFilterBadge, 2800);
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       enforceStrictAuthLock();
@@ -30643,4 +31578,5 @@ end $$;`;
   </script>
 </body>
 </html>
-<!-- Junef v27.0 -->
+
+<!-- Junef v28.0 -->

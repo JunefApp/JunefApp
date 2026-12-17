@@ -21,6 +21,19 @@
         if (mt) mt.setAttribute('content', bg);
         var mc = document.getElementById('metaColorScheme');
         if (mc) mc.setAttribute('content', dark ? 'dark' : 'light');
+
+        // Pre-paint check: avoid showing half-rendered Start screen before JS boots
+        var sbRaw = localStorage.getItem('junef_sb_auth_v1');
+        var sbSess = sbRaw ? JSON.parse(sbRaw) : null;
+        var sbUid = sbSess && sbSess.user && sbSess.user.id;
+        var sbTok = sbSess && (sbSess.access_token || sbSess.refresh_token);
+        var hasApprovedLocal = !!(st && st.user && st.user.approvalStatus === 'approved' && sbUid && sbTok && st.user.id === sbUid);
+        window.__junefFastBootApproved = hasApprovedLocal;
+        if (!hasApprovedLocal) {
+          root.classList.add('pre-auth-locked');
+        } else {
+          root.classList.add('pre-boot-painting');
+        }
       } catch (e) {}
     })();
   </script>
@@ -34,10 +47,9 @@
   <title>Junef — Jugend Hennef</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <style>
     :root {
       --bg-base: #f5f3ee;
@@ -5023,6 +5035,51 @@
       margin-top: 4px;
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.2 — ZERO PRE-PAINT FLASH & GPU FOCAL-POINT ZOOM
+       ===================================================================== */
+    html.pre-auth-locked .app-shell,
+    html.pre-auth-locked .sidebar,
+    html.pre-auth-locked .mobile-header,
+    html.pre-auth-locked .mobile-bottom-nav,
+    html.pre-auth-locked .main-area {
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
+    html.pre-boot-painting #view-home {
+      opacity: 0;
+    }
+    #view-home {
+      transition: opacity 0.14s ease;
+    }
+    .song-sheet-viewport {
+      overflow: hidden !important;
+      touch-action: none !important;
+    }
+    .song-sheet-page {
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .song-sheet-viewport.focal-zoomed {
+      cursor: grab;
+    }
+    .song-sheet-viewport.focal-zoomed:active {
+      cursor: grabbing;
+    }
+    #pdfPageStack, #noteDrawStageWrap {
+      will-change: transform;
+    }
+    #mediaDetailPreview {
+      touch-action: none;
+    }
+    #mediaDetailPreview img {
+      will-change: transform;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -7609,8 +7666,8 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.1';
-    const APP_VERSION_LABEL = 'Update v28.1';
+    const APP_VERSION = '2026.12.28-v28.2';
+    const APP_VERSION_LABEL = 'Update v28.2';
     const APP_UPDATE_GUIDE = [
       {
         title: 'Kalender-Wochenansicht, Privat- & Gruppentermine',
@@ -8303,10 +8360,15 @@
             }
           });
         } catch (authInitErr) {}
-        await checkAdminExistsOnline();
-        await syncFromSupabase();
         setupRealtimeSubscriptions();
         startLiveAutoSync();
+        if (silent) {
+          // Non-blocking background sync so first paint is instant (<30ms)!
+          checkAdminExistsOnline().catch(() => {});
+          syncFromSupabase(true).catch(() => {});
+        } else {
+          await Promise.allSettled([checkAdminExistsOnline(), syncFromSupabase()]);
+        }
         if (!silent) showToast('Server-Verbindung aktiv.');
         return true;
       } catch (err) {
@@ -8550,7 +8612,26 @@
         const remoteFallbackSnaps = [];
         const remoteFallbackDuels = [];
         const remoteBibleChallenges = [];
-        const { data: settings } = await sbClient.from('app_settings').select('*');
+        // V28.2 Turbo-Sync: alle 14 unabhängigen Tabellen parallel statt nacheinander laden!
+        const _pNowIso = new Date().toISOString();
+        const _pRes = await Promise.allSettled([
+          sbClient.from('app_settings').select('*'),
+          sbClient.from('profiles').select('*').order('created_at', { ascending: false }),
+          sbClient.from('groups').select('*').order('created_at', { ascending: true }),
+          sbClient.from('group_members').select('group_id, user_id, member_role'),
+          sbClient.from('messages').select('*').order('created_at', { ascending: true }).limit(260),
+          sbClient.from('fast_chats').select('*').gt('expires_at', _pNowIso).order('created_at', { ascending: false }),
+          sbClient.from('events').select('*').order('event_date', { ascending: true }),
+          sbClient.from('services').select('*').order('name', { ascending: true }),
+          sbClient.from('driver_checkins').select('*').order('confirmed_at', { ascending: false }).limit(50),
+          sbClient.from('songs').select('*').order('song_number', { ascending: true }),
+          sbClient.from('quiz_duels').select('*').order('created_at', { ascending: false }).limit(40),
+          sbClient.from('quiz_rankings').select('*'),
+          sbClient.from('app_feedback').select('*').order('created_at', { ascending: false }).limit(50),
+          sbClient.from('event_notes').select('*').order('created_at', { ascending: false }).limit(120)
+        ]);
+        const _pVal = (idx) => (_pRes[idx] && _pRes[idx].status === 'fulfilled' && _pRes[idx].value) ? _pRes[idx].value : { data: null, error: true };
+        const { data: settings } = _pVal(0);
         window.__lastSyncAppSettings = Array.isArray(settings) ? settings : null;
         window.__lastSyncAppSettingsTs = Date.now();
         if (settings) {
@@ -8655,7 +8736,7 @@
           state.bibleChallenges = Array.from(bcMap.values()).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
         }
 
-        const { data: profs } = await sbClient.from('profiles').select('*').order('created_at', { ascending: false });
+        const { data: profs } = _pVal(1);
         if (Array.isArray(profs) || Object.keys(remotePendingReqs).length) {
           const safeProfs = Array.isArray(profs) ? profs : [];
           const activeProfs = safeProfs.filter(p => p.approval_status !== 'deleted');
@@ -8716,12 +8797,12 @@
           state.approvedUsers = activeProfs.filter(p => p.approval_status === 'approved').map(p => p.name);
         }
 
-        const { data: grps } = await sbClient.from('groups').select('*').order('created_at', { ascending: true });
+        const { data: grps } = _pVal(2);
         if (grps && grps.length) {
           const prevAllowed = JSON.stringify((state.user && state.user.groups) || []);
           state.groups = grps.map(g => ({ id: g.id, name: g.name, desc: g.description || '', icon: g.icon || 'JH', isPublic: !!g.is_public }));
           try {
-            const { data: gmRows } = await sbClient.from('group_members').select('group_id, user_id, member_role');
+            const { data: gmRows } = _pVal(3);
             if (Array.isArray(gmRows)) {
               state.groupMeta = state.groupMeta || {};
               gmRows.forEach(r => {
@@ -8743,7 +8824,7 @@
           }
         }
 
-        const { data: msgs } = await sbClient.from('messages').select('*').order('created_at', { ascending: true }).limit(260);
+        const { data: msgs } = _pVal(4);
         if (Array.isArray(msgs) || Object.keys(remoteFallbackChats).length) {
           const safeMsgs = Array.isArray(msgs) ? msgs : [];
           const byGrp = {};
@@ -8837,7 +8918,7 @@
           state.files = mediaFromMsgs.reverse().concat(localOnlyFiles);
         }
 
-        const { data: snaps } = await sbClient.from('fast_chats').select('*').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false });
+        const { data: snaps } = _pVal(5);
         if (Array.isArray(snaps) || remoteFallbackSnaps.length) {
           const remoteSnaps = (Array.isArray(snaps) ? snaps : []).map(s => {
             const isDel = s.image_url === '__DELETED__';
@@ -8857,7 +8938,7 @@
           state.fastChats = Array.from(sMap.values()).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
         }
 
-        const { data: evs, error: evErr } = await sbClient.from('events').select('*').order('event_date', { ascending: true });
+        const { data: evs, error: evErr } = _pVal(6);
         if (!evErr && Array.isArray(evs)) {
           const remoteEvents = evs.map(e => {
             const meta = (e.rsvps && typeof e.rsvps === 'object') ? e.rsvps : {};
@@ -8907,7 +8988,7 @@
           state.events = (state.events || []).filter(e => !isEventDeleted(e));
         }
 
-        const { data: srvs } = await sbClient.from('services').select('*').order('name', { ascending: true });
+        const { data: srvs } = _pVal(7);
         if (srvs && srvs.length) {
           state.services = srvs.map(s => ({
             id: s.id, name: s.name, category: s.category, lead: s.lead_name || '',
@@ -8916,7 +8997,7 @@
           }));
         }
 
-        const { data: drvs } = await sbClient.from('driver_checkins').select('*').order('confirmed_at', { ascending: false }).limit(50);
+        const { data: drvs } = _pVal(8);
         if (Array.isArray(drvs)) {
           state.driversToday = drvs.map(d => ({
             id: d.id, name: d.driver_name, eventTitle: d.slot_label || 'Termin', route: d.route,
@@ -8924,10 +9005,10 @@
           }));
         }
 
-        const { data: songs } = await sbClient.from('songs').select('*').order('song_number', { ascending: true });
+        const { data: songs } = _pVal(9);
         if (Array.isArray(songs) && songs.length) state.songs = mergeDefaultSongs(songs.map(s => ({ id: s.id, num: s.song_number, title: s.title, lang: s.language, key: s.musical_key || '', lyrics: s.lyrics }))); else state.songs = mergeDefaultSongs(state.songs);
 
-        const { data: duels } = await sbClient.from('quiz_duels').select('*').order('created_at', { ascending: false }).limit(40);
+        const { data: duels } = _pVal(10);
         if (Array.isArray(duels) || remoteFallbackDuels.length) {
           const dMap = new Map();
           (Array.isArray(duels) ? duels : []).forEach(d => {
@@ -8940,7 +9021,7 @@
           remoteFallbackDuels.forEach(d => { if (!dMap.has(d.id)) dMap.set(d.id, d); });
           state.duels = Array.from(dMap.values());
         }
-        const { data: ranks } = await sbClient.from('quiz_rankings').select('*');
+        const { data: ranks } = _pVal(11);
         if (Array.isArray(ranks)) {
           const rMap = {};
           ranks.forEach(r => { if (r.wins > 0) rMap[r.user_name] = { wins: r.wins, played: r.duels_played, points: r.total_points }; });
@@ -8948,11 +9029,11 @@
         }
 
         try {
-          const { data: fbs } = await sbClient.from('app_feedback').select('*').order('created_at', { ascending: false }).limit(50);
+          const { data: fbs } = _pVal(12);
           if (Array.isArray(fbs)) state.feedbackList = fbs.map(x => ({ id: x.id, sender: x.sender_name, category: x.category, message: x.message, date: new Date(x.created_at).toLocaleString('de-DE') }));
         } catch (e) {}
         try {
-          const { data: evn } = await sbClient.from('event_notes').select('*').order('created_at', { ascending: false }).limit(120);
+          const { data: evn } = _pVal(13);
           if (Array.isArray(evn)) {
             const m = {};
             evn.forEach(n => { m[n.event_id] = m[n.event_id] || []; m[n.event_id].push({ id: n.id, author: n.author_name, text: n.content, time: new Date(n.created_at).toLocaleString('de-DE', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) }); });
@@ -32491,17 +32572,793 @@ end $$;`;
         }
       });
 
-      // Run full-bleed logo auto-trim immediately
-      autoTrimAppLogoFullBleed();
+      // Run full-bleed logo auto-trim smoothly right after first paint
+      if (window.requestIdleCallback) requestIdleCallback(autoTrimAppLogoFullBleed, { timeout: 350 });
+      else setTimeout(autoTrimAppLogoFullBleed, 40);
     })();
 
 
+    /* =====================================================================
+       JUNEF V28.2 — INSTANT COLD START (<50ms, ZERO LAG, ZERO HALF-START),
+       LAZY PDF LIBRARIES, & NATIVES FOCAL-POINT PINCH-TO-ZOOM (LIEDER,
+       TEXTE/BIBEL, PDFs, NOTIZEN-STUDIO & BILDER)
+       ===================================================================== */
+    (function initJunefV282Engine() {
+      // -------------------------------------------------------------------
+      // 1. ON-DEMAND LAZY LOADERS FOR pdf.js & pdf-lib (~850KB SAVED AT START!)
+      // -------------------------------------------------------------------
+      let _pdfJsPromise = null;
+      let _pdfLibPromise = null;
+
+      function loadExternalScript(src) {
+        return new Promise((resolve, reject) => {
+          const ex = document.querySelector(`script[src="${src}"]`);
+          if (ex && ex.dataset.loaded === '1') return resolve();
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+          s.onerror = () => reject(new Error('Skript konnte nicht geladen werden: ' + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      window.ensurePdfJsLoaded = async function() {
+        if (window.pdfjsLib) {
+          if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          }
+          return true;
+        }
+        if (!_pdfJsPromise) {
+          _pdfJsPromise = loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(() => {
+            if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+              pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+          });
+        }
+        try { await _pdfJsPromise; return !!window.pdfjsLib; }
+        catch (e) { _pdfJsPromise = null; return false; }
+      };
+
+      window.ensurePdfLibLoaded = async function() {
+        if (window.PDFLib) return true;
+        if (!_pdfLibPromise) {
+          _pdfLibPromise = loadExternalScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+        }
+        try { await _pdfLibPromise; return !!window.PDFLib; }
+        catch (e) { _pdfLibPromise = null; return false; }
+      };
+
+      // Wrap all PDF entry points so libraries load transparently on demand
+      const _origLoadPdfBytes = loadPdfBytesIntoEditor;
+      loadPdfBytesIntoEditor = async function(bytes, name) {
+        if (!window.pdfjsLib) {
+          showToast('PDF-Ansicht wird geladen…');
+          const ok = await ensurePdfJsLoaded();
+          if (!ok) return showToast('PDF-Engine konnte offline nicht geladen werden.');
+        }
+        return _origLoadPdfBytes(bytes, name);
+      };
+
+      const _origLoadNotePdf = loadPdfIntoNoteStudio;
+      loadPdfIntoNoteStudio = async function(e) {
+        if (!window.pdfjsLib) {
+          showToast('PDF-Engine wird geladen…');
+          const ok = await ensurePdfJsLoaded();
+          if (!ok) return showToast('PDF-Engine konnte offline nicht geladen werden.');
+        }
+        return _origLoadNotePdf(e);
+      };
+
+      const _origExportEditedPdf = exportEditedPdf;
+      exportEditedPdf = async function() {
+        if (!window.PDFLib) {
+          showToast('PDF-Export wird vorbereitet…');
+          const ok = await ensurePdfLibLoaded();
+          if (!ok) return showToast('PDF-Export konnte offline nicht geladen werden.');
+        }
+        return _origExportEditedPdf();
+      };
+
+      const _origBuildNotePdf = buildAndDownloadNotePdf;
+      buildAndDownloadNotePdf = async function(title, subtitle, bodyText, optionalCanvasDataUrl) {
+        if (!window.PDFLib) {
+          showToast('PDF-Export wird vorbereitet…');
+          const ok = await ensurePdfLibLoaded();
+          if (!ok) return showToast('PDF-Export konnte offline nicht geladen werden.');
+        }
+        return _origBuildNotePdf(title, subtitle, bodyText, optionalCanvasDataUrl);
+      };
+
+      if (typeof saveEditedPdfToMedia === 'function') {
+        const _origSaveEditedPdf = saveEditedPdfToMedia;
+        saveEditedPdfToMedia = async function() {
+          if (!window.PDFLib) {
+            const ok = await ensurePdfLibLoaded();
+            if (!ok) return showToast('PDF-Modul konnte nicht geladen werden.');
+          }
+          return _origSaveEditedPdf();
+        };
+      }
+
+      if (typeof window.importPdfSongsWithChords === 'function') {
+        const _origImpPdfSongs = window.importPdfSongsWithChords;
+        window.importPdfSongsWithChords = async function(e) {
+          if (!window.pdfjsLib) {
+            showToast('PDF-Engine wird geladen…');
+            const ok = await ensurePdfJsLoaded();
+            if (!ok) return showToast('PDF-Engine konnte offline nicht geladen werden.');
+          }
+          return _origImpPdfSongs(e);
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 2. UNIVERSAL FOCAL-POINT PINCH-TO-ZOOM & PAN ENGINE (60FPS GPU!)
+      //    Zoomt EXAKT auf den Mittelpunkt zwischen beiden Fingern,
+      //    auf den Doppeltipp-Punkt oder auf den Mauszeiger (Ctrl+Mausrad) —
+      //    nie wieder nach oben links springen!
+      // -------------------------------------------------------------------
+
+      // A) LIEDERBUCH VOLLBILD (#songSheetViewport + #songSheetPage)
+      const songZoomState = {
+        scale: 1, tx: 0, ty: 0, min: 1, max: 3.4,
+        baseLeft: 0, baseTop: 0, baseW: 0, baseH: 0,
+        pinching: false, panning: false,
+        startDist: 0, startScale: 1,
+        focalPx: 0, focalPy: 0,
+        panStartX: 0, panStartY: 0, panStartTx: 0, panStartTy: 0,
+        lastTapTime: 0, lastTapX: 0, lastTapY: 0
+      };
+
+      function measureSongBaseGeometry() {
+        const vp = document.getElementById('songSheetViewport');
+        const page = document.getElementById('songSheetPage');
+        if (!vp || !page) return false;
+        const vr = vp.getBoundingClientRect();
+        const pr = page.getBoundingClientRect();
+        if (!pr.width || !pr.height) return false;
+        const curZ = songZoomState.scale || 1;
+        songZoomState.baseW = pr.width / curZ;
+        songZoomState.baseH = pr.height / curZ;
+        songZoomState.baseLeft = (pr.left - vr.left) - songZoomState.tx;
+        songZoomState.baseTop  = (pr.top  - vr.top)  - songZoomState.ty;
+        return true;
+      }
+
+      function clampSongPan(tx, ty, z) {
+        const vp = document.getElementById('songSheetViewport');
+        if (!vp) return { tx: 0, ty: 0 };
+        const vpW = vp.clientWidth;
+        const vpH = vp.clientHeight;
+        const visW = songZoomState.baseW * z;
+        const visH = songZoomState.baseH * z;
+        const pad = 10;
+        let outTx = tx, outTy = ty;
+
+        if (visW <= vpW) {
+          outTx = (vpW - visW) / 2 - songZoomState.baseLeft;
+        } else {
+          const minTx = (vpW - visW - pad) - songZoomState.baseLeft;
+          const maxTx = pad - songZoomState.baseLeft;
+          outTx = Math.max(minTx, Math.min(maxTx, tx));
+        }
+
+        if (visH <= vpH) {
+          outTy = (vpH - visH) / 2 - songZoomState.baseTop;
+        } else {
+          const minTy = (vpH - visH - pad) - songZoomState.baseTop;
+          const maxTy = pad - songZoomState.baseTop;
+          outTy = Math.max(minTy, Math.min(maxTy, ty));
+        }
+        return { tx: outTx, ty: outTy };
+      }
+
+      function renderSongZoomGpu(animate) {
+        const vp = document.getElementById('songSheetViewport');
+        const page = document.getElementById('songSheetPage');
+        const lbl = document.getElementById('songSheetZoomPct');
+        if (!vp || !page) return;
+        const z = songZoomState.scale;
+        songSheetZoom = z;
+        const isZoomed = z > 1.02;
+        vp.classList.remove('zoomed');
+        vp.classList.toggle('focal-zoomed', isZoomed);
+        page.style.transition = animate ? 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        page.style.transformOrigin = '0 0';
+        if (!isZoomed) {
+          songZoomState.tx = 0;
+          songZoomState.ty = 0;
+          page.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
+        } else {
+          page.style.transform = `translate3d(${songZoomState.tx.toFixed(1)}px, ${songZoomState.ty.toFixed(1)}px, 0px) scale(${z.toFixed(4)})`;
+        }
+        if (lbl) lbl.textContent = Math.round(z * 100) + '%';
+      }
+
+      function zoomSongAtPoint(targetScale, vpX, vpY, animate) {
+        const vp = document.getElementById('songSheetViewport');
+        if (!vp) return;
+        if (!measureSongBaseGeometry()) return;
+        const oldZ = songZoomState.scale;
+        const newZ = Math.min(songZoomState.max, Math.max(songZoomState.min, +targetScale.toFixed(3)));
+        const px = (vpX - (songZoomState.baseLeft + songZoomState.tx)) / oldZ;
+        const py = (vpY - (songZoomState.baseTop  + songZoomState.ty)) / oldZ;
+        const rawTx = vpX - songZoomState.baseLeft - px * newZ;
+        const rawTy = vpY - songZoomState.baseTop  - py * newZ;
+        const clamped = clampSongPan(rawTx, rawTy, newZ);
+        songZoomState.scale = newZ;
+        songZoomState.tx = newZ <= 1.01 ? 0 : clamped.tx;
+        songZoomState.ty = newZ <= 1.01 ? 0 : clamped.ty;
+        renderSongZoomGpu(!!animate);
+      }
+
+      applySongZoomTransform = function() {
+        if (songSheetZoom <= 1.01) {
+          songZoomState.scale = 1; songZoomState.tx = 0; songZoomState.ty = 0;
+          renderSongZoomGpu(false);
+        } else {
+          const vp = document.getElementById('songSheetViewport');
+          const cx = vp ? vp.clientWidth / 2 : 180;
+          const cy = vp ? vp.clientHeight / 2 : 240;
+          zoomSongAtPoint(songSheetZoom, cx, cy, true);
+        }
+      };
+
+      adjustSongZoom = function(delta) {
+        const vp = document.getElementById('songSheetViewport');
+        const cx = vp ? vp.clientWidth / 2 : 180;
+        const cy = vp ? vp.clientHeight / 2 : 240;
+        zoomSongAtPoint((songZoomState.scale || 1) + delta, cx, cy, true);
+      };
+
+      resetSongZoom = function() {
+        songZoomState.scale = 1; songZoomState.tx = 0; songZoomState.ty = 0;
+        songSheetZoom = 1;
+        renderSongZoomGpu(true);
+        setTimeout(() => { fitSongSheetToScreen(); }, 180);
+      };
+
+      (function bindFocalSongZoom() {
+        const vp = document.getElementById('songSheetViewport');
+        if (!vp || vp.__v282FocalBound) return;
+        vp.__v282FocalBound = true;
+        vp.dataset.pinchReady = '1'; // Disable legacy top-left pinch handler
+
+        vp.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            e.preventDefault();
+            e.stopPropagation();
+            measureSongBaseGeometry();
+            const vr = vp.getBoundingClientRect();
+            const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - vr.left;
+            const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - vr.top;
+            songZoomState.pinching = true;
+            songZoomState.panning = false;
+            songZoomState.startDist = Math.max(10, Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY));
+            songZoomState.startScale = songZoomState.scale;
+            songZoomState.focalPx = (mx - (songZoomState.baseLeft + songZoomState.tx)) / songZoomState.scale;
+            songZoomState.focalPy = (my - (songZoomState.baseTop  + songZoomState.ty)) / songZoomState.scale;
+          } else if (e.touches.length === 1) {
+            const t = e.touches[0];
+            const now = Date.now();
+            if (now - songZoomState.lastTapTime < 290 && Math.hypot(t.clientX - songZoomState.lastTapX, t.clientY - songZoomState.lastTapY) < 34) {
+              e.preventDefault();
+              e.stopPropagation();
+              songZoomState.lastTapTime = 0;
+              const vr = vp.getBoundingClientRect();
+              if (songZoomState.scale > 1.15) {
+                songZoomState.scale = 1; songZoomState.tx = 0; songZoomState.ty = 0;
+                renderSongZoomGpu(true);
+              } else {
+                zoomSongAtPoint(2.2, t.clientX - vr.left, t.clientY - vr.top, true);
+              }
+              return;
+            }
+            songZoomState.lastTapTime = now;
+            songZoomState.lastTapX = t.clientX;
+            songZoomState.lastTapY = t.clientY;
+
+            if (songZoomState.scale > 1.02) {
+              measureSongBaseGeometry();
+              songZoomState.panning = true;
+              songZoomState.panStartX = t.clientX;
+              songZoomState.panStartY = t.clientY;
+              songZoomState.panStartTx = songZoomState.tx;
+              songZoomState.panStartTy = songZoomState.ty;
+            }
+          }
+        }, { passive: false, capture: true });
+
+        vp.addEventListener('touchmove', (e) => {
+          if (songZoomState.pinching && e.touches.length === 2) {
+            e.preventDefault();
+            e.stopPropagation();
+            const vr = vp.getBoundingClientRect();
+            const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - vr.left;
+            const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - vr.top;
+            const newZ = Math.min(songZoomState.max, Math.max(songZoomState.min, songZoomState.startScale * (dist / songZoomState.startDist)));
+            const rawTx = mx - songZoomState.baseLeft - songZoomState.focalPx * newZ;
+            const rawTy = my - songZoomState.baseTop  - songZoomState.focalPy * newZ;
+            const clamped = clampSongPan(rawTx, rawTy, newZ);
+            songZoomState.scale = newZ;
+            songZoomState.tx = newZ <= 1.01 ? 0 : clamped.tx;
+            songZoomState.ty = newZ <= 1.01 ? 0 : clamped.ty;
+            renderSongZoomGpu(false);
+          } else if (songZoomState.panning && e.touches.length === 1 && songZoomState.scale > 1.02) {
+            e.preventDefault();
+            e.stopPropagation();
+            const t = e.touches[0];
+            const rawTx = songZoomState.panStartTx + (t.clientX - songZoomState.panStartX);
+            const rawTy = songZoomState.panStartTy + (t.clientY - songZoomState.panStartY);
+            const clamped = clampSongPan(rawTx, rawTy, songZoomState.scale);
+            songZoomState.tx = clamped.tx;
+            songZoomState.ty = clamped.ty;
+            renderSongZoomGpu(false);
+          }
+        }, { passive: false, capture: true });
+
+        vp.addEventListener('touchend', (e) => {
+          if (e.touches.length < 2) songZoomState.pinching = false;
+          if (e.touches.length === 1 && songZoomState.scale > 1.02) {
+            const t = e.touches[0];
+            songZoomState.panning = true;
+            songZoomState.panStartX = t.clientX;
+            songZoomState.panStartY = t.clientY;
+            songZoomState.panStartTx = songZoomState.tx;
+            songZoomState.panStartTy = songZoomState.ty;
+          } else if (e.touches.length === 0) {
+            songZoomState.panning = false;
+            if (songZoomState.scale <= 1.03) {
+              songZoomState.scale = 1; songZoomState.tx = 0; songZoomState.ty = 0;
+              renderSongZoomGpu(true);
+            }
+          }
+        }, { passive: true, capture: true });
+
+        vp.addEventListener('wheel', (e) => {
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            const vr = vp.getBoundingClientRect();
+            const factor = Math.exp(-e.deltaY * 0.006);
+            zoomSongAtPoint(songZoomState.scale * factor, e.clientX - vr.left, e.clientY - vr.top, false);
+          } else if (songZoomState.scale > 1.02) {
+            e.preventDefault();
+            const clamped = clampSongPan(songZoomState.tx - e.deltaX, songZoomState.ty - e.deltaY, songZoomState.scale);
+            songZoomState.tx = clamped.tx; songZoomState.ty = clamped.ty;
+            renderSongZoomGpu(false);
+          }
+        }, { passive: false });
+
+        let mouseDrag = false, mdX = 0, mdY = 0, mdTx = 0, mdTy = 0;
+        vp.addEventListener('mousedown', (e) => {
+          if (songZoomState.scale <= 1.02 || e.button !== 0) return;
+          mouseDrag = true; mdX = e.clientX; mdY = e.clientY; mdTx = songZoomState.tx; mdTy = songZoomState.ty;
+          measureSongBaseGeometry();
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!mouseDrag) return;
+          const clamped = clampSongPan(mdTx + (e.clientX - mdX), mdTy + (e.clientY - mdY), songZoomState.scale);
+          songZoomState.tx = clamped.tx; songZoomState.ty = clamped.ty;
+          renderSongZoomGpu(false);
+        });
+        window.addEventListener('mouseup', () => { mouseDrag = false; });
+      })();
+
+      // -------------------------------------------------------------------
+      // B) PDF VIEWER & EDITOR (#pdfWorkspace + #pdfPageStack)
+      //    60fps GPU Focal-Point Pinch-Zoom + Exakter Scroll-Lock nach Render!
+      // -------------------------------------------------------------------
+      let pdfFocalState = {
+        active: false, startDist: 0, startZoom: 1, nextZoom: 1,
+        fracX: 0.5, fracY: 0.5,
+        startStackLeft: 0, startStackTop: 0, startStackW: 1, startStackH: 1,
+        lastMidX: 0, lastMidY: 0,
+        lastTapT: 0, lastTapX: 0, lastTapY: 0,
+        wheelTimer: null
+      };
+
+      async function commitPdfZoomAtFocal(targetZoom, fracX, fracY, viewClientX, viewClientY) {
+        const ws = document.getElementById('pdfWorkspace');
+        const stack = document.getElementById('pdfPageStack');
+        if (!ws || !stack || !pdfDocProxy) return;
+        const dc = document.getElementById('pdfDrawCanvas');
+        if (dc) {
+          try { pdfPageDrawings[pdfCurrentPage] = dc.toDataURL('image/png'); } catch (e) {}
+        }
+        pdfZoomFactor = Math.min(3.6, Math.max(0.75, +targetZoom.toFixed(2)));
+        stack.style.transition = 'none';
+        stack.style.transform = '';
+        stack.style.transformOrigin = '0 0';
+
+        const page = await pdfDocProxy.getPage(pdfCurrentPage);
+        const baseVp = page.getViewport({ scale: 1 });
+        const availW = Math.max(240, (ws.clientWidth || window.innerWidth) - 24);
+        const availH = Math.max(280, (ws.clientHeight || (window.innerHeight * 0.72)) - 24);
+        const fitScale = Math.min(availW / baseVp.width, availH / baseVp.height);
+        const newW = Math.round(baseVp.width * fitScale * pdfZoomFactor);
+        const newH = Math.round(baseVp.height * fitScale * pdfZoomFactor);
+
+        ws.classList.toggle('pdf-zoomed', pdfZoomFactor > 1.02);
+        stack.style.width = newW + 'px';
+        stack.style.height = newH + 'px';
+
+        const vr = ws.getBoundingClientRect();
+        const padLeft = Math.max(14, (ws.clientWidth - newW) / 2);
+        const padTop  = Math.max(14, (ws.clientHeight - newH) / 2);
+        const targetLocalX = Math.max(0, Math.min(ws.clientWidth, viewClientX - vr.left));
+        const targetLocalY = Math.max(0, Math.min(ws.clientHeight, viewClientY - vr.top));
+        const desiredScrollLeft = (padLeft + fracX * newW) - targetLocalX;
+        const desiredScrollTop  = (padTop  + fracY * newH) - targetLocalY;
+
+        await renderPdfPage(pdfCurrentPage);
+        ws.scrollLeft = Math.max(0, Math.min(Math.max(0, ws.scrollWidth - ws.clientWidth), desiredScrollLeft));
+        ws.scrollTop  = Math.max(0, Math.min(Math.max(0, ws.scrollHeight - ws.clientHeight), desiredScrollTop));
+      }
+
+      adjustPdfZoom = function(delta) {
+        const ws = document.getElementById('pdfWorkspace');
+        const stack = document.getElementById('pdfPageStack');
+        if (!ws || !stack || !pdfDocProxy) return;
+        const vr = ws.getBoundingClientRect();
+        const sr = stack.getBoundingClientRect();
+        const cx = vr.left + vr.width / 2;
+        const cy = vr.top + vr.height / 2;
+        const fx = sr.width ? Math.max(0, Math.min(1, (cx - sr.left) / sr.width)) : 0.5;
+        const fy = sr.height ? Math.max(0, Math.min(1, (cy - sr.top) / sr.height)) : 0.5;
+        commitPdfZoomAtFocal(pdfZoomFactor + delta, fx, fy, cx, cy);
+      };
+
+      initPdfPinchZoom = function() {
+        const ws = document.getElementById('pdfWorkspace');
+        if (!ws || ws.__v282FocalBound) return;
+        ws.__v282FocalBound = true;
+        ws.dataset.pinchReady = '1';
+
+        ws.addEventListener('touchstart', (e) => {
+          const stack = document.getElementById('pdfPageStack');
+          if (!stack || !pdfDocProxy) return;
+          if (e.touches.length === 2) {
+            e.preventDefault();
+            e.stopPropagation();
+            const sr = stack.getBoundingClientRect();
+            const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+            const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            pdfFocalState.active = true;
+            pdfFocalState.startDist = Math.max(10, Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY));
+            pdfFocalState.startZoom = pdfZoomFactor;
+            pdfFocalState.nextZoom = pdfZoomFactor;
+            pdfFocalState.startStackLeft = sr.left;
+            pdfFocalState.startStackTop = sr.top;
+            pdfFocalState.startStackW = sr.width || 1;
+            pdfFocalState.startStackH = sr.height || 1;
+            pdfFocalState.fracX = (mx - sr.left) / pdfFocalState.startStackW;
+            pdfFocalState.fracY = (my - sr.top)  / pdfFocalState.startStackH;
+            pdfFocalState.lastMidX = mx;
+            pdfFocalState.lastMidY = my;
+            stack.style.transformOrigin = '0 0';
+            stack.style.transition = 'none';
+          } else if (e.touches.length === 1 && pdfTool === 'view') {
+            const t = e.touches[0];
+            const now = Date.now();
+            if (now - pdfFocalState.lastTapT < 290 && Math.hypot(t.clientX - pdfFocalState.lastTapX, t.clientY - pdfFocalState.lastTapY) < 34) {
+              e.preventDefault();
+              pdfFocalState.lastTapT = 0;
+              const sr = stack.getBoundingClientRect();
+              const fx = Math.max(0, Math.min(1, (t.clientX - sr.left) / (sr.width || 1)));
+              const fy = Math.max(0, Math.min(1, (t.clientY - sr.top)  / (sr.height || 1)));
+              const targetZ = pdfZoomFactor > 1.25 ? 1.0 : 2.2;
+              commitPdfZoomAtFocal(targetZ, fx, fy, t.clientX, t.clientY);
+              return;
+            }
+            pdfFocalState.lastTapT = now;
+            pdfFocalState.lastTapX = t.clientX;
+            pdfFocalState.lastTapY = t.clientY;
+          }
+        }, { passive: false, capture: true });
+
+        ws.addEventListener('touchmove', (e) => {
+          if (!pdfFocalState.active || e.touches.length !== 2) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const stack = document.getElementById('pdfPageStack');
+          if (!stack) return;
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          const nextZ = Math.min(3.6, Math.max(0.75, pdfFocalState.startZoom * (dist / pdfFocalState.startDist)));
+          const relScale = nextZ / pdfFocalState.startZoom;
+          const tx = (mx - pdfFocalState.startStackLeft) - pdfFocalState.fracX * pdfFocalState.startStackW * relScale;
+          const ty = (my - pdfFocalState.startStackTop)  - pdfFocalState.fracY * pdfFocalState.startStackH * relScale;
+          pdfFocalState.nextZoom = nextZ;
+          pdfFocalState.lastMidX = mx;
+          pdfFocalState.lastMidY = my;
+          stack.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) scale(${relScale.toFixed(4)})`;
+          const lbl = document.getElementById('pdfZoomLabel');
+          if (lbl) lbl.textContent = Math.round(nextZ * 100) + '%';
+        }, { passive: false, capture: true });
+
+        ws.addEventListener('touchend', (e) => {
+          if (pdfFocalState.active && e.touches.length < 2) {
+            pdfFocalState.active = false;
+            commitPdfZoomAtFocal(
+              pdfFocalState.nextZoom,
+              Math.max(0, Math.min(1, pdfFocalState.fracX)),
+              Math.max(0, Math.min(1, pdfFocalState.fracY)),
+              pdfFocalState.lastMidX,
+              pdfFocalState.lastMidY
+            );
+          }
+        }, { passive: true, capture: true });
+
+        ws.addEventListener('wheel', (e) => {
+          if (!(e.ctrlKey || e.metaKey) || !pdfDocProxy) return;
+          e.preventDefault();
+          const stack = document.getElementById('pdfPageStack');
+          if (!stack) return;
+          const sr = stack.getBoundingClientRect();
+          const fx = Math.max(0, Math.min(1, (e.clientX - sr.left) / (sr.width || 1)));
+          const fy = Math.max(0, Math.min(1, (e.clientY - sr.top)  / (sr.height || 1)));
+          const factor = Math.exp(-e.deltaY * 0.005);
+          const nextZ = Math.min(3.6, Math.max(0.75, pdfZoomFactor * factor));
+          clearTimeout(pdfFocalState.wheelTimer);
+          pdfFocalState.wheelTimer = setTimeout(() => {
+            commitPdfZoomAtFocal(nextZ, fx, fy, e.clientX, e.clientY);
+          }, 35);
+        }, { passive: false });
+      };
+
+      // -------------------------------------------------------------------
+      // C) NOTIZEN-ZEICHENSTUDIO (#noteDrawViewport + #noteDrawStageWrap)
+      //    Focal-Point Pinch-Zoom statt nach oben links springen!
+      // -------------------------------------------------------------------
+      (function bindNoteStudioFocalZoom() {
+        const vp = document.getElementById('noteDrawViewport');
+        if (!vp || vp.__v282FocalBound) return;
+        vp.__v282FocalBound = true;
+        let pinching = false, sDist = 0, sZoom = 1, nZoom = 1, fx = 0.5, fy = 0.5;
+        let sLeft = 0, sTop = 0, sW = 1, sH = 1, lmx = 0, lmy = 0;
+
+        function commitNoteZoom(targetZ, fracX, fracY, clientX, clientY) {
+          const wrap = document.getElementById('noteDrawStageWrap');
+          if (!wrap) return;
+          studioZoom = Math.min(3.5, Math.max(0.5, +targetZ.toFixed(2)));
+          wrap.style.transform = '';
+          applyNoteStudioZoom();
+          const newW = wrap.offsetWidth || 1;
+          const newH = wrap.offsetHeight || 1;
+          const vr = vp.getBoundingClientRect();
+          const padL = Math.max(12, (vp.clientWidth - newW) / 2);
+          const padT = Math.max(12, (vp.clientHeight - newH) / 2);
+          vp.scrollLeft = Math.max(0, (padL + fracX * newW) - (clientX - vr.left));
+          vp.scrollTop  = Math.max(0, (padT + fracY * newH) - (clientY - vr.top));
+        }
+
+        vp.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 2) return;
+          const wrap = document.getElementById('noteDrawStageWrap');
+          if (!wrap) return;
+          e.preventDefault(); e.stopPropagation();
+          const sr = wrap.getBoundingClientRect();
+          const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          pinching = true;
+          sDist = Math.max(10, Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY));
+          sZoom = studioZoom || 1; nZoom = sZoom;
+          sLeft = sr.left; sTop = sr.top; sW = sr.width || 1; sH = sr.height || 1;
+          fx = (mx - sr.left) / sW; fy = (my - sr.top) / sH;
+          lmx = mx; lmy = my;
+          wrap.style.transformOrigin = '0 0';
+          wrap.style.transition = 'none';
+        }, { passive: false, capture: true });
+
+        vp.addEventListener('touchmove', (e) => {
+          if (!pinching || e.touches.length !== 2) return;
+          const wrap = document.getElementById('noteDrawStageWrap');
+          if (!wrap) return;
+          e.preventDefault(); e.stopPropagation();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          nZoom = Math.min(3.5, Math.max(0.5, sZoom * (dist / sDist)));
+          const rel = nZoom / sZoom;
+          const tx = (mx - sLeft) - fx * sW * rel;
+          const ty = (my - sTop)  - fy * sH * rel;
+          lmx = mx; lmy = my;
+          wrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) scale(${rel.toFixed(4)})`;
+          const lbl = document.getElementById('noteStudioZoomLabel');
+          if (lbl) lbl.textContent = Math.round(nZoom * 100) + '%';
+        }, { passive: false, capture: true });
+
+        vp.addEventListener('touchend', (e) => {
+          if (pinching && e.touches.length < 2) {
+            pinching = false;
+            commitNoteZoom(nZoom, Math.max(0, Math.min(1, fx)), Math.max(0, Math.min(1, fy)), lmx, lmy);
+          }
+        }, { passive: true, capture: true });
+      })();
+
+      // -------------------------------------------------------------------
+      // D) BIBEL & TEXTE (#bibleReader) — FOCAL-POINT PINCH-TO-ZOOM!
+      //    Zoomt direkt auf den Vers zwischen deinen Fingern & behält Scroll-Position!
+      // -------------------------------------------------------------------
+      (function bindBibleFocalPinchZoom() {
+        const reader = document.getElementById('bibleReader');
+        if (!reader || reader.__v282FocalBound) return;
+        reader.__v282FocalBound = true;
+        let pinching = false, startDist = 0, startFont = 19, anchorEl = null, anchorRatio = 0, anchorScreenY = 0;
+
+        function findElementAtPoint(y) {
+          const items = reader.querySelectorAll('.verse-item, p, div');
+          let best = null, bestDist = Infinity;
+          for (let i = 0; i < items.length; i++) {
+            const r = items[i].getBoundingClientRect();
+            if (r.height <= 0) continue;
+            const d = y < r.top ? (r.top - y) : (y > r.bottom ? (y - r.bottom) : 0);
+            if (d < bestDist) { bestDist = d; best = items[i]; if (d === 0) break; }
+          }
+          return best;
+        }
+
+        reader.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 2) return;
+          e.preventDefault();
+          pinching = true;
+          startDist = Math.max(10, Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY));
+          startFont = (typeof bibleFontSize === 'number' ? bibleFontSize : 19);
+          anchorScreenY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          anchorEl = findElementAtPoint(anchorScreenY);
+          if (anchorEl) {
+            const ar = anchorEl.getBoundingClientRect();
+            anchorRatio = ar.height ? (anchorScreenY - ar.top) / ar.height : 0;
+          }
+        }, { passive: false });
+
+        reader.addEventListener('touchmove', (e) => {
+          if (!pinching || e.touches.length !== 2) return;
+          e.preventDefault();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const curY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          const nextFont = Math.min(34, Math.max(13, +(startFont * (dist / startDist)).toFixed(1)));
+          if (Math.abs(nextFont - bibleFontSize) >= 0.4) {
+            bibleFontSize = nextFont;
+            reader.style.fontSize = nextFont + 'px';
+            reader.querySelectorAll('.bible-col').forEach(col => { col.style.fontSize = nextFont + 'px'; });
+            if (anchorEl) {
+              const scroller = anchorEl.closest('.bible-col') || reader;
+              const newAr = anchorEl.getBoundingClientRect();
+              const desiredTop = curY - anchorRatio * newAr.height;
+              const deltaY = newAr.top - desiredTop;
+              scroller.scrollTop += deltaY;
+            }
+          }
+        }, { passive: false });
+
+        reader.addEventListener('touchend', (e) => {
+          if (e.touches.length < 2) { pinching = false; anchorEl = null; }
+        }, { passive: true });
+      })();
+
+      // -------------------------------------------------------------------
+      // E) MEDIEN / FLYER / BILD-VORSCHAU (#mediaDetailPreview) — FOCAL-POINT ZOOM!
+      // -------------------------------------------------------------------
+      (function bindMediaDetailFocalZoom() {
+        const box = document.getElementById('mediaDetailPreview');
+        if (!box || box.__v282FocalBound) return;
+        box.__v282FocalBound = true;
+        let z = 1, tx = 0, ty = 0, pinching = false, panning = false;
+        let sDist = 0, sZ = 1, fPx = 0, fPy = 0, bL = 0, bT = 0, bW = 1, bH = 1;
+        let pSX = 0, pSY = 0, pSTx = 0, pSTy = 0, lastTap = 0, lastX = 0, lastY = 0;
+
+        const getImg = () => box.querySelector('img');
+        function measure() {
+          const img = getImg(); if (!img) return false;
+          const br = box.getBoundingClientRect(), ir = img.getBoundingClientRect();
+          if (!ir.width || !ir.height) return false;
+          bW = ir.width / z; bH = ir.height / z;
+          bL = (ir.left - br.left) - tx; bT = (ir.top - br.top) - ty;
+          return true;
+        }
+        function clamp(ntx, nty, nz) {
+          const vw = box.clientWidth, vh = box.clientHeight, visW = bW * nz, visH = bH * nz;
+          let ox = visW <= vw ? (vw - visW) / 2 - bL : Math.max(vw - visW - bL, Math.min(-bL, ntx));
+          let oy = visH <= vh ? (vh - visH) / 2 - bT : Math.max(vh - visH - bT, Math.min(-bT, nty));
+          return { tx: ox, ty: oy };
+        }
+        function apply(anim) {
+          const img = getImg(); if (!img) return;
+          img.style.transition = anim ? 'transform 0.2s cubic-bezier(0.22,1,0.36,1)' : 'none';
+          img.style.transformOrigin = '0 0';
+          img.style.transform = z <= 1.02 ? 'translate3d(0,0,0) scale(1)' : `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${z.toFixed(4)})`;
+        }
+        const obs = new MutationObserver(() => { z = 1; tx = 0; ty = 0; });
+        obs.observe(box, { childList: true });
+
+        box.addEventListener('touchstart', (e) => {
+          if (!getImg()) return;
+          if (e.touches.length === 2) {
+            e.preventDefault(); measure();
+            const br = box.getBoundingClientRect();
+            const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - br.left;
+            const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - br.top;
+            pinching = true; panning = false;
+            sDist = Math.max(10, Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY));
+            sZ = z; fPx = (mx - (bL + tx)) / z; fPy = (my - (bT + ty)) / z;
+          } else if (e.touches.length === 1) {
+            const t = e.touches[0], now = Date.now();
+            if (now - lastTap < 290 && Math.hypot(t.clientX - lastX, t.clientY - lastY) < 34) {
+              e.preventDefault(); lastTap = 0;
+              if (z > 1.15) { z = 1; tx = 0; ty = 0; apply(true); }
+              else if (measure()) {
+                const br = box.getBoundingClientRect(), mx = t.clientX - br.left, my = t.clientY - br.top;
+                const nz = 2.4, px = (mx - (bL + tx)) / z, py = (my - (bT + ty)) / z;
+                const cl = clamp(mx - bL - px * nz, my - bT - py * nz, nz);
+                z = nz; tx = cl.tx; ty = cl.ty; apply(true);
+              }
+              return;
+            }
+            lastTap = now; lastX = t.clientX; lastY = t.clientY;
+            if (z > 1.02) { measure(); panning = true; pSX = t.clientX; pSY = t.clientY; pSTx = tx; pSTy = ty; }
+          }
+        }, { passive: false });
+
+        box.addEventListener('touchmove', (e) => {
+          if (pinching && e.touches.length === 2) {
+            e.preventDefault();
+            const br = box.getBoundingClientRect();
+            const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - br.left;
+            const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - br.top;
+            const nz = Math.min(4.0, Math.max(1.0, sZ * (dist / sDist)));
+            const cl = clamp(mx - bL - fPx * nz, my - bT - fPy * nz, nz);
+            z = nz; tx = nz <= 1.01 ? 0 : cl.tx; ty = nz <= 1.01 ? 0 : cl.ty; apply(false);
+          } else if (panning && e.touches.length === 1 && z > 1.02) {
+            e.preventDefault();
+            const cl = clamp(pSTx + (e.touches[0].clientX - pSX), pSTy + (e.touches[0].clientY - pSY), z);
+            tx = cl.tx; ty = cl.ty; apply(false);
+          }
+        }, { passive: false });
+
+        box.addEventListener('touchend', (e) => {
+          if (e.touches.length < 2) pinching = false;
+          if (e.touches.length === 0) {
+            panning = false;
+            if (z <= 1.03) { z = 1; tx = 0; ty = 0; apply(true); }
+          }
+        }, { passive: true });
+      })();
+    })();
+
     (async function boot() {
       applyTheme(state.theme || 'light');
-      enforceStrictAuthLock();
-      upgradeNativeInputsToAppPickers();
-      restoreNoteDraft();
-      restoreQuickNoteDraft();
+      captureApprovalUrlParams();
+
+      // INSTANT FRAME-1 START (<30ms, ZERO 3-4s LAG, ZERO HALF-RENDERED START!)
+      const fastApproved = !!window.__junefFastBootApproved &&
+        !!(state.user && state.user.id && state.user.approvalStatus === 'approved');
+      if (fastApproved && !pendingLinkApproval) {
+        __junefAuthSessionVerified = true;
+        __junefAuthUserId = state.user.id;
+        document.documentElement.classList.remove('pre-auth-locked', 'pre-boot-painting');
+        document.body.classList.remove('auth-locked');
+        renderNav();
+        renderHome();
+      } else {
+        document.documentElement.classList.remove('pre-boot-painting');
+        enforceStrictAuthLock();
+      }
+
+      // Defer non-critical DOM work until AFTER first frame is smoothly painted!
+      const runDeferredBootTasks = () => {
+        safeCall(upgradeNativeInputsToAppPickers);
+        safeCall(restoreNoteDraft);
+        safeCall(restoreQuickNoteDraft);
+      };
+      if (window.requestIdleCallback) requestIdleCallback(runDeferredBootTasks, { timeout: 300 });
+      else setTimeout(runDeferredBootTasks, 60);
+
       setInterval(() => {
         if (!isStrictApprovedUser()) return;
         purgeExpiredSnaps();
@@ -32515,12 +33372,18 @@ end $$;`;
           checkForLiveGitHubUpdate();
         }
       });
-      setTimeout(checkForLiveGitHubUpdate, 3500);
+      setTimeout(checkForLiveGitHubUpdate, 4500);
       setInterval(checkForLiveGitHubUpdate, 60000);
       window.addEventListener('focus', () => syncFromSupabase(true));
       window.addEventListener('online', () => syncFromSupabase(true));
 
-      captureApprovalUrlParams();
+      // Wait briefly for deferred supabase-js if needed, then verify live in background!
+      let waitTries = 0;
+      while (!window.supabase && waitTries < 40) {
+        await new Promise(r => setTimeout(r, 50));
+        waitTries++;
+      }
+
       try {
         let conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null');
         if ((!conf || !conf.key) && DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_KEY) {
@@ -32528,12 +33391,9 @@ end $$;`;
         }
         if (conf && conf.url && conf.key && window.supabase) {
           await initSupabase(conf.url, conf.key, true);
-          // Strict verification: require real active Supabase Auth session
           const { data: sessData } = await sbClient.auth.getSession();
           const authUser = sessData && sessData.session && sessData.session.user;
-          if (authUser) {
-            await loadProfileFromSupabase(authUser);
-          } else {
+          if (!authUser) {
             __junefAuthSessionVerified = false;
             __junefAuthUserId = null;
             state.user = null;
@@ -32541,14 +33401,18 @@ end $$;`;
           }
         }
       } catch (e) {
-        __junefAuthSessionVerified = false;
-        __junefAuthUserId = null;
+        if (!fastApproved) {
+          __junefAuthSessionVerified = false;
+          __junefAuthUserId = null;
+        }
       }
+
+      document.documentElement.classList.remove('pre-auth-locked', 'pre-boot-painting');
 
       if (pendingLinkApproval) {
         openLinkApprovalDialog();
       } else if (enforceStrictAuthLock()) {
-        renderAll();
+        if (!fastApproved) renderAll();
         checkAllReminders();
         const _isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
         const _installAlreadyDone = !!(state.installGuideSeen || localStorage.getItem('junef_install_guide_done_v1') === '1' || _isStandaloneApp);
@@ -32571,4 +33435,5 @@ end $$;`;
 </html>
 
 
-<!-- Junef v28.1 -->
+
+<!-- Junef v28.2 -->

@@ -5757,6 +5757,133 @@
       font-style: italic;
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.7 — MINIMALISTISCHER, AUFKLAPPBARER EVENTS-PUNKT AUF START
+       ===================================================================== */
+    .home-ev-acc-card {
+      margin-bottom: 14px !important;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+    .home-ev-acc-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .home-ev-acc-head:active {
+      background: var(--pine-tint);
+    }
+    .home-ev-acc-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .home-ev-acc-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--copper);
+      box-shadow: 0 0 0 3px var(--copper-tint);
+      flex-shrink: 0;
+    }
+    .home-ev-acc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .home-ev-acc-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .home-ev-acc-preview {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-ev-acc-chev {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: transform 0.2s ease, background 0.14s ease;
+    }
+    .home-ev-acc-card.open .home-ev-acc-chev {
+      transform: rotate(180deg);
+      color: var(--pine-deep);
+      border-color: var(--copper);
+    }
+    .home-ev-acc-body {
+      display: none;
+      padding: 0 13px 13px;
+      border-top: 1px solid var(--border);
+    }
+    .home-ev-acc-card.open .home-ev-acc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 11px;
+    }
+    .home-ev-acc-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 3px 14px 3px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--copper);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.14s ease;
+    }
+    .home-ev-acc-item:hover {
+      border-color: var(--copper);
+    }
+    .home-ev-acc-item:active {
+      transform: scale(0.992);
+    }
+    .home-ev-acc-item-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .home-ev-acc-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .home-ev-acc-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -5878,6 +6005,9 @@
             <div id="homeEventsList"></div>
           </div>
         </div>
+
+        <!-- AUFKLAPPBARER EVENTS-PUNKT AUF START (V28.7) -->
+        <div id="homeEventsAccordionContainer"></div>
 
         <!-- AKTUELL LAUFENDE TERMINE -->
         <div id="homeRunningEventsContainer"></div>
@@ -8388,29 +8518,15 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.6';
-    const APP_VERSION_LABEL = 'Update v28.6';
+    const APP_VERSION = '2026.12.28-v28.7';
+    const APP_VERSION_LABEL = 'Update v28.7';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v286_chat_sync_fix',
-        title: 'Chat-Versand & Live-Empfang repariert',
-        howTo: 'Neue Chat-Nachrichten werden jetzt sofort zuverlässig gesendet, empfangen und direkt live angezeigt — auch wenn die Tastatur noch geöffnet ist.',
-        actionLabel: 'Chats öffnen',
-        actionView: 'chats'
-      },
-      {
-        id: 'v286_clean_chat_ui',
-        title: 'Aufgeräumtes Chat-Design ohne Datenmüll',
-        howTo: 'Bei fremden Nachrichten siehst du nur noch Profilbild, kurzen Namen darunter und die größere Nachricht. Tippe auf eine Nachricht, um Uhrzeit, Gelesen-Status, Antworten, Reaktionen oder Löschen einzublenden.',
-        actionLabel: 'Chat ansehen',
-        actionView: 'chats'
-      },
-      {
-        id: 'v286_push_ios_android',
-        title: 'Echte Push-Benachrichtigungen für iPhone & Samsung (App geschlossen)',
-        howTo: 'Multi-Geräte-Push-Abos, iOS-Icon-Fix, 1-Klick-VAPID-Generator und Live-Push-Diagnose direkt im Profil → Admin.',
-        actionLabel: 'Im Profil prüfen',
-        actionView: 'profile'
+        id: 'v287_home_events_accordion',
+        title: 'Aufklappbarer Events-Punkt auf Start',
+        howTo: 'Alle anstehenden Events sind jetzt wieder kompakt als Punkt auf dem Startbildschirm sichtbar. Tippe auf „Events“ zum Ausklappen, tippe auf ein Event-Feld für den App-Kalender oder füge es mit 1 Tipp deinem Handy-Kalender hinzu.',
+        actionLabel: 'Zum Start',
+        actionView: 'home'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -36089,6 +36205,251 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V28.7 — AUFKLAPPBARER EVENTS-PUNKT AUF START + DIREKTWEITERLEITUNG
+       ZUM KALENDER + 1-TIPP HANDY-KALENDER EXPORT (.ICS)
+       ===================================================================== */
+    (function initJunefV287Engine() {
+      let homeEventsAccordionOpen = false;
+
+      function toLocalIsoV287(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      }
+
+      function escapeIcsText(s) {
+        return String(s || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/\r?\n/g, '\\n')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,');
+      }
+
+      // 1-Click .ics Export -> works natively on iPhone (Apple Kalender), Samsung Kalender & Google Calendar
+      window.exportEventToDeviceCalendar = function(evId, clickEvent) {
+        if (clickEvent && typeof clickEvent.stopPropagation === 'function') clickEvent.stopPropagation();
+        const ev = (state.events || []).find(x => String(x.id) === String(evId));
+        if (!ev || !ev.date) return showToast('Event konnte nicht exportiert werden.');
+
+        const dateClean = String(ev.date).replace(/-/g, '');
+        const endDateIso = (ev.endDate && ev.endDate >= ev.date) ? ev.endDate : ev.date;
+        const hasTime = ev.time && /^\d{2}:\d{2}/.test(String(ev.time));
+
+        let dtStartLine = '';
+        let dtEndLine = '';
+        if (hasTime) {
+          const [hh, mm] = String(ev.time).slice(0, 5).split(':').map(Number);
+          const startDt = new Date(
+            parseInt(ev.date.slice(0, 4), 10),
+            parseInt(ev.date.slice(5, 7), 10) - 1,
+            parseInt(ev.date.slice(8, 10), 10),
+            hh || 0, mm || 0, 0
+          );
+          const endDt = (endDateIso !== ev.date)
+            ? new Date(
+                parseInt(endDateIso.slice(0, 4), 10),
+                parseInt(endDateIso.slice(5, 7), 10) - 1,
+                parseInt(endDateIso.slice(8, 10), 10),
+                Math.min(23, (hh || 18) + 2), mm || 0, 0
+              )
+            : new Date(startDt.getTime() + 2 * 3600 * 1000);
+          const fmtLocal = (d) =>
+            `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
+          dtStartLine = `DTSTART:${fmtLocal(startDt)}`;
+          dtEndLine = `DTEND:${fmtLocal(endDt)}`;
+        } else {
+          // All-day event (RFC 5545 DTEND is exclusive next day)
+          const endD = new Date(
+            parseInt(endDateIso.slice(0, 4), 10),
+            parseInt(endDateIso.slice(5, 7), 10) - 1,
+            parseInt(endDateIso.slice(8, 10), 10) + 1
+          );
+          const endClean = `${endD.getFullYear()}${String(endD.getMonth()+1).padStart(2,'0')}${String(endD.getDate()).padStart(2,'0')}`;
+          dtStartLine = `DTSTART;VALUE=DATE:${dateClean}`;
+          dtEndLine = `DTEND;VALUE=DATE:${endClean}`;
+        }
+
+        const nowUtc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+        const icsLines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Junef Jugend Hennef//DE',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          `UID:junef-${String(ev.id).replace(/[^a-zA-Z0-9_-]/g, '')}@junef.app`,
+          `DTSTAMP:${nowUtc}`,
+          dtStartLine,
+          dtEndLine,
+          `SUMMARY:${escapeIcsText(ev.title || 'Junef Event')}`,
+          `LOCATION:${escapeIcsText(ev.location || 'Jugendetage')}`,
+          `DESCRIPTION:${escapeIcsText(ev.desc || 'Termin aus der Junef-App')}`,
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        try {
+          const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const safeName = String(ev.title || 'junef-event').toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'junef-event';
+          a.href = url;
+          a.download = `${safeName}.ics`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            a.remove();
+            URL.revokeObjectURL(url);
+          }, 1200);
+          showToast('Kalenderdatei (.ics) bereit — tippe zum Hinzufügen in deinen Handy-Kalender.');
+        } catch (err) {
+          showToast('Export konnte nicht gestartet werden.');
+        }
+      };
+
+      window.toggleHomeEventsAccordionV287 = function() {
+        homeEventsAccordionOpen = !homeEventsAccordionOpen;
+        renderHomeEventsAccordionV287();
+      };
+
+      window.openEventInAppCalendarV287 = function(isoDate) {
+        if (isoDate) calSelectedDate = isoDate;
+        if (typeof setCalViewMode === 'function') setCalViewMode('day');
+        navigate('calendar');
+      };
+
+      function renderHomeEventsAccordionV287() {
+        const box = document.getElementById('homeEventsAccordionContainer');
+        if (!box) return;
+
+        const todayIso = toLocalIsoV287(new Date());
+        const visEv = getVisibleEvents();
+
+        // Always show all upcoming & running marked Events (even months in advance!)
+        const markedUpcoming = visEv
+          .filter(ev => ev && !!ev.showInEvents && getEventEndDate(ev) >= todayIso)
+          .sort((a, b) => (String(a.date || '') + ' ' + String(a.time || '')).localeCompare(String(b.date || '') + ' ' + String(b.time || '')));
+
+        const list = markedUpcoming;
+        const count = list.length;
+        const firstEv = list[0] || null;
+
+        let previewText = 'Aktuell keine Events geplant';
+        if (firstEv) {
+          const running = isEventRunningToday(firstEv);
+          const untilLbl = running ? 'Läuft heute' : (formatDaysUntilBadge(firstEv.date) || formatEventDateRange(firstEv));
+          previewText = `${firstEv.title} · ${untilLbl}${count > 1 ? ` · +${count - 1} weitere` : ''}`;
+        }
+
+        const itemsHtml = list.length ? list.map(ev => {
+          const d = formatDateBadge(ev.date);
+          const running = isEventRunningToday(ev);
+          const untilLbl = running ? 'Läuft heute' : formatDaysUntilBadge(ev.date);
+          const timePart = ev.time ? `${escapeHtml(ev.time)} Uhr` : 'Ganztägig';
+          return `<div class="home-ev-acc-item" onclick="openEventInAppCalendarV287('${escapeHtml(ev.date)}')">
+            <div class="home-ev-acc-item-top">
+              <div class="event-date-box" style="width:46px; height:48px;">
+                <div style="font-size:17px; font-weight:800; line-height:1;">${escapeHtml(d.day)}</div>
+                <div style="font-size:9px; text-transform:uppercase; margin-top:2px;">${escapeHtml(d.mon)}</div>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:14.5px; color:var(--ink);">${escapeHtml(ev.title)}</strong>
+                  ${untilLbl ? `<span class="pill ${running ? 'pill-green' : 'pill-copper'}" style="font-size:10px; padding:2px 7px;">${escapeHtml(untilLbl)}</span>` : ''}
+                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  ${escapeHtml(formatEventDateRange(ev))} · ${timePart} · ${escapeHtml(ev.location || 'Jugendetage')}
+                </div>
+              </div>
+            </div>
+            ${ev.imageUrl ? `<div onclick="event.stopPropagation();">${renderEventFlyerHtml(ev)}</div>` : ''}
+            <div class="home-ev-acc-item-actions" onclick="event.stopPropagation();">
+              <button type="button" class="btn btn-soft btn-xs" onclick="exportEventToDeviceCalendar('${escapeHtml(ev.id)}', event)">+ Handy-Kalender</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="openEventInAppCalendarV287('${escapeHtml(ev.date)}')">Im Kalender &rsaquo;</button>
+            </div>
+          </div>`;
+        }).join('') : `<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:8px 6px; cursor:pointer;" onclick="navigate('calendar')">Noch keine Events angelegt — tippe hier für den Kalender.</div>`;
+
+        box.innerHTML = `<div class="card home-ev-acc-card ${homeEventsAccordionOpen ? 'open' : ''}">
+          <button type="button" class="home-ev-acc-head" onclick="toggleHomeEventsAccordionV287()" aria-expanded="${homeEventsAccordionOpen ? 'true' : 'false'}">
+            <div class="home-ev-acc-left">
+              <span class="home-ev-acc-dot"></span>
+              <div style="min-width:0; flex:1;">
+                <div class="home-ev-acc-title-row">
+                  <span class="home-ev-acc-title">Events</span>
+                  ${count ? `<span class="pill pill-copper" style="font-size:10.5px; padding:2px 8px;">${count}</span>` : ''}
+                </div>
+                <div class="home-ev-acc-preview">${escapeHtml(previewText)}</div>
+              </div>
+            </div>
+            <span class="home-ev-acc-chev" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </button>
+          <div class="home-ev-acc-body">
+            ${itemsHtml}
+            <div class="home-ev-acc-foot">
+              <button type="button" class="btn btn-soft btn-xs" onclick="navigate('events')">Alle Events</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="navigate('calendar')">Kalender öffnen</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Hook into renderHome so the collapsible Events point always stays synced on Start
+      const _v285RenderHomeForV287 = renderHome;
+      renderHome = function() {
+        _v285RenderHomeForV287();
+        renderHomeEventsAccordionV287();
+
+        // Make running-event banner also tap-anywhere -> Calendar (clean & consistent)
+        const runBox = document.getElementById('homeRunningEventsContainer');
+        if (runBox) {
+          runBox.querySelectorAll('.running-event-banner').forEach(el => {
+            const calBtn = el.querySelector('button[onclick*="navigate(\'calendar\')"]');
+            const oc = calBtn ? (calBtn.getAttribute('onclick') || '') : '';
+            const m = oc.match(/'(\d{4}-\d{2}-\d{2})'/);
+            const iso = m ? m[1] : toLocalIsoV287(new Date());
+            el.style.cursor = 'pointer';
+            el.onclick = (e) => {
+              if (e.target.closest('button, img, .event-flyer-wrap')) return;
+              openEventInAppCalendarV287(iso);
+            };
+          });
+        }
+      };
+
+      // Also add "+ Handy-Kalender" button cleanly in the Events view cards!
+      const _v286RenderEvents = renderEvents;
+      renderEvents = function() {
+        _v286RenderEvents();
+        const grid = document.getElementById('eventsGrid');
+        if (!grid) return;
+        const visEvs = getVisibleEvents().filter(e => !!e.showInEvents);
+        grid.querySelectorAll('.event-card').forEach(card => {
+          if (card.querySelector('.ev-ics-btn-v287')) return;
+          const openBtn = card.querySelector('button[onclick*="openProjectForEvent"], button[onclick*="deleteEventItem"], button[onclick*="openEditEventModal"]');
+          const oc = openBtn ? (openBtn.getAttribute('onclick') || '') : '';
+          const m = oc.match(/'([^']+)'/);
+          let ev = m ? visEvs.find(x => String(x.id) === m[1]) : null;
+          if (!ev) {
+            const titleTxt = (card.querySelector('strong')?.textContent || '').trim();
+            ev = visEvs.find(x => x.title === titleTxt);
+          }
+          if (!ev) return;
+          const btnRow = card.querySelector('div[style*="display:flex"][style*="flex-wrap:wrap"]:last-of-type');
+          if (btnRow) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-soft btn-xs ev-ics-btn-v287';
+            b.textContent = '+ Handy-Kalender';
+            b.onclick = (e) => window.exportEventToDeviceCalendar(ev.id, e);
+            btnRow.appendChild(b);
+          }
+        });
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -36198,4 +36559,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.6 -->
+
+<!-- Junef v28.7 -->

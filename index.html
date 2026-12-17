@@ -7111,6 +7111,61 @@
       background: var(--copper-tint);
     }
 
+  
+    /* =====================================================================
+       JUNEF V29.6 — STRICT SINGLEPLAYER/ONLINE SEPARATION + SPACIOUS QUIZ
+       ===================================================================== */
+
+    /* 1. NEVER show #quizPanel-multi when in Singleplayer (or vice versa), even in Wordle! */
+    body.games-fullscreen-active.quiz-tab-single #quizPanel-multi,
+    body.games-fullscreen-active.quiz-tab-single #quizPanel-jerusalem,
+    body.games-fullscreen-active.quiz-tab-single #quizPanel-rank,
+    body.games-fullscreen-active.quiz-tab-multi #quizPanel-single,
+    body.games-fullscreen-active.quiz-tab-multi #quizPanel-jerusalem,
+    body.games-fullscreen-active.quiz-tab-multi #quizPanel-rank,
+    body.games-fullscreen-active.quiz-tab-jerusalem #quizPanel-single,
+    body.games-fullscreen-active.quiz-tab-jerusalem #quizPanel-multi,
+    body.games-fullscreen-active.quiz-tab-jerusalem #quizPanel-rank,
+    body.games-fullscreen-active.quiz-tab-rank #quizPanel-single,
+    body.games-fullscreen-active.quiz-tab-rank #quizPanel-multi,
+    body.games-fullscreen-active.quiz-tab-rank #quizPanel-jerusalem,
+    body.games-fullscreen-active #quizPanel-single[style*="display: none"],
+    body.games-fullscreen-active #quizPanel-multi[style*="display: none"],
+    body.games-fullscreen-active #quizPanel-jerusalem[style*="display: none"],
+    body.games-fullscreen-active #quizPanel-rank[style*="display: none"] {
+      display: none !important;
+    }
+
+    /* 2. Spacious, comfortable Quiz & Game layout (use available screen space!) */
+    body.games-fullscreen-active:not(.wordle-active-mode) #singleGameStage,
+    body.games-fullscreen-active:not(.wordle-active-mode) #activeDuelPlayCard {
+      width: 100% !important;
+      padding: 20px 18px 26px !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #singleGameStage h3,
+    body.games-fullscreen-active:not(.wordle-active-mode) #activeDuelPlayCard h3 {
+      font-size: clamp(22px, 5vw, 28px) !important;
+      line-height: 1.28 !important;
+      margin-bottom: 18px !important;
+    }
+    .quiz-opt-btn {
+      width: 100% !important;
+      min-height: 54px !important;
+      padding: 14px 18px !important;
+      font-size: 15.5px !important;
+      line-height: 1.38 !important;
+      margin-bottom: 11px !important;
+      border-radius: 4px 14px 4px 14px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease !important;
+    }
+    .quiz-opt-btn:active {
+      transform: scale(0.985);
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -9777,17 +9832,26 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v29.5';
-    const APP_VERSION_LABEL = 'Update v29.5';
+    const APP_VERSION = '2026.12.28-v29.7';
+    const APP_VERSION_LABEL = 'Update v29.7';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v295_chat_scroll_fixed',
-        title: 'Chat bleibt beim Hochscrollen ruhig stehen',
-        howTo: 'Wenn du im Gruppenchat nach oben scrollst, um ältere Nachrichten zu lesen, springt der Chat jetzt nicht mehr beim Hintergrund-Sync automatisch nach unten zurück.',
-        view: 'chats',
-        selector: '#chatRoomList',
-        actionLabel: 'Chats öffnen',
-        actionView: 'chats'
+        id: 'v297_notif_pref_persist',
+        title: 'Benachrichtigungen bleiben nach Updates gespeichert',
+        howTo: 'Deine Benachrichtigungs-Einstellung wird jetzt dauerhaft gespeichert und beim Update automatisch im Hintergrund übernommen — du musst sie nicht mehr bei jedem Update neu bestätigen.',
+        view: 'profile',
+        selector: '#notifStatusText',
+        actionLabel: 'Profil öffnen',
+        actionView: 'profile'
+      },
+      {
+        id: 'v297_update_tour_only_new',
+        title: 'Update-Rundgang zeigt nur noch die Neuheiten',
+        howTo: 'Nach jedem neuen Update führt dich Junef direkt und gezielt nur durch die tatsächlich neuen Funktionen — bereits bekannte Bereiche werden übersprungen.',
+        view: 'home',
+        selector: '#view-home',
+        actionLabel: 'Zur Startseite',
+        actionView: 'home'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -42901,6 +42965,326 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V29.6 — STRICT SINGLEPLAYER/ONLINE SEPARATION + 55+ NEW QUIZ
+       QUESTIONS & 20+ VERS-SPRINT VERSES + ANTI-REPEAT SHUFFLE QUEUE
+       ===================================================================== */
+    (function initJunefV296GamesEngine() {
+      // 1. Sync strict quiz-tab-* body classes whenever tab changes
+      function syncQuizTabBodyClassV296(tab) {
+        const t = tab || activeQuizTab || 'single';
+        document.body.classList.remove('quiz-tab-single', 'quiz-tab-multi', 'quiz-tab-jerusalem', 'quiz-tab-rank');
+        document.body.classList.add('quiz-tab-' + t);
+        ['single', 'multi', 'jerusalem', 'rank'].forEach(k => {
+          const p = document.getElementById('quizPanel-' + k);
+          if (p) p.style.display = (k === t) ? 'block' : 'none';
+        });
+      }
+
+      if (typeof setQuizTab === 'function') {
+        const _origSetQuizTabV296 = setQuizTab;
+        setQuizTab = function(tab) {
+          const res = _origSetQuizTabV296(tab);
+          syncQuizTabBodyClassV296(tab);
+          return res;
+        };
+      }
+
+      // 2. Massive expansion of Bible MCQ questions (diverse AT + NT topics!)
+      const EXTRA_MCQ_STANDARD_V296 = [
+        { q: 'Welcher Prophet wurde von Raben am Bach Krit ernährt?', opts: ['Elisa', 'Elia', 'Jesaja', 'Jeremia'], a: 1, exp: '1. Könige 17: Raben brachten Elia morgens und abends Brot und Fleisch.' },
+        { q: 'Wie hieß die Mutter von Samuel?', opts: ['Rahel', 'Hanna', 'Debora', 'Mirjam'], a: 1, exp: '1. Samuel 1: Hanna betete inständig im Tempel um einen Sohn.' },
+        { q: 'Wie viele Tage und Nächte regnete es bei der Sintflut?', opts: ['7 Tage', '12 Tage', '40 Tage', '70 Tage'], a: 2, exp: '1. Mose 7,12: Es regnete 40 Tage und 40 Nächte auf die Erde.' },
+        { q: 'Wer kletterte auf einen Maulbeerfeigenbaum, um Jesus zu sehen?', opts: ['Nikodemus', 'Zachäus', 'Bartimäus', 'Lazarus'], a: 1, exp: 'Lukas 19: Der Oberzöllner Zachäus in Jericho war klein von Gestalt.' },
+        { q: 'Welches war das erste Wunder Jesu laut Johannesevangelium?', opts: ['Speisung der 5000', 'Wasser zu Wein in Kana', 'Heilung eines Blinden', 'Sturmstillung'], a: 1, exp: 'Johannes 2: Auf der Hochzeit zu Kana verwandelte Jesus Wasser in Wein.' },
+        { q: 'Wie hieß der Bruder von Mose?', opts: ['Josua', 'Aaron', 'Kaleb', 'Hur'], a: 1, exp: '2. Mose 4: Aaron war Moses älterer Bruder und sein Sprecher vor dem Pharao.' },
+        { q: 'In welcher Stadt wurde Jesus geboren?', opts: ['Nazareth', 'Jerusalem', 'Bethlehem', 'Kapernaum'], a: 2, exp: 'Lukas 2: Maria und Josef reisten zur Volkszählung nach Bethlehem.' },
+        { q: 'Welcher Jünger ging kurz auf dem Wasser zu Jesus?', opts: ['Johannes', 'Andreas', 'Petrus', 'Jakobus'], a: 2, exp: 'Matthäus 14: Petrus stieg aus dem Boot und ging auf dem Wasser.' },
+        { q: 'Wer deutete die Träume des Pharaos von den sieben fetten und sieben mageren Kühen?', opts: ['Daniel', 'Josef', 'Mose', 'Samuel'], a: 1, exp: '1. Mose 41: Josef deutete die sieben guten und sieben Hungerjahre.' },
+        { q: 'Wie hieß die Frau, die ihre Schwiegermutter Noomi nicht verließ?', opts: ['Ester', 'Rut', 'Abigail', 'Rebekka'], a: 1, exp: 'Rut 1,16: „Wo du hingehst, da will ich auch hingehen.“' },
+        { q: 'Welcher König baute den ersten Tempel in Jerusalem?', opts: ['David', 'Saul', 'Salomo', 'Hiskia'], a: 2, exp: '1. Könige 6: Davids Sohn Salomo errichtete den Tempel.' },
+        { q: 'Wie viele Brote und Fische hatte der Junge bei der Speisung der 5000?', opts: ['3 Brote und 2 Fische', '5 Brote und 2 Fische', '7 Brote und 3 Fische', '5 Brote und 5 Fische'], a: 1, exp: 'Johannes 6,9: Fünf Gerstenbrote und zwei Fische.' },
+        { q: 'Welcher Apostel war ursprünglich Zöllner?', opts: ['Matthäus', 'Philippus', 'Thomas', 'Bartholomäus'], a: 0, exp: 'Matthäus 9,9: Jesus rief Matthäus direkt vom Zoll weg.' },
+        { q: 'Wie hieß der Garten, in dem Jesus vor seiner Verhaftung betete?', opts: ['Eden', 'Gethsemane', 'Golgatha', 'Kedron'], a: 1, exp: 'Matthäus 26,36: Jesus ging mit seinen Jüngern in den Garten Gethsemane.' },
+        { q: 'Wer überlebte eine Nacht in der Löwengrube?', opts: ['Jona', 'Daniel', 'Hesekiel', 'Nehemia'], a: 1, exp: 'Daniel 6: Gott sandte seinen Engel und verschloss den Löwen den Rachen.' },
+        { q: 'Welcher Prophet wollte vor Gottes Auftrag nach Tarsis fliehen?', opts: ['Jona', 'Amos', 'Micha', 'Hosea'], a: 0, exp: 'Jona 1: Jona sollte nach Ninive gehen, bestieg aber ein Schiff nach Tarsis.' },
+        { q: 'Wie hieß der Riese, den David mit einer Schleuder besiegte?', opts: ['Og', 'Goliath', 'Sihon', 'Simson'], a: 1, exp: '1. Samuel 17: Goliath aus Gat war der Vorkämpfer der Philister.' },
+        { q: 'Wer rettete ihr Volk vor dem Plan Hamans am persischen Königshof?', opts: ['Ester', 'Debora', 'Jael', 'Mirjam'], a: 0, exp: 'Ester 4–7: Königin Ester trat mutig vor König Ahasveros.' },
+        { q: 'Wie viele Tage war Lazarus im Grab, bevor Jesus ihn auferweckte?', opts: ['1 Tag', '2 Tage', '3 Tage', '4 Tage'], a: 3, exp: 'Johannes 11,17: Lazarus lag bereits vier Tage im Grab.' },
+        { q: 'Wer trug das Kreuz Jesu ein Stück des Weges nach Golgatha?', opts: ['Josef von Arimathäa', 'Simon von Kyrene', 'Nikodemus', 'Barnabas'], a: 1, exp: 'Markus 15,21: Die Soldaten zwangen Simon von Kyrene, das Kreuz zu tragen.' },
+        { q: 'Welches Buch der Bibel steht direkt nach den vier Evangelien?', opts: ['Römerbrief', 'Apostelgeschichte', 'Hebräerbrief', 'Offenbarung'], a: 1, exp: 'Die Apostelgeschichte von Lukas erzählt die Entstehung der ersten Gemeinde.' },
+        { q: 'Wie hieß der beste Freund von David?', opts: ['Absalom', 'Jonatan', 'Joab', 'Abner'], a: 1, exp: '1. Samuel 18: Jonatan, der Sohn Sauls, schloss einen Freundschaftsbund mit David.' },
+        { q: 'Was war der Beruf von Paulus, um seinen Lebensunterhalt zu verdienen?', opts: ['Fischer', 'Zimmermann', 'Zeltmacher', 'Hirte'], a: 2, exp: 'Apostelgeschichte 18,3: Paulus war wie Aquila und Priszilla Zeltmacher.' },
+        { q: 'Auf welchem Berg empfing Mose die Zehn Gebote?', opts: ['Karmel', 'Sinai', 'Tabor', 'Nebo'], a: 1, exp: '2. Mose 19–20: Gott gab die Gebote am Berg Sinai (Horeb).' },
+        { q: 'Welcher Jünger zweifelte zuerst an der Auferstehung Jesu?', opts: ['Thomas', 'Philippus', 'Jakobus', 'Judas Thaddäus'], a: 0, exp: 'Johannes 20: Thomas wollte erst die Nägelmale sehen.' },
+        { q: 'Wie hieß die Schwester von Marta und Lazarus?', opts: ['Salome', 'Maria', 'Johanna', 'Lydia'], a: 1, exp: 'Lukas 10 & Johannes 11: Maria saß zu Jesu Füßen und hörte ihm zu.' },
+        { q: 'Wer baute die Mauern Jerusalems nach dem Exil wieder auf?', opts: ['Esra', 'Nehemia', 'Serubbabel', 'Haggai'], a: 1, exp: 'Nehemia 2–6: In nur 52 Tagen wurde die Mauer wieder errichtet.' },
+        { q: 'Wie viele Plagen kamen über Ägypten?', opts: ['7', '10', '12', '14'], a: 1, exp: '2. Mose 7–12: Zehn Plagen führten schließlich zum Auszug Israels.' },
+        { q: 'Wer war die erste Frau, die den auferstandenen Jesus am Grab sah?', opts: ['Maria Magdalena', 'Marta', 'Elisabeth', 'Susanna'], a: 0, exp: 'Johannes 20,14–16: Jesus sprach Maria Magdalena persönlich mit Namen an.' },
+        { q: 'Welcher Richter Israels hatte seine besondere Stärke in seinen ungeschnittenen Haaren?', opts: ['Gideon', 'Simson', 'Jeftah', 'Otniel'], a: 1, exp: 'Richter 16: Simson war ein Nasiräer Gottes.' },
+        { q: 'Wie hieß die Purpurhändlerin aus Thyatira, die sich in Philippi bekehrte?', opts: ['Priszilla', 'Lydia', 'Phöbe', 'Tabita'], a: 1, exp: 'Apostelgeschichte 16,14: Der Herr öffnete Lydia das Herz für Paulus’ Botschaft.' },
+        { q: 'Welches Tier sprach zu Bileam auf dem Weg?', opts: ['Ein Kamel', 'Eine Eselin', 'Ein Löwe', 'Ein Rabe'], a: 1, exp: '4. Mose 22,28: Der Herr tat der Eselin den Mund auf.' },
+        { q: 'Was gab Gott Noah als Zeichen seines Bundes nach der Flut?', opts: ['Einen Ölzweig', 'Den Regenbogen', 'Eine Feuersäule', 'Einen Stern'], a: 1, exp: '1. Mose 9,13: „Meinen Bogen habe ich in die Wolken gesetzt.“' },
+        { q: 'Wie viele Tage fastete Jesus in der Wüste?', opts: ['7 Tage', '21 Tage', '40 Tage', '50 Tage'], a: 2, exp: 'Matthäus 4,2: Jesus fastete 40 Tage und 40 Nächte.' },
+        { q: 'Welcher Engel verkündigte Maria die Geburt Jesu?', opts: ['Michael', 'Gabriel', 'Raphael', 'Uriel'], a: 1, exp: 'Lukas 1,26: Der Engel Gabriel wurde nach Nazareth gesandt.' }
+      ];
+
+      const EXTRA_MCQ_EXTREME_V296 = [
+        { q: 'Wie hieß der Vater von Johannes dem Täufer?', opts: ['Simeon', 'Zacharias', 'Zebedäus', 'Alphäus'], a: 1, exp: 'Lukas 1: Der Priester Zacharias wurde stumm, bis Johannes geboren war.' },
+        { q: 'Auf welcher Insel schrieb Johannes die Offenbarung?', opts: ['Zypern', 'Kreta', 'Patmos', 'Malta'], a: 2, exp: 'Offenbarung 1,9: Johannes war um des Wortes Gottes willen auf Patmos.' },
+        { q: 'Welcher Prophet heiratete auf Gottes Befehl hin Gomer?', opts: ['Amos', 'Hosea', 'Joel', 'Obadja'], a: 1, exp: 'Hosea 1: Seine Ehe war ein Zeichen für Gottes Treue zu Israel.' },
+        { q: 'Wie hieß der Diener des Hohenpriesters, dem Petrus ein Ohr abschlug?', opts: ['Malchus', 'Barabbas', 'Kajaphas', 'Hannas'], a: 0, exp: 'Johannes 18,10: Jesus heilte Malchus’ Ohr sofort wieder.' },
+        { q: 'Auf welcher Insel erlitt Paulus Schiffbruch auf dem Weg nach Rom?', opts: ['Sizilien', 'Malta', 'Rhodos', 'Korsika'], a: 1, exp: 'Apostelgeschichte 28,1: Alle 276 Menschen an Bord wurden auf Malta gerettet.' },
+        { q: 'Welcher König von Juda bekam nach seinem Gebet 15 zusätzliche Lebensjahre geschenkt?', opts: ['Asa', 'Josia', 'Hiskia', 'Usija'], a: 2, exp: '2. Könige 20,6: Gott erhörte Hiskias Gebet und heilte ihn.' },
+        { q: 'Wer war der erste Märtyrer der jungen Gemeinde?', opts: ['Jakobus', 'Stephanus', 'Philippus', 'Barnabas'], a: 1, exp: 'Apostelgeschichte 7: Stephanus starb betend für seine Verfolger.' },
+        { q: 'Wie hieß der äthiopische Kämmerer-Begegnungsort / wer taufte ihn?', opts: ['Petrus', 'Philippus', 'Paulus', 'Ananias'], a: 1, exp: 'Apostelgeschichte 8: Der Evangelist Philippus legte ihm Jesaja 53 aus.' },
+        { q: 'Welches ist das kürzeste Kapitel der gesamten Bibel?', opts: ['Psalm 1', 'Psalm 23', 'Psalm 117', 'Psalm 150'], a: 2, exp: 'Psalm 117 hat nur zwei Verse.' },
+        { q: 'Wie hieß der junge Mann, der bei einer langen Predigt des Paulus aus dem Fenster fiel?', opts: ['Timotheus', 'Titus', 'Eutychus', 'Onesimus'], a: 2, exp: 'Apostelgeschichte 20,9: Paulus ging hinab und Eutychus lebte wieder.' },
+        { q: 'Welche Richterin führte Israel zusammen mit Barak zum Sieg?', opts: ['Mirjam', 'Debora', 'Hulda', 'Ester'], a: 1, exp: 'Richter 4: Debora war Prophetin und Richterin in Israel.' },
+        { q: 'Wie hieß der entlaufene Sklave, für den Paulus den Philemonbrief schrieb?', opts: ['Onesimus', 'Tychikus', 'Epaphras', 'Demas'], a: 0, exp: 'Philemon 10: Paulus bat Philemon, Onesimus als geliebten Bruder aufzunehmen.' },
+        { q: 'Welcher Prophet sah im Tal die vielen verdorrten Totengebeine wieder lebendig werden?', opts: ['Jesaja', 'Jeremia', 'Hesekiel', 'Sacharja'], a: 2, exp: 'Hesekiel 37: Ein Bild für die geistliche Erneuerung Israels.' },
+        { q: 'Wie hieß der Mann, der in Damaskus für den blinden Saulus betete?', opts: ['Barnabas', 'Ananias', 'Silas', 'Kornelius'], a: 1, exp: 'Apostelgeschichte 9: Ananias legte Saulus die Hände auf.' },
+        { q: 'Welcher Jünger wurde als Nachfolger für Judas Iskariot gewählt?', opts: ['Barnabas', 'Matthias', 'Justus', 'Silas'], a: 1, exp: 'Apostelgeschichte 1,26: Das Los fiel auf Matthias.' },
+        { q: 'Welche Stadt umrundeten die Israeliten sieben Tage lang?', opts: ['Ai', 'Jericho', 'Hebron', 'Bethel'], a: 1, exp: 'Josua 6: Am siebten Tag stürzten die Mauern Jerichos ein.' },
+        { q: 'Wer salbte sowohl Saul als auch David zum König?', opts: ['Natan', 'Samuel', 'Gad', 'Elia'], a: 1, exp: '1. Samuel 10 & 16: Der Prophet Samuel salbte beide Könige.' },
+        { q: 'Wie hieß der römische Hauptmann in Cäsarea, zu dem Petrus gesandt wurde?', opts: ['Julius', 'Kornelius', 'Sergius', 'Felix'], a: 1, exp: 'Apostelgeschichte 10: Kornelius und sein Haus empfingen den Heiligen Geist.' },
+        { q: 'Welches Buch des Neuen Testaments hat die meisten Kapitel?', opts: ['Lukas', 'Matthäus', 'Apostelgeschichte', 'Johannes'], a: 1, exp: 'Matthäus und Apostelgeschichte haben jeweils 28 Kapitel (Matthäus steht zuerst).' },
+        { q: 'Wer schrieb den Brief an die Gemeinde in Korinth mit dem Hohenlied der Liebe (1. Kor 13)?', opts: ['Petrus', 'Johannes', 'Paulus', 'Jakobus'], a: 2, exp: '1. Korinther 13 stammt vom Apostel Paulus.' }
+      ];
+
+      const EXTRA_VERSE_SPRINT_V296 = [
+        { v: '„Denn also hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab...“', opts: ['Johannes 3,16', 'Römer 5,8', '1. Johannes 4,9', 'Matthäus 28,20'], ans: 0 },
+        { v: '„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Wege.“', opts: ['Psalm 119,105', 'Sprüche 3,5', 'Jesaja 40,8', 'Psalm 19,8'], ans: 0 },
+        { v: '„Fürchte dich nicht, ich bin mit dir; weiche nicht, denn ich bin dein Gott.“', opts: ['Josua 1,9', 'Jesaja 41,10', 'Psalm 27,1', 'Römer 8,31'], ans: 1 },
+        { v: '„Verlass dich auf den HERRN von ganzem Herzen, und verlass dich nicht auf deinen Verstand.“', opts: ['Sprüche 3,5', 'Prediger 3,1', 'Psalm 37,4', 'Jakobus 1,5'], ans: 0 },
+        { v: '„Alle eure Sorge werft auf ihn; denn er sorgt für euch.“', opts: ['Philipper 4,6', '1. Petrus 5,7', 'Matthäus 6,33', 'Psalm 55,23'], ans: 1 },
+        { v: '„Ich bin der Weg und die Wahrheit und das Leben; niemand kommt zum Vater denn durch mich.“', opts: ['Johannes 14,6', 'Johannes 10,9', 'Johannes 8,12', 'Apostelgeschichte 4,12'], ans: 0 },
+        { v: '„Seid stark und mutig! Fürchtet euch nicht und erschreckt nicht...“', opts: ['Josua 1,9', '5. Mose 31,6', '2. Timotheus 1,7', 'Epheser 6,10'], ans: 1 },
+        { v: '„Die Frucht aber des Geistes ist Liebe, Freude, Friede, Geduld, Freundlichkeit...“', opts: ['Epheser 5,9', 'Galater 5,22', 'Kolosser 3,12', '1. Korinther 13,4'], ans: 1 },
+        { v: '„Denn Gott hat uns nicht gegeben den Geist der Furcht, sondern der Kraft und der Liebe und der Besonnenheit.“', opts: ['Römer 8,15', '2. Timotheus 1,7', '1. Johannes 4,18', 'Philipper 4,7'], ans: 1 },
+        { v: '„Trachtet zuerst nach dem Reich Gottes und nach seiner Gerechtigkeit...“', opts: ['Matthäus 6,33', 'Lukas 12,31', 'Markus 1,15', 'Römer 14,17'], ans: 0 },
+        { v: '„Kommt her zu mir, alle, die ihr mühselig und beladen seid; ich will euch erquicken.“', opts: ['Matthäus 11,28', 'Johannes 6,35', 'Psalm 23,2', 'Jesaja 55,1'], ans: 0 },
+        { v: '„Der HERR segne dich und behüte dich; der HERR lasse sein Angesicht leuchten über dir...“', opts: ['4. Mose 6,24–25', 'Psalm 121,7', '2. Korinther 13,13', 'Psalm 67,2'], ans: 0 },
+        { v: '„Denn wo zwei oder drei versammelt sind in meinem Namen, da bin ich mitten unter ihnen.“', opts: ['Matthäus 18,20', 'Matthäus 28,20', 'Johannes 15,5', 'Hebräer 10,25'], ans: 0 },
+        { v: '„Befiehl dem HERRN deine Wege und hoffe auf ihn, er wird’s wohlmachen.“', opts: ['Psalm 37,5', 'Sprüche 16,3', 'Psalm 139,24', 'Jeremia 29,11'], ans: 0 },
+        { v: '„Denn ich weiß wohl, was ich für Gedanken über euch habe, spricht der HERR: Gedanken des Friedens und nicht des Leides.“', opts: ['Jesaja 55,8', 'Jeremia 29,11', 'Römer 8,28', 'Psalm 40,6'], ans: 1 },
+        { v: '„Lass dich nicht vom Bösen überwinden, sondern überwinde das Böse mit Gutem.“', opts: ['Römer 12,21', 'Matthäus 5,44', '1. Petrus 3,9', 'Sprüche 25,21'], ans: 0 }
+      ];
+
+      // Append deduplicated questions to existing pools!
+      if (Array.isArray(BIBLE_MCQ_POOL)) {
+        const existingQ = new Set(BIBLE_MCQ_POOL.map(x => x.q));
+        EXTRA_MCQ_STANDARD_V296.forEach(item => {
+          if (!existingQ.has(item.q)) BIBLE_MCQ_POOL.push(item);
+        });
+      }
+      if (Array.isArray(BIBLE_MCQ_EXTREME)) {
+        const existingEx = new Set(BIBLE_MCQ_EXTREME.map(x => x.q));
+        EXTRA_MCQ_EXTREME_V296.forEach(item => {
+          if (!existingEx.has(item.q)) BIBLE_MCQ_EXTREME.push(item);
+        });
+      }
+      if (Array.isArray(VERSE_SPRINT_BANK)) {
+        const existingV = new Set(VERSE_SPRINT_BANK.map(x => x.v));
+        EXTRA_VERSE_SPRINT_V296.forEach(item => {
+          if (!existingV.has(item.v)) VERSE_SPRINT_BANK.push(item);
+        });
+      }
+
+      // 3. Smart Non-Repeating Picker for Singleplayer (Online Duels stay deterministic via seed!)
+      function pickNonRepeatingV296(pool, count, storageKey, idFn, rng) {
+        if (!Array.isArray(pool) || !pool.length) return [];
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (e) { seen = []; }
+        if (!Array.isArray(seen)) seen = [];
+
+        let unseen = pool.filter(item => !seen.includes(idFn(item)));
+        let chosen = [];
+        if (unseen.length >= count) {
+          chosen = shuffleFisherYates(unseen, rng).slice(0, count);
+        } else {
+          // Take remaining unseen first, then reset history and fill the rest cleanly
+          const part1 = shuffleFisherYates(unseen, rng);
+          const part1Ids = new Set(part1.map(idFn));
+          const restPool = pool.filter(item => !part1Ids.has(idFn(item)));
+          const part2 = shuffleFisherYates(restPool, rng).slice(0, Math.max(0, count - part1.length));
+          chosen = part1.concat(part2);
+          seen = [];
+        }
+        const nextSeen = Array.from(new Set(seen.concat(chosen.map(idFn))));
+        try { localStorage.setItem(storageKey, JSON.stringify(nextSeen)); } catch (e) {}
+        return chosen;
+      }
+
+      // Override startMcqGame to use non-repeating queue in Singleplayer!
+      const _origStartMcqV296 = startMcqGame;
+      startMcqGame = function(seed, targetElId, duelCallback, diff) {
+        if (seed || duelCallback) {
+          return _origStartMcqV296(seed, targetElId, duelCallback, diff);
+        }
+        clearAllSingleGameTimers();
+        const d = diff || gameDifficulty || 'medium';
+        const qCount = d === 'extreme' ? 8 : (d === 'hard' ? 6 : 5);
+        const sourcePool = d === 'extreme'
+          ? BIBLE_MCQ_EXTREME
+          : (d === 'hard' ? BIBLE_MCQ_EXTREME.concat(BIBLE_MCQ_POOL) : BIBLE_MCQ_POOL);
+        const chosen = pickNonRepeatingV296(sourcePool, qCount, 'junef_seen_mcq_v296_' + d, x => x.q, Math.random);
+        const qSec = d === 'extreme' ? 12 : (d === 'hard' ? 20 : 0);
+        mcqState = {
+          questions: chosen,
+          idx: 0,
+          score: 0,
+          correctCount: 0,
+          answered: false,
+          lastChosen: null,
+          timedOut: false,
+          targetElId: targetElId || 'singleGameStage',
+          startTime: Date.now(),
+          qTimeLimit: qSec,
+          qTimeLeft: qSec,
+          diff: d,
+          duelCallback: null
+        };
+        startMcqQuestionTimer();
+        renderMcqGame();
+      };
+
+      // Override startVerseSprintGame to use non-repeating queue in Singleplayer!
+      if (typeof startVerseSprintGame === 'function') {
+        const _origStartVSV296 = startVerseSprintGame;
+        startVerseSprintGame = function(seed, targetElId, duelCb, diff) {
+          if (seed || duelCb) {
+            return _origStartVSV296(seed, targetElId, duelCb, diff);
+          }
+          clearAllSingleGameTimers();
+          const d = diff || gameDifficulty || 'medium';
+          const source = d === 'extreme'
+            ? VERSE_SPRINT_EXTREME.concat(VERSE_SPRINT_BANK)
+            : (d === 'hard' ? VERSE_SPRINT_EXTREME.concat(VERSE_SPRINT_BANK) : VERSE_SPRINT_BANK);
+          const count = d === 'extreme' ? 8 : (d === 'hard' ? 6 : 5);
+          const pool = pickNonRepeatingV296(source, count, 'junef_seen_vs_v296_' + d, x => x.v, Math.random);
+          const qSec = d === 'extreme' ? 10 : (d === 'hard' ? 18 : 0);
+          verseSprintState = {
+            pool,
+            idx: 0,
+            correct: 0,
+            startTime: Date.now(),
+            targetElId: targetElId || 'singleGameStage',
+            duelCb: null,
+            diff: d,
+            qTimeLimit: qSec,
+            qTimeLeft: qSec
+          };
+          if (typeof startVerseSprintTimer === 'function') startVerseSprintTimer();
+          renderVerseSprint();
+        };
+      }
+    })();
+
+
+
+    /* =====================================================================
+       JUNEF V29.7 — PERSISTENT NOTIFICATION SETTINGS ACROSS UPDATES
+       - Speichert die Benachrichtigungs-Entscheidung dauerhaft (localStorage)
+       - Kein erneutes Nachfragen bei App-Updates (weder Banner noch Pop-up)
+       - Stiller WebPush- & SW-Re-Sync im Hintergrund bei bereits erteilter Erlaubnis
+       ===================================================================== */
+    (function initJunefV297NotifPersistence() {
+      const NOTIF_PREF_KEY = 'junef_notif_pref_persistent_v1';
+
+      function getSavedNotifPrefV297() {
+        try { return localStorage.getItem(NOTIF_PREF_KEY) || ''; } catch (e) { return ''; }
+      }
+      function setSavedNotifPrefV297(val) {
+        try {
+          if (val) localStorage.setItem(NOTIF_PREF_KEY, val);
+          else localStorage.removeItem(NOTIF_PREF_KEY);
+        } catch (e) {}
+      }
+
+      // Sync existing browser permission / state into persistent key immediately
+      try {
+        const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+        if (perm === 'granted') {
+          setSavedNotifPrefV297('granted');
+          state.notifPromptDismissed = true;
+        } else if (perm === 'denied') {
+          setSavedNotifPrefV297('denied');
+          state.notifPromptDismissed = true;
+        } else if (getSavedNotifPrefV297() === 'dismissed' || state.notifPromptDismissed) {
+          setSavedNotifPrefV297('dismissed');
+          state.notifPromptDismissed = true;
+        }
+        // Prevent early auto-prompt from firing again on updates if user already decided
+        if (getSavedNotifPrefV297()) {
+          localStorage.setItem('junef_notif_early_asked_v27', '1');
+        }
+      } catch (e) {}
+
+      // Wrap requestBrowserNotifications to always persist the user's decision
+      if (typeof requestBrowserNotifications === 'function') {
+        const _origReqNotifV297 = requestBrowserNotifications;
+        requestBrowserNotifications = async function(silent) {
+          const saved = getSavedNotifPrefV297();
+          if (silent && (saved === 'dismissed' || saved === 'denied')) {
+            return false;
+          }
+          const ok = await _origReqNotifV297(silent);
+          const curPerm = ('Notification' in window) ? Notification.permission : '';
+          if (ok || curPerm === 'granted') {
+            setSavedNotifPrefV297('granted');
+            state.notifPromptDismissed = true;
+            saveState();
+          } else if (curPerm === 'denied') {
+            setSavedNotifPrefV297('denied');
+            state.notifPromptDismissed = true;
+            saveState();
+          }
+          return ok;
+        };
+      }
+
+      // Wrap renderHome so the notification banner NEVER reappears after updates once decided
+      if (typeof renderHome === 'function') {
+        const _origRenderHomeV297 = renderHome;
+        renderHome = function() {
+          const saved = getSavedNotifPrefV297();
+          if (saved === 'granted' || saved === 'denied' || saved === 'dismissed') {
+            state.notifPromptDismissed = true;
+          }
+          const res = _origRenderHomeV297();
+          const npBox = document.getElementById('homeNotifPromptContainer');
+          if (npBox && (saved === 'granted' || saved === 'denied' || saved === 'dismissed')) {
+            npBox.innerHTML = '';
+          }
+          return res;
+        };
+      }
+
+      // If user clicks "Später" on home banner, persist permanently
+      document.addEventListener('click', (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('#homeNotifPromptContainer button') : null;
+        if (btn && /später/i.test(btn.textContent || '')) {
+          setSavedNotifPrefV297('dismissed');
+          state.notifPromptDismissed = true;
+          saveState();
+        }
+      }, true);
+
+      // Silent background re-sync with new Service Worker if permission is already granted
+      setTimeout(() => {
+        try {
+          if (('Notification' in window) && Notification.permission === 'granted') {
+            setSavedNotifPrefV297('granted');
+            if (typeof syncConfigToServiceWorker === 'function') syncConfigToServiceWorker();
+            if (typeof ensureWebPushSubscribed === 'function') ensureWebPushSubscribed(true);
+          }
+        } catch (e) {}
+      }, 1500);
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -43026,4 +43410,6 @@ end $$;`;
 
 
 
-<!-- Junef v29.5 -->
+
+
+<!-- Junef v29.7 -->

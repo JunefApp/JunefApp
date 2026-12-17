@@ -21,6 +21,8 @@
         if (mt) mt.setAttribute('content', bg);
         var mc = document.getElementById('metaColorScheme');
         if (mc) mc.setAttribute('content', dark ? 'dark' : 'light');
+        var mas = document.getElementById('metaAppleStatusBar');
+        if (mas) mas.setAttribute('content', dark ? 'black' : 'default');
 
         // Pre-paint check: avoid showing half-rendered Start screen before JS boots
         var sbRaw = localStorage.getItem('junef_sb_auth_v1');
@@ -38,7 +40,7 @@
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="metaAppleStatusBar" />
   <meta name="apple-mobile-web-app-title" content="Junef" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -5291,6 +5293,210 @@
       animation: junefNotifPulse 1.1s ease 2;
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.4 — DAUERHAFTE IPHONE STATUS-LEISTE (ZERO OVERLAP),
+       5-BUTTON BOTTOM NAV (4 REITER + SCHNELL-CHAT, GRÖSSERE ICONS),
+       KALENDER FIX (KEINE DOPPELTE AUSWAHL + TAGESANSICHT) &
+       TEXT-ONLY ONLINE/OFFLINE OHNE PUNKT (INKL. CHAT-ADMINS)
+       ===================================================================== */
+
+    /* 1. iPhone Dauerhafte Akku- & Anzeige-Leiste: App endet sauber darunter! */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    #iosStatusBarGuard {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--safe-top);
+      z-index: 9998;
+      background: #f8f7f3;
+      pointer-events: none;
+    }
+    [data-theme="dark"] #iosStatusBarGuard {
+      background: #121817;
+    }
+    @media (max-width: 860px) {
+      .mobile-header {
+        top: var(--safe-top) !important;
+        padding: 9px 14px !important;
+        min-height: 58px !important;
+      }
+      .app-shell {
+        padding-top: var(--safe-top);
+      }
+      body.chat-fullscreen-active .app-shell,
+      body.bible-fullscreen-active .app-shell,
+      body.games-fullscreen-active .app-shell {
+        padding-top: 0 !important;
+      }
+    }
+    /* Alle Vollbild-Ansichten & Modals beginnen exakt UNTER der iPhone Statusleiste! */
+    body.chat-fullscreen-active #chatLayout {
+      top: max(var(--safe-top), var(--junef-chat-top, 0px)) !important;
+      height: calc(var(--junef-chat-h, 100dvh) - max(var(--safe-top), var(--junef-chat-top, 0px))) !important;
+      min-height: 0 !important;
+      max-height: calc(100dvh - var(--safe-top)) !important;
+    }
+    body.chat-fullscreen-active #chatLayout .chat-main {
+      padding-top: 0 !important;
+    }
+    body.bible-fullscreen-active #bibleFullscreenShell {
+      top: var(--safe-top) !important;
+      height: calc(100dvh - var(--safe-top)) !important;
+      padding-top: 0 !important;
+    }
+    .song-sheet-modal {
+      top: var(--safe-top) !important;
+      height: calc(100dvh - var(--safe-top)) !important;
+    }
+    .song-sheet-topbar {
+      padding-top: 8px !important;
+    }
+    body.games-fullscreen-active #view-quiz {
+      top: var(--safe-top) !important;
+      height: calc(100dvh - var(--safe-top)) !important;
+      max-height: calc(100dvh - var(--safe-top)) !important;
+      padding-top: 10px !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #view-quiz {
+      top: var(--safe-top) !important;
+      height: calc(100dvh - var(--safe-top)) !important;
+      max-height: calc(100dvh - var(--safe-top)) !important;
+      padding-top: 6px !important;
+    }
+    .modal-backdrop,
+    .sheet-backdrop,
+    .circle-video-overlay {
+      top: var(--safe-top) !important;
+      height: calc(100dvh - var(--safe-top)) !important;
+      padding-top: 10px !important;
+    }
+    body.auth-locked #authModal,
+    body.auth-locked #pendingApprovalModal {
+      top: var(--safe-top) !important;
+      height: calc(100dvh - var(--safe-top)) !important;
+    }
+    .top-live-popup-host {
+      top: calc(var(--safe-top) + 8px) !important;
+    }
+
+    /* 2. 5-Button Bottom Nav (4 Reiter + Schnell-Chat in der Mitte, größere Icons) */
+    .mobile-bottom-nav {
+      grid-template-columns: 1fr 1fr 1.24fr 1fr 1fr !important;
+      padding: 6px 8px calc(8px + var(--safe-bottom)) !important;
+      gap: 4px !important;
+    }
+    .mobile-bottom-nav .mnav-btn {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      gap: 3px !important;
+      padding: 6px 4px !important;
+      border-radius: 6px 14px 6px 14px !important;
+    }
+    .mobile-bottom-nav .mnav-btn svg {
+      width: 24px !important;
+      height: 24px !important;
+      stroke-width: 1.95 !important;
+    }
+    .mobile-bottom-nav .mnav-center-snap {
+      margin-top: -18px !important;
+      padding: 2px 0 4px !important;
+    }
+    .mobile-bottom-nav .mnav-center-orb {
+      width: 52px !important;
+      height: 52px !important;
+      border-radius: 8px 20px 8px 20px !important;
+    }
+    .mobile-bottom-nav .mnav-center-orb svg {
+      width: 25px !important;
+      height: 25px !important;
+    }
+    .mobile-bottom-nav .unread-badge {
+      top: 1px !important;
+      right: 16% !important;
+    }
+
+    /* 3. Kalender: Doppelte Leiste #calModeBarV27 endgültig weg + saubere Tagesansicht */
+    #calModeBarV27 {
+      display: none !important;
+    }
+    #view-calendar .calendar-layout.cal-day-single-col {
+      grid-template-columns: 1fr !important;
+    }
+    #view-calendar .calendar-layout.cal-day-single-col > .card:nth-child(2) {
+      display: none !important;
+    }
+    .cal-day-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 4px 14px 4px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--copper);
+    }
+    .home-sel-day-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      margin-bottom: 7px;
+      border-radius: 3px 11px 3px 11px;
+      background: var(--pine-tint);
+      border: 1px solid var(--border);
+    }
+
+    /* 4. Online / Offline: KEIN Punkt (komplett weg!), NUR Text-Badge! Server-Punkt NUR Haupt-Admin! */
+    .presence-dot {
+      display: none !important;
+    }
+    .presence-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0 !important;
+      padding: 2px 8px !important;
+      border-radius: 2px 8px 2px 8px !important;
+      font-size: 10.5px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.02em;
+      background: var(--surface-soft) !important;
+      border: 1px solid var(--border-strong) !important;
+      color: var(--muted) !important;
+      flex-shrink: 0;
+    }
+    .presence-pill.online {
+      background: rgba(31, 138, 76, 0.14) !important;
+      border-color: rgba(31, 138, 76, 0.42) !important;
+      color: #166c3a !important;
+    }
+    [data-theme="dark"] .presence-pill.online {
+      background: rgba(110, 231, 160, 0.16) !important;
+      border-color: rgba(110, 231, 160, 0.40) !important;
+      color: #7ee8ad !important;
+    }
+    .member-badges-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    /* Server-Sync-Punkt wirklich NUR für den Haupt-Admin! */
+    #liveSyncDotMob {
+      display: none !important;
+    }
+    body.junef-is-main-admin #liveSyncDotMob {
+      display: inline-block !important;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -5329,6 +5535,7 @@
     </defs>
   </svg>
   <div id="appForestBackdrop" aria-hidden="true"></div>
+  <div id="iosStatusBarGuard" aria-hidden="true"></div>
   <div class="notif-floating-zone" id="notifFloatingZone">
     <div class="update-ready-banner" id="appUpdateBanner" role="status">
       <div style="font-size:12.5px; line-height:1.35;">
@@ -6305,19 +6512,11 @@
       <span>Chats</span>
       <span class="unread-badge" id="mnavChatsUnread" style="display:none;">0</span>
     </button>
-    <button class="mnav-btn" data-mnav="word" onclick="openWordSongsSheet()">
-      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7v6"/><circle cx="10.5" cy="13" r="1.5"/></svg></span>
-      <span>Bibel/Lied</span>
-    </button>
     <button class="mnav-btn mnav-center-snap" data-mnav="fastchat" onclick="navigate('fastchat')" aria-label="Schnell-Chat">
       <span class="mnav-center-orb">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </span>
       <span>Schnell-Chat</span>
-    </button>
-    <button class="mnav-btn" data-mnav="calendar" onclick="navigate('calendar')">
-      <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
-      <span>Kalender</span>
     </button>
     <button class="mnav-btn" data-mnav="files" onclick="navigate('files')">
       <span class="mnav-ico-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
@@ -7910,8 +8109,8 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.3';
-    const APP_VERSION_LABEL = 'Update v28.3';
+    const APP_VERSION = '2026.12.28-v28.4';
+    const APP_VERSION_LABEL = 'Update v28.4';
     const APP_UPDATE_GUIDE = [
       {
         title: 'Kalender-Wochenansicht, Privat- & Gruppentermine',
@@ -9386,6 +9585,8 @@
       }
       const mc = document.getElementById('metaColorScheme');
       if (mc) mc.setAttribute('content', scheme);
+      const mas = document.getElementById('metaAppleStatusBar');
+      if (mas) mas.setAttribute('content', isDark ? 'black' : 'default');
 
       // Re-insert <meta name="theme-color"> so Android Chrome / WebAPK repaints system bars live
       const oldMeta = document.getElementById('metaThemeColor');
@@ -10453,6 +10654,9 @@
       `<button class="nav-item ${currentView === 'profile' ? 'active' : ''}" onclick="openMoreSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Mehr</span>${pendingBadgeCnt>0?`<span class="nav-badge" style="background:#c44536; color:#fff;">${pendingBadgeCnt}</span>`:''}</button>`;
 
       const moreShortLabels = {
+        calendar: 'Kalender',
+        bible: 'Bibel',
+        songs: 'Lieder',
         events: 'Events',
         services: 'Dienste',
         drivers: 'Fahrt',
@@ -10465,7 +10669,7 @@
       document.querySelectorAll('.mnav-btn').forEach(btn => {
         const key = btn.dataset.mnav;
         const isWordTarget = !isMoreSheetOpen && (isWordSheetOpen || currentView === 'bible' || currentView === 'songs');
-        const isMoreTarget = !isWordSheetOpen && (isMoreSheetOpen || !['home','chats','bible','songs','fastchat','calendar','files'].includes(currentView));
+        const isMoreTarget = (isMoreSheetOpen || isWordSheetOpen || !['home','chats','fastchat','files'].includes(currentView));
         const isBaseMatch = !isWordSheetOpen && !isMoreSheetOpen && (key === currentView);
         const isActive = (isBaseMatch || (key === 'word' && isWordTarget) || (key === 'more' && isMoreTarget));
         btn.classList.toggle('active', isActive);
@@ -10480,13 +10684,15 @@
       });
       updateUnreadNavBadges();
 
-      const drawerIds = ['quiz','events','services','drivers','bible','songs','feedback'];
+      const drawerIds = ['calendar','bible','songs','quiz','events','services','drivers','feedback'];
       document.getElementById('mobileMoreGrid').innerHTML =
-        `<button class="more-tile ${currentView==='profile'?'active':''}" onclick="closeMoreSheet(); navigate('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil bearbeiten</span></button>` +
+        `<button class="more-tile ${isWordSheetOpen?'active':''}" onclick="closeMoreSheet(); openWordSongsSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7v6"/><circle cx="10.5" cy="13" r="1.5"/></svg><span>Bibel &amp; Lieder</span></button>` +
         drawerIds.map(id => {
           const item = NAV_ITEMS.find(x => x.id === id);
+          if (!item) return '';
           return `<button class="more-tile ${currentView === id ? 'active' : ''}" onclick="closeMoreSheet(); navigate('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${item.icon}</svg><span>${item.label}</span></button>`;
         }).join('') +
+        `<button class="more-tile ${currentView==='profile'?'active':''}" onclick="closeMoreSheet(); navigate('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil bearbeiten</span></button>` +
         
         `<button class="more-tile" onclick="closeMoreSheet(); openInstallGuide(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>App installieren</span></button>`;
 
@@ -34164,6 +34370,264 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V28.4 — KALENDER-FIX (KEINE DOPPELTE AUSWAHL + TAGESANSICHT),
+       START-TAGESANSICHT MIT "+ TERMIN", TEXT-ONLY ONLINE/OFFLINE FÜR ALLE
+       (INKL. CHAT-ADMINS) & SERVER-PUNKT NUR FÜR HAUPT-ADMIN
+       ===================================================================== */
+    (function initJunefV284Engine() {
+      // -------------------------------------------------------------------
+      // 1. SERVER-SYNC-PUNKT NUR FÜR HAUPT-ADMIN (NICHT FÜR CHAT-ADMINS / MITGLIEDER)
+      // -------------------------------------------------------------------
+      function updateMainAdminServerDotV284() {
+        const isMainAdm = !!(state.user && state.user.role === 'admin');
+        document.body.classList.toggle('junef-is-main-admin', isMainAdm);
+        document.body.classList.toggle('junef-is-admin', isMainAdm);
+        const dot = document.getElementById('liveSyncDotMob');
+        if (dot) dot.style.display = isMainAdm ? 'inline-block' : 'none';
+      }
+
+      // -------------------------------------------------------------------
+      // 2. ONLINE / OFFLINE: NUR TEXT (KEIN PUNKT!), AUCH FÜR CHAT-ADMINS!
+      // -------------------------------------------------------------------
+      function isUserOnlineStrict(uid, name) {
+        if (state.user && ((uid && String(state.user.id) === String(uid)) ||
+            (name && state.user.name && String(state.user.name).trim().toLowerCase() === String(name).trim().toLowerCase()))) {
+          return true;
+        }
+        return (typeof window.isUserOnlineNow === 'function') ? !!window.isUserOnlineNow(uid, name) : false;
+      }
+
+      function renderPresenceTextPill(online) {
+        return `<span class="presence-pill ${online ? 'online' : ''}">${online ? 'Online' : 'Offline'}</span>`;
+      }
+
+      // Patch Chat Settings Modal: clean non-clipped Online/Offline text badge for EVERY member (including Chat-Admins!)
+      const _v283OpenChatSettings = openChatSettingsModal;
+      openChatSettingsModal = function(gid) {
+        _v283OpenChatSettings(gid);
+        const body = document.getElementById('chatSettingsBody');
+        const grp = getGroupById(gid || activeGroupId);
+        if (!body || !grp) return;
+
+        // Clean up any old clipped presence pills inside nameEl and place cleanly on right badge column
+        const rows = body.querySelectorAll('.member-row-card');
+        rows.forEach(row => {
+          row.querySelectorAll('.presence-pill, .presence-dot').forEach(el => el.remove());
+          const nameEl = row.querySelector('div[style*="font-weight:700"]');
+          if (!nameEl) return;
+          const uName = nameEl.textContent.trim();
+          const uNameLow = uName.toLowerCase();
+          const prof = (state.allProfiles || []).find(p =>
+            p && p.name && String(p.name).trim().toLowerCase() === uNameLow
+          );
+          const online = isUserOnlineStrict(prof && prof.id, uName);
+
+          // Place Online/Offline pill cleanly underneath or alongside the role badge (never clipped by nameEl!)
+          const topFlex = row.firstElementChild;
+          const existingRolePill = topFlex && topFlex.querySelector(':scope > .pill');
+          if (topFlex && existingRolePill) {
+            const col = document.createElement('div');
+            col.className = 'member-badges-col';
+            topFlex.insertBefore(col, existingRolePill);
+            col.appendChild(existingRolePill);
+            const pWrap = document.createElement('span');
+            pWrap.className = 'presence-pill ' + (online ? 'online' : '');
+            pWrap.textContent = online ? 'Online' : 'Offline';
+            col.appendChild(pWrap);
+          } else {
+            const pWrap = document.createElement('span');
+            pWrap.className = 'presence-pill ' + (online ? 'online' : '');
+            pWrap.style.marginLeft = '6px';
+            pWrap.textContent = online ? 'Online' : 'Offline';
+            nameEl.parentElement.appendChild(pWrap);
+          }
+        });
+      };
+
+      // Patch Multiplayer Opponent Picker: text-only "Online" / "Offline" (NO bullet dot!), also shows Chat-Admin!
+      openMultiplayerOpponentPicker = function() {
+        const me = ((state.user && state.user.name) || '').trim().toLowerCase();
+        const members = (state.allProfiles && state.allProfiles.length)
+          ? state.allProfiles.filter(p => p && p.approvalStatus === 'approved' && String(p.name || '').trim().toLowerCase() !== me)
+          : (state.approvedUsers || []).filter(n => String(n || '').trim().toLowerCase() !== me).map(n => ({ id: '', name: n, avatar: '', role: 'member' }));
+        if (!members.length) return showToast('Noch keine weiteren freigegebenen Mitglieder gefunden.');
+
+        const sorted = members.slice().sort((a, b) => {
+          const ao = isUserOnlineStrict(a.id, a.name) ? 1 : 0;
+          const bo = isUserOnlineStrict(b.id, b.name) ? 1 : 0;
+          if (bo !== ao) return bo - ao;
+          return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+        const onlineCnt = sorted.filter(m => isUserOnlineStrict(m.id, m.name)).length;
+        const opts = sorted.map(m => {
+          const on = isUserOnlineStrict(m.id, m.name);
+          const roleTag = m.role === 'admin' ? ' · Admin' : (m.role === 'group_admin' ? ' · Chat-Admin' : '');
+          return {
+            value: m.name,
+            label: m.name,
+            sub: (on ? 'Online' : 'Offline') + roleTag,
+            avatarHtml: renderAvatarEl(m.name, m.avatar || '', 34)
+          };
+        });
+        openAppPickerModal({
+          title: `Gegner auswählen (${onlineCnt} Online)`,
+          subtitle: 'Mitglieder, die gerade online sind, stehen ganz oben.',
+          selectedValue: document.getElementById('duelOpponentInput')?.value || '',
+          options: opts,
+          onSelect: (opt) => {
+            const inp = document.getElementById('duelOpponentInput');
+            const lbl = document.getElementById('duelOpponentLabel');
+            if (inp) inp.value = opt.value;
+            if (lbl) lbl.textContent = opt.value;
+          }
+        });
+      };
+
+      // Also add text-only Online / Offline badge in Profile -> Mitglieder-Verwaltung (including Chat-Admins!)
+      const _v283RenderProfile = renderProfile;
+      renderProfile = function() {
+        _v283RenderProfile();
+        updateMainAdminServerDotV284();
+        const box = document.getElementById('adminMembersList');
+        if (!box) return;
+        const profs = state.allProfiles || [];
+        box.querySelectorAll('strong').forEach(stEl => {
+          const parentRow = stEl.closest('div[style*="justify-content"]') || stEl.parentElement;
+          if (!parentRow || parentRow.querySelector('.presence-pill')) return;
+          const rawName = (stEl.textContent || '').trim();
+          if (!rawName) return;
+          const prof = profs.find(p => p && p.name && String(p.name).trim().toLowerCase() === rawName.toLowerCase());
+          if (!prof) return;
+          const online = isUserOnlineStrict(prof.id, prof.name);
+          const sp = document.createElement('span');
+          sp.className = 'presence-pill ' + (online ? 'online' : '');
+          sp.style.marginLeft = '6px';
+          sp.textContent = online ? 'Online' : 'Offline';
+          stEl.insertAdjacentElement('afterend', sp);
+        });
+      };
+
+      // -------------------------------------------------------------------
+      // 3. KALENDER: DOPPELTE AUSWAHL ENTFERNEN + VERNÜNFTIGE TAGESANSICHT
+      // -------------------------------------------------------------------
+      function toLocalIsoV284(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      }
+
+      const _v283RenderCalendar = renderCalendar;
+      renderCalendar = function() {
+        _v283RenderCalendar();
+
+        // 1) Completely remove legacy duplicate bar (#calModeBarV27) & hidden old head
+        const dupBar = document.getElementById('calModeBarV27');
+        if (dupBar) dupBar.remove();
+
+        const layout = document.querySelector('#view-calendar .calendar-layout');
+        const activeModeBtn = document.querySelector('#calModeBarV28 .cal-mode-btn.active');
+        const curMode = activeModeBtn ? activeModeBtn.dataset.cm : 'week';
+
+        if (layout) {
+          layout.classList.toggle('cal-day-single-col', curMode === 'day');
+        }
+
+        // 2) Enhance Single-Day View (Tag) with clean Day Header + Direct "+ Termin" button + Actionable Empty State
+        if (curMode === 'day') {
+          const grid = document.getElementById('calGrid');
+          if (!grid) return;
+          const todayIso = toLocalIsoV284(new Date());
+          const selIso = calSelectedDate || todayIso;
+          const selDateObj = new Date(selIso + 'T12:00:00');
+          const dayFullLabel = selDateObj.toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+          const isToday = (selIso === todayIso);
+
+          // Keep the 7-day ribbon already rendered at the top of #calGrid
+          const ribbonEl = grid.querySelector('.cal-week-ribbon');
+          const ribbonHtml = ribbonEl ? ribbonEl.outerHTML : '';
+
+          // Re-use rendered event cards if present
+          const evCards = Array.from(grid.querySelectorAll('.cal-ev-card-v28'));
+          const evCountTxt = evCards.length === 0 ? 'Noch keine Termine' : (evCards.length === 1 ? '1 Termin' : `${evCards.length} Termine`);
+
+          const headerBarHtml = `
+            <div class="cal-day-head-bar">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:10.5px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--copper);">${isToday ? 'Heute · Tagesansicht' : 'Tagesansicht'}</div>
+                <div style="font-family:var(--font-serif); font-size:21px; font-weight:700; color:var(--ink); line-height:1.15;">${escapeHtml(dayFullLabel)}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${evCountTxt}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openEventModalForDate('${selIso}')">+ Termin anlegen</button>
+            </div>`;
+
+          const bodyHtml = evCards.length
+            ? evCards.map(c => c.outerHTML).join('')
+            : `<div class="empty-state" style="padding:24px 16px;">
+                <h3 style="margin-bottom:4px;">Freier Tag</h3>
+                <p style="margin-bottom:14px; font-size:13px;">Am <strong>${escapeHtml(dayFullLabel)}</strong> sind noch keine Termine eingetragen.</p>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openEventModalForDate('${selIso}')">+ Termin an diesem Tag</button>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="setCalViewMode('week')">Woche anzeigen</button>
+                </div>
+              </div>`;
+
+          grid.innerHTML = ribbonHtml + headerBarHtml + bodyHtml;
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 4. STARTSEITE (#view-home): TAGES-LEISTE MIT DIREKTEM "+ TERMIN"
+      //    AUCH WENN DER AUSGEWÄHLTE TAG FREI IST!
+      // -------------------------------------------------------------------
+      const _v283RenderHome = renderHome;
+      renderHome = function() {
+        _v283RenderHome();
+        updateMainAdminServerDotV284();
+
+        const listBox = document.getElementById('homeEventsList');
+        if (!listBox) return;
+        const stripEl = listBox.querySelector('.home-week-grid');
+        if (!stripEl) return;
+
+        // Determine currently selected day button inside the home week grid
+        const selBtn = stripEl.querySelector('.home-week-day.selected') || stripEl.querySelector('.home-week-day.today');
+        const onclickStr = selBtn ? (selBtn.getAttribute('onclick') || '') : '';
+        const mIso = onclickStr.match(/'(\d{4}-\d{2}-\d{2})'/);
+        const selIso = mIso ? mIso[1] : toLocalIsoV284(new Date());
+        const todayIso = toLocalIsoV284(new Date());
+        const selD = new Date(selIso + 'T12:00:00');
+        const selLabel = (selIso === todayIso ? 'Heute · ' : '') +
+          selD.toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'2-digit' });
+
+        // Check whether this exact day has events
+        const vis = getVisibleEvents();
+        const dayEvs = vis.filter(e => eventCoversDate(e, selIso));
+
+        // Build crisp selected-day action bar directly below Mo-So strip
+        if (!listBox.querySelector('.home-sel-day-bar')) {
+          const bar = document.createElement('div');
+          bar.className = 'home-sel-day-bar';
+          bar.innerHTML = `
+            <div style="min-width:0; flex:1;">
+              <strong style="font-size:12.5px; color:var(--ink);">${escapeHtml(selLabel)}</strong>
+              <span style="font-size:11.5px; color:var(--muted); margin-left:6px;">${dayEvs.length ? (dayEvs.length === 1 ? '1 Termin' : dayEvs.length + ' Termine') : 'Kein Termin'}</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-xs" style="padding:4px 9px; font-size:11px;" onclick="openEventModalForDate('${selIso}')">+ Termin</button>`;
+          stripEl.insertAdjacentElement('afterend', bar);
+        }
+      };
+
+      const _v283RenderAll = renderAll;
+      renderAll = function() {
+        updateMainAdminServerDotV284();
+        return _v283RenderAll();
+      };
+
+      // Also sync dot visibility on load & after sync
+      updateMainAdminServerDotV284();
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -34270,4 +34734,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.3 -->
+
+<!-- Junef v28.4 -->

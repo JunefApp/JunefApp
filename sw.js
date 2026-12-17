@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v28.0
+ * Junef PWA Service Worker v28.1
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
  * - Background notifications (even when app is closed) for:
@@ -12,7 +12,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v28-0';
+const CACHE_VERSION = 'junef-shell-v28-1';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -485,4 +485,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v28.0
+// Junef SW v28.1

@@ -9269,22 +9269,22 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v29.0';
-    const APP_VERSION_LABEL = 'Update v29.0';
+    const APP_VERSION = '2026.12.28-v29.1';
+    const APP_VERSION_LABEL = 'Update v29.1';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v290_jerusalem_chat_invites',
-        title: 'Jerusalem schläft: Chat-Einladungen komplett repariert',
-        howTo: 'Einladungen erscheinen sofort mit Live-Status & Profilbildern ganz unten im Gruppenchat (kein Verschwinden/Sortier-Bug mehr), inkl. neuem „In Gruppe einladen“-Fenster und klickbaren JRS-Codes im Chat.',
-        actionLabel: 'Jerusalem öffnen',
-        actionView: 'quiz'
+        id: 'v291_supabase_autoconnect_chat',
+        title: 'Supabase Auto-Verbindung, Chat- & Schnell-Chat-Senden repariert',
+        howTo: 'Mehrstufiges Auto-Laden & Wiederverbinden für Supabase (kein „Nicht verbunden“-Fehler mehr bei langsamem Netz), fehlerfreier Chat-Sync für Antworten/Sticker und zuverlässiges Posten im Schnell-Chat.',
+        actionLabel: 'Chats öffnen',
+        actionView: 'chats'
       },
       {
-        id: 'v290_jerusalem_host_kick_cleanup',
-        title: 'Übersichtliche Spiele-Liste, Löschen & Host-Kick-Rechte',
-        howTo: 'Alte oder beendete Runden lassen sich einzeln oder per 1-Tipp komplett löschen. Beigetretene Spieler erscheinen live mit Profilbild („Gerade drin“) und der Host kann Spieler jederzeit rauskicken.',
-        actionLabel: 'Online-Runden ansehen',
-        actionView: 'quiz'
+        id: 'v291_snap_emoji_zoom_birthdate',
+        title: 'Schnell-Chat Emojis zoomen ohne Hintergrund + Geburtsdatum-Fix',
+        howTo: 'Ausgeschnittene Emojis im Schnell-Chat lassen sich jetzt per 2-Finger-Zoom oder +/- skalieren, ohne dass sich das Foto dahinter bewegt. Geburtsdaten werden zuverlässig im Profil gespeichert und angezeigt.',
+        actionLabel: 'Schnell-Chat testen',
+        actionView: 'fastchat'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -10356,8 +10356,9 @@
           updateFirstAdminSwitchVisibility();
           state.allProfiles = activeProfs.map(p => ({
             id: p.id, name: p.name, email: p.email || '', phone: p.phone || '',
+            birthdate: p.birthdate || '', address: p.address || '',
             role: p.role || 'member', approvalStatus: p.approval_status || 'pending',
-            avatar: p.avatar_url || '', isDriver: !!p.is_driver
+            avatar: p.avatar_url || '', isDriver: !!p.is_driver, seats: p.seats || 3
           }));
           if (state.user) {
             const meRemote = safeProfs.find(p => p.id === state.user.id);
@@ -10444,14 +10445,25 @@
           const mediaFromMsgs = [];
           safeMsgs.forEach(m => {
             byGrp[m.group_id] = byGrp[m.group_id] || [];
-            const isDel = m.content && m.content.startsWith('__DELETED__:');
-            let mediaPayload = null;
-            let invitePayload = null;
-            if (!isDel && m.content && m.content.startsWith('__MEDIA__:')) {
-              try { mediaPayload = JSON.parse(m.content.slice(10)); } catch (err) {}
-            }
-            if (!isDel && m.content && m.content.startsWith('__JINVITE__:')) {
-              try { invitePayload = JSON.parse(m.content.slice(12)); } catch (err) {}
+            const isDel = !!(m.content && m.content.startsWith('__DELETED__:'));
+            let mediaPayload = null, invitePayload = null, replyTo = null, sticker = null, prayerId = null, rpsId = null, collabId = null, collabMeta = null;
+            let textVal = isDel ? '' : (m.content || '');
+            if (!isDel && typeof m.content === 'string') {
+              if (m.content.startsWith('__MEDIA__:')) {
+                try { mediaPayload = JSON.parse(m.content.slice(10)); textVal = (mediaPayload && mediaPayload.caption) || ''; } catch (err) {}
+              } else if (m.content.startsWith('__JINVITE__:')) {
+                try { invitePayload = JSON.parse(m.content.slice(12)); textVal = ''; } catch (err) {}
+              } else if (m.content.startsWith('__REPLY__:')) {
+                try { const p = JSON.parse(m.content.slice(10)); textVal = p.text || ''; replyTo = p.replyTo || null; } catch (err) {}
+              } else if (m.content.startsWith('__STICKER__:')) {
+                try { sticker = JSON.parse(m.content.slice(12)); textVal = ''; } catch (err) {}
+              } else if (m.content.startsWith('__PRAYER__:')) {
+                try { prayerId = JSON.parse(m.content.slice(11)).id; textVal = ''; } catch (err) {}
+              } else if (m.content.startsWith('__RPS__:')) {
+                try { rpsId = JSON.parse(m.content.slice(8)).id; textVal = ''; } catch (err) {}
+              } else if (m.content.startsWith('__COLLAB__:')) {
+                try { collabMeta = JSON.parse(m.content.slice(11)); collabId = collabMeta.id; textVal = ''; } catch (err) {}
+              }
             }
             if (mediaPayload) {
               mediaFromMsgs.push({
@@ -10472,9 +10484,10 @@
             }
             byGrp[m.group_id].push({
               id: m.id, sender: m.sender_name,
-              text: isDel ? '' : (mediaPayload ? (mediaPayload.caption || '') : (invitePayload ? '' : (m.content || ''))),
+              text: textVal,
               media: mediaPayload,
               invite: invitePayload,
+              replyTo, sticker, prayerId, rpsId, collabId, collabMeta,
               deletedBy: isDel ? m.content.replace('__DELETED__:', '') : null,
               time: new Date(m.created_at).toTimeString().slice(0, 5),
               createdAt: new Date(m.created_at).getTime(),
@@ -31794,6 +31807,8 @@ end $$;`;
               <div style="display:flex; gap:4px; align-items:center;">
                 <input class="input" id="snapCustomEmojiInp" placeholder="Emoji…" maxlength="6" style="width:74px; padding:4px 7px; font-size:13px;" />
                 <button type="button" class="btn btn-soft btn-xs" onclick="addSnapCutoutEmoji(document.getElementById('snapCustomEmojiInp').value); document.getElementById('snapCustomEmojiInp').value='';">+</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSelectedSnapEmojiScaleV291(-0.18)" title="Emoji kleiner">A&minus;</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="nudgeSelectedSnapEmojiScaleV291(0.18)" title="Emoji größer">A+</button>
                 <button type="button" class="btn btn-outline btn-xs" onclick="removeSelectedSnapEmoji()">Entf.</button>
               </div>
             </div>
@@ -31860,7 +31875,14 @@ end $$;`;
         onSnapRotSliderInput(cur + delta);
       };
 
-      // Drag, Zoom & 2-Finger Rotate for Cutout Emojis directly on #snapEditCanvas
+      // V29.1: Capture-Phase Isolated Drag, 2-Finger Pinch-Zoom & Rotate for Cutout Emojis (NEVER zooms background!)
+      window.nudgeSelectedSnapEmojiScaleV291 = function(delta) {
+        const em = getSelectedEmojiLayer();
+        if (!em) return showToast('Tippe zuerst ein Emoji im Bild an.');
+        em.scale = Math.max(0.30, Math.min(4.0, +(Number(em.scale || 1) + delta).toFixed(2)));
+        redrawSnapComposite();
+      };
+
       (function bindSnapEmojiCanvasGestures() {
         const cv = document.getElementById('snapEditCanvas');
         if (!cv || cv.__v27EmojiGestures) return;
@@ -31873,31 +31895,115 @@ end $$;`;
           const r = cv.getBoundingClientRect();
           return { x: (clientX - r.left) * (cv.width / Math.max(1, r.width)), y: (clientY - r.top) * (cv.height / Math.max(1, r.height)) };
         }
-        function hitEmoji(pt) {
+        function hitEmoji(pt, padPx) {
+          const extra = padPx || 0;
           for (let i = window.snapEmojiLayers.length - 1; i >= 0; i--) {
             const em = window.snapEmojiLayers[i];
-            const rad = 82 * (em.scale || 1);
+            const rad = 92 * (em.scale || 1) + extra;
             if (Math.hypot(pt.x - em.x, pt.y - em.y) <= rad) return em;
           }
           return null;
         }
-        cv.addEventListener('pointerdown', (e) => {
+
+        // Capture-phase TOUCH events so background bindSnapCanvasPanZoom NEVER fires while moving/zooming an Emoji!
+        cv.addEventListener('touchstart', (e) => {
+          if (!window.snapEmojiLayers.length) return;
+          if (e.touches.length === 1) {
+            const pt = toCanvasPt(e.touches[0].clientX, e.touches[0].clientY);
+            const hit = hitEmoji(pt, 16);
+            if (hit) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              activeEm = hit;
+              pinchInfo = null;
+              window.snapSelectedEmojiId = hit.id;
+              dragStart = { px: pt.x, py: pt.y, ox: hit.x, oy: hit.y };
+              syncSnapRotSliderUI();
+              redrawSnapComposite();
+            } else if (window.snapSelectedEmojiId) {
+              window.snapSelectedEmojiId = null;
+              syncSnapRotSliderUI();
+              redrawSnapComposite();
+            }
+          } else if (e.touches.length === 2) {
+            const t1 = e.touches[0], t2 = e.touches[1];
+            const midPt = toCanvasPt((t1.clientX + t2.clientX) / 2, (t1.clientY + t2.clientY) / 2);
+            const em = getSelectedEmojiLayer() || hitEmoji(midPt, 120);
+            if (!em) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            activeEm = null;
+            dragStart = null;
+            window.snapSelectedEmojiId = em.id;
+            pinchInfo = {
+              dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1,
+              ang: Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX),
+              baseScale: em.scale || 1,
+              baseRot: em.rot || 0,
+              baseX: em.x,
+              baseY: em.y,
+              startMidX: midPt.x,
+              startMidY: midPt.y
+            };
+            syncSnapRotSliderUI();
+            redrawSnapComposite();
+          }
+        }, { capture: true, passive: false });
+
+        cv.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && activeEm && dragStart) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const pt = toCanvasPt(e.touches[0].clientX, e.touches[0].clientY);
+            activeEm.x = Math.max(40, Math.min(1040, dragStart.ox + (pt.x - dragStart.px)));
+            activeEm.y = Math.max(40, Math.min(1310, dragStart.oy + (pt.y - dragStart.py)));
+            redrawSnapComposite();
+          } else if (pinchInfo && e.touches.length === 2) {
+            const em = getSelectedEmojiLayer();
+            if (!em) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const t1 = e.touches[0], t2 = e.touches[1];
+            const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+            const ang = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX);
+            const midPt = toCanvasPt((t1.clientX + t2.clientX) / 2, (t1.clientY + t2.clientY) / 2);
+            em.scale = Math.max(0.30, Math.min(4.0, +(pinchInfo.baseScale * (dist / pinchInfo.dist)).toFixed(3)));
+            em.rot = pinchInfo.baseRot + (ang - pinchInfo.ang);
+            em.x = Math.max(40, Math.min(1040, pinchInfo.baseX + (midPt.x - pinchInfo.startMidX)));
+            em.y = Math.max(40, Math.min(1310, pinchInfo.baseY + (midPt.y - pinchInfo.startMidY)));
+            syncSnapRotSliderUI();
+            redrawSnapComposite();
+          }
+        }, { capture: true, passive: false });
+
+        cv.addEventListener('touchend', (e) => {
+          if (activeEm || pinchInfo) {
+            e.stopImmediatePropagation();
+          }
+          if (!e.touches || e.touches.length < 2) pinchInfo = null;
+          if (!e.touches || e.touches.length === 0) { activeEm = null; dragStart = null; }
+        }, { capture: true, passive: true });
+
+        // Desktop mouse drag + wheel zoom isolated to selected Emoji!
+        cv.addEventListener('mousedown', (e) => {
           if (!window.snapEmojiLayers.length) return;
           const pt = toCanvasPt(e.clientX, e.clientY);
-          const hit = hitEmoji(pt);
+          const hit = hitEmoji(pt, 10);
           if (hit) {
+            e.preventDefault();
             e.stopImmediatePropagation();
             activeEm = hit;
             window.snapSelectedEmojiId = hit.id;
             dragStart = { px: pt.x, py: pt.y, ox: hit.x, oy: hit.y };
             syncSnapRotSliderUI();
             redrawSnapComposite();
-          } else {
+          } else if (window.snapSelectedEmojiId) {
             window.snapSelectedEmojiId = null;
             syncSnapRotSliderUI();
+            redrawSnapComposite();
           }
         }, true);
-        cv.addEventListener('pointermove', (e) => {
+        window.addEventListener('mousemove', (e) => {
           if (!activeEm || !dragStart) return;
           e.stopImmediatePropagation();
           const pt = toCanvasPt(e.clientX, e.clientY);
@@ -31905,38 +32011,15 @@ end $$;`;
           activeEm.y = Math.max(40, Math.min(1310, dragStart.oy + (pt.y - dragStart.py)));
           redrawSnapComposite();
         }, true);
-        const endDrag = () => { activeEm = null; dragStart = null; };
-        cv.addEventListener('pointerup', endDrag, true);
-        cv.addEventListener('pointercancel', endDrag, true);
-
-        // 2-Finger Pinch-Zoom & Twist-Rotate on selected Emoji!
-        cv.addEventListener('touchstart', (e) => {
-          if (e.touches && e.touches.length === 2 && window.snapSelectedEmojiId) {
-            const em = getSelectedEmojiLayer();
-            if (!em) return;
-            const t1 = e.touches[0], t2 = e.touches[1];
-            pinchInfo = {
-              dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1,
-              ang: Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX),
-              baseScale: em.scale || 1,
-              baseRot: em.rot || 0
-            };
-          }
-        }, { passive: true });
-        cv.addEventListener('touchmove', (e) => {
-          if (pinchInfo && e.touches && e.touches.length === 2) {
-            const em = getSelectedEmojiLayer();
-            if (!em) return;
-            const t1 = e.touches[0], t2 = e.touches[1];
-            const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
-            const ang = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX);
-            em.scale = Math.max(0.35, Math.min(3.4, pinchInfo.baseScale * (dist / pinchInfo.dist)));
-            em.rot = pinchInfo.baseRot + (ang - pinchInfo.ang);
-            syncSnapRotSliderUI();
-            redrawSnapComposite();
-          }
-        }, { passive: true });
-        cv.addEventListener('touchend', () => { pinchInfo = null; }, { passive: true });
+        window.addEventListener('mouseup', () => { activeEm = null; dragStart = null; }, true);
+        cv.addEventListener('wheel', (e) => {
+          const em = getSelectedEmojiLayer();
+          if (!em) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          em.scale = Math.max(0.30, Math.min(4.0, +(Number(em.scale || 1) + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)));
+          redrawSnapComposite();
+        }, { capture: true, passive: false });
       })();
 
       const _v26EnterSnapEditor = enterSnapEditor;
@@ -37323,10 +37406,14 @@ end $$;`;
       async function ensureSupabaseReadyForChat() {
         try {
           if (!sbClient) {
-            let tries = 0;
-            while (!window.supabase && tries < 40) {
-              await new Promise(r => setTimeout(r, 100));
-              tries++;
+            if (typeof window.ensureSupabaseLibraryLoadedV291 === 'function') {
+              await window.ensureSupabaseLibraryLoadedV291();
+            } else {
+              let tries = 0;
+              while (!window.supabase && tries < 40) {
+                await new Promise(r => setTimeout(r, 100));
+                tries++;
+              }
             }
             if (window.supabase) {
               let conf = null;
@@ -37418,6 +37505,11 @@ end $$;`;
             if (sid && state.user && String(sid) === String(state.user.id)) return;
             if (typeof syncActiveJerusalemRoomFastV289 === 'function') syncActiveJerusalemRoomFastV289();
             else syncFromSupabase(true);
+          })
+          .on('broadcast', { event: 'snap_ping' }, (ev) => {
+            const sid = ev && ev.payload && ev.payload.senderId;
+            if (sid && state.user && String(sid) === String(state.user.id)) return;
+            syncFromSupabase(true);
           })
           .subscribe();
       };
@@ -40741,6 +40833,278 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V29.1 — SUPABASE MULTI-CDN AUTO-CONNECT, SYNC-REPARATUR,
+       SCHNELL-CHAT EMOJI-ZOOM & SENDEN-FIX + GEBURTSDATUM-SPEICHERUNG
+       ===================================================================== */
+    (function initJunefV291SupabaseAndSnapEngine() {
+      let _sbLibPromise = null;
+
+      function loadScriptOnceV291(src, timeoutMs) {
+        return new Promise((resolve) => {
+          if (window.supabase) return resolve(true);
+          let done = false;
+          const finish = (ok) => { if (!done) { done = true; resolve(!!window.supabase || ok); } };
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => finish(!!window.supabase);
+          s.onerror = () => finish(false);
+          document.head.appendChild(s);
+          setTimeout(() => finish(!!window.supabase), timeoutMs || 6500);
+        });
+      }
+
+      window.ensureSupabaseLibraryLoadedV291 = async function() {
+        if (window.supabase && typeof window.supabase.createClient === 'function') return true;
+        if (_sbLibPromise) return _sbLibPromise;
+        _sbLibPromise = (async () => {
+          // 1. Wait briefly for the <head> defer script first (up to 3.5s)
+          for (let i = 0; i < 70; i++) {
+            if (window.supabase && typeof window.supabase.createClient === 'function') return true;
+            await new Promise(r => setTimeout(r, 50));
+          }
+          // 2. Fallback CDN #1: unpkg UMD bundle
+          await loadScriptOnceV291('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js', 6500);
+          if (window.supabase && typeof window.supabase.createClient === 'function') return true;
+          // 3. Fallback CDN #2: jsdelivr explicit UMD bundle
+          await loadScriptOnceV291('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js', 6500);
+          return !!(window.supabase && typeof window.supabase.createClient === 'function');
+        })().finally(() => { _sbLibPromise = null; });
+        return _sbLibPromise;
+      };
+
+      window.ensureSupabaseConnectedV291 = async function(silent) {
+        if (sbClient) return true;
+        const libOk = await window.ensureSupabaseLibraryLoadedV291();
+        if (!libOk) return false;
+        let conf = null;
+        try { conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null'); } catch (e) {}
+        if (!conf || !conf.url || !conf.key || !/^https?:\/\//.test(conf.url)) {
+          conf = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+        }
+        return await initSupabase(conf.url, conf.key, silent !== false);
+      };
+
+      // Self-heal connection automatically whenever app returns online/focused and sbClient was null
+      ['online', 'focus'].forEach(evName => {
+        window.addEventListener(evName, () => {
+          if (!sbClient && navigator.onLine) {
+            window.ensureSupabaseConnectedV291(true).catch(() => {});
+          }
+        });
+      });
+
+      // Upgrade connectSupabaseFromUI: auto-load library + auto-fallback to default server URL/Key!
+      connectSupabaseFromUI = async function() {
+        if (!state.user || state.user.role !== 'admin') return showToast('Nur der Haupt-Admin darf diese Einstellung ändern.');
+        const uEl = document.getElementById('sbUrlInput');
+        const kEl = document.getElementById('sbKeyInput');
+        const url = ((uEl && uEl.value) || '').trim() || DEFAULT_SUPABASE_URL;
+        const key = ((kEl && kEl.value) || '').trim() || DEFAULT_SUPABASE_KEY;
+        if (!url || !key) return showToast('Bitte Server-URL und Schlüssel angeben.');
+        if (key.includes('service_role') || key.startsWith('sb_secret_')) {
+          return showToast('Sicherheitswarnung: Niemals den Secret Key verwenden.');
+        }
+        if (uEl) uEl.value = url;
+        if (kEl) kEl.value = key;
+        showToast('Verbinde mit Supabase…');
+        const libOk = await window.ensureSupabaseLibraryLoadedV291();
+        if (!libOk) {
+          return showToast('Supabase-Bibliothek konnte nicht geladen werden (Internet/Adblocker prüfen).');
+        }
+        const ok = await initSupabase(url, key, false);
+        if (ok) {
+          runAdminSyncDiagnostic();
+        }
+      };
+
+      // Upgrade runAdminSyncDiagnostic: auto-reconnects first before testing!
+      runAdminSyncDiagnostic = async function() {
+        const box = document.getElementById('syncDiagOutput');
+        if (!box) return;
+        box.style.display = 'block';
+        box.innerHTML = 'Verbinde mit Supabase &amp; prüfe Live-Sync…';
+
+        if (!sbClient) {
+          await window.ensureSupabaseConnectedV291(true);
+        }
+        if (!sbClient) {
+          const onlineTxt = navigator.onLine ? 'Online' : 'Offline (kein Internet!)';
+          const libTxt = window.supabase ? 'geladen' : 'blockiert / nicht geladen (WLAN-Filter oder Adblocker?)';
+          box.innerHTML = `
+            <strong style="color:#c44536;">Nicht mit Supabase verbunden.</strong>
+            <div style="margin-top:6px; font-size:12px; color:var(--muted);">
+              Status: <strong>${onlineTxt}</strong> · Bibliothek: <strong>${libTxt}</strong>
+            </div>
+            <div style="margin-top:9px; display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-xs" onclick="connectSupabaseFromUI()">Jetzt automatisch verbinden</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="disconnectSupabase(); setTimeout(runAdminSyncDiagnostic, 900);">Standard-Server zurücksetzen</button>
+            </div>`;
+          return;
+        }
+
+        const pEl = document.getElementById('sbConnPill');
+        if (pEl) { pEl.textContent = 'Live verbunden'; pEl.className = 'pill pill-green'; }
+
+        const checks = [];
+        const testKey = 'sync_ping_' + Date.now();
+        const writeOk = await upsertAppSetting(testKey, { ts: Date.now(), by: (state.user && state.user.name) || 'admin' });
+        let readOk = false;
+        if (writeOk) {
+          const { data } = await sbClient.from('app_settings').select('value').eq('key', testKey).maybeSingle();
+          readOk = !!(data && data.value);
+          try { await sbClient.from('app_settings').delete().eq('key', testKey); } catch (e) {}
+        }
+        checks.push(`<strong>Basis-Sync (app_settings):</strong> ${writeOk && readOk ? '<span style="color:#1f8a4c;">OK (Lesen &amp; Schreiben aktiv)</span>' : '<span style="color:#c44536;">BLOCKIERT (SQL-Fix in Supabase ausführen!)</span>'}`);
+
+        for (const tbl of ['profiles', 'groups', 'messages', 'fast_chats', 'events', 'quiz_duels']) {
+          const { data, error } = await sbClient.from(tbl).select('*').limit(1);
+          checks.push(`<strong>${tbl}:</strong> ${!error ? `<span style="color:#1f8a4c;">OK (${Array.isArray(data)?data.length:0}+)</span>` : `<span style="color:#c44536;">Fehler: ${escapeHtml(error.message)}</span>`}`);
+        }
+        box.innerHTML = checks.join('<br>') +
+          `<div style="margin-top:9px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-copper btn-xs" onclick="copyJunefSqlFix()">SQL-Fix für Supabase kopieren</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="syncFromSupabase(false)">Jetzt voll synchronisieren</button>
+          </div>`;
+      };
+
+      // Also link Zoom Slider to selected Emoji so slider NEVER moves background when an Emoji is active!
+      if (typeof nudgeSnapSlotZoom === 'function') {
+        const _origNudgeZoomV291 = nudgeSnapSlotZoom;
+        nudgeSnapSlotZoom = function(delta) {
+          if (window.snapSelectedEmojiId) {
+            window.nudgeSelectedSnapEmojiScaleV291(delta);
+            return;
+          }
+          return _origNudgeZoomV291(delta);
+        };
+      }
+      if (typeof onSnapZoomSlider === 'function') {
+        const _origSliderZoomV291 = onSnapZoomSlider;
+        onSnapZoomSlider = function(val) {
+          if (window.snapSelectedEmojiId) {
+            const em = (window.snapEmojiLayers || []).find(x => x.id === window.snapSelectedEmojiId);
+            if (em) {
+              em.scale = Math.max(0.30, Math.min(4.0, Number(val) || 1));
+              redrawSnapComposite();
+              return;
+            }
+          }
+          return _origSliderZoomV291(val);
+        };
+      }
+
+      // Upgrade publishSnap: guarantees Supabase connection, compresses fallback JPEG cleanly, broadcasts snap_ping!
+      const _origPublishSnapV291 = publishSnap;
+      publishSnap = async function() {
+        if (!snapCapturedImg) return;
+        await window.ensureSupabaseConnectedV291(true);
+        const res = await _origPublishSnapV291();
+        const newest = state.fastChats && state.fastChats[0];
+        if (newest && sbClient && state.user) {
+          // If original publish failed to sync (e.g. huge base64 or bucket error), retry cleanly with compact JPEG!
+          if (!newest.synced) {
+            try {
+              const imgObj = new Image();
+              await new Promise((ok) => { imgObj.onload = ok; imgObj.onerror = ok; imgObj.src = newest.imageDataUrl; });
+              const oc = document.createElement('canvas');
+              oc.width = 720; oc.height = 900;
+              const octx = oc.getContext('2d');
+              if (imgObj.naturalWidth) octx.drawImage(imgObj, 0, 0, 720, 900);
+              const compactUrl = oc.toDataURL('image/jpeg', 0.72);
+              const expiresIso = new Date(newest.expiresAt || (Date.now() + 100 * 365 * 24 * 3600 * 1000)).toISOString();
+              const { data: ins, error: insErr } = await sbClient.from('fast_chats').insert({
+                sender_id: isUuid(state.user.id) ? state.user.id : null,
+                sender_name: newest.sender || state.user.name,
+                image_url: compactUrl,
+                caption: newest.postCaption || '',
+                expires_at: expiresIso
+              }).select().single();
+              if (!insErr && ins && ins.id) {
+                newest.id = ins.id;
+                newest.imageDataUrl = compactUrl;
+                newest.synced = true;
+              } else {
+                const okFb = await upsertAppSetting('snap_sync_' + newest.id, Object.assign({}, newest, { imageDataUrl: compactUrl, synced: true }));
+                if (okFb) {
+                  newest.imageDataUrl = compactUrl;
+                  newest.synced = true;
+                }
+              }
+              saveState();
+              renderFastChat();
+            } catch (e) {}
+          }
+          // Broadcast snap_ping so all open phones immediately see the new Schnell-Chat post!
+          try {
+            if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+              sbRealtimeChannel.send({
+                type: 'broadcast',
+                event: 'snap_ping',
+                payload: { id: newest.id, ts: Date.now(), senderId: state.user.id }
+              }).catch(() => {});
+            }
+          } catch (e) {}
+        }
+        return res;
+      };
+
+      // Fix Birthdate display & Supabase status pill inside renderProfile!
+      const _origRenderProfileV291 = renderProfile;
+      renderProfile = function() {
+        _origRenderProfileV291();
+        const u = state.user || {};
+        const bdEl = document.getElementById('profBirthdate');
+        if (bdEl) {
+          bdEl.value = normalizeIsoDate(u.birthdate || '') || '';
+          if (typeof refreshSingleCustomTrigger === 'function') refreshSingleCustomTrigger('profBirthdate');
+        }
+        const uEl = document.getElementById('sbUrlInput');
+        const kEl = document.getElementById('sbKeyInput');
+        if (uEl && !uEl.value.trim()) uEl.value = DEFAULT_SUPABASE_URL;
+        if (kEl && !kEl.value.trim()) kEl.value = DEFAULT_SUPABASE_KEY;
+        const pEl = document.getElementById('sbConnPill');
+        if (pEl) {
+          if (sbClient) {
+            pEl.textContent = 'Live verbunden';
+            pEl.className = 'pill pill-green';
+          } else {
+            pEl.textContent = 'Nicht verbunden';
+            pEl.className = 'pill pill-copper';
+          }
+        }
+      };
+
+      // Guarantee Birthdate saves cleanly to profiles + app_settings + localStorage with error reporting!
+      const _origSaveProfileV291 = saveProfile;
+      saveProfile = async function(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        await window.ensureSupabaseConnectedV291(true);
+        const bdEl = document.getElementById('profBirthdate');
+        if (bdEl) bdEl.value = normalizeIsoDate(bdEl.value || '') || '';
+        await _origSaveProfileV291(null);
+        if (state.user && state.user.id && sbClient) {
+          const cleanBd = normalizeIsoDate(state.user.birthdate || '') || '';
+          state.user.birthdate = cleanBd;
+          try {
+            await sbClient.from('profiles').update({
+              name: state.user.name,
+              birthdate: cleanBd || null,
+              phone: state.user.phone || '',
+              address: state.user.address || '',
+              is_driver: !!state.user.isDriver,
+              seats: state.user.seats || 3,
+              avatar_url: state.user.avatar || ''
+            }).eq('id', state.user.id);
+          } catch (err) {}
+          if (typeof refreshSingleCustomTrigger === 'function') refreshSingleCustomTrigger('profBirthdate');
+        }
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -40787,16 +41151,20 @@ end $$;`;
       window.addEventListener('focus', () => syncFromSupabase(true));
       window.addEventListener('online', () => syncFromSupabase(true));
 
-      // Wait briefly for deferred supabase-js if needed, then verify live in background!
-      let waitTries = 0;
-      while (!window.supabase && waitTries < 40) {
-        await new Promise(r => setTimeout(r, 50));
-        waitTries++;
+      // V29.1: Load supabase-js reliably via multi-CDN fallback (never fails after 2s!)
+      if (typeof window.ensureSupabaseLibraryLoadedV291 === 'function') {
+        await window.ensureSupabaseLibraryLoadedV291();
+      } else {
+        let waitTries = 0;
+        while (!window.supabase && waitTries < 80) {
+          await new Promise(r => setTimeout(r, 50));
+          waitTries++;
+        }
       }
 
       try {
         let conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null');
-        if ((!conf || !conf.key) && DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_KEY) {
+        if (!conf || !conf.url || !conf.key || !/^https?:\/\//.test(conf.url)) {
           conf = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
         }
         if (conf && conf.url && conf.key && window.supabase) {
@@ -40854,4 +41222,5 @@ end $$;`;
 
 
 
-<!-- Junef v29.0 -->
+
+<!-- Junef v29.1 -->

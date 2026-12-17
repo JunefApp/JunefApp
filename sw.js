@@ -1,18 +1,19 @@
 /* ============================================================================
- * Junef PWA Service Worker v28.2
+ * Junef PWA Service Worker v28.3
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
- * - Background notifications (even when app is closed) for:
+ * - Deep-Link Notification Clicks (works both when app is open AND closed!)
+ * - Web Push (VAPID) + Background checks for:
  *   1) Chat messages (with Group/Chat Name & Group Icon)
- *   2) Calendar events
- *   3) Account Approval / Rejection notices
- *   4) Online Game Duel invites
+ *   2) Calendar events (opens directly on that date!)
+ *   3) Account Approval / Rejection notices & Admin Pending Requests
+ *   4) Online Game Duel invites (opens Online Duels directly to accept!)
  *   5) Schnell-Chat uploads
  * ============================================================================ */
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v28-2';
+const CACHE_VERSION = 'junef-shell-v28-3';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -103,6 +104,21 @@ function buildFallbackGroupSvgIcon(groupName) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
+function buildDeepLinkUrl(data) {
+  const d = data || {};
+  const qs = new URLSearchParams();
+  if (d.view) qs.set('n_view', String(d.view));
+  if (d.groupId) qs.set('n_group', String(d.groupId));
+  if (d.date) qs.set('n_date', String(d.date));
+  if (d.arena) qs.set('n_arena', String(d.arena));
+  if (d.snapId) qs.set('n_snap', String(d.snapId));
+  if (d.action) qs.set('n_action', String(d.action));
+  if (d.subTab) qs.set('n_sub', String(d.subTab));
+  if (d.duelId) qs.set('n_duel', String(d.duelId));
+  const queryStr = qs.toString();
+  return './index.html' + (queryStr ? ('?' + queryStr) : '');
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -165,6 +181,7 @@ self.addEventListener('message', (event) => {
 });
 
 async function showJunefNotification(title, body, tag, extraData, customIcon) {
+  const mergedData = Object.assign({ url: buildDeepLinkUrl(extraData) }, extraData || {});
   const opts = {
     body: body || '',
     icon: customIcon || './icon-192.png',
@@ -172,14 +189,14 @@ async function showJunefNotification(title, body, tag, extraData, customIcon) {
     tag: tag || ('junef-bg-' + Date.now()),
     renotify: true,
     vibrate: [160, 70, 160],
-    data: Object.assign({ url: './index.html' }, extraData || {})
+    data: mergedData
   };
   return self.registration.showNotification(title || 'Junef', opts);
 }
 
 async function resolveGroupMetaInSW(cfg, headers, groupId) {
   const cached = cfg && cfg.groupMeta && groupId && cfg.groupMeta[groupId];
-  if (cached && cached.name) return cached;
+  if (cached && cached.name) return { name: cached.name, icon: cached.icon || buildFallbackGroupSvgIcon(cached.name) };
   if (groupId && cfg && cfg.url) {
     try {
       const gRes = await fetch(`${cfg.url}/rest/v1/groups?select=id,name&id=eq.${encodeURIComponent(groupId)}&limit=1`, { headers, cache: 'no-store' });
@@ -214,7 +231,7 @@ async function checkBackgroundUpdatesInSW() {
     const meId = String(cfg.userId || '').trim();
     const myGroups = Array.isArray(cfg.groupIds) ? cfg.groupIds : [];
 
-    // 1. Account Approval / Rejection Notice (works even while waiting!)
+    // 1. Account Approval / Rejection Notice (for waiting users)
     if (meId) {
       try {
         const appUrl = `${cfg.url}/rest/v1/app_settings?select=key,value&key=eq.${encodeURIComponent('approval_notice_' + meId)}&limit=1`;
@@ -234,6 +251,26 @@ async function checkBackgroundUpdatesInSW() {
               );
               await saveSwMeta('approval_notified', { ts: Number(notice.ts || Date.now()) });
             }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 1b. Admin: New Pending Account Requests (deep-links directly to Admin Approvals!)
+    if (cfg.isAdmin) {
+      try {
+        const pUrl = `${cfg.url}/rest/v1/profiles?select=id,name,created_at&approval_status=eq.pending&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=3`;
+        const pRes = await fetch(pUrl, { headers, cache: 'no-store' });
+        if (pRes.ok) {
+          const pRows = await pRes.json();
+          if (Array.isArray(pRows) && pRows.length > 0) {
+            const p = pRows[0];
+            await showJunefNotification(
+              'Neue Account-Anfrage',
+              `${p.name || 'Neues Mitglied'} wartet auf Freigabe — tippen zum Akzeptieren`,
+              'pend-' + p.id,
+              { view: 'profile', action: 'pending' }
+            );
           }
         }
       } catch (e) {}
@@ -275,7 +312,7 @@ async function checkBackgroundUpdatesInSW() {
       }
     } catch (e) {}
 
-    // 3. New Online Game Duel Requests
+    // 3. New Online Game Duel Requests (deep-links directly to Online Duels to accept!)
     if (meName) {
       try {
         const duelUrl = `${cfg.url}/rest/v1/quiz_duels?select=id,challenger_name,opponent_name,mode,created_at&status=eq.pending&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=5`;
@@ -288,9 +325,9 @@ async function checkBackgroundUpdatesInSW() {
           if (mine) {
             await showJunefNotification(
               'Neue Online-Spielanfrage',
-              `${mine.challenger_name || 'Jemand'} fordert dich zum Duell heraus!`,
+              `${mine.challenger_name || 'Jemand'} fordert dich zum Duell heraus — tippen zum Annehmen!`,
               'duel-' + mine.id,
-              { view: 'quiz', arena: 'multi' }
+              { view: 'quiz', arena: 'multi', duelId: mine.id }
             );
           }
         }
@@ -317,7 +354,7 @@ async function checkBackgroundUpdatesInSW() {
       }
     } catch (e) {}
 
-    // 5. New Calendar Events
+    // 5. New Calendar Events (deep-links directly to Calendar on that date!)
     try {
       const evUrl = `${cfg.url}/rest/v1/events?select=id,title,event_date,event_time,created_at&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=3`;
       const evRes = await fetch(evUrl, { headers, cache: 'no-store' });
@@ -329,7 +366,7 @@ async function checkBackgroundUpdatesInSW() {
             'Neuer Termin im Kalender',
             `${ev.title || 'Termin'} (${ev.event_date || ''})`,
             'bg-ev-' + ev.id,
-            { view: 'calendar' }
+            { view: 'calendar', date: ev.event_date || '' }
           );
         }
       }
@@ -340,7 +377,7 @@ async function checkBackgroundUpdatesInSW() {
 }
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'Junef', body: 'Neue Aktivität in Junef.', tag: 'junef-push', url: './index.html' };
+  let payload = { title: 'Junef', body: 'Neue Aktivität in Junef.', tag: 'junef-push', view: 'home' };
   if (event.data) {
     try {
       payload = Object.assign(payload, event.data.json());
@@ -350,18 +387,22 @@ self.addEventListener('push', (event) => {
   }
   const pushTitle = payload.groupName || payload.chatName || payload.title || 'Junef';
   const pushIcon = payload.icon || ((payload.groupName || payload.chatName || payload.view === 'chats') ? buildFallbackGroupSvgIcon(pushTitle) : './icon-192.png');
+  const navData = {
+    view: payload.view || 'home',
+    groupId: payload.groupId || '',
+    date: payload.date || '',
+    arena: payload.arena || '',
+    snapId: payload.snapId || '',
+    action: payload.action || '',
+    subTab: payload.subTab || '',
+    duelId: payload.duelId || ''
+  };
   event.waitUntil(
     showJunefNotification(
       pushTitle,
       payload.body,
       payload.groupId ? ('chat-' + payload.groupId) : payload.tag,
-      {
-        url: payload.url || './index.html',
-        view: payload.view || '',
-        groupId: payload.groupId || '',
-        arena: payload.arena || '',
-        snapId: payload.snapId || ''
-      },
+      navData,
       pushIcon
     )
   );
@@ -382,19 +423,17 @@ self.addEventListener('sync', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = (event.notification && event.notification.data) || {};
-  const targetUrl = data.url || './index.html';
+  const deepUrl = buildDeepLinkUrl(data);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ('focus' in client) {
           client.focus();
-          if (data.view) {
-            client.postMessage({ type: 'NAVIGATE_FROM_NOTIF', data });
-          }
+          client.postMessage({ type: 'NAVIGATE_FROM_NOTIF', data });
           return;
         }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      if (self.clients.openWindow) return self.clients.openWindow(deepUrl);
     })
   );
 });
@@ -485,4 +524,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v28.2
+// Junef SW v28.3

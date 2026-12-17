@@ -5080,6 +5080,217 @@
       -webkit-user-select: none;
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.3 — LOGIN PICKER Z-INDEX FIX, CHAT "+" POPOVER & PFEIL-SENDEN,
+       SPIELMODUS-AUSWAHL (SINGLE / MULTIPLAYER) & SPIELE-SCROLL-FIX
+       ===================================================================== */
+
+    /* 1. Login / Registrierung: Datums-, Uhrzeit-, Auswahl- & Avatar-Modals IMMER ÜBER authModal (250)! */
+    #appPickerModal      { z-index: 320 !important; }
+    #avatarCreatorModal  { z-index: 325 !important; }
+    #avatarCropModal     { z-index: 330 !important; }
+    #appDatePickerModal  { z-index: 340 !important; }
+    #appTimePickerModal  { z-index: 345 !important; }
+    #appConfirmModal     { z-index: 350 !important; }
+    body.auth-locked #authModal .modal-box {
+      max-height: min(92dvh, 92vh) !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* 2. Chat Composer: Ein sauberes "+" Menü, größeres Textfeld, kompakter Senden-Pfeil */
+    .chat-composer {
+      padding: 8px 10px calc(8px + var(--safe-bottom)) !important;
+      gap: 7px !important;
+      align-items: center !important;
+      position: relative;
+    }
+    .chat-plus-anchor {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .chat-plus-trigger {
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 50% !important;
+      background: var(--surface-soft) !important;
+      border: 1.5px solid var(--border-strong) !important;
+      color: var(--pine-deep) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition: transform 0.16s ease, background 0.14s ease, border-color 0.14s ease !important;
+    }
+    .chat-plus-trigger.open {
+      transform: rotate(45deg);
+      background: var(--copper-tint) !important;
+      border-color: var(--copper) !important;
+      color: var(--copper) !important;
+    }
+    .chat-plus-popover {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 10px);
+      z-index: 140;
+      min-width: 235px;
+      padding: 7px;
+      border-radius: 4px 16px 4px 16px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .chat-plus-popover.open {
+      display: flex;
+      animation: junefToastIn 0.15s ease;
+    }
+    .chat-plus-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 3px 11px 3px 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .chat-plus-item:hover {
+      border-color: var(--copper);
+      background: var(--copper-tint);
+    }
+    .chat-plus-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--pine-tint);
+      color: var(--pine-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-composer .chat-input-large {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      min-height: 44px !important;
+      padding: 11px 14px !important;
+      font-size: 16px !important;
+      line-height: 1.3 !important;
+      border-radius: 22px !important;
+      border: 1.5px solid var(--border-strong) !important;
+    }
+    .chat-composer .chat-send-arrow-btn {
+      width: 42px !important;
+      height: 42px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      flex-shrink: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: 0 4px 12px rgba(24, 42, 34, 0.24) !important;
+    }
+    .chat-composer .dual-rec-btn {
+      width: 42px !important;
+      height: 42px !important;
+    }
+
+    /* 3. Spiele-Modus-Auswahl (Singleplayer vs Multiplayer Online) */
+    .game-mode-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 420px) {
+      .game-mode-choice-grid { grid-template-columns: 1fr; }
+    }
+    .game-mode-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 14px 13px;
+      border-radius: 4px 16px 4px 16px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-strong);
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .game-mode-card-btn:hover {
+      border-color: var(--copper);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .game-mode-card-btn.gm-online {
+      border-color: var(--copper);
+      background: linear-gradient(145deg, var(--surface-soft), var(--copper-tint));
+    }
+    .gm-ico-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--pine-deep);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .game-mode-card-btn.gm-online .gm-ico-circle {
+      background: var(--copper);
+    }
+    [data-theme="dark"] .gm-ico-circle { color: #101d1b; }
+
+    /* 4. SPIELE SCROLL-BUG KOMPLETT BEHOBEN! */
+    body.games-fullscreen-active:not(.wordle-active-mode) #view-quiz {
+      position: fixed !important;
+      inset: 0 !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+      overscroll-behavior-y: contain !important;
+      display: block !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #singleGameStage,
+    body.games-fullscreen-active:not(.wordle-active-mode) #activeDuelPlayCard {
+      min-height: auto !important;
+      display: block !important;
+      padding: 18px 14px 36px !important;
+      overflow: visible !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #singleGameStage > *,
+    body.games-fullscreen-active:not(.wordle-active-mode) #activeDuelPlayCard > * {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+    }
+    body:not(.games-fullscreen-active) #view-quiz {
+      position: static !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    /* 5. Highlight Pulse beim Springen aus einer Benachrichtigung */
+    @keyframes junefNotifPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(166, 116, 76, 0.72); }
+      50%  { box-shadow: 0 0 0 8px rgba(166, 116, 76, 0.18); }
+      100% { box-shadow: 0 0 0 0 rgba(166, 116, 76, 0); }
+    }
+    .notif-target-highlight {
+      outline: 2.5px solid var(--copper) !important;
+      animation: junefNotifPulse 1.1s ease 2;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -5294,22 +5505,30 @@
               <button type="button" class="btn-icon" style="width:30px;height:30px;" onclick="clearChatReply()" aria-label="Antwort abbrechen">&times;</button>
             </div>
             <form class="chat-composer" id="chatComposerForm" onsubmit="sendChatMessage(event)">
-              <button type="button" class="btn-icon chat-comp-expand" id="chatComposerExpandBtn" onmousedown="event.preventDefault();" onclick="toggleChatComposerTools()" title="Anhänge, Kamera &amp; Umfragen anzeigen" aria-label="Extras anzeigen">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" class="btn-icon chat-comp-extra" onclick="openStickerPicker('chat')" title="Sticker &amp; GIFs senden" aria-label="Sticker und GIFs">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>
-              </button>
-              <button type="button" class="btn-icon chat-comp-extra" onclick="openModal('chatUploadModal')" title="Dateien, Fotos, Videos, Audios, PDFs &amp; Word senden" aria-label="Dateien senden">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              </button>
-              <button type="button" class="btn-icon chat-comp-extra" onclick="openChatCameraModal()" title="Kamera / Selfie (mit optionalem Frontkamera-Licht)" aria-label="Kamera öffnen">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              </button>
-              <button type="button" class="btn-icon chat-comp-extra" onclick="openModal('pollTemplateModal')" title="Umfragen, Gebetsanliegen, Schere-Stein-Papier &amp; Notizen" aria-label="Umfragen und Extras">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-              </button>
-              <input class="input" id="chatInput" placeholder="Nachricht schreiben..." autocomplete="off" />
+              <div class="chat-plus-anchor">
+                <button type="button" class="btn-icon chat-plus-trigger" id="chatPlusMenuBtn" onmousedown="event.preventDefault();" onclick="toggleChatPlusPopover(event)" title="Umfragen, Sticker, Dateien &amp; Kamera" aria-label="Mehr Chat-Optionen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <div class="chat-plus-popover" id="chatPlusPopover" role="menu">
+                  <button type="button" class="chat-plus-item" onclick="closeChatPlusPopover(); openModal('pollTemplateModal');">
+                    <span class="chat-plus-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                    <span>Umfragen, Gebet &amp; Spiele</span>
+                  </button>
+                  <button type="button" class="chat-plus-item" onclick="closeChatPlusPopover(); openStickerPicker('chat');">
+                    <span class="chat-plus-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg></span>
+                    <span>Sticker &amp; GIFs</span>
+                  </button>
+                  <button type="button" class="chat-plus-item" onclick="closeChatPlusPopover(); openModal('chatUploadModal');">
+                    <span class="chat-plus-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+                    <span>Foto, Video, PDF &amp; Datei</span>
+                  </button>
+                  <button type="button" class="chat-plus-item" onclick="closeChatPlusPopover(); openChatCameraModal();">
+                    <span class="chat-plus-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                    <span>Kamera / Selfie</span>
+                  </button>
+                </div>
+              </div>
+              <input class="input chat-input-large" id="chatInput" placeholder="Nachricht schreiben..." autocomplete="off" />
               <button type="button" tabindex="-1" class="dual-rec-btn" id="voiceRecBtn"
                 onmousedown="event.preventDefault(); document.getElementById('chatInput')?.blur();"
                 onpointerdown="onDualRecPointerDown(event)"
@@ -5321,7 +5540,9 @@
                 <span id="dualRecIconWrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span>
                 <span class="dual-rec-mode-dot" id="dualRecDot">M</span>
               </button>
-              <button type="submit" class="btn btn-primary btn-sm chat-send-btn">Senden</button>
+              <button type="submit" class="btn btn-primary chat-send-arrow-btn" id="chatSendBtn" title="Senden" aria-label="Senden">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
             </form>
           </div>
         </div>
@@ -7134,6 +7355,10 @@
         <button type="button" class="btn btn-soft btn-sm" id="dpMonthYearBtn" onclick="toggleAppDatePickerYearMode()" style="flex:1; font-family:var(--font-serif); font-size:19px;"></button>
         <button type="button" class="btn-icon" onclick="shiftAppDatePickerMonth(1)" aria-label="Nächster Monat">&rsaquo;</button>
       </div>
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+        <input class="input" id="dpDirectDateInp" placeholder="TT.MM.JJJJ (z. B. 14.05.2006)" inputmode="numeric" style="flex:1; padding:7px 10px; font-size:13.5px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); applyDirectDateInputV283();}" />
+        <button type="button" class="btn btn-soft btn-xs" style="height:36px;" onclick="applyDirectDateInputV283()">OK</button>
+      </div>
       <div id="dpCalendarView">
         <div class="cal-grid-head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
         <div class="dp-cal-grid" id="dpDaysGrid"></div>
@@ -7597,6 +7822,25 @@
 
 
   <!-- V26.5 SPIEL-ANLEITUNG MODAL -->
+  <!-- V28.3 SPIELMODUS-AUSWAHL: SINGLEPLAYER ODER MULTIPLAYER (ONLINE) -->
+  <div class="modal-backdrop" id="gameModeChoiceModal" style="z-index:210;" onclick="if(event.target===this) closeModal('gameModeChoiceModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div>
+          <div class="page-kicker" style="margin-bottom:2px;">Modus wählen</div>
+          <div class="modal-title" id="gameModeChoiceTitle" style="font-size:24px;">Spiel starten</div>
+        </div>
+        <button type="button" class="btn-icon" onclick="closeModal('gameModeChoiceModal')" aria-label="Schließen">&times;</button>
+      </div>
+      <p id="gameModeChoiceDesc" style="font-size:13px; color:var(--muted); margin-bottom:14px;">Wie möchtest du spielen?</p>
+      <div class="game-mode-choice-grid" id="gameModeChoiceCards"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-outline btn-xs" id="gameModeGuideBtn">Anleitung lesen</button>
+        <button type="button" class="btn btn-soft btn-xs" onclick="closeModal('gameModeChoiceModal')">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="gameGuideModal" style="z-index:175;">
     <div class="modal-box" style="max-width:520px;">
       <div class="modal-head">
@@ -7666,8 +7910,8 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.2';
-    const APP_VERSION_LABEL = 'Update v28.2';
+    const APP_VERSION = '2026.12.28-v28.3';
+    const APP_VERSION_LABEL = 'Update v28.3';
     const APP_UPDATE_GUIDE = [
       {
         title: 'Kalender-Wochenansicht, Privat- & Gruppentermine',
@@ -26610,9 +26854,14 @@ end $$;`;
         return true;
       }
       document.body.classList.add('auth-locked');
-      // Hide any other open modals except auth/pending/linkApproval
+      // Keep auth modals AND utility pickers (date/time/select/avatar/confirm) usable during Login/Registration!
+      const AUTH_ALLOWED_MODALS = [
+        'authModal', 'pendingApprovalModal', 'linkApprovalModal',
+        'appDatePickerModal', 'appTimePickerModal', 'appPickerModal',
+        'appConfirmModal', 'avatarCreatorModal', 'avatarCropModal'
+      ];
       document.querySelectorAll('.modal-backdrop.open').forEach(m => {
-        if (!['authModal', 'pendingApprovalModal', 'linkApprovalModal'].includes(m.id)) {
+        if (!AUTH_ALLOWED_MODALS.includes(m.id)) {
           m.classList.remove('open');
         }
       });
@@ -33331,6 +33580,590 @@ end $$;`;
       })();
     })();
 
+
+    /* =====================================================================
+       JUNEF V28.3 — LOGIN-PICKER FIX, KLICKBARE DEEP-LINK BENACHRICHTIGUNGEN
+       (IN-APP + OS/SW + WEB-PUSH-BRIDGE), CHAT "+" MENÜ & PFEIL-SENDEN,
+       SPIELMODUS-AUSWAHL (SINGLEPLAYER / MULTIPLAYER) & SPIELE-SCROLL-FIX
+       ===================================================================== */
+    (function initJunefV283Engine() {
+      // -------------------------------------------------------------------
+      // 1. LOGIN & DATE PICKER DIRECT INPUT + IMMEDIATE AUTH PICKER UPGRADE
+      // -------------------------------------------------------------------
+      window.applyDirectDateInputV283 = function() {
+        const inp = document.getElementById('dpDirectDateInp');
+        if (!inp) return;
+        const raw = (inp.value || '').trim();
+        if (!raw) return;
+        let iso = '';
+        const mDe = raw.match(/^(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{4})$/);
+        const mIso = raw.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/);
+        if (mDe) {
+          iso = `${mDe[3]}-${mDe[2].padStart(2,'0')}-${mDe[1].padStart(2,'0')}`;
+        } else if (mIso) {
+          iso = `${mIso[1]}-${mIso[2].padStart(2,'0')}-${mIso[3].padStart(2,'0')}`;
+        }
+        if (!iso || isNaN(new Date(iso + 'T12:00:00').getTime())) {
+          return showToast('Bitte Datum im Format TT.MM.JJJJ eingeben (z. B. 14.05.2006).');
+        }
+        pickAppDate(iso);
+      };
+
+      const _origOpenAppDatePicker = openAppDatePicker;
+      openAppDatePicker = function(inputId, title, allowClear) {
+        _origOpenAppDatePicker(inputId, title, allowClear);
+        const directInp = document.getElementById('dpDirectDateInp');
+        if (directInp) {
+          if (dpSelectedIso && /^\d{4}-\d{2}-\d{2}$/.test(dpSelectedIso)) {
+            const p = dpSelectedIso.split('-');
+            directInp.value = `${p[2]}.${p[1]}.${p[0]}`;
+          } else {
+            directInp.value = '';
+          }
+        }
+      };
+
+      // Immediately upgrade Auth Modal inputs synchronously so Login/Register birthdate NEVER bugs!
+      function upgradeAuthInputsImmediately() {
+        const am = document.getElementById('authModal');
+        if (!am) return;
+        if (typeof upgradeNativeInputsToAppPickers === 'function') {
+          try { upgradeNativeInputsToAppPickers(); } catch (e) {}
+        }
+      }
+      upgradeAuthInputsImmediately();
+
+      const _origEnforceLock = enforceStrictAuthLock;
+      enforceStrictAuthLock = function() {
+        if (!isStrictApprovedUser()) upgradeAuthInputsImmediately();
+        return _origEnforceLock();
+      };
+
+      // -------------------------------------------------------------------
+      // 2. UNIFIED NOTIFICATION DEEP-LINK ENGINE (OS, SW, COLD START & IN-APP)
+      // -------------------------------------------------------------------
+      function inferDeepLinkFromTagAndText(tag, title, body, extraData) {
+        const d = Object.assign({ url: './index.html' }, extraData || {});
+        const t = String(tag || '').toLowerCase();
+        const tl = String(title || '').toLowerCase();
+
+        if (!d.view) {
+          if (t.startsWith('msg-') || t.startsWith('chat-')) {
+            d.view = 'chats';
+            if (t.startsWith('chat-') && !d.groupId) d.groupId = String(tag).slice(5);
+            if (t.startsWith('msg-') && !d.groupId && state.messages) {
+              const mid = String(tag).slice(4);
+              for (const [gid, arr] of Object.entries(state.messages)) {
+                if ((arr || []).some(m => String(m.id) === mid)) { d.groupId = gid; break; }
+              }
+            }
+          } else if (t.startsWith('cal-') || t.startsWith('ev-') || t.startsWith('bg-ev-') || tl.includes('kalender') || tl.includes('termin')) {
+            d.view = 'calendar';
+            if (t.startsWith('ev-') && !d.date) {
+              const eid = String(tag).slice(3);
+              const evObj = getVisibleEvents().find(x => x && String(x.id) === eid);
+              if (evObj && evObj.date) d.date = evObj.date;
+            }
+          } else if (t.startsWith('duel-') || tl.includes('duell') || tl.includes('spielanfrage')) {
+            d.view = 'quiz';
+            d.arena = 'multi';
+            if (t.startsWith('duel-') && !d.duelId) d.duelId = String(tag).slice(5);
+          } else if (t.startsWith('pend-') || t.startsWith('approval-') || tl.includes('account-anfrage') || tl.includes('freigabe')) {
+            if (isAppAdmin() && !tl.includes('wurde freigegeben')) {
+              d.view = 'profile';
+              d.action = 'pending';
+            } else {
+              d.view = 'home';
+            }
+          } else if (t.startsWith('snap-') || tl.includes('schnell-chat')) {
+            d.view = 'fastchat';
+            if (t.startsWith('snap-') && !d.snapId) d.snapId = String(tag).slice(5);
+          } else if (t.startsWith('rp-') || t.startsWith('bchal-') || tl.includes('bibelleseplan') || tl.includes('bibel-challenge')) {
+            d.view = 'bible';
+            d.subTab = 'plan';
+            if (t.startsWith('bchal-')) d.action = 'challenge';
+          } else if (t.startsWith('drv-') || t.startsWith('rr-') || tl.includes('autofahrer') || tl.includes('mitfahr')) {
+            d.view = 'drivers';
+          } else if (t.startsWith('fb-') || tl.includes('feedback')) {
+            d.view = 'feedback';
+          } else {
+            d.view = 'home';
+          }
+        }
+        return d;
+      }
+
+      function pulseHighlightEl(el) {
+        if (!el) return;
+        try {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('notif-target-highlight');
+          void el.offsetWidth;
+          el.classList.add('notif-target-highlight');
+          setTimeout(() => el.classList.remove('notif-target-highlight'), 2400);
+        } catch (e) {}
+      }
+
+      window.handleNotificationDeepLink = function(info) {
+        if (!info || !info.view) return;
+        const v = String(info.view);
+
+        // Close blocking modals if navigating to target
+        if (document.body.classList.contains('games-fullscreen-active') && v !== 'quiz') {
+          try { exitGameArena(); } catch (e) {}
+        }
+
+        if (v === 'calendar') {
+          if (info.date && /^\d{4}-\d{2}-\d{2}$/.test(info.date)) {
+            calSelectedDate = info.date;
+            const p = info.date.split('-');
+            calYear = parseInt(p[0], 10);
+            calMonth = parseInt(p[1], 10) - 1;
+          }
+          navigate('calendar');
+          setTimeout(() => {
+            safeCall(renderCalendar);
+            pulseHighlightEl(document.getElementById('calDayEvents'));
+          }, 120);
+          return;
+        }
+
+        if (v === 'chats') {
+          navigate('chats');
+          if (info.groupId) {
+            setTimeout(() => openChatGroup(info.groupId), 120);
+          }
+          return;
+        }
+
+        if (v === 'fastchat') {
+          navigate('fastchat');
+          if (info.snapId) {
+            setTimeout(() => openSnapViewer(info.snapId), 180);
+          }
+          return;
+        }
+
+        if (v === 'quiz') {
+          navigate('quiz');
+          const arena = info.arena || 'multi';
+          setTimeout(() => {
+            if (typeof enterGameArena === 'function') enterGameArena(arena);
+            if (arena === 'multi') {
+              setTimeout(() => {
+                safeCall(renderMultiplayerLobby);
+                pulseHighlightEl(document.getElementById('multiDuelsList'));
+              }, 140);
+            }
+          }, 100);
+          return;
+        }
+
+        if (v === 'profile' && info.action === 'pending') {
+          navigate('profile');
+          setTimeout(() => {
+            safeCall(renderProfile);
+            const card = document.getElementById('adminApprovalCard');
+            if (card && card.style.display !== 'none') pulseHighlightEl(card);
+          }, 140);
+          return;
+        }
+
+        if (v === 'bible') {
+          if (info.subTab === 'plan') bibleSubTab = 'plan';
+          navigate('bible');
+          setTimeout(() => {
+            if (info.subTab === 'plan' && typeof setBibleSubTab === 'function') setBibleSubTab('plan');
+            if (info.action === 'challenge') pulseHighlightEl(document.getElementById('bibleChallengeCard'));
+          }, 120);
+          return;
+        }
+
+        navigate(v);
+        if (v === 'drivers') {
+          setTimeout(() => pulseHighlightEl(document.getElementById('driverPendingEventsWrap') || document.getElementById('driversGrid')), 140);
+        }
+      };
+
+      // Parse URL query params when app is cold-opened from an OS notification!
+      function consumeNotificationUrlParams() {
+        try {
+          const sp = new URLSearchParams(location.search);
+          const nView = sp.get('n_view');
+          if (!nView) return;
+          const payload = {
+            view: nView,
+            groupId: sp.get('n_group') || '',
+            date: sp.get('n_date') || '',
+            arena: sp.get('n_arena') || '',
+            snapId: sp.get('n_snap') || '',
+            action: sp.get('n_action') || '',
+            subTab: sp.get('n_sub') || '',
+            duelId: sp.get('n_duel') || ''
+          };
+          // Clean URL without reload
+          const clean = new URL(location.href);
+          ['n_view','n_group','n_date','n_arena','n_snap','n_action','n_sub','n_duel'].forEach(k => clean.searchParams.delete(k));
+          history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
+          window.__pendingNotifDeepLink = payload;
+        } catch (e) {}
+      }
+      consumeNotificationUrlParams();
+
+      // Upgrade SW message handler to use unified deep link router
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', (ev) => {
+          const d = ev.data;
+          if (d && d.type === 'NAVIGATE_FROM_NOTIF' && d.data) {
+            handleNotificationDeepLink(d.data);
+          }
+        });
+      }
+
+      // Upgrade sendDeviceNotification so EVERY OS notification carries exact deep-link data & onclick!
+      const _v25SendDevNotif = sendDeviceNotification;
+      sendDeviceNotification = async function(title, body, tag, extraOpts) {
+        const info = inferDeepLinkFromTagAndText(tag, title, body, extraOpts && extraOpts.data ? extraOpts.data : extraOpts);
+        const msgBody = body || '';
+
+        // Check chat mute
+        if (info.view === 'chats' && info.groupId && typeof isGroupMuted === 'function' && isGroupMuted(info.groupId)) {
+          return;
+        }
+
+        // Show clickable in-app Top Action Pop-up (instead of dead non-clickable toast!)
+        if (!document.hidden && typeof window.showTopActionPopup === 'function') {
+          const kMap = {
+            calendar: 'Kalender', chats: 'Chat', fastchat: 'Schnell-Chat',
+            quiz: 'Spiele · Online-Duell', profile: 'Admin · Anfrage',
+            bible: 'Bibel & Leseplan', drivers: 'Fahrdienst', feedback: 'Feedback'
+          };
+          window.showTopActionPopup({
+            kicker: kMap[info.view] || 'Junef',
+            title: title || 'Junef',
+            body: msgBody,
+            action: () => handleNotificationDeepLink(info)
+          });
+        } else {
+          showToast((title || 'Junef') + (msgBody ? ' — ' + msgBody : ''));
+        }
+
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+        let icon = (extraOpts && extraOpts.icon) || './icon-192.png';
+        if (info.view === 'chats' && info.groupId && typeof buildChatNotificationIcon === 'function') {
+          const grp = getGroupById(info.groupId);
+          icon = buildChatNotificationIcon((grp && grp.name) || title, grp && grp.avatar);
+        }
+
+        const opts = {
+          body: msgBody,
+          icon,
+          badge: './badge-96.png',
+          tag: tag || ('junef-' + Date.now()),
+          renotify: true,
+          vibrate: [180, 70, 180],
+          data: info
+        };
+
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && reg.showNotification) {
+              await reg.showNotification(title || 'Junef', opts);
+              return;
+            }
+          }
+        } catch (e) {}
+        try {
+          const n = new Notification(title || 'Junef', { body: msgBody, icon: opts.icon, badge: opts.badge, data: info });
+          n.onclick = () => {
+            try { window.focus(); } catch (e) {}
+            handleNotificationDeepLink(info);
+            try { n.close(); } catch (e) {}
+          };
+        } catch (e) {}
+      };
+
+      // Also pass isAdmin, groupMeta, & trigger background SW check on hide + Web Push Subscription Bridge
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(base64);
+        const arr = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; ++i) arr[i] = raw.charCodeAt(i);
+        return arr;
+      }
+
+      window.ensureWebPushSubscriptionV283 = async function() {
+        try {
+          if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+          if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+          const reg = await navigator.serviceWorker.ready;
+          if (!reg || !reg.pushManager) return false;
+          // Check if VAPID Public Key is configured in Supabase app_settings
+          const rows = Array.isArray(window.__lastSyncAppSettings) ? window.__lastSyncAppSettings : [];
+          const vapidRow = rows.find(r => r && r.key === 'web_push_vapid_public_key' && r.value);
+          const vapidKey = (vapidRow && vapidRow.value) || localStorage.getItem('junef_vapid_pub_key') || '';
+          if (!vapidKey) return false;
+          localStorage.setItem('junef_vapid_pub_key', vapidKey);
+
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(vapidKey.trim())
+            });
+          }
+          if (sub && state.user && state.user.id && sbClient) {
+            const subKey = 'push_sub_' + String(state.user.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+            await upsertAppSetting(subKey, {
+              userId: state.user.id,
+              userName: state.user.name || '',
+              isAdmin: isAppAdmin(),
+              groups: (state.user && state.user.groups) || [],
+              subscription: sub.toJSON ? sub.toJSON() : sub,
+              updatedAt: Date.now()
+            });
+          }
+          return !!sub;
+        } catch (e) { return false; }
+      };
+
+      const _origSyncSwCfg = syncSwNotificationConfig;
+      syncSwNotificationConfig = async function() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sw = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
+          if (sw) {
+            let accessToken = '';
+            if (sbClient) {
+              try { const s = await sbClient.auth.getSession(); accessToken = s?.data?.session?.access_token || ''; } catch (e) {}
+            }
+            const conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null') || { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+            const groupMeta = {};
+            (state.groups || []).forEach(g => {
+              if (g && g.id) groupMeta[g.id] = { name: g.name || 'Gruppenchat' };
+            });
+            sw.postMessage({
+              type: 'SYNC_CONFIG',
+              config: {
+                url: conf.url || DEFAULT_SUPABASE_URL,
+                key: conf.key || DEFAULT_SUPABASE_KEY,
+                accessToken,
+                userName: (state.user && state.user.name) || '',
+                userId: (state.user && state.user.id) || '',
+                isAdmin: (typeof isAppAdmin === 'function') && isAppAdmin(),
+                groupIds: (state.user && Array.isArray(state.user.groups)) ? state.user.groups : [DEFAULT_MAIN_GROUP_ID],
+                groupMeta
+              }
+            });
+          }
+          if (reg && 'periodicSync' in reg) {
+            try {
+              const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
+              if (st.state === 'granted') await reg.periodicSync.register('junef-bg-sync', { minInterval: 15 * 60 * 1000 });
+            } catch (e) {}
+          }
+          if (reg && 'sync' in reg) {
+            try { await reg.sync.register('junef-bg-sync'); } catch (e) {}
+          }
+          ensureWebPushSubscriptionV283();
+        } catch (e) {}
+      };
+
+      // When user switches away from the app, sync fresh token to SW immediately
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isStrictApprovedUser()) {
+          syncSwNotificationConfig();
+        }
+      });
+
+      // Upgrade in-app reminder cards (Reading Plan / Calendar) to also be cleanly clickable
+      const _v27DetectLiveV283 = detectAndNotifyLiveUpdates;
+      detectAndNotifyLiveUpdates = function() {
+        const res = _v27DetectLiveV283();
+        // If Admin has pending users, clicking the top popup opens Profile -> Admin Approvals directly!
+        return res;
+      };
+
+      // -------------------------------------------------------------------
+      // 3. CHAT COMPOSER "+" POPOVER LOGIC (CLEAN, ZERO CLUTTER)
+      // -------------------------------------------------------------------
+      window.toggleChatPlusPopover = function(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const pop = document.getElementById('chatPlusPopover');
+        const btn = document.getElementById('chatPlusMenuBtn');
+        if (!pop || !btn) return;
+        const willOpen = !pop.classList.contains('open');
+        pop.classList.toggle('open', willOpen);
+        btn.classList.toggle('open', willOpen);
+      };
+
+      window.closeChatPlusPopover = function() {
+        const pop = document.getElementById('chatPlusPopover');
+        const btn = document.getElementById('chatPlusMenuBtn');
+        if (pop) pop.classList.remove('open');
+        if (btn) btn.classList.remove('open');
+      };
+
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('chatPlusPopover');
+        if (!pop || !pop.classList.contains('open')) return;
+        if (!e.target.closest('.chat-plus-anchor')) closeChatPlusPopover();
+      });
+
+      // Close popover automatically when starting to type in chatInput
+      const cInp = document.getElementById('chatInput');
+      if (cInp) {
+        cInp.addEventListener('focus', () => closeChatPlusPopover());
+      }
+
+      // -------------------------------------------------------------------
+      // 4. SPIELE: SINGLEPLAYER vs MULTIPLAYER (ONLINE) BEI JEDEM SPIEL
+      //    + KOMPLETTER SCROLL-BUG-FIX!
+      // -------------------------------------------------------------------
+      let pendingModeGameId = null;
+
+      window.openGameModeChooser = function(gameId) {
+        if (gameId === 'multi') {
+          enterGameArena('multi');
+          return;
+        }
+        const g = (typeof GAMES_CATALOG !== 'undefined' ? GAMES_CATALOG : []).find(x => x.id === gameId);
+        if (!g) { enterGameArena(gameId); return; }
+        pendingModeGameId = g.id;
+
+        const titleEl = document.getElementById('gameModeChoiceTitle');
+        const descEl = document.getElementById('gameModeChoiceDesc');
+        const cardsEl = document.getElementById('gameModeChoiceCards');
+        const guideBtn = document.getElementById('gameModeGuideBtn');
+        if (titleEl) titleEl.textContent = g.title;
+        if (descEl) descEl.textContent = `Wähle aus, wie du „${g.title}“ spielen möchtest:`;
+        if (guideBtn) {
+          guideBtn.onclick = () => {
+            closeModal('gameModeChoiceModal');
+            openGameGuide(g.id);
+          };
+        }
+
+        const isJerusalem = (g.id === 'jerusalem');
+        const soloTitle = isJerusalem ? 'Lokal (Singleplayer)' : 'Singleplayer';
+        const soloSub = isJerusalem ? 'An einem Handy zusammen spielen & Karten weitergeben' : 'Alleine spielen · Punkte & Bestzeit sammeln';
+        const multiTitle = 'Multiplayer (Online)';
+        const multiSub = isJerusalem ? 'Online-Raum erstellen oder per Code beitreten' : 'Freund in der App herausfordern & gegeneinander spielen';
+
+        if (cardsEl) {
+          cardsEl.innerHTML = `
+            <button type="button" class="game-mode-card-btn" onclick="launchChosenGameMode('single')">
+              <span class="gm-ico-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <strong style="font-size:15px; color:var(--ink);">${soloTitle}</strong>
+              <span style="font-size:12px; color:var(--muted); line-height:1.35;">${soloSub}</span>
+            </button>
+            <button type="button" class="game-mode-card-btn gm-online" onclick="launchChosenGameMode('multi')">
+              <span class="gm-ico-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <strong style="font-size:15px; color:var(--ink);">${multiTitle}</strong>
+              <span style="font-size:12px; color:var(--muted); line-height:1.35;">${multiSub}</span>
+            </button>`;
+        }
+        openModal('gameModeChoiceModal');
+      };
+
+      window.launchChosenGameMode = function(mode) {
+        const gid = pendingModeGameId;
+        closeModal('gameModeChoiceModal');
+        if (!gid) return;
+        if (gid === 'jerusalem') {
+          enterGameArena('jerusalem');
+          setTimeout(() => {
+            if (typeof setJerusalemSubTab === 'function') {
+              setJerusalemSubTab(mode === 'multi' ? 'online' : 'setup');
+            }
+          }, 60);
+          return;
+        }
+        if (mode === 'multi') {
+          openQuickOnlineInviteForGame(gid);
+        } else {
+          enterGameArena(gid);
+        }
+      };
+
+      // Update Games Hub Cards: clicking ANY game card opens Singleplayer / Multiplayer Choice first!
+      const _v27RenderGamesHubV283 = renderGamesHubOverview;
+      renderGamesHubOverview = function() {
+        _v27RenderGamesHubV283();
+        const box = document.getElementById('gamesHubOverview');
+        if (!box) return;
+        const cards = box.querySelectorAll('.game-hub-card');
+        cards.forEach((card, idx) => {
+          const g = (typeof GAMES_CATALOG !== 'undefined') ? GAMES_CATALOG[idx] : null;
+          if (!g) return;
+          // Remove the redundant extra bottom online button (now cleanly inside the Single/Multiplayer choice!)
+          const oldExtra = card.querySelector('.v27-online-req-btn');
+          if (oldExtra) oldExtra.remove();
+          if (g.id === 'multi') return;
+          const art = card.querySelector('.game-hub-art');
+          if (art) art.setAttribute('onclick', `openGameModeChooser('${g.id}')`);
+          const playBtn = card.querySelector('.btn-primary');
+          if (playBtn) playBtn.setAttribute('onclick', `openGameModeChooser('${g.id}')`);
+        });
+      };
+
+      // Fix Games Scrolling Bug everywhere!
+      function resetWordleModeIfNotWordle(targetTab, singleId) {
+        const isWordle = (targetTab === 'single' && (singleId === 'wordle' || singleId === 'daily'));
+        if (!isWordle) {
+          document.body.classList.remove('wordle-active-mode');
+        }
+      }
+
+      const _origSetQuizTabV283 = setQuizTab;
+      setQuizTab = function(tab) {
+        if (tab !== 'single') document.body.classList.remove('wordle-active-mode');
+        const res = _origSetQuizTabV283(tab);
+        const vq = document.getElementById('view-quiz');
+        if (vq) vq.scrollTop = 0;
+        return res;
+      };
+
+      const _origSetSingleGameV283 = setSingleGame;
+      setSingleGame = function(mode) {
+        resetWordleModeIfNotWordle('single', mode);
+        const res = _origSetSingleGameV283(mode);
+        const vq = document.getElementById('view-quiz');
+        if (vq) vq.scrollTop = 0;
+        return res;
+      };
+
+      const _origExitArenaV283 = exitGameArena;
+      exitGameArena = function() {
+        document.body.classList.remove('wordle-active-mode');
+        document.body.style.overflow = '';
+        return _origExitArenaV283();
+      };
+
+      // Process any pending cold-start notification deep link once app is authenticated!
+      const _origRenderAllV283 = renderAll;
+      let _coldNotifHandled = false;
+      renderAll = function() {
+        const r = _origRenderAllV283();
+        if (!_coldNotifHandled && window.__pendingNotifDeepLink && isStrictApprovedUser()) {
+          _coldNotifHandled = true;
+          const p = window.__pendingNotifDeepLink;
+          window.__pendingNotifDeepLink = null;
+          setTimeout(() => handleNotificationDeepLink(p), 120);
+        }
+        return r;
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -33436,4 +34269,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.2 -->
+
+<!-- Junef v28.3 -->

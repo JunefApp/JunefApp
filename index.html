@@ -6894,6 +6894,223 @@
       touch-action: pan-x pan-y !important;
     }
 
+  
+    /* =====================================================================
+       JUNEF V29.4 — 100% BULLETPROOF SINGLE SCROLL ROOT FOR JERUSALEM & GAMES
+       + FULLSCREEN LIVING DAY/NIGHT/SUNRISE ATMOSPHERE FOR JERUSALEM ONLINE
+       ===================================================================== */
+
+    /* 1. NEVER double-scroll on html + body! html is the single scroll root. */
+    body.games-fullscreen-active:not(.wordle-active-mode),
+    body.ios-device.games-fullscreen-active:not(.wordle-active-mode),
+    body:not(.junef-scroll-locked):not(.chat-fullscreen-active):not(.wordle-active-mode):not(.bible-fullscreen-active) {
+      overflow-y: visible !important;
+      overflow-x: clip !important;
+      height: auto !important;
+      position: static !important;
+      touch-action: pan-y !important;
+    }
+    html:not(.junef-scroll-locked) {
+      overflow-y: auto !important;
+      overflow-x: clip !important;
+      height: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #view-quiz,
+    body.games-fullscreen-active:not(.wordle-active-mode) #quizPanel-jerusalem,
+    body.games-fullscreen-active:not(.wordle-active-mode) #jPanel-online,
+    body.games-fullscreen-active:not(.wordle-active-mode) #jerusalemOnlineStage {
+      overflow: visible !important;
+      height: auto !important;
+      max-height: none !important;
+      touch-action: pan-y !important;
+    }
+
+    /* 2. FULLSCREEN LIVING ATMOSPHERE LAYER FOR JERUSALEM ONLINE */
+    #jAtmosphereBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.65s ease, background 0.85s ease;
+      overflow: hidden;
+    }
+    body.j-atmo-active #jAtmosphereBackdrop {
+      opacity: 1;
+    }
+    body.j-atmo-active #view-quiz {
+      position: relative !important;
+      z-index: 3 !important;
+    }
+
+    /* Night Sky */
+    body.j-atmo-night #jAtmosphereBackdrop {
+      background: radial-gradient(circle at 80% 14%, rgba(236, 224, 186, 0.24) 0%, transparent 32%),
+                  linear-gradient(180deg, #050b16 0%, #0d1d33 48%, #162a42 100%);
+    }
+    /* Blood-Moon Night (Mörder active) */
+    body.j-atmo-danger #jAtmosphereBackdrop {
+      background: radial-gradient(circle at 80% 14%, rgba(226, 72, 60, 0.34) 0%, transparent 36%),
+                  linear-gradient(180deg, #120509 0%, #2a0d14 50%, #44161e 100%);
+    }
+    /* Rose Starry Night (Amor / Verliebte) */
+    body.j-atmo-amor #jAtmosphereBackdrop {
+      background: radial-gradient(circle at 80% 14%, rgba(244, 148, 178, 0.30) 0%, transparent 38%),
+                  linear-gradient(180deg, #1b0a18 0%, #3a1732 52%, #5c2748 100%);
+    }
+    /* Sunrise / Morgengrauen */
+    body.j-atmo-dawn #jAtmosphereBackdrop {
+      background: radial-gradient(circle at 50% 24%, rgba(255, 220, 142, 0.52) 0%, rgba(235, 142, 86, 0.25) 36%, transparent 66%),
+                  linear-gradient(180deg, #1f2b42 0%, #6d4754 38%, #c97d4d 74%, #f0c27d 100%);
+    }
+    /* Bright Mediterranean Daylight */
+    body.j-atmo-day #jAtmosphereBackdrop {
+      background: radial-gradient(circle at 82% 12%, rgba(255, 240, 178, 0.72) 0%, rgba(255, 224, 140, 0.22) 34%, transparent 60%),
+                  linear-gradient(180deg, #7fb7db 0%, #c6dff0 42%, #efe5cf 100%);
+    }
+    [data-theme="dark"] body.j-atmo-day #jAtmosphereBackdrop {
+      background: radial-gradient(circle at 82% 12%, rgba(245, 206, 122, 0.32) 0%, transparent 42%),
+                  linear-gradient(180deg, #1b342b 0%, #2b4a3d 50%, #5b4a35 100%);
+    }
+
+    /* Animated Celestial Elements inside #jAtmosphereBackdrop */
+    .j-atmo-celestial {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .j-atmo-sun {
+      position: absolute;
+      left: 50%;
+      top: 14%;
+      width: 110px;
+      height: 110px;
+      margin-left: -55px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff7d6 0%, #ffd275 45%, rgba(255, 180, 90, 0) 72%);
+      box-shadow: 0 0 60px rgba(255, 205, 110, 0.65);
+      animation: jSunRiseV294 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes jSunRiseV294 {
+      from { transform: translateY(55px) scale(0.82); opacity: 0.25; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .j-atmo-moon {
+      position: absolute;
+      right: 12%;
+      top: 8%;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff9e6 0%, #e4d6b4 70%, #b8a882 100%);
+      box-shadow: 0 0 36px rgba(236, 224, 186, 0.48);
+    }
+    body.j-atmo-danger .j-atmo-moon {
+      background: radial-gradient(circle at 35% 35%, #ffd2cc 0%, #d85245 70%, #8f1d18 100%);
+      box-shadow: 0 0 42px rgba(226, 72, 60, 0.62);
+    }
+
+    /* Dark readable cards during night atmosphere even in light theme */
+    body.j-atmo-night .j-phase-dark-surface,
+    body.j-atmo-danger .j-phase-dark-surface,
+    body.j-atmo-amor .j-phase-dark-surface {
+      background: rgba(14, 24, 38, 0.84) !important;
+      border-color: rgba(186, 212, 238, 0.26) !important;
+      color: #f1f5f9 !important;
+    }
+    body.j-atmo-night .j-phase-dark-surface .j-human-card,
+    body.j-atmo-danger .j-phase-dark-surface .j-human-card,
+    body.j-atmo-amor .j-phase-dark-surface .j-human-card {
+      background: rgba(20, 34, 52, 0.88) !important;
+      border-color: rgba(186, 212, 238, 0.25) !important;
+      color: #f1f5f9 !important;
+    }
+    body.j-atmo-night .j-phase-dark-surface .j-human-sub,
+    body.j-atmo-danger .j-phase-dark-surface .j-human-sub,
+    body.j-atmo-amor .j-phase-dark-surface .j-human-sub {
+      color: rgba(214, 228, 244, 0.76) !important;
+    }
+
+    /* Phase Timeline Strip & Role Identity Bar */
+    .j-timeline-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: 4px 14px 4px 14px;
+      background: rgba(16, 28, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(242, 246, 244, 0.78);
+      font-size: 11px;
+      font-weight: 700;
+      overflow-x: auto;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .j-tl-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      opacity: 0.58;
+    }
+    .j-tl-step.active {
+      opacity: 1;
+      background: var(--copper);
+      color: #fff;
+    }
+    .j-my-role-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 4px 16px 4px 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--copper);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .j-turn-pulse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #22a355;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      animation: jTurnPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes jTurnPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 163, 85, 0.5); }
+      50% { box-shadow: 0 0 0 7px rgba(34, 163, 85, 0); }
+    }
+    .j-quick-reason-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .j-quick-reason-chip {
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+    .j-quick-reason-chip:hover {
+      border-color: var(--copper);
+      background: var(--copper-tint);
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -9560,35 +9777,26 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v29.3';
-    const APP_VERSION_LABEL = 'Update v29.3';
+    const APP_VERSION = '2026.12.28-v29.4';
+    const APP_VERSION_LABEL = 'Update v29.4';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v293_live_update_tour',
-        title: 'Live-Rundgang für Neuheiten & „App-Rundgang“ unter Mehr',
-        howTo: 'Nach jedem Update wirst du jetzt direkt Schritt für Schritt nur durch die aktuell neuen Funktionen geführt. Den kompletten Rundgang durch die ganze App findest du jederzeit unter „Mehr“ -> „App-Rundgang“.',
-        view: 'home',
-        selector: '#mobileBottomNav',
-        actionLabel: 'Start ansehen',
-        actionView: 'home'
-      },
-      {
-        id: 'v293_games_scroll_fixed',
-        title: 'Flüssiges Scrollen in Jerusalem schläft & allen Spielen',
-        howTo: 'Alle Vollbild-Spiele (wie Jerusalem schläft, Online-Duelle, Quiz & Ranking) scrollen jetzt wieder komplett flüssig mit der normalen Seite, ohne hängenzubleiben — während oben die Leiste „Alle Spiele“ fest sichtbar bleibt.',
+        id: 'v294_jerusalem_atmosphere',
+        title: 'Jerusalem schläft Online: Lebendige Tag- & Nacht-Szenerie',
+        howTo: 'Im Online-Spiel verwandelt sich jetzt der gesamte Bildschirm passend zur Phase: Nachts wird es dunkel mit Mond & Sternen, morgens geht die Sonne auf und tagsüber strahlt warmes Tageslicht — inklusive klarer Rollen-Leiste und „Du bist dran!“-Signal.',
         view: 'quiz',
         selector: '#gamesHubOverview',
         actionLabel: 'Spiele öffnen',
         actionView: 'quiz'
       },
       {
-        id: 'v293_mehr_clean_no_install',
-        title: '„Mehr“-Menü ohne ungewollte Installations-Anleitung',
-        howTo: 'Das Antippen von „Mehr“ öffnet jetzt zuverlässig nur das Menü (ohne versehentlich die Installations-Anleitung auszulösen). Die Anleitung erscheint künftig nur einmalig direkt bei der Registrierung oder auf eigenen Aufruf.',
-        view: 'home',
-        selector: '#homeAboveFold',
-        actionLabel: 'Verstanden',
-        actionView: 'home'
+        id: 'v294_jerusalem_scroll_fix',
+        title: 'Flüssiges Scrollen in Jerusalem Online & Lobby',
+        howTo: 'Das Scrollen in Jerusalem schläft (Online-Übersicht, Spiel erstellen, Lobby & laufende Runde) wurde komplett repariert — Hintergrund-Syncs unterbrechen dein Scrollen nicht mehr.',
+        view: 'quiz',
+        selector: '#gamesHubOverview',
+        actionLabel: 'Ausprobieren',
+        actionView: 'quiz'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -42413,6 +42621,221 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V29.4 — JERUSALEM SCHLÄFT ONLINE:
+       1) 100% STABILES SCROLLEN (TOUCH-GUARD + KEIN SCROLL-SPRUNG BEI SYNC)
+       2) VOLLBILD TAG-/NACHT-/SONNENAUFGANG-SZENERIE & ROLLEN-IMMERSION
+       3) SCHNELLE PRAKTISCHE ONLINE-STEUERUNG (PHASE-TIMELINE, QUICK-GRÜNDE)
+       ===================================================================== */
+    (function initJunefV294JerusalemEngine() {
+      let _jUserTouching = false;
+      let _jDeferredRender = false;
+      let _jLastRoomKey = '';
+
+      document.addEventListener('touchstart', () => { _jUserTouching = true; }, { passive: true });
+      document.addEventListener('touchend', () => {
+        setTimeout(() => {
+          _jUserTouching = false;
+          if (_jDeferredRender) {
+            _jDeferredRender = false;
+            try { renderJerusalemOnlineStage(); } catch (e) {}
+          }
+        }, 160);
+      }, { passive: true });
+      document.addEventListener('touchcancel', () => { _jUserTouching = false; }, { passive: true });
+
+      function ensureAtmosphereLayerV294() {
+        let el = document.getElementById('jAtmosphereBackdrop');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'jAtmosphereBackdrop';
+          el.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(el);
+        }
+        return el;
+      }
+
+      function clearJerusalemAtmosphereV294() {
+        document.body.classList.remove('j-atmo-active', 'j-atmo-night', 'j-atmo-danger', 'j-atmo-amor', 'j-atmo-dawn', 'j-atmo-day');
+        const el = document.getElementById('jAtmosphereBackdrop');
+        if (el) el.innerHTML = '';
+      }
+
+      function applyJerusalemAtmosphereV294(room) {
+        const inOnlinePlaying = !!(
+          currentView === 'quiz' &&
+          activeQuizTab === 'jerusalem' &&
+          activeJerusalemSubTab === 'online' &&
+          document.body.classList.contains('games-fullscreen-active') &&
+          room && room.status === 'playing'
+        );
+
+        if (!inOnlinePlaying) {
+          clearJerusalemAtmosphereV294();
+          return;
+        }
+
+        const el = ensureAtmosphereLayerV294();
+        const ph = room.phase || 'role_reveal';
+        let mode = 'night';
+        if (ph === 'night_moerder') mode = 'danger';
+        else if (ph === 'night_amor' || ph === 'night_lovers') mode = 'amor';
+        else if (ph === 'day_announce') mode = 'dawn';
+        else if (ph === 'day_vote' || ph === 'mayor_vote' || ph === 'hunter_shot') mode = 'day';
+        else mode = 'night';
+
+        document.body.classList.remove('j-atmo-night', 'j-atmo-danger', 'j-atmo-amor', 'j-atmo-dawn', 'j-atmo-day');
+        document.body.classList.add('j-atmo-active', 'j-atmo-' + mode);
+
+        if (el.dataset.atmoMode !== mode) {
+          el.dataset.atmoMode = mode;
+          if (mode === 'dawn' || mode === 'day') {
+            el.innerHTML = `<div class="j-atmo-celestial"><div class="j-atmo-sun"></div></div>`;
+          } else {
+            // Starry night + Moon
+            const stars = [
+              [12, 10], [24, 18], [38, 8], [52, 16], [66, 9], [18, 30], [45, 28], [72, 26], [88, 34], [30, 42]
+            ].map(([x, y], idx) => `<span class="${idx % 3 === 0 ? 'j-star' : (idx % 3 === 1 ? 'j-star-2' : 'j-star-3')}" style="position:absolute;left:${x}%;top:${y}%;width:${idx%2?3:2}px;height:${idx%2?3:2}px;border-radius:50%;background:#fff8dc;box-shadow:0 0 6px #fff8dc;"></span>`).join('');
+            el.innerHTML = `<div class="j-atmo-celestial">${stars}<div class="j-atmo-moon"></div></div>`;
+          }
+        }
+      }
+
+      window.setQuickDayReasonV294 = function(txt) {
+        const inp = document.getElementById('jDayVoteReasonInput');
+        if (inp) {
+          inp.value = txt;
+          inp.focus();
+        }
+      };
+
+      // Wrap renderJerusalemOnlineStage with:
+      // 1) Touch-guard (never wipe DOM mid-scroll!)
+      // 2) Scroll-position preservation
+      // 3) Fullscreen Atmosphere + Phase Timeline + Role Identity Strip + Quick-Reason Chips
+      const _origRenderOnlineV294 = renderJerusalemOnlineStage;
+      renderJerusalemOnlineStage = function() {
+        if (_jUserTouching) {
+          _jDeferredRender = true;
+          return;
+        }
+        const savedY = window.scrollY || window.pageYOffset || 0;
+        const roomBefore = activeJerusalemRoomCode ? (state.jerusalemRooms && state.jerusalemRooms[activeJerusalemRoomCode]) : null;
+        const nextKey = roomBefore ? `${roomBefore.code}|${roomBefore.status}|${roomBefore.phase}|${roomBefore.round}` : '__list__';
+        const sameContext = (nextKey === _jLastRoomKey);
+        _jLastRoomKey = nextKey;
+
+        _origRenderOnlineV294();
+
+        const room = activeJerusalemRoomCode ? (state.jerusalemRooms && state.jerusalemRooms[activeJerusalemRoomCode]) : null;
+        applyJerusalemAtmosphereV294(room);
+
+        // Enhance active online game with Phase Timeline, Role Identity Strip & Quick-Reason Chips
+        const box = document.getElementById('jerusalemOnlineStage');
+        if (box && room && room.status === 'playing') {
+          const u = state.user || { id: '', name: '' };
+          const stage = box.querySelector('.j-stage-shell');
+          if (stage) {
+            const ph = room.phase || 'role_reveal';
+            const isNight = ph.startsWith('night_') || ph === 'role_reveal';
+            if (isNight) {
+              stage.querySelectorAll('.card').forEach(c => c.classList.add('j-phase-dark-surface'));
+            }
+
+            // 1. Phase Timeline Strip at top
+            const tlSteps = [
+              { k: 'role', lbl: 'Rollen', on: ph === 'role_reveal' },
+              { k: 'mayor', lbl: 'Wahl', on: ph === 'mayor_vote' },
+              { k: 'night', lbl: '🌙 Nacht', on: ph.startsWith('night_') },
+              { k: 'dawn', lbl: '🌅 Morgen', on: ph === 'day_announce' },
+              { k: 'day', lbl: '☀️ Tag', on: ph === 'day_vote' || ph === 'hunter_shot' }
+            ];
+            const tlHtml = `<div class="j-timeline-strip" id="jTimelineStripV294">
+              <span style="opacity:0.85; white-space:nowrap;">Runde ${room.round || 1}</span>
+              <div style="display:flex; gap:4px; align-items:center;">
+                ${tlSteps.map(s => `<span class="j-tl-step ${s.on ? 'active' : ''}">${s.lbl}</span>`).join('')}
+              </div>
+            </div>`;
+            stage.insertAdjacentHTML('afterbegin', tlHtml);
+
+            // 2. Role Identity Strip (shows your role + "DU BIST DRAN!" when it's your turn)
+            const myRole = room.assignments && room.assignments[u.id];
+            if (myRole) {
+              const roleImg = (typeof JERUSALEM_ICONS !== 'undefined' && JERUSALEM_ICONS[myRole.icon]) || '';
+              const myRKey = String(myRole.roleKey || myRole.id || '').toLowerCase();
+              const isMyTurn = (
+                (ph === 'role_reveal' && !(room.roleReady && room.roleReady[u.id])) ||
+                (ph === 'mayor_vote' && !(room.mayorVotes && room.mayorVotes[u.id])) ||
+                (ph === 'day_announce' && !(room.dayAnnounceAcks && room.dayAnnounceAcks[u.id])) ||
+                (ph === 'day_vote' && !(room.dayVotes && room.dayVotes[u.id])) ||
+                (ph === 'night_amor' && myRKey.includes('amor')) ||
+                (ph === 'night_moerder' && myRKey.includes('moerder')) ||
+                (ph === 'night_apostel' && myRKey.includes('apostel')) ||
+                (ph === 'night_prophet' && myRKey.includes('prophet')) ||
+                (ph === 'night_doctor' && (myRKey.includes('arzt') || myRKey.includes('doctor'))) ||
+                (ph === 'hunter_shot' && String(room.pendingHunterId) === String(u.id))
+              );
+              const roleStripHtml = `<div class="j-my-role-strip">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                  ${roleImg ? `<img src="${roleImg}" style="width:40px; height:40px; border-radius:11px; object-fit:cover; border:1.5px solid var(--copper); flex-shrink:0;" />` : ''}
+                  <div style="min-width:0;">
+                    <div style="font-size:11px; font-weight:800; color:var(--copper); text-transform:uppercase; letter-spacing:0.08em;">Deine Rolle</div>
+                    <strong style="font-size:14.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(myRole.title || 'Bewohner')}</strong>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                  ${isMyTurn ? `<span class="j-turn-pulse-pill">● Du bist dran!</span>` : `<span class="pill" style="font-size:10.5px;">Beobachte</span>`}
+                  <button type="button" class="btn btn-soft btn-xs" onclick="toggleJerusalemRolePeekV289(true)">Karte</button>
+                </div>
+              </div>`;
+              const tlNode = stage.querySelector('#jTimelineStripV294');
+              if (tlNode) tlNode.insertAdjacentHTML('afterend', roleStripHtml);
+            }
+
+            // 3. Quick-Reason Chips above Day Vote input for super fast online play!
+            const reasonInp = stage.querySelector('#jDayVoteReasonInput');
+            if (reasonInp && !stage.querySelector('.j-quick-reason-row')) {
+              const reasons = ['Verdächtig ruhig', 'Komische Abstimmung', 'Bauchgefühl', 'Vertraue ihm/ihr nicht'];
+              reasonInp.insertAdjacentHTML('beforebegin', `<div class="j-quick-reason-row">
+                ${reasons.map(r => `<button type="button" class="j-quick-reason-chip" onclick="setQuickDayReasonV294('${r}')">${r}</button>`).join('')}
+              </div>`);
+            }
+          }
+        }
+
+        // Remove closed invite backdrop from DOM so it can never block touches
+        if (box) {
+          box.querySelectorAll('.j-overlay-modal-backdrop:not(.open)').forEach(el => el.remove());
+        }
+
+        // Preserve scroll position on background sync re-renders!
+        if (sameContext && savedY > 10) {
+          requestAnimationFrame(() => {
+            try { window.scrollTo(0, savedY); } catch (e) {}
+          });
+        }
+      };
+
+      // Clear atmosphere cleanly whenever leaving Jerusalem or Game Arena
+      const _origExitV294 = exitGameArena;
+      exitGameArena = function() {
+        clearJerusalemAtmosphereV294();
+        return _origExitV294();
+      };
+      const _origNavV294 = navigate;
+      navigate = function(viewId, fromPopstate) {
+        if (viewId !== 'quiz') clearJerusalemAtmosphereV294();
+        return _origNavV294(viewId, fromPopstate);
+      };
+      const _origSetJSubV294 = setJerusalemSubTab;
+      setJerusalemSubTab = function(sub) {
+        if (sub !== 'online') clearJerusalemAtmosphereV294();
+        return _origSetJSubV294(sub);
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -42536,4 +42959,5 @@ end $$;`;
 
 
 
-<!-- Junef v29.3 -->
+
+<!-- Junef v29.4 -->

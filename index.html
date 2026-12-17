@@ -6805,6 +6805,95 @@
       border-color: var(--copper);
     }
 
+  
+    /* =====================================================================
+       JUNEF V29.3 — GLOBAL SCROLL FIX (JERUSALEM SCHLÄFT & ALLE SPIELE)
+       - Ein einziger natürlicher Scroll-Root für alle Vollbild-Spiele außer Wordle
+       - Keine doppelten overflow-y:auto Fallen mehr auf iOS & Android
+       - "Alle Spiele"-Leiste bleibt oben sticky sichtbar
+       ===================================================================== */
+    body.games-fullscreen-active:not(.wordle-active-mode),
+    body.ios-device.games-fullscreen-active:not(.wordle-active-mode) {
+      overflow-y: auto !important;
+      overflow-x: clip !important;
+      position: static !important;
+      height: auto !important;
+      touch-action: pan-y !important;
+      overscroll-behavior-y: contain !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) .main-area {
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      touch-action: pan-y !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #view-quiz {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      inset: auto !important;
+      height: auto !important;
+      max-height: none !important;
+      min-height: 100dvh !important;
+      display: block !important;
+      overflow: visible !important;
+      padding: 0 0 calc(40px + var(--safe-bottom, 0px)) 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      z-index: 2 !important;
+      touch-action: pan-y !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #gameArenaTopbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 45 !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 0 6px 0 !important;
+      padding: calc(9px + var(--safe-top, 0px)) 14px 9px !important;
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-top: 0 !important;
+      border-bottom: 1px solid var(--border-strong) !important;
+      background: var(--nav-bg) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #quizPanel-single,
+    body.games-fullscreen-active:not(.wordle-active-mode) #quizPanel-multi,
+    body.games-fullscreen-active:not(.wordle-active-mode) #quizPanel-jerusalem,
+    body.games-fullscreen-active:not(.wordle-active-mode) #quizPanel-rank {
+      flex: none !important;
+      height: auto !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      max-width: 920px !important;
+      margin: 0 auto !important;
+      overflow: visible !important;
+      overscroll-behavior: auto !important;
+      touch-action: pan-y !important;
+      padding: 10px 14px calc(52px + var(--safe-bottom, 0px)) !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #quizPanel-jerusalem .j-stage-shell {
+      overflow: visible !important;
+      height: auto !important;
+      padding-bottom: 76px !important;
+    }
+    /* Ensure general views never stay stuck if scroll lock wasn't needed */
+    html:not(.junef-scroll-locked),
+    body:not(.junef-scroll-locked):not(.chat-fullscreen-active):not(.wordle-active-mode):not(.bible-fullscreen-active) {
+      overflow-y: auto !important;
+      position: static !important;
+      touch-action: pan-x pan-y !important;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -9471,29 +9560,35 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v29.2';
-    const APP_VERSION_LABEL = 'Update v29.2';
+    const APP_VERSION = '2026.12.28-v29.3';
+    const APP_VERSION_LABEL = 'Update v29.3';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v292_start_events_clickable',
-        title: 'Events immer am Start & ganze Felder anklickbar',
-        howTo: 'Solange Events anstehen, siehst du auf Start direkt die kompakte Events-Leiste zum Aufklappen. Außerdem öffnen jetzt ganze Karten-Flächen (z. B. Diese Woche, Events, Fahrdienste) beim Antippen direkt den Kalender bzw. Bereich.',
+        id: 'v293_live_update_tour',
+        title: 'Live-Rundgang für Neuheiten & „App-Rundgang“ unter Mehr',
+        howTo: 'Nach jedem Update wirst du jetzt direkt Schritt für Schritt nur durch die aktuell neuen Funktionen geführt. Den kompletten Rundgang durch die ganze App findest du jederzeit unter „Mehr“ -> „App-Rundgang“.',
+        view: 'home',
+        selector: '#mobileBottomNav',
         actionLabel: 'Start ansehen',
         actionView: 'home'
       },
       {
-        id: 'v292_admin_hub_no_trap_scroll',
-        title: 'Eigener Admin-Bereich unter „Mehr“ & flüssiges Scrollen',
-        howTo: 'Für Admins gibt es unter „Mehr“ jetzt den eigenen Punkt „Admin-Einstellungen“ mit separaten Unterpunkten (Anfragen, Mitglieder, Server & Sync, Push, Feedback) — komplett getrennt vom Profil. Zudem gibt es keine störenden inneren Scroll-Kästen mehr.',
-        actionLabel: 'Profil öffnen',
-        actionView: 'profile'
+        id: 'v293_games_scroll_fixed',
+        title: 'Flüssiges Scrollen in Jerusalem schläft & allen Spielen',
+        howTo: 'Alle Vollbild-Spiele (wie Jerusalem schläft, Online-Duelle, Quiz & Ranking) scrollen jetzt wieder komplett flüssig mit der normalen Seite, ohne hängenzubleiben — während oben die Leiste „Alle Spiele“ fest sichtbar bleibt.',
+        view: 'quiz',
+        selector: '#gamesHubOverview',
+        actionLabel: 'Spiele öffnen',
+        actionView: 'quiz'
       },
       {
-        id: 'v292_pin_chats_and_msgs',
-        title: 'Chats anpinnen & Nachrichten im Chat anpinnen (für alle)',
-        howTo: 'Du kannst wichtige Chats in der Übersicht oben anpinnen und im Chat jede Nachricht direkt per Tipp anpinnen, oben anspringen oder wieder lösen.',
-        actionLabel: 'Chats öffnen',
-        actionView: 'chats'
+        id: 'v293_mehr_clean_no_install',
+        title: '„Mehr“-Menü ohne ungewollte Installations-Anleitung',
+        howTo: 'Das Antippen von „Mehr“ öffnet jetzt zuverlässig nur das Menü (ohne versehentlich die Installations-Anleitung auszulösen). Die Anleitung erscheint künftig nur einmalig direkt bei der Registrierung oder auf eigenen Aufruf.',
+        view: 'home',
+        selector: '#homeAboveFold',
+        actionLabel: 'Verstanden',
+        actionView: 'home'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -42036,6 +42131,288 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V29.3 — GHOST-CLICK-SCHUTZ AUF "MEHR", INSTALL-ANLEITUNG NUR BEI
+       ERST-REGISTRIERUNG, LIVE-NEUHEITEN-RUNDGANG + APP-RUNDGANG UNTER "MEHR"
+       & GLOBALER SCROLL-FIX (JERUSALEM SCHLÄFT & ALLE BEREICHE)
+       ===================================================================== */
+    (function initJunefV293FixesEngine() {
+      // -------------------------------------------------------------------
+      // 1. GHOST-CLICK-SCHUTZ FÜR "MEHR" & "BIBEL/LIED" (KEIN FEHLKLICK MEHR
+      //    AUF "APP INSTALLIEREN" BEIM ÖFFNEN VON "MEHR"!)
+      // -------------------------------------------------------------------
+      let _sheetOpenedTsV293 = 0;
+
+      ['mobileMoreSheet', 'wordSongsSheet'].forEach(sid => {
+        const sh = document.getElementById(sid);
+        if (!sh || sh.__v293GhostGuard) return;
+        sh.__v293GhostGuard = true;
+        sh.addEventListener('click', (e) => {
+          if (Date.now() - _sheetOpenedTsV293 < 430) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+        sh.addEventListener('touchend', (e) => {
+          if (Date.now() - _sheetOpenedTsV293 < 260) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, { capture: true, passive: false });
+      });
+
+      const _origOpenMoreV293 = openMoreSheet;
+      openMoreSheet = function() {
+        _sheetOpenedTsV293 = Date.now();
+        return _origOpenMoreV293();
+      };
+      if (typeof openWordSongsSheet === 'function') {
+        const _origOpenWSV293 = openWordSongsSheet;
+        openWordSongsSheet = function() {
+          _sheetOpenedTsV293 = Date.now();
+          return _origOpenWSV293();
+        };
+      }
+
+      // Mark brand-new registrations ONLY so Install Guide appears once right after registering
+      if (typeof submitAccountRegistration === 'function') {
+        const _origSubmitRegV293 = submitAccountRegistration;
+        submitAccountRegistration = async function(e) {
+          const isReg = (typeof authMode !== 'undefined' && authMode === 'register');
+          const beforeId = state.user && state.user.id;
+          const res = await _origSubmitRegV293(e);
+          if (isReg && state.user && state.user.id && state.user.id !== beforeId) {
+            try {
+              localStorage.setItem('junef_reg_needs_install_v293', '1');
+            } catch (err) {}
+          }
+          return res;
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 2. LIVE-NEUHEITEN-RUNDGANG (NUR WIRKLICH NEUES!) + KOMPLETT-RUNDGANG
+      //    UNTER "MEHR"
+      // -------------------------------------------------------------------
+      const V293_FULL_TOUR = [
+        { view: 'home', selector: '#homeAboveFold', title: 'Start & Diese Woche', text: 'Hier siehst du oben direkt deinen Vers des Tages, die aktuelle Kalenderwoche und alle anstehenden Events. Tippe einfach auf die ganze Karte, um den Kalender oder ein Event zu öffnen.' },
+        { view: 'chats', selector: '#chatRoomList', title: 'Gruppenchats & Anpinnen', text: 'Schreibe in deinen Gruppen, pinne wichtige Chats über das Pin-Symbol ganz oben an und tippe im Chat eine Nachricht an, um zu antworten, zu reagieren oder sie oben im Chat anzupinnen.' },
+        { view: 'fastchat', selector: '#snapFeedGrid', title: 'Schnell-Chat', text: 'Teile Momente mit Kamera, Split-Ansicht, frei zoombaren Einzel-Emojis, Likes und Kommentaren — einfach unten rechts auf „+“ tippen.' },
+        { view: 'files', selector: '#filesGrid', title: 'Medien & PDFs', text: 'Alle Fotos, Videos, Sprachnachrichten und PDFs aus deinen Chats findest du hier gesammelt zum Ansehen, Zoomen und Bearbeiten.' },
+        { view: 'calendar', selector: '#view-calendar', title: 'Kalender & Events', text: 'Wechsle zwischen Tag, Woche und Monat, füge Termine oder Flyer hinzu und übernimm Events direkt in deinen Handy-Kalender.' },
+        { view: 'bible', selector: '#view-bible', title: 'Bibel & Liederbuch', text: 'Lies die Bibel (auch zweisprachig nebeneinander), lege einen persönlichen Bibelleseplan an oder öffne das Liederbuch mit Akkorden.' },
+        { view: 'quiz', selector: '#gamesHubOverview', title: 'Spiele & Jerusalem schläft', text: 'Spiele allein (Wordle, Quiz, Memory), fordere Freunde im Online-Duell heraus oder starte eine Runde „Jerusalem schläft“ — lokal oder online.' },
+        { view: 'services', selector: '#view-services', title: 'Dienste, Fahrdienst & Mehr', text: 'Unter „Mehr“ findest du außerdem alle Jugenddienste, Fahrdienste, dein Profil, Feedback — und jederzeit wieder diesen App-Rundgang.' }
+      ];
+
+      function getSeenFeatureIdsV293() {
+        try {
+          const ls = JSON.parse(localStorage.getItem('junef_seen_feature_ids_v1') || '[]');
+          const st = Array.isArray(state.seenFeatureIds) ? state.seenFeatureIds : [];
+          return Array.from(new Set([...ls, ...st]));
+        } catch (e) { return []; }
+      }
+
+      function markCurrentUpdateSeenV293() {
+        const curIds = (APP_UPDATE_GUIDE || []).map(x => x && x.id).filter(Boolean);
+        const merged = Array.from(new Set([...getSeenFeatureIdsV293(), ...curIds]));
+        state.seenFeatureIds = merged;
+        state.lastSeenVersion = APP_VERSION;
+        try {
+          localStorage.setItem('junef_seen_feature_ids_v1', JSON.stringify(merged));
+          localStorage.setItem('junef_last_seen_ver_v1', APP_VERSION);
+        } catch (e) {}
+        saveState();
+      }
+
+      function buildCurrentUpdateTourStepsV293(forceAll) {
+        const seen = getSeenFeatureIdsV293();
+        const raw = forceAll
+          ? (APP_UPDATE_GUIDE || [])
+          : (APP_UPDATE_GUIDE || []).filter(item => item && (!item.id || !seen.includes(item.id)));
+        return raw.map(item => ({
+          view: item.view || item.actionView || 'home',
+          selector: item.selector || '',
+          title: item.title || 'Neu in Junef',
+          text: item.howTo || ''
+        }));
+      }
+
+      // Live interactive tour for BOTH 'whatsnew' (ONLY current new features!) AND 'full' (entire app)
+      startAppTour = function(force, mode) {
+        if (typeof closeMoreSheet === 'function') closeMoreSheet();
+        if (typeof closeModal === 'function') closeModal('whatsNewModal');
+
+        const isNewMode = (mode === 'whatsnew');
+        if (isNewMode) {
+          const steps = buildCurrentUpdateTourStepsV293(!!force);
+          if (!steps.length) {
+            markCurrentUpdateSeenV293();
+            if (force) showToast('Du hast bereits alle aktuellen Neuheiten gesehen.');
+            return;
+          }
+          activeTourMode = 'whatsnew';
+          activeTourSteps = steps;
+        } else {
+          activeTourMode = 'full';
+          activeTourSteps = V293_FULL_TOUR;
+        }
+        appTourIdx = 0;
+        openModal('appTourModal');
+        renderAppTourStep();
+      };
+
+      const _origRenderTourStepV293 = renderAppTourStep;
+      renderAppTourStep = function() {
+        _origRenderTourStepV293();
+        const mPill = document.getElementById('tourModePill');
+        if (mPill) {
+          mPill.textContent = (activeTourMode === 'whatsnew')
+            ? `Neu in ${APP_VERSION_LABEL || APP_VERSION}`
+            : 'App-Rundgang';
+        }
+      };
+
+      const _origFinishTourV293 = finishAppTour;
+      finishAppTour = function() {
+        const wasWhatsNew = (activeTourMode === 'whatsnew');
+        _origFinishTourV293();
+        if (wasWhatsNew) {
+          markCurrentUpdateSeenV293();
+        } else {
+          state.tourSeen = true;
+          markCurrentUpdateSeenV293();
+        }
+        window.ensurePageScrollUnlockedV293();
+      };
+
+      // Automatically launch the interactive LIVE Neuheiten-Rundgang on new updates (ONLY truly new features!)
+      maybeShowWhatsNewOrTour = function() {
+        if (typeof ensureVersionFirstSeenStamped === 'function') ensureVersionFirstSeenStamped();
+        if (!state.user || state.user.approvalStatus !== 'approved') return;
+        const lsVer = localStorage.getItem('junef_last_seen_ver_v1') || '';
+        const seenVer = state.lastSeenVersion || lsVer;
+
+        // 1) Brand-new user -> full onboarding tour once
+        if (!state.tourSeen) {
+          enqueueInfoPopup('tour_full_new_user', () => startAppTour(true, 'full'));
+          return;
+        }
+        // 2) Existing user after a new update -> interactive guided tour ONLY through truly unseen new features!
+        if (seenVer !== APP_VERSION) {
+          const unseenSteps = buildCurrentUpdateTourStepsV293(false);
+          if (unseenSteps.length) {
+            enqueueInfoPopup('tour_whatsnew_' + APP_VERSION, () => startAppTour(false, 'whatsnew'));
+          } else {
+            markCurrentUpdateSeenV293();
+          }
+        }
+      };
+
+      // Add "App-Rundgang" tile directly into "Mehr" menu!
+      const _origRenderNavV293 = renderNav;
+      renderNav = function() {
+        _origRenderNavV293();
+        const mGrid = document.getElementById('mobileMoreGrid');
+        if (mGrid) {
+          const oldTourTile = document.getElementById('moreTileAppTourV293');
+          if (oldTourTile) oldTourTile.remove();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'moreTileAppTourV293';
+          btn.className = 'more-tile';
+          btn.onclick = () => {
+            closeMoreSheet();
+            startAppTour(true, 'full');
+          };
+          btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>App-Rundgang</span>`;
+          // Place cleanly BEFORE "App installieren" so it's easy to find & never accidental
+          const installBtn = Array.from(mGrid.querySelectorAll('.more-tile')).find(el => /App installieren/i.test(el.textContent || ''));
+          if (installBtn) installBtn.insertAdjacentElement('beforebegin', btn);
+          else mGrid.appendChild(btn);
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 3. GLOBALER SCROLL-UNLOCK-WÄCHTER (BEHEBT ALLE SCROLL-BLOCKADEN IN
+      //    JERUSALEM SCHLÄFT, SPIELEN & ALLEN ANDEREN BEREICHEN!)
+      // -------------------------------------------------------------------
+      window.ensurePageScrollUnlockedV293 = function() {
+        const anySheetOpen = !!document.querySelector('#mobileMoreSheet.open, #wordSongsSheet.open');
+        if (!anySheetOpen) {
+          document.documentElement.classList.remove('junef-scroll-locked');
+          document.body.classList.remove('junef-scroll-locked');
+          if (document.body.style.top) document.body.style.top = '';
+          if (document.body.style.overflow === 'hidden' && !document.body.classList.contains('chat-fullscreen-active')) {
+            document.body.style.overflow = '';
+          }
+        }
+        // Never leave wordle-active-mode stuck when in Jerusalem, Multi, Rank, or any non-Wordle single game!
+        const inWordle = document.body.classList.contains('games-fullscreen-active') &&
+          currentView === 'quiz' &&
+          (activeQuizTab === 'single' || activeQuizTab === 'multi') &&
+          typeof activeArenaGameId === 'string' &&
+          (activeArenaGameId === 'wordle' || activeArenaGameId === 'daily');
+        if (!inWordle && document.body.classList.contains('wordle-active-mode')) {
+          document.body.classList.remove('wordle-active-mode');
+        }
+      };
+
+      const _origNavV293 = navigate;
+      navigate = function(viewId, fromPopstate) {
+        const res = _origNavV293(viewId, fromPopstate);
+        window.ensurePageScrollUnlockedV293();
+        return res;
+      };
+
+      if (typeof enterGameArena === 'function') {
+        const _origEnterArenaV293 = enterGameArena;
+        enterGameArena = function(gameId) {
+          if (gameId !== 'wordle' && gameId !== 'daily') {
+            document.body.classList.remove('wordle-active-mode');
+          }
+          const res = _origEnterArenaV293(gameId);
+          window.ensurePageScrollUnlockedV293();
+          setTimeout(() => {
+            window.ensurePageScrollUnlockedV293();
+            try { window.scrollTo(0, 0); } catch (e) {}
+          }, 30);
+          return res;
+        };
+      }
+
+      if (typeof exitGameArena === 'function') {
+        const _origExitArenaV293 = exitGameArena;
+        exitGameArena = function() {
+          document.body.classList.remove('wordle-active-mode');
+          const res = _origExitArenaV293();
+          window.ensurePageScrollUnlockedV293();
+          return res;
+        };
+      }
+
+      if (typeof setJerusalemSubTab === 'function') {
+        const _origJSubV293 = setJerusalemSubTab;
+        setJerusalemSubTab = function(sub) {
+          document.body.classList.remove('wordle-active-mode');
+          const res = _origJSubV293(sub);
+          window.ensurePageScrollUnlockedV293();
+          return res;
+        };
+      }
+
+      if (typeof closeModal === 'function') {
+        const _origCloseModalV293 = closeModal;
+        closeModal = function(id) {
+          const res = _origCloseModalV293(id);
+          window.ensurePageScrollUnlockedV293();
+          return res;
+        };
+      }
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -42124,9 +42501,12 @@ end $$;`;
         if (!fastApproved) renderAll();
         checkAllReminders();
         const _isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-        const _installAlreadyDone = !!(state.installGuideSeen || localStorage.getItem('junef_install_guide_done_v1') === '1' || _isStandaloneApp);
-        if (!_installAlreadyDone) {
-          localStorage.setItem('junef_install_guide_done_v1', '1');
+        const _needsFirstRegInstall = (localStorage.getItem('junef_reg_needs_install_v293') === '1') && !_isStandaloneApp && !state.installGuideSeen;
+        if (_needsFirstRegInstall) {
+          try {
+            localStorage.removeItem('junef_reg_needs_install_v293');
+            localStorage.setItem('junef_install_guide_done_v1', '1');
+          } catch (e) {}
           state.installGuideSeen = true;
           saveState();
           openInstallGuide(null);
@@ -42155,4 +42535,5 @@ end $$;`;
 
 
 
-<!-- Junef v29.2 -->
+
+<!-- Junef v29.3 -->

@@ -6513,6 +6513,128 @@
       display: flex;
     }
 
+  
+    /* =====================================================================
+       JUNEF V29.0 — JERUSALEM INVITES, CLEAN ROOM OVERVIEW, LIVE JOIN
+       AVATARS ("GERADE DRIN") & HOST KICK RIGHTS
+       ===================================================================== */
+    .j-mini-av-chip {
+      display: inline-flex;
+      border-radius: 50%;
+      border: 1.5px solid var(--surface-solid);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.16);
+    }
+    .j-live-in-dot {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #22b455;
+      border: 2px solid var(--surface-solid);
+      box-shadow: 0 0 0 2px rgba(34, 180, 85, 0.28);
+    }
+    .j-live-in-dot.away {
+      background: #c58b43;
+      box-shadow: none;
+    }
+    .j-live-join-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 5px 16px 5px 16px;
+      background: linear-gradient(135deg, rgba(34, 150, 82, 0.16), var(--surface));
+      border: 1.5px solid rgba(34, 150, 82, 0.45);
+      margin-bottom: 12px;
+      animation: junefToastIn 0.24s ease;
+    }
+    .j-kick-btn {
+      margin-top: 4px;
+      padding: 4px 9px;
+      border-radius: 3px 9px 3px 9px;
+      background: rgba(196, 69, 54, 0.12);
+      border: 1px solid rgba(196, 69, 54, 0.34);
+      color: #c44536;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    [data-theme="dark"] .j-kick-btn {
+      background: rgba(244, 137, 137, 0.15);
+      color: #fca5a5;
+      border-color: rgba(252, 165, 165, 0.36);
+    }
+    .j-kick-btn:hover {
+      background: rgba(196, 69, 54, 0.22);
+    }
+    .j-kick-btn:active {
+      transform: scale(0.96);
+    }
+    .j-room-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .j-room-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 5px 16px 5px 16px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+      transition: border-color 0.14s ease;
+    }
+    .j-room-card.is-open-lobby {
+      border-color: rgba(34, 150, 82, 0.42);
+      background: linear-gradient(135deg, rgba(34, 150, 82, 0.08), var(--surface-soft));
+    }
+    .j-room-card.is-stale {
+      opacity: 0.78;
+    }
+    .j-avatar-stack {
+      display: inline-flex;
+      align-items: center;
+    }
+    .j-avatar-stack > .j-mini-av-chip + .j-mini-av-chip {
+      margin-left: -7px;
+    }
+    .j-overlay-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 185;
+      background: rgba(8, 14, 12, 0.64);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(14px + var(--safe-top, 0px)) 12px calc(14px + var(--safe-bottom, 0px));
+    }
+    .j-overlay-modal-backdrop.open {
+      display: flex;
+    }
+    .j-invite-grp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 4px 14px 4px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -9147,21 +9269,21 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.9';
-    const APP_VERSION_LABEL = 'Update v28.9';
+    const APP_VERSION = '2026.12.28-v29.0';
+    const APP_VERSION_LABEL = 'Update v29.0';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v289_iphone_samsung_layout_fix',
-        title: 'iPhone & Samsung Layout, Chat-Höhe & fester Zurück-Button',
-        howTo: 'Kein komischer Balken mehr oben auf Samsung oder iPhone, kein verschenkter Platz mehr unten im Chat und der Zurück-Button bleibt beim Scrollen in allen Ansichten und Spielen dauerhaft sichtbar.',
-        actionLabel: 'Chats prüfen',
-        actionView: 'chats'
+        id: 'v290_jerusalem_chat_invites',
+        title: 'Jerusalem schläft: Chat-Einladungen komplett repariert',
+        howTo: 'Einladungen erscheinen sofort mit Live-Status & Profilbildern ganz unten im Gruppenchat (kein Verschwinden/Sortier-Bug mehr), inkl. neuem „In Gruppe einladen“-Fenster und klickbaren JRS-Codes im Chat.',
+        actionLabel: 'Jerusalem öffnen',
+        actionView: 'quiz'
       },
       {
-        id: 'v289_jerusalem_story_overhaul',
-        title: 'Jerusalem schläft: Komplett überarbeitetes Story-Game',
-        howTo: 'Echte Nacht- & Wahl-Szenerien, alle Spieler mit Profilbildern & Namen, einstimmige Mörder-Abstimmung (z. B. 3/3 + Weiter), große Bürgermeister-Wahl mit Enthaltung, Spielleiter- oder Auto-Modus und kompakter In-Game-Chat.',
-        actionLabel: 'Jerusalem spielen',
+        id: 'v290_jerusalem_host_kick_cleanup',
+        title: 'Übersichtliche Spiele-Liste, Löschen & Host-Kick-Rechte',
+        howTo: 'Alte oder beendete Runden lassen sich einzeln oder per 1-Tipp komplett löschen. Beigetretene Spieler erscheinen live mit Profilbild („Gerade drin“) und der Host kann Spieler jederzeit rauskicken.',
+        actionLabel: 'Online-Runden ansehen',
         actionView: 'quiz'
       }
     ];
@@ -10109,7 +10231,8 @@
         window.__lastSyncAppSettings = Array.isArray(settings) ? settings : null;
         window.__lastSyncAppSettingsTs = Date.now();
         if (settings) {
-          state.jerusalemRooms = state.jerusalemRooms || {};
+          const freshRemoteJRooms = {};
+          const deletedRemoteJRooms = new Set();
           settings.forEach(row => {
             if (row.key === 'admin_email' && row.value) state.adminEmail = row.value;
             if (row.key === 'admin_phone' && row.value) state.adminPhone = row.value;
@@ -10118,7 +10241,13 @@
             if (row.key && row.key.startsWith('jroom_') && row.value) {
               try {
                 const parsed = JSON.parse(row.value);
-                if (parsed && parsed.code) state.jerusalemRooms[parsed.code] = parsed;
+                if (parsed && parsed.code) {
+                  if (parsed.status === 'deleted' || parsed.status === 'cancelled' || parsed.deleted) {
+                    deletedRemoteJRooms.add(parsed.code);
+                  } else {
+                    freshRemoteJRooms[parsed.code] = parsed;
+                  }
+                }
               } catch (err) {}
             }
             if (row.key && row.key.startsWith('pending_req_') && row.value) {
@@ -10201,6 +10330,15 @@
               } catch (err) {}
             }
           });
+          // Replace local jerusalemRooms cleanly with server state (deleted rooms stay gone!)
+          const prevJRooms = state.jerusalemRooms || {};
+          Object.keys(prevJRooms).forEach(code => {
+            const localR = prevJRooms[code];
+            if (!freshRemoteJRooms[code] && !deletedRemoteJRooms.has(code) && localR && localR._localUnsynced && (Date.now() - (localR.createdAt || 0)) < 15000) {
+              freshRemoteJRooms[code] = localR;
+            }
+          });
+          state.jerusalemRooms = freshRemoteJRooms;
         }
         window.__remoteFallbackEvents = remoteFallbackEvents;
         if (remoteBibleChallenges.length) {
@@ -13624,7 +13762,7 @@ end $$;`;
       }
     }
 
-    const GAME_INVITE_TTL_MS = 5 * 60 * 1000; // 5 Minuten Ablaufzeit
+    const GAME_INVITE_TTL_MS = 45 * 60 * 1000; // 45 Minuten Ablaufzeit für offene Lobbys & Chat-Einladungen
 
     function formatInviteCountdown(createdAt) {
       const remMs = Math.max(0, GAME_INVITE_TTL_MS - (Date.now() - (createdAt || 0)));
@@ -36773,12 +36911,50 @@ end $$;`;
           }
           if (m.invite) {
             const inv = m.invite;
-            const btnAct = inv.kind === 'jerusalem' ? `joinJerusalemOnlineRoom('${escapeHtml(inv.code)}')` : `openDuelFromInvite('${escapeHtml(inv.code)}')`;
-            const invCard = `<div class="chat-invite-card">
-              <div class="page-kicker" style="margin-bottom:2px;">${inv.kind === 'jerusalem' ? 'Jerusalem schläft · Online-Runde' : 'Bibelquiz · Online-Duell'}</div>
+            const isJrs = inv.kind === 'jerusalem';
+            const roomObj = isJrs && state.jerusalemRooms ? state.jerusalemRooms[String(inv.code || '').toUpperCase()] : null;
+            const btnAct = isJrs
+              ? `event.stopPropagation(); joinJerusalemOnlineRoom('${escapeHtml(inv.code)}')`
+              : `event.stopPropagation(); openDuelFromInvite('${escapeHtml(inv.code)}')`;
+            let statusHtml = `<div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">Code: <strong>${escapeHtml(inv.code)}</strong></div>`;
+            let btnLabel = 'Jetzt beitreten';
+            let btnDisabled = false;
+            if (isJrs) {
+              if (roomObj && roomObj.status !== 'deleted' && roomObj.status !== 'cancelled') {
+                const pList = roomObj.players || [];
+                const avatarsMini = pList.slice(0, 6).map(p => `<span class="j-mini-av-chip" title="${escapeHtml(p.name)}">${getAvatarHtmlForUser(p.name, 22)}</span>`).join('');
+                const stPill = roomObj.status === 'lobby'
+                  ? `<span class="pill pill-green" style="font-size:10px;">● Lobby offen · ${pList.length} drin</span>`
+                  : (roomObj.status === 'playing'
+                    ? `<span class="pill pill-copper" style="font-size:10px;">Läuft · ${pList.length} Spieler</span>`
+                    : `<span class="pill" style="font-size:10px;">Beendet</span>`);
+                statusHtml = `
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:5px 0 8px;">
+                    ${stPill}
+                    <span style="font-size:11.5px; color:var(--muted);">Code: <strong>${escapeHtml(inv.code)}</strong></span>
+                  </div>
+                  ${pList.length ? `<div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-bottom:9px;">${avatarsMini}${pList.length > 6 ? `<span style="font-size:11px;color:var(--muted);">+${pList.length-6}</span>` : ''}</div>` : ''}`;
+                if (roomObj.status === 'finished') {
+                  btnLabel = 'Ergebnis ansehen';
+                } else if (roomObj.status === 'playing') {
+                  const amIn = !!(state.user && pList.some(p => p.id === state.user.id));
+                  btnLabel = amIn ? 'Zurück ins Spiel' : 'Spiel läuft bereits';
+                  btnDisabled = !amIn;
+                } else {
+                  const amIn = !!(state.user && pList.some(p => p.id === state.user.id));
+                  btnLabel = amIn ? 'Lobby öffnen (du bist drin)' : 'Jetzt beitreten';
+                }
+              } else {
+                statusHtml = `<div style="font-size:12px; color:var(--muted); margin:5px 0 9px;">Code: <strong>${escapeHtml(inv.code)}</strong> · Tippe zum Prüfen &amp; Beitreten</div>`;
+              }
+            }
+            const noteLine = inv.note ? `<div style="font-size:12.5px; color:var(--ink); margin:4px 0 6px; padding:5px 8px; border-radius:7px; background:var(--surface-soft);">„${escapeHtml(inv.note)}“</div>` : '';
+            const invCard = `<div class="chat-invite-card" onclick="event.stopPropagation();">
+              <div class="page-kicker" style="margin-bottom:2px;">${isJrs ? 'Jerusalem schläft · Online-Runde' : 'Bibelquiz · Online-Duell'}</div>
               <strong style="font-size:15px;">${escapeHtml(inv.title || 'Spieleinladung')}</strong>
-              <div style="font-size:12px; color:var(--muted); margin:4px 0 10px;">Code: <strong>${escapeHtml(inv.code)}</strong></div>
-              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="${btnAct}">Jetzt beitreten</button>
+              ${noteLine}
+              ${statusHtml}
+              <button type="button" class="btn ${btnDisabled ? 'btn-outline' : 'btn-primary'} btn-sm" style="width:100%;" ${btnDisabled ? 'disabled' : ''} onclick="${btnAct}">${btnLabel}</button>
             </div>`;
             return buildCleanMsgRow(m, invCard, false);
           }
@@ -36836,7 +37012,11 @@ end $$;`;
             mediaHtml = `<div style="margin-top:4px; font-size:13px; text-decoration:underline; cursor:pointer;" onclick="event.stopPropagation(); openMediaDetail('${mediaFid}')">Datei: ${escapeHtml(m.attachment)}</div>`;
           }
 
-          return buildCleanMsgRow(m, `${quoteHtml}${mediaHtml}${escapeHtml(m.text)}`, true);
+          const jCodeMatch = typeof m.text === 'string' ? m.text.match(/\b(JRS-\d{3,6})\b/i) : null;
+          const autoJoinBtn = jCodeMatch
+            ? `<div style="margin-top:7px;"><button type="button" class="btn btn-copper btn-xs" style="width:100%;" onclick="event.stopPropagation(); joinJerusalemOnlineRoom('${escapeHtml(jCodeMatch[1].toUpperCase())}')">Raum ${escapeHtml(jCodeMatch[1].toUpperCase())} beitreten &rarr;</button></div>`
+            : '';
+          return buildCleanMsgRow(m, `${quoteHtml}${mediaHtml}${escapeHtml(m.text)}${autoJoinBtn}`, true);
         }).join('') : `<div class="empty-state" style="margin:auto;"><p>Noch keine Nachrichten in diesem Chat.</p></div>`;
 
         box.innerHTML = (restrictedHistory
@@ -39726,6 +39906,841 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V29.0 — JERUSALEM SCHLÄFT: EINLADUNGEN IM CHAT FIX, ÜBERSICHTLICHE
+       SPIELE-LISTE + LÖSCHEN ALTER SPIELE, LIVE-BEITRITT MIT PROFILBILDERN
+       ("GERADE DRIN") & HOST-RECHTE ZUM RAUSKICKEN
+       ===================================================================== */
+    (function initJunefV290JerusalemHostInviteEngine() {
+      let jRoomOverviewFilter = 'all'; // 'all' | 'lobby' | 'playing' | 'old'
+      let jInviteModalCode = null;
+      let jInviteSentGroups = {}; // { 'CODE|gid': true }
+      let jHostManageModalOpen = false;
+      let jKnownLobbyPlayersByCode = {}; // { code: Set<playerId> }
+      let jRecentJoinNotice = null; // { code, player, ts }
+      let jHeartbeatTimer = null;
+
+      function resolveAvatarV290(playerObj) {
+        if (!playerObj) return '';
+        if (playerObj.avatar) return playerObj.avatar;
+        const pid = playerObj.id || '';
+        const cleanName = String(playerObj.name || '').trim().toLowerCase();
+        const profs = Array.isArray(state.allProfiles) ? state.allProfiles : [];
+        if (pid) {
+          const m = profs.find(x => x && String(x.id) === String(pid) && x.avatar);
+          if (m) return m.avatar;
+        }
+        if (cleanName) {
+          const m = profs.find(x => x && x.name && x.name.trim().toLowerCase() === cleanName && x.avatar);
+          if (m) return m.avatar;
+        }
+        if (state.user && state.user.avatar && ((pid && String(state.user.id) === String(pid)) || (cleanName && String(state.user.name || '').trim().toLowerCase() === cleanName))) {
+          return state.user.avatar;
+        }
+        return '';
+      }
+
+      function renderPortraitV290(playerObj, sizePx, showLiveDot) {
+        const sz = sizePx || 62;
+        const name = (playerObj && playerObj.name) || 'Mitglied';
+        const av = resolveAvatarV290(playerObj);
+        const ini = String(name).trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'J';
+        const isLive = !!(playerObj && (!playerObj.lastSeen || (Date.now() - playerObj.lastSeen) < 90000));
+        const dotHtml = showLiveDot
+          ? `<span class="j-live-in-dot ${isLive ? '' : 'away'}" title="${isLive ? 'Gerade aktiv drin' : 'Kurz inaktiv'}"></span>`
+          : '';
+        if (av) {
+          return `<span class="j-human-avatar-ring"><span class="avatar avatar-img" style="width:${sz}px;height:${sz}px;background-image:url('${escapeHtml(av)}');"></span>${dotHtml}</span>`;
+        }
+        return `<span class="j-human-avatar-ring"><span class="avatar" style="width:${sz}px;height:${sz}px;font-size:${Math.max(14, Math.round(sz * 0.34))}px;">${escapeHtml(ini)}</span>${dotHtml}</span>`;
+      }
+
+      function formatRoomAgeV290(ts) {
+        const diffSec = Math.max(0, Math.floor((Date.now() - (ts || Date.now())) / 1000));
+        if (diffSec < 60) return 'Gerade eben';
+        const min = Math.floor(diffSec / 60);
+        if (min < 60) return `vor ${min} Min.`;
+        const hrs = Math.floor(min / 60);
+        if (hrs < 24) return `vor ${hrs} Std.`;
+        const days = Math.floor(hrs / 24);
+        return `vor ${days} Tag${days === 1 ? '' : 'en'}`;
+      }
+
+      function isRoomOldOrInactiveV290(r) {
+        if (!r) return true;
+        if (r.status === 'finished' || r.status === 'cancelled' || r.status === 'deleted') return true;
+        const lastAct = r.updatedAt || r.createdAt || 0;
+        const ageMs = Date.now() - lastAct;
+        if (r.status === 'lobby' && ageMs > 25 * 60 * 1000) return true;
+        if (r.status === 'playing' && ageMs > 90 * 60 * 1000) return true;
+        if (!Array.isArray(r.players) || r.players.length === 0) return true;
+        return false;
+      }
+
+      function broadcastRoomPingV290(code) {
+        try {
+          if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+            sbRealtimeChannel.send({
+              type: 'broadcast',
+              event: 'jroom_ping',
+              payload: { code, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function broadcastChatPingV290(gid) {
+        try {
+          if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+            sbRealtimeChannel.send({
+              type: 'broadcast',
+              event: 'chat_ping',
+              payload: { gid, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      // -------------------------------------------------------------------
+      // 1. BULLETPROOF ROOM DELETION (SINGLE + BULK CLEANUP OF OLD GAMES)
+      // -------------------------------------------------------------------
+      async function deleteRoomFromServerV290(code) {
+        if (!sbClient || !code) return;
+        const key = 'jroom_' + code;
+        let delFailed = false;
+        try {
+          const { error } = await sbClient.from('app_settings').delete().eq('key', key);
+          if (error) delFailed = true;
+        } catch (e) { delFailed = true; }
+        // Tombstone fallback if DELETE is blocked by RLS so room NEVER comes back!
+        if (delFailed) {
+          try {
+            await upsertAppSetting(key, { code, status: 'deleted', deleted: true, deletedAt: Date.now() });
+          } catch (e) {}
+        }
+        broadcastRoomPingV290(code);
+      }
+
+      window.deleteJerusalemOnlineRoomV290 = async function(code, skipConfirm) {
+        const room = state.jerusalemRooms && state.jerusalemRooms[code];
+        if (!room) return;
+        const u = state.user || {};
+        const canDelete = isAppAdmin() || room.hostId === u.id || isRoomOldOrInactiveV290(room);
+        if (!canDelete) {
+          return showToast('Nur der Host oder ein Admin kann ein laufendes Spiel löschen.');
+        }
+        const doDel = async () => {
+          delete state.jerusalemRooms[code];
+          if (activeJerusalemRoomCode === code) activeJerusalemRoomCode = null;
+          if (jInviteModalCode === code) jInviteModalCode = null;
+          jHostManageModalOpen = false;
+          saveState();
+          await deleteRoomFromServerV290(code);
+          renderJerusalemOnlineStage();
+          try { renderHome(); } catch (e) {}
+          showToast(`Runde ${code} gelöscht.`);
+        };
+        if (skipConfirm) return doDel();
+        if (typeof openAppConfirm === 'function') {
+          openAppConfirm('Spiel löschen?', `Soll Raum ${code} wirklich dauerhaft gelöscht werden?`, 'Ja, löschen', doDel);
+        } else {
+          await doDel();
+        }
+      };
+
+      cancelJerusalemOnlineRoom = async function(code) {
+        return window.deleteJerusalemOnlineRoomV290(code, false);
+      };
+
+      window.cleanupOldJerusalemRoomsV290 = async function() {
+        const rooms = Object.values(state.jerusalemRooms || {});
+        const stale = rooms.filter(r => isRoomOldOrInactiveV290(r));
+        if (!stale.length) {
+          return showToast('Alle angezeigten Runden sind aktuell — nichts aufzuräumen.');
+        }
+        for (const r of stale) {
+          delete state.jerusalemRooms[r.code];
+          if (activeJerusalemRoomCode === r.code) activeJerusalemRoomCode = null;
+          await deleteRoomFromServerV290(r.code);
+        }
+        saveState();
+        renderJerusalemOnlineStage();
+        try { renderHome(); } catch (e) {}
+        showToast(`${stale.length} alte / beendete Runde(n) gelöscht!`);
+      };
+
+      window.setJerusalemOverviewFilterV290 = function(flt) {
+        jRoomOverviewFilter = flt || 'all';
+        renderJerusalemOnlineStage();
+      };
+
+      // -------------------------------------------------------------------
+      // 2. ROCK-SOLID CHAT INVITATION SENDER + DEDICATED INVITE SHEET
+      // -------------------------------------------------------------------
+      window.openJerusalemInviteModalV290 = function(code) {
+        jInviteModalCode = code;
+        renderJerusalemOnlineStage();
+      };
+
+      window.closeJerusalemInviteModalV290 = function() {
+        jInviteModalCode = null;
+        renderJerusalemOnlineStage();
+      };
+
+      shareJerusalemInviteToGroup = function(code) {
+        window.openJerusalemInviteModalV290(code);
+      };
+
+      window.sendJerusalemInviteToGroupNowV290 = async function(code, gid) {
+        const grp = getGroupById(gid);
+        const gName = (grp && grp.name) || 'Gruppenchat';
+        const sender = (state.user && state.user.name) || 'Host';
+        const noteEl = document.getElementById('jInviteNoteInputV290');
+        const note = (noteEl && noteEl.value || '').trim().slice(0, 120);
+        const now = Date.now();
+        const invObj = {
+          kind: 'jerusalem',
+          code,
+          title: 'Jerusalem schläft — Komm in die Runde!',
+          host: sender,
+          note,
+          createdAt: now
+        };
+        const localId = 'inv_' + now + '_' + Math.floor(Math.random() * 999);
+        const msgObj = {
+          id: localId,
+          sender,
+          senderId: (state.user && state.user.id) || '',
+          text: '',
+          invite: invObj,
+          deletedBy: null,
+          time: new Date(now).toTimeString().slice(0, 5),
+          createdAt: now,
+          own: true,
+          localPending: false
+        };
+
+        state.messages[gid] = state.messages[gid] || [];
+        state.messages[gid].push(msgObj);
+        saveState();
+
+        let sentOk = false;
+        if (sbClient && state.user) {
+          const dbGid = isUuid(gid) ? gid : DEFAULT_MAIN_GROUP_ID;
+          const wireContent = '__JINVITE__:' + JSON.stringify(invObj);
+          try {
+            const { data, error } = await sbClient.from('messages').insert({
+              group_id: dbGid,
+              sender_id: isUuid(state.user.id) ? state.user.id : null,
+              sender_name: sender,
+              content: wireContent
+            }).select().single();
+            if (!error && data && data.id) {
+              msgObj.id = data.id;
+              __seenMsgIds.add(String(data.id));
+              sentOk = true;
+            } else {
+              // Retry without .select().single()
+              const { error: err2 } = await sbClient.from('messages').insert({
+                group_id: dbGid,
+                sender_id: isUuid(state.user.id) ? state.user.id : null,
+                sender_name: sender,
+                content: wireContent
+              });
+              if (!err2) {
+                sentOk = true;
+              } else {
+                sentOk = await persistChatMessageFallback(gid, Object.assign({}, msgObj, { localPending: false }));
+              }
+            }
+          } catch (e) {
+            sentOk = await persistChatMessageFallback(gid, Object.assign({}, msgObj, { localPending: false }));
+          }
+          saveState();
+        }
+
+        if (sentOk) {
+          jInviteSentGroups[code + '|' + gid] = true;
+          broadcastChatPingV290(gid);
+          if (typeof window.triggerServerWebPush === 'function') {
+            window.triggerServerWebPush({
+              scope: isPublicMainGroup(grp) ? 'all' : 'group',
+              groupId: gid,
+              groupName: gName,
+              title: `${gName} · Jerusalem schläft`,
+              body: `${sender} lädt dich ein (Raum ${code})${note ? ' — ' + note : ''}`,
+              view: 'chats'
+            });
+          }
+          showToast(`Einladung erfolgreich in „${gName}“ gesendet!`);
+          if (currentView === 'chats' && activeGroupId === gid) {
+            try { renderActiveChat(); } catch (e) {}
+          }
+          setTimeout(() => { if (typeof syncChatMessagesFast === 'function') syncChatMessagesFast(); }, 600);
+        } else {
+          showToast('Einladung konnte nicht an den Server gesendet werden — bitte Verbindung prüfen.');
+        }
+        renderJerusalemOnlineStage();
+      };
+
+      // -------------------------------------------------------------------
+      // 3. HOST KICK RIGHTS (IN LOBBY & DURING ACTIVE GAME) + UNBAN
+      // -------------------------------------------------------------------
+      window.openJerusalemHostManageV290 = function(open) {
+        jHostManageModalOpen = !!open;
+        renderJerusalemOnlineStage();
+      };
+
+      window.jOnlineKickPlayerV290 = async function(code, targetId) {
+        const room = await fetchFreshRoom(code);
+        if (!room || !state.user) return;
+        const isHost = room.hostId === state.user.id || isAppAdmin();
+        if (!isHost) return showToast('Nur der Host darf Spieler rauskicken.');
+        if (targetId === room.hostId) return showToast('Der Host kann sich selbst nicht rauskicken.');
+
+        const target = (room.players || []).find(p => p.id === targetId);
+        if (!target) return;
+
+        room.players = (room.players || []).filter(p => p.id !== targetId);
+        room.kickedIds = Array.isArray(room.kickedIds) ? room.kickedIds : [];
+        if (!room.kickedIds.includes(targetId)) room.kickedIds.push(targetId);
+        room.kickedNames = room.kickedNames || {};
+        room.kickedNames[targetId] = target.name;
+
+        // Clean up any open votes/locks from the kicked player so the game NEVER gets stuck!
+        if (room.roleReady) delete room.roleReady[targetId];
+        if (room.mayorVotes) delete room.mayorVotes[targetId];
+        if (room.moerderVotes) delete room.moerderVotes[targetId];
+        if (room.apostelReady) delete room.apostelReady[targetId];
+        if (room.loverAcks) delete room.loverAcks[targetId];
+        if (room.dayVotes) delete room.dayVotes[targetId];
+        if (room.mayorId === targetId) room.mayorId = null;
+        if (room.gmId === targetId) room.gmId = room.hostId;
+        if (room.pendingHunterId === targetId) room.pendingHunterId = null;
+        if (Array.isArray(room.lovers) && room.lovers.includes(targetId)) room.lovers = [];
+
+        room.chat = room.chat || [];
+        room.chat.push({
+          id: 'jc_' + Date.now(),
+          sender: 'Host',
+          sys: true,
+          text: `${target.name} wurde vom Host aus der Runde entfernt.`,
+          time: new Date().toTimeString().slice(0, 5)
+        });
+
+        // If kicked during an active game, re-check win condition cleanly
+        if (room.status === 'playing') {
+          const w = checkJerusalemWinCondition(room.players, room.lovers);
+          if (w.over) {
+            room.status = 'finished';
+            room.phase = 'finished';
+            room.winResult = w;
+            room.winners = w.winners || [];
+          }
+        }
+
+        await saveJerusalemRoomOnline(room);
+        renderJerusalemOnlineStage();
+        showToast(`${target.name} wurde rausgekickt.`);
+      };
+
+      window.jOnlineUnbanPlayerV290 = async function(code, targetId) {
+        const room = await fetchFreshRoom(code);
+        if (!room || !state.user) return;
+        if (room.hostId !== state.user.id && !isAppAdmin()) return;
+        room.kickedIds = (room.kickedIds || []).filter(id => id !== targetId);
+        await saveJerusalemRoomOnline(room);
+        renderJerusalemOnlineStage();
+        showToast('Spieler darf der Lobby wieder beitreten.');
+      };
+
+      window.jOnlineTransferHostV290 = async function(code, newHostId) {
+        const room = await fetchFreshRoom(code);
+        if (!room || !state.user) return;
+        if (room.hostId !== state.user.id && !isAppAdmin()) return;
+        const np = (room.players || []).find(p => p.id === newHostId);
+        if (!np) return;
+        room.hostId = np.id;
+        room.hostName = np.name;
+        if (room.gmMode === 'gm') room.gmId = np.id;
+        room.chat = room.chat || [];
+        room.chat.push({ id: 'jc_' + Date.now(), sender: 'Erzähler', sys: true, text: `${np.name} ist jetzt neuer Host dieser Runde.`, time: new Date().toTimeString().slice(0,5) });
+        await saveJerusalemRoomOnline(room);
+        jHostManageModalOpen = false;
+        renderJerusalemOnlineStage();
+        showToast(`${np.name} ist jetzt der Host!`);
+      };
+
+      // 1-Tap Auto-Sync & Start (seamless "Weiter" flow!)
+      window.jOnlineQuickStartV290 = async function(code) {
+        const room = await fetchFreshRoom(code);
+        if (!room) return;
+        const n = (room.players || []).length;
+        if (n < 3) {
+          return showToast(`Mindestens 3 Spieler erforderlich (aktuell ${n} drin). Lade erst deine Freunde ein!`);
+        }
+        room.cards = normalizeJerusalemRoleCards(room.cards);
+        const totalDeck = room.cards.reduce((a, c) => a + (parseInt(c.count, 10) || 0), 0);
+        if (totalDeck !== n) {
+          await autoSyncOnlineCardsToPlayers(code);
+        }
+        return startJerusalemOnlineDistribution(code);
+      };
+
+      // -------------------------------------------------------------------
+      // 4. ENHANCED JOIN + KICK CHECK + LIVE JOIN DETECTION & HEARTBEAT
+      // -------------------------------------------------------------------
+      const _origJoinV290 = joinJerusalemOnlineRoom;
+      joinJerusalemOnlineRoom = async function(code) {
+        const clean = (code || '').trim().toUpperCase();
+        if (!clean) return;
+        // Close fullscreen chat cleanly before opening the game!
+        if (document.body.classList.contains('chat-fullscreen-active')) {
+          try { closeActiveChatRoom(); } catch (e) { document.body.classList.remove('chat-fullscreen-active'); }
+        }
+        if (sbClient) {
+          try {
+            const { data } = await sbClient.from('app_settings').select('*').eq('key', 'jroom_' + clean).maybeSingle();
+            if (data && data.value) {
+              const parsed = JSON.parse(data.value);
+              if (parsed && (parsed.status === 'deleted' || parsed.status === 'cancelled' || parsed.deleted)) {
+                if (state.jerusalemRooms) delete state.jerusalemRooms[clean];
+                return showToast(`Runde ${clean} wurde bereits beendet oder gelöscht.`);
+              }
+              state.jerusalemRooms = state.jerusalemRooms || {};
+              state.jerusalemRooms[clean] = parsed;
+            }
+          } catch (e) {}
+        }
+        const room = state.jerusalemRooms && state.jerusalemRooms[clean];
+        if (!room) return showToast('Online-Runde „' + clean + '“ existiert nicht mehr.');
+        const u = state.user;
+        if (!u) return showToast('Bitte melde dich zuerst an.');
+        if (Array.isArray(room.kickedIds) && room.kickedIds.includes(u.id)) {
+          return showToast('Du wurdest vom Host aus dieser Runde entfernt.');
+        }
+        const existing = (room.players || []).find(p => p.id === u.id);
+        const now = Date.now();
+        if (!existing) {
+          if (room.status !== 'lobby') return showToast('Diese Runde läuft bereits.');
+          room.players = room.players || [];
+          room.players.push({
+            id: u.id,
+            name: u.name,
+            avatar: u.avatar || resolveAvatarV290(u),
+            alive: true,
+            joinedAt: now,
+            lastSeen: now
+          });
+          room.chat = room.chat || [];
+          room.chat.push({ id: 'jc_' + now, sender: 'Erzähler', sys: true, text: `${u.name} ist der Lobby beigetreten!`, time: new Date(now).toTimeString().slice(0,5) });
+          await saveJerusalemRoomOnline(room);
+        } else {
+          existing.avatar = u.avatar || existing.avatar || resolveAvatarV290(u);
+          existing.lastSeen = now;
+          await saveJerusalemRoomOnline(room);
+        }
+        // Snapshot current players so we only trigger join banner for future arrivals
+        jKnownLobbyPlayersByCode[clean] = new Set((room.players || []).map(p => p.id));
+        activeJerusalemRoomCode = clean;
+        jOnlineCardFlipped = false;
+        activeQuizTab = 'jerusalem';
+        activeJerusalemSubTab = 'online';
+        navigate('quiz');
+        if (typeof enterGameArena === 'function') enterGameArena('jerusalem');
+        else setQuizTab('jerusalem');
+        setJerusalemSubTab('online');
+        showToast(`Du bist in Raum ${clean} drin!`);
+      };
+
+      // Wrap fast sync to detect: (1) if WE were kicked/room deleted, (2) if a NEW player joined with avatar!
+      const _origFastSyncV290 = window.syncActiveJerusalemRoomFastV289;
+      window.syncActiveJerusalemRoomFastV289 = async function() {
+        const code = activeJerusalemRoomCode;
+        const prevRoom = code && state.jerusalemRooms ? state.jerusalemRooms[code] : null;
+        const prevIds = prevRoom ? new Set((prevRoom.players || []).map(p => p.id)) : new Set();
+
+        await _origFastSyncV290();
+
+        if (!code || !state.user) return;
+        const nextRoom = state.jerusalemRooms && state.jerusalemRooms[code];
+        // Room was deleted or cancelled by host
+        if (!nextRoom || nextRoom.status === 'deleted' || nextRoom.status === 'cancelled' || nextRoom.deleted) {
+          if (state.jerusalemRooms) delete state.jerusalemRooms[code];
+          activeJerusalemRoomCode = null;
+          jHostManageModalOpen = false;
+          renderJerusalemOnlineStage();
+          showToast(`Raum ${code} wurde vom Host beendet.`);
+          return;
+        }
+        // Check if current user was kicked by Host!
+        const kicked = Array.isArray(nextRoom.kickedIds) && nextRoom.kickedIds.includes(state.user.id);
+        const stillIn = (nextRoom.players || []).some(p => p.id === state.user.id);
+        if (kicked || (prevIds.has(state.user.id) && !stillIn)) {
+          activeJerusalemRoomCode = null;
+          jHostManageModalOpen = false;
+          renderJerusalemOnlineStage();
+          showToast(`Du wurdest vom Host aus Raum ${code} entfernt.`);
+          return;
+        }
+        // Detect freshly joined player -> show live profile picture banner!
+        const known = jKnownLobbyPlayersByCode[code] || prevIds;
+        const newlyJoined = (nextRoom.players || []).filter(p => p && p.id && !known.has(p.id) && p.id !== state.user.id);
+        jKnownLobbyPlayersByCode[code] = new Set((nextRoom.players || []).map(p => p.id));
+        if (newlyJoined.length) {
+          const jp = newlyJoined[newlyJoined.length - 1];
+          jRecentJoinNotice = { code, player: jp, ts: Date.now() };
+          renderJerusalemOnlineStage();
+        }
+      };
+
+      // Subtle presence heartbeat every 18s while inside an active Jerusalem lobby
+      if (jHeartbeatTimer) clearInterval(jHeartbeatTimer);
+      jHeartbeatTimer = setInterval(async () => {
+        if (document.visibilityState !== 'visible' || !activeJerusalemRoomCode || !state.user || !sbClient) return;
+        if (currentView !== 'quiz' || activeQuizTab !== 'jerusalem' || activeJerusalemSubTab !== 'online') return;
+        const room = state.jerusalemRooms && state.jerusalemRooms[activeJerusalemRoomCode];
+        if (!room || room.status !== 'lobby') return;
+        const meP = (room.players || []).find(p => p.id === state.user.id);
+        if (!meP) return;
+        meP.lastSeen = Date.now();
+        if (state.user.avatar) meP.avatar = state.user.avatar;
+        try { await saveJerusalemRoomOnline(room); } catch (e) {}
+      }, 18000);
+
+      // -------------------------------------------------------------------
+      // 5. SUPER-CLEAN OVERVIEW + ENHANCED LOBBY (LIVE AVATARS, HOST KICK,
+      //    INVITE SHEET & HOST MANAGE MODAL DURING GAME)
+      // -------------------------------------------------------------------
+      const _origRenderOnlineV290 = renderJerusalemOnlineStage;
+      renderJerusalemOnlineStage = function() {
+        const box = document.getElementById('jerusalemOnlineStage');
+        if (!box) return;
+        const u = state.user || { id: '', name: '' };
+
+        // Clean out any tombstoned rooms locally
+        Object.keys(state.jerusalemRooms || {}).forEach(k => {
+          const r = state.jerusalemRooms[k];
+          if (!r || r.status === 'deleted' || r.status === 'cancelled' || r.deleted) {
+            delete state.jerusalemRooms[k];
+            if (activeJerusalemRoomCode === k) activeJerusalemRoomCode = null;
+          }
+        });
+
+        const allRooms = Object.values(state.jerusalemRooms || {}).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+        // === A) ÜBERSICHTLICHE SPIELE-LISTE (WENN KEIN RAUM GEÖFFNET) ===
+        if (!activeJerusalemRoomCode || !state.jerusalemRooms[activeJerusalemRoomCode]) {
+          const openLobbies = allRooms.filter(r => r.status === 'lobby' && !isRoomOldOrInactiveV290(r));
+          const runningGames = allRooms.filter(r => r.status === 'playing' && !isRoomOldOrInactiveV290(r));
+          const oldGames = allRooms.filter(r => isRoomOldOrInactiveV290(r));
+
+          const renderRoomRow = (r, isOld) => {
+            const pList = r.players || [];
+            const canDel = isAppAdmin() || r.hostId === u.id || isOld;
+            const amIn = pList.some(p => p.id === u.id);
+            const avatarsStack = pList.slice(0, 5).map(p => `<span class="j-mini-av-chip" title="${escapeHtml(p.name)}">${getAvatarHtmlForUser(p.name, 26)}</span>`).join('');
+            const statusPill = r.status === 'lobby' && !isOld
+              ? `<span class="pill pill-green" style="font-size:10.5px;">● Lobby offen</span>`
+              : (r.status === 'playing' && !isOld
+                ? `<span class="pill pill-copper" style="font-size:10.5px;">Läuft · Runde ${r.round || 1}</span>`
+                : `<span class="pill" style="font-size:10.5px;">${r.status === 'finished' ? 'Beendet' : 'Inaktiv / Alt'}</span>`);
+            const actBtnLabel = (r.status === 'lobby' && !isOld)
+              ? (amIn ? 'Lobby öffnen' : 'Beitreten')
+              : (r.status === 'playing' ? (amIn ? 'Weiterspielen' : 'Ansehen') : 'Ergebnis');
+
+            return `<div class="j-room-card ${r.status==='lobby' && !isOld ? 'is-open-lobby' : ''} ${isOld ? 'is-stale' : ''}">
+              <div style="display:flex; align-items:center; gap:11px; flex:1; min-width:200px;">
+                ${renderPortraitV290({ id: r.hostId, name: r.hostName }, 44, false)}
+                <div style="min-width:0; flex:1;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="font-size:15px;">Raum ${escapeHtml(r.code)}</strong>
+                    ${statusPill}
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                    👑 Host: <strong>${escapeHtml(r.hostName || 'Mitglied')}</strong> · ${formatRoomAgeV290(r.updatedAt || r.createdAt)}
+                  </div>
+                  <div style="display:flex; align-items:center; gap:7px; margin-top:5px;">
+                    <div class="j-avatar-stack">${avatarsStack}</div>
+                    <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${pList.length} Spieler drin</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                <button type="button" class="btn ${isOld ? 'btn-soft' : 'btn-primary'} btn-xs" onclick="joinJerusalemOnlineRoom('${r.code}')">${actBtnLabel}</button>
+                ${canDel ? `<button type="button" class="btn btn-danger btn-xs" onclick="deleteJerusalemOnlineRoomV290('${r.code}', false)" title="Altes Spiel löschen" aria-label="Löschen">Löschen</button>` : ''}
+              </div>
+            </div>`;
+          };
+
+          const showLobbies = (jRoomOverviewFilter === 'all' || jRoomOverviewFilter === 'lobby');
+          const showRunning = (jRoomOverviewFilter === 'all' || jRoomOverviewFilter === 'playing');
+          const showOld = (jRoomOverviewFilter === 'all' || jRoomOverviewFilter === 'old');
+
+          box.innerHTML = `<div class="card">
+            <div class="section-head" style="flex-wrap:wrap;">
+              <div>
+                <div class="page-kicker" style="margin-bottom:2px;">Jerusalem schläft · Online</div>
+                <div class="section-title">Alle Online-Runden</div>
+              </div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                ${oldGames.length ? `<button type="button" class="btn btn-danger btn-xs" onclick="cleanupOldJerusalemRoomsV290()">Alte &amp; beendete löschen (${oldGames.length})</button>` : ''}
+                <button type="button" class="btn btn-outline btn-xs" onclick="syncFromSupabase()">Aktualisieren</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="createJerusalemOnlineRoom()">+ Neues Spiel hosten</button>
+              </div>
+            </div>
+
+            <div class="filter-row" style="margin-bottom:10px;">
+              <button type="button" class="chip-tab ${jRoomOverviewFilter==='all'?'active':''}" onclick="setJerusalemOverviewFilterV290('all')">Alle (${allRooms.length})</button>
+              <button type="button" class="chip-tab ${jRoomOverviewFilter==='lobby'?'active':''}" onclick="setJerusalemOverviewFilterV290('lobby')">Offene Lobbys (${openLobbies.length})</button>
+              <button type="button" class="chip-tab ${jRoomOverviewFilter==='playing'?'active':''}" onclick="setJerusalemOverviewFilterV290('playing')">Läuft (${runningGames.length})</button>
+              <button type="button" class="chip-tab ${jRoomOverviewFilter==='old'?'active':''}" onclick="setJerusalemOverviewFilterV290('old')">Alt / Beendet (${oldGames.length})</button>
+            </div>
+
+            ${!allRooms.length ? `<div class="empty-state" style="padding:24px 16px;">
+              <h3>Noch keine Online-Runde offen</h3>
+              <p>Starte als Host eine neue Runde und schicke die Einladung direkt in deinen Gruppenchat — jeder sieht dann sofort die Profilbilder aller Mitspieler!</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="createJerusalemOnlineRoom()">+ Neues Spiel hosten</button>
+            </div>` : `
+              ${showLobbies && openLobbies.length ? `
+                <div class="j-room-section-head">
+                  <strong style="font-size:13px; color:#1f8a4c;">● Offene Lobbys — Jetzt beitreten</strong>
+                  <span class="pill pill-green" style="font-size:10.5px;">${openLobbies.length}</span>
+                </div>
+                ${openLobbies.map(r => renderRoomRow(r, false)).join('')}
+              ` : ''}
+
+              ${showRunning && runningGames.length ? `
+                <div class="j-room-section-head">
+                  <strong style="font-size:13px; color:var(--copper);">Laufende Spiele</strong>
+                  <span class="pill pill-copper" style="font-size:10.5px;">${runningGames.length}</span>
+                </div>
+                ${runningGames.map(r => renderRoomRow(r, false)).join('')}
+              ` : ''}
+
+              ${showOld && oldGames.length ? `
+                <div class="j-room-section-head">
+                  <strong style="font-size:13px; color:var(--muted);">Beendete &amp; alte Runden (können gelöscht werden)</strong>
+                  <button type="button" class="btn btn-danger btn-xs" onclick="cleanupOldJerusalemRoomsV290()">Alle ${oldGames.length} löschen</button>
+                </div>
+                ${oldGames.map(r => renderRoomRow(r, true)).join('')}
+              ` : ''}
+
+              ${((showLobbies && !openLobbies.length && jRoomOverviewFilter==='lobby') || (showRunning && !runningGames.length && jRoomOverviewFilter==='playing') || (showOld && !oldGames.length && jRoomOverviewFilter==='old'))
+                ? `<div class="empty-state" style="padding:18px;"><p>Keine Spiele in dieser Kategorie.</p></div>` : ''}
+            `}
+          </div>`;
+          return;
+        }
+
+        const room = state.jerusalemRooms[activeJerusalemRoomCode];
+        room.cards = normalizeJerusalemRoleCards(room.cards);
+        const isHost = room.hostId === u.id || isAppAdmin();
+        const totalDeck = room.cards.reduce((a, c) => a + (parseInt(c.count, 10) || 0), 0);
+
+        // === B) LOBBY: LIVE-BEITRITT MIT PROFILBILDERN, HOST-KICK-RECHTE, INVITE SHEET & NAHTLOSES WEITER ===
+        if (room.status === 'lobby') {
+          const gmMode = room.gmMode || 'auto';
+          const gmPlayer = (room.players || []).find(p => p.id === (room.gmId || room.hostId));
+          const players = room.players || [];
+          const showJoinNotice = jRecentJoinNotice && jRecentJoinNotice.code === room.code && (Date.now() - jRecentJoinNotice.ts) < 9000;
+          const kickedIds = Array.isArray(room.kickedIds) ? room.kickedIds : [];
+
+          // Build dedicated In-App Invite Sheet HTML
+          const myG = (state.user && Array.isArray(state.user.groups) && state.user.groups.length)
+            ? state.user.groups
+            : (state.groups || []).map(g => g.id);
+          const myGroupsList = (state.groups || []).filter(g => g && (myG.includes(g.id) || isPublicMainGroup(g)));
+
+          const inviteSheetHtml = `<div class="j-overlay-modal-backdrop ${jInviteModalCode === room.code ? 'open' : ''}" onclick="if(event.target===this) closeJerusalemInviteModalV290()">
+            <div class="modal-box" style="max-width:460px; width:100%;">
+              <div class="modal-head">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Raum ${escapeHtml(room.code)}</div>
+                  <div class="modal-title" style="font-size:24px;">In Gruppe einladen</div>
+                </div>
+                <button type="button" class="btn-icon" onclick="closeJerusalemInviteModalV290()">&times;</button>
+              </div>
+              <div class="field-group" style="margin-bottom:12px;">
+                <label class="field-label">Kurze Nachricht dazu <span class="field-hint">(optional)</span></label>
+                <input class="input" id="jInviteNoteInputV290" placeholder="z. B. Kommt alle rein, wir starten gleich!" maxlength="120" />
+              </div>
+              <div class="field-label">Gruppe auswählen &amp; direkt senden:</div>
+              <div style="max-height:42dvh; overflow-y:auto; margin-bottom:12px;">
+                ${myGroupsList.map(g => {
+                  const alreadySent = !!jInviteSentGroups[room.code + '|' + g.id];
+                  const avStyle = (typeof getGroupAvatarStyle === 'function') ? getGroupAvatarStyle(g.id) : '';
+                  return `<div class="j-invite-grp-row">
+                    <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                      <div class="chat-room-icon ${avStyle ? 'has-img' : ''}" style="${avStyle || ''}">${avStyle ? '' : escapeHtml(g.icon || 'JH')}</div>
+                      <div style="min-width:0;">
+                        <strong style="display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.name)}</strong>
+                        <div style="font-size:11.5px; color:var(--muted);">${isPublicMainGroup(g) ? 'Hauptgruppe (Alle)' : 'Gruppenchat'}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn ${alreadySent ? 'btn-soft' : 'btn-primary'} btn-xs" onclick="sendJerusalemInviteToGroupNowV290('${room.code}','${g.id}')">${alreadySent ? '✓ Erneut senden' : 'Senden'}</button>
+                  </div>`;
+                }).join('')}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:10px;">
+                <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="copyJerusalemInviteLink('${room.code}')">Link kopieren</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeJerusalemInviteModalV290()">Fertig</button>
+              </div>
+            </div>
+          </div>`;
+
+          box.innerHTML = `<div class="dashboard-cols">
+            <div class="card">
+              <div class="section-head" style="flex-wrap:wrap;">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Online-Lobby · 👑 Host: ${escapeHtml(room.hostName)}</div>
+                  <div class="section-title">Raum ${escapeHtml(room.code)}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${isHost ? `<button type="button" class="btn btn-danger btn-xs" onclick="deleteJerusalemOnlineRoomV290('${room.code}', false)">Spiel löschen</button>` : `<button type="button" class="btn btn-outline btn-xs" onclick="leaveJerusalemOnlineRoom('${room.code}')">Verlassen</button>`}
+                  <button type="button" class="btn btn-outline btn-xs" onclick="activeJerusalemRoomCode=null; renderJerusalemOnlineStage();">Alle Spiele</button>
+                </div>
+              </div>
+
+              ${showJoinNotice ? `<div class="j-live-join-banner">
+                ${renderPortraitV290(jRecentJoinNotice.player, 40, true)}
+                <div style="font-size:13px;"><strong>${escapeHtml(jRecentJoinNotice.player.name)}</strong> ist gerade beigetreten!</div>
+              </div>` : ''}
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                <button type="button" class="btn btn-copper btn-sm" style="flex:1;" onclick="openJerusalemInviteModalV290('${room.code}')">In Gruppe einladen</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="copyJerusalemInviteLink('${room.code}')">Link kopieren</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="syncActiveJerusalemRoomFastV289()">Aktualisieren</button>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                <div class="field-label" style="margin:0;">Gerade in der Lobby (${players.length})</div>
+                <span class="pill pill-green" style="font-size:10.5px;">● Live mit Profilbild</span>
+              </div>
+
+              <div class="j-human-grid" style="margin-bottom:14px;">
+                ${players.map(p => {
+                  const isCreatorHost = p.id === room.hostId;
+                  const isSelectedGm = gmMode === 'gm' && p.id === (room.gmId || room.hostId);
+                  const canKick = isHost && !isCreatorHost;
+                  return `<div class="j-human-card ${isCreatorHost || isSelectedGm ? 'selected' : ''}">
+                    ${isCreatorHost ? `<span class="j-mayor-crown-pill">👑 Host</span>` : (isSelectedGm ? `<span class="j-mayor-crown-pill">Spielleiter</span>` : '')}
+                    ${renderPortraitV290(p, 62, true)}
+                    <div class="j-human-name">${escapeHtml(p.name)}</div>
+                    <div class="j-human-sub" style="color:#1f8a4c; font-weight:700;">● Gerade drin</div>
+                    ${isHost && gmMode === 'gm' && !isSelectedGm ? `<button type="button" class="btn btn-soft btn-xs" style="margin-top:2px; font-size:10.5px;" onclick="jOnlineSelectGmV289('${room.code}','${p.id}')">Als Spielleiter</button>` : ''}
+                    ${canKick ? `<button type="button" class="j-kick-btn" onclick="jOnlineKickPlayerV290('${room.code}','${p.id}')">✕ Rauskicken</button>` : ''}
+                  </div>`;
+                }).join('')}
+              </div>
+
+              ${isHost && kickedIds.length ? `<div style="padding:9px 11px; border-radius:10px; background:var(--surface-soft); border:1px dashed var(--border-strong); margin-bottom:12px; font-size:12px;">
+                <div style="font-weight:700; margin-bottom:5px; color:var(--muted);">Rausgekickte Spieler (${kickedIds.length}):</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${kickedIds.map(kid => `<span class="member-tag">${escapeHtml((room.kickedNames && room.kickedNames[kid]) || 'Mitglied')} <button type="button" style="color:var(--copper); font-weight:800; margin-left:4px;" onclick="jOnlineUnbanPlayerV290('${room.code}','${kid}')">Wieder zulassen</button></span>`).join('')}
+                </div>
+              </div>` : ''}
+
+              ${isHost ? `<div style="padding:11px 12px; border-radius:4px 14px 4px 14px; background:var(--surface-soft); border:1px solid var(--border);">
+                <div class="field-label" style="margin-bottom:6px;">Story-Steuerung</div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:7px;">
+                  <button type="button" class="chip-tab ${gmMode==='auto'?'active':''}" onclick="jOnlineSetGmModeV289('${room.code}','auto')">Auto-Erzähler (automatisch weiter)</button>
+                  <button type="button" class="chip-tab ${gmMode==='gm'?'active':''}" onclick="jOnlineSetGmModeV289('${room.code}','gm')">Spielleiter steuert</button>
+                </div>
+                ${gmMode === 'gm'
+                  ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted);">
+                      <span>Spielleiter: <strong>${escapeHtml(gmPlayer ? gmPlayer.name : room.hostName)}</strong></span>
+                      <button type="button" class="btn btn-outline btn-xs" onclick="jOnlinePickRandomGmV289('${room.code}')">Zufällig wählen</button>
+                    </div>`
+                  : `<div style="font-size:12px; color:var(--muted);">Sobald eine Rolle oder Abstimmung abgeschlossen ist, läuft die Story automatisch für alle weiter!</div>`}
+              </div>` : `<div style="padding:12px; border-radius:12px; background:var(--surface-soft); font-size:13px; color:var(--muted);">Du bist mit deinem Profilbild sichtbar drin! Warte kurz, bis Host <strong>${escapeHtml(room.hostName)}</strong> auf „Weiter / Starten“ tippt.</div>`}
+            </div>
+
+            ${isHost ? `<div class="card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title" style="font-size:20px;">Rollen (${totalDeck} / ${players.length} Spieler)</div>
+                  <div style="font-size:12px; color:var(--muted);">Mind. 1 Mörder &amp; 1 Apostel · passt sich automatisch an!</div>
+                </div>
+                <button type="button" class="btn btn-soft btn-xs" onclick="autoSyncOnlineCardsToPlayers('${room.code}')">Auto-Abgleich</button>
+              </div>
+              ${room.cards.map(c => {
+                const { min, max } = getRoleMetaForCard(c);
+                return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:11px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:9px;">
+                    <img src="${JERUSALEM_ICONS[c.icon] || JERUSALEM_ICONS.bewohner}" style="width:34px; height:34px; border-radius:9px; object-fit:cover;" />
+                    <div><strong style="font-size:13.5px;">${escapeHtml(c.title)}</strong><div style="font-size:10.5px;color:var(--muted);">${max===1?'max. 1':(min>=1?'mind. '+min:'ab 0')}</div></div>
+                  </div>
+                  <div class="qty-stepper">
+                    <button type="button" onclick="adjustOnlineRoomCardCount('${room.code}','${c.id}',-1)">&minus;</button>
+                    <input type="number" readonly value="${c.count||0}" />
+                    <button type="button" onclick="adjustOnlineRoomCardCount('${room.code}','${c.id}',1)">+</button>
+                  </div>
+                </div>`;
+              }).join('')}
+              <button type="button" class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="jOnlineQuickStartV290('${room.code}')">
+                ${totalDeck === players.length ? `Weiter · Story starten (${players.length} Spieler) →` : `Rollen automatisch anpassen & starten (${players.length} Spieler) →`}
+              </button>
+            </div>` : ''}
+          </div>
+          ${inviteSheetHtml}`;
+          return;
+        }
+
+        // === C) ACTIVE / FINISHED GAME: DELEGATE TO V28.9 STORY ENGINE + INJECT HOST KICK MENU! ===
+        _origRenderOnlineV290();
+
+        if (isHost) {
+          const hudBar = box.querySelector('.j-hud-bar > div:last-child');
+          if (hudBar && !hudBar.querySelector('.j-host-ctrl-btn')) {
+            hudBar.insertAdjacentHTML('afterbegin', `<button type="button" class="btn btn-copper btn-xs j-host-ctrl-btn" onclick="openJerusalemHostManageV290(true)">👑 Host</button>`);
+          }
+          const stageShell = box.querySelector('.j-stage-shell');
+          if (stageShell) {
+            const players = room.players || [];
+            stageShell.insertAdjacentHTML('beforeend', `
+              <div class="j-overlay-modal-backdrop ${jHostManageModalOpen ? 'open' : ''}" onclick="if(event.target===this) openJerusalemHostManageV290(false)">
+                <div class="modal-box" style="max-width:460px; width:100%;">
+                  <div class="modal-head">
+                    <div>
+                      <div class="page-kicker" style="margin-bottom:2px;">Host-Rechte · Raum ${escapeHtml(room.code)}</div>
+                      <div class="modal-title" style="font-size:24px;">Spieler verwalten</div>
+                    </div>
+                    <button type="button" class="btn-icon" onclick="openJerusalemHostManageV290(false)">&times;</button>
+                  </div>
+                  <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Als Host kannst du jederzeit inaktive oder störende Spieler rauskicken, den Host weitergeben oder die Runde löschen.</p>
+                  <div style="max-height:46dvh; overflow-y:auto; margin-bottom:12px;">
+                    ${players.map(p => {
+                      const isMeHost = p.id === room.hostId;
+                      return `<div class="j-invite-grp-row">
+                        <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                          ${renderPortraitV290(p, 38, false)}
+                          <div style="min-width:0;">
+                            <strong style="display:block; font-size:14px;">${escapeHtml(p.name)}${isMeHost ? ' (👑 Host)' : ''}</strong>
+                            <div style="font-size:11.5px; color:var(--muted);">${p.alive ? '● Am Leben' : 'Ausgeschieden'}</div>
+                          </div>
+                        </div>
+                        ${!isMeHost ? `<div style="display:flex; gap:5px;">
+                          <button type="button" class="btn btn-soft btn-xs" onclick="jOnlineTransferHostV290('${room.code}','${p.id}')">Host geben</button>
+                          <button type="button" class="j-kick-btn" style="margin:0;" onclick="jOnlineKickPlayerV290('${room.code}','${p.id}')">Rauskicken</button>
+                        </div>` : `<span class="pill pill-copper" style="font-size:10px;">Du</span>`}
+                      </div>`;
+                    }).join('')}
+                  </div>
+                  <div style="display:flex; gap:8px; border-top:1px solid var(--border); padding-top:10px;">
+                    <button type="button" class="btn btn-danger btn-sm" style="flex:1;" onclick="deleteJerusalemOnlineRoomV290('${room.code}', false)">Spiel komplett löschen</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openJerusalemHostManageV290(false)">Schließen</button>
+                  </div>
+                </div>
+              </div>
+            `);
+          }
+        }
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -39838,4 +40853,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.9 -->
+
+<!-- Junef v29.0 -->

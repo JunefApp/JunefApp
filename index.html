@@ -5635,6 +5635,128 @@
       min-height: 48px;
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.6 — CLEANES CHAT-DESIGN (PROFILBILD + KURZNAME + GRÖSSERE
+       NACHRICHT, UHRZEIT & AKTIONEN ERST BEIM ANTIPPEN!)
+       ===================================================================== */
+    #chatMessages {
+      gap: 10px !important;
+      padding: 14px 11px !important;
+    }
+    .msg-row {
+      max-width: 88% !important;
+    }
+    .msg-row.own {
+      max-width: 82% !important;
+    }
+    .msg-clean-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .msg-row.own .msg-clean-wrap {
+      justify-content: flex-end;
+    }
+    .msg-avatar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 44px;
+      flex-shrink: 0;
+    }
+    .msg-avatar-col .avatar {
+      width: 34px !important;
+      height: 34px !important;
+      font-size: 12px !important;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .msg-short-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      max-width: 48px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .msg-bubble-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      flex: 1;
+    }
+    .msg-row.own .msg-bubble-col {
+      align-items: flex-end;
+    }
+    .msg-bubble {
+      padding: 11px 15px !important;
+      font-size: 16px !important;
+      line-height: 1.44 !important;
+      border-radius: 6px 18px 18px 18px !important;
+      word-break: break-word;
+      cursor: pointer;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: transform 0.1s ease, box-shadow 0.14s ease;
+    }
+    .msg-row.own .msg-bubble {
+      border-radius: 18px 6px 18px 18px !important;
+    }
+    .msg-bubble.msg-expanded {
+      box-shadow: 0 0 0 2px var(--copper) !important;
+    }
+    .msg-tap-drawer {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      padding: 6px 10px;
+      border-radius: 3px 12px 3px 12px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      font-size: 11.5px;
+      color: var(--muted);
+      animation: junefToastIn 0.14s ease;
+    }
+    .msg-tap-drawer.open {
+      display: flex;
+    }
+    .msg-tap-act {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 3px 9px 3px 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .msg-tap-act:hover {
+      border-color: var(--copper);
+      background: var(--copper-tint);
+    }
+    .msg-tap-act.danger {
+      color: #c44536;
+      border-color: rgba(196, 69, 54, 0.35);
+    }
+    .msg-pending-tag {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-style: italic;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -6622,19 +6744,22 @@
               <div class="sync-diag-box" id="syncDiagOutput"></div>
               <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-                  <strong style="font-size:13.5px;">Echte Push-Benachrichtigungen (App geschlossen)</strong>
+                  <strong style="font-size:13.5px;">Echte Push-Benachrichtigungen (iOS &amp; Android)</strong>
                   <span class="pill" id="adminPushStatusPill" style="font-size:10.5px;">Prüfe…</span>
                 </div>
-                <p style="font-size:11.5px; color:var(--muted); margin-bottom:8px; line-height:1.42;">
-                  Trage hier einmalig deinen VAPID Public Key ein (aus Supabase Edge Function <code>send-push</code>). Danach empfangen iPhones (Home-Bildschirm) &amp; Android-Handys Benachrichtigungen auch bei komplett geschlossener App.
+                <p style="font-size:11.5px; color:var(--muted); margin-bottom:8px; line-height:1.45;">
+                  Erzeuge hier mit 1 Klick deine VAPID-Schlüssel, trage sie in Supabase (<strong>Edge Functions &rarr; Secrets</strong>) ein und deploye <code>send-push</code>. Danach kommen Pushs auch bei komplett geschlossener App an.
                 </p>
                 <div class="field-group" style="margin-bottom:8px;">
                   <input class="input" id="adminVapidPubInput" placeholder="VAPID Public Key (z. B. BEl62i...)" style="font-size:12.5px;" />
                 </div>
-                <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary btn-xs" onclick="saveAdminVapidKeyV285()">Speichern &amp; Push aktivieren</button>
-                  <button type="button" class="btn btn-soft btn-xs" onclick="sendTestServerWebPushV285()">Test-Push senden</button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                  <button type="button" class="btn btn-copper btn-xs" onclick="generateVapidKeysInBrowserV286()">1. VAPID-Schlüssel erzeugen</button>
+                  <button type="button" class="btn btn-primary btn-xs" onclick="saveAdminVapidKeyV286()">2. Speichern &amp; Push aktivieren</button>
+                  <button type="button" class="btn btn-soft btn-xs" onclick="sendTestServerWebPushV286()">3. Echten Test-Push senden</button>
                 </div>
+                <div id="adminVapidGeneratedBox" style="display:none; padding:10px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1.5px solid var(--copper); margin-bottom:8px; font-size:11.5px; line-height:1.5;"></div>
+                <div id="adminPushDiagOutput" style="padding:9px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1px solid var(--border); font-size:11.5px; line-height:1.5; color:var(--muted);"></div>
               </div>
             </div>
           </div>
@@ -8263,35 +8388,28 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.5';
-    const APP_VERSION_LABEL = 'Update v28.5';
+    const APP_VERSION = '2026.12.28-v28.6';
+    const APP_VERSION_LABEL = 'Update v28.6';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v285_minimal_home',
-        title: 'Minimalistischer Startbildschirm',
-        howTo: 'Auf Start siehst du jetzt nur noch das Wichtigste auf einen Blick — ohne Hinzufügen-Buttons oder unnötigen Text. Ein Tipp auf die Wochenansicht öffnet direkt den Kalender.',
-        actionLabel: 'Zum Start',
-        actionView: 'home'
+        id: 'v286_chat_sync_fix',
+        title: 'Chat-Versand & Live-Empfang repariert',
+        howTo: 'Neue Chat-Nachrichten werden jetzt sofort zuverlässig gesendet, empfangen und direkt live angezeigt — auch wenn die Tastatur noch geöffnet ist.',
+        actionLabel: 'Chats öffnen',
+        actionView: 'chats'
       },
       {
-        id: 'v285_soft_bg',
-        title: 'Ruhigerer Hintergrund in den Widgets',
-        howTo: 'Der Hintergrund ist jetzt deutlich dezenter und blendet weniger, damit Texte und Karten entspannter lesbar sind.',
-        actionLabel: '',
-        actionView: ''
+        id: 'v286_clean_chat_ui',
+        title: 'Aufgeräumtes Chat-Design ohne Datenmüll',
+        howTo: 'Bei fremden Nachrichten siehst du nur noch Profilbild, kurzen Namen darunter und die größere Nachricht. Tippe auf eine Nachricht, um Uhrzeit, Gelesen-Status, Antworten, Reaktionen oder Löschen einzublenden.',
+        actionLabel: 'Chat ansehen',
+        actionView: 'chats'
       },
       {
-        id: 'v285_more_scroll_fix',
-        title: '„Mehr“-Menü komplett sichtbar & ohne Hintergrund-Scroll',
-        howTo: 'Im „Mehr“-Menü werden alle Punkte vollständig angezeigt und der Hintergrund bleibt beim Scrollen fest stehen.',
-        actionLabel: '',
-        actionView: ''
-      },
-      {
-        id: 'v285_real_webpush',
-        title: 'Echte Push-Benachrichtigungen vorbereitet',
-        howTo: 'Die App unterstützt jetzt direkte Web-Push-Abos (VAPID) und automatische Server-Pushs für geschlossene iPhones & Android-Geräte — im Profil-Adminbereich aktivierbar.',
-        actionLabel: 'Zum Profil',
+        id: 'v286_push_ios_android',
+        title: 'Echte Push-Benachrichtigungen für iPhone & Samsung (App geschlossen)',
+        howTo: 'Multi-Geräte-Push-Abos, iOS-Icon-Fix, 1-Klick-VAPID-Generator und Live-Push-Diagnose direkt im Profil → Admin.',
+        actionLabel: 'Im Profil prüfen',
         actionView: 'profile'
       }
     ];
@@ -9127,7 +9245,7 @@
       // 1. New Chat Messages
       const myGroups = (state.user && Array.isArray(state.user.groups)) ? state.user.groups : [];
       Object.entries(state.messages || {}).forEach(([gid, arr]) => {
-        if (myGroups.length && !myGroups.includes(gid)) return;
+        if (gid !== DEFAULT_MAIN_GROUP_ID && !isAppAdmin() && myGroups.length && !myGroups.includes(gid)) return;
         const grpName = (getGroupById(gid) && getGroupById(gid).name) || 'Gruppenchat';
         (arr || []).forEach(m => {
           if (!m || !m.id || m.deletedBy) return;
@@ -9214,7 +9332,7 @@
           sbClient.from('profiles').select('*').order('created_at', { ascending: false }),
           sbClient.from('groups').select('*').order('created_at', { ascending: true }),
           sbClient.from('group_members').select('group_id, user_id, member_role'),
-          sbClient.from('messages').select('*').order('created_at', { ascending: true }).limit(260),
+          sbClient.from('messages').select('*').order('created_at', { ascending: false }).limit(450),
           sbClient.from('fast_chats').select('*').gt('expires_at', _pNowIso).order('created_at', { ascending: false }),
           sbClient.from('events').select('*').order('event_date', { ascending: true }),
           sbClient.from('services').select('*').order('name', { ascending: true }),
@@ -9421,7 +9539,7 @@
 
         const { data: msgs } = _pVal(4);
         if (Array.isArray(msgs) || Object.keys(remoteFallbackChats).length) {
-          const safeMsgs = Array.isArray(msgs) ? msgs : [];
+          const safeMsgs = Array.isArray(msgs) ? msgs.slice().reverse() : [];
           const byGrp = {};
           state.groups.forEach(g => byGrp[g.id] = []);
           const mediaFromMsgs = [];
@@ -9671,6 +9789,11 @@
           if (isBackground) window.scrollTo(sx, sy);
         } else if (changed) {
           updateUnreadNavBadges();
+          // Even while typing in #chatInput, live-update incoming chat messages without losing focus!
+          if (currentView === 'chats' && !songOpen && !anyModalOpen) {
+            try { renderChatList(); } catch (e) {}
+            try { renderActiveChat(); } catch (e) {}
+          }
         }
       } catch (e) {
         const dot = document.getElementById('liveSyncDotMob');
@@ -29862,7 +29985,7 @@ end $$;`;
         // Chat popup -> jumps straight to that chat room
         const myG = (state.user && Array.isArray(state.user.groups)) ? state.user.groups : [];
         Object.entries(state.messages || {}).forEach(([gid, arr]) => {
-          if (myG.length && !myG.includes(gid)) return;
+          if (gid !== DEFAULT_MAIN_GROUP_ID && !isAppAdmin() && myG.length && !myG.includes(gid)) return;
           const fresh = (arr || []).filter(m => m && m.id && !m.deletedBy && !prevMsgs.has(String(m.id)) && !m.own && !isMine(m.sender, m.senderId));
           if (fresh.length) {
             const m = fresh[fresh.length - 1];
@@ -35235,6 +35358,737 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V28.6 — BULLETPROOF CHAT SEND/SYNC, CLEAN CHAT DESIGN (TAP FÜR
+       UHRZEIT & AKTIONEN) & ECHTE MULTI-GERÄTE PUSH-BENACHRICHTIGUNGEN
+       ===================================================================== */
+    (function initJunefV286Engine() {
+      // -------------------------------------------------------------------
+      // 1. MULTI-DEVICE PUSH ID & WEB-PUSH SUBSCRIPTION (iOS 16.4+ & ANDROID)
+      // -------------------------------------------------------------------
+      function getJunefDeviceId() {
+        try {
+          let did = localStorage.getItem('junef_device_id_v1');
+          if (!did) {
+            did = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+            localStorage.setItem('junef_device_id_v1', did);
+          }
+          return did;
+        } catch (e) {
+          return 'dev_default';
+        }
+      }
+
+      function b64UrlEncodeBytes(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+      }
+
+      function b64UrlDecodeBytes(str) {
+        const pad = '='.repeat((4 - (str.length % 4)) % 4);
+        const raw = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/'));
+        const out = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+
+      function getConfiguredVapidPublicKey() {
+        const rows = Array.isArray(window.__lastSyncAppSettings) ? window.__lastSyncAppSettings : [];
+        const row = rows.find(r => r && r.key === 'web_push_vapid_public_key' && r.value);
+        let val = (row && row.value) || localStorage.getItem('junef_vapid_pub_key') || '';
+        val = String(val).replace(/^"|"$/g, '').trim();
+        return val;
+      }
+
+      function isIosDevice() {
+        return /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+
+      function isStandalonePwa() {
+        return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          !!window.navigator.standalone;
+      }
+
+      // Override ensureWebPushSubscriptionV283 with multi-device key + stale-key recovery!
+      window.ensureWebPushSubscriptionV283 = async function() {
+        try {
+          if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+          if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+          const reg = await navigator.serviceWorker.ready;
+          if (!reg || !reg.pushManager) return false;
+          const vapidKey = getConfiguredVapidPublicKey();
+          if (!vapidKey || vapidKey.length < 40) return false;
+          localStorage.setItem('junef_vapid_pub_key', vapidKey);
+
+          let sub = await reg.pushManager.getSubscription();
+          // If VAPID key changed since last subscription, re-subscribe cleanly!
+          const prevVapid = localStorage.getItem('junef_subscribed_vapid_v1') || '';
+          if (sub && prevVapid && prevVapid !== vapidKey) {
+            try { await sub.unsubscribe(); } catch (e) {}
+            sub = null;
+          }
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: b64UrlDecodeBytes(vapidKey)
+            });
+          }
+          if (sub) {
+            localStorage.setItem('junef_subscribed_vapid_v1', vapidKey);
+          }
+          if (sub && state.user && state.user.id && sbClient) {
+            const devId = getJunefDeviceId();
+            const uidSafe = String(state.user.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+            const subKey = `push_sub_${uidSafe}_${devId}`;
+            const myGroups = Array.from(new Set([
+              DEFAULT_MAIN_GROUP_ID,
+              ...((state.user && Array.isArray(state.user.groups)) ? state.user.groups : []),
+              ...(state.groups || []).filter(g => isPublicMainGroup(g)).map(g => g.id)
+            ]));
+            await upsertAppSetting(subKey, {
+              userId: state.user.id,
+              userName: state.user.name || '',
+              deviceId: devId,
+              platform: isIosDevice() ? 'ios' : (/android/i.test(navigator.userAgent) ? 'android' : 'desktop'),
+              isAdmin: isAppAdmin(),
+              groups: myGroups,
+              subscription: sub.toJSON ? sub.toJSON() : sub,
+              updatedAt: Date.now()
+            });
+          }
+          return !!sub;
+        } catch (e) {
+          console.warn('WebPush subscribe error:', e);
+          return false;
+        }
+      };
+
+      // In-Browser 1-Click P-256 VAPID Key Generator (NO Terminal / NO Node.js required!)
+      window.generateVapidKeysInBrowserV286 = async function() {
+        try {
+          if (!window.crypto || !window.crypto.subtle) {
+            return showToast('WebCrypto wird in diesem Browser nicht unterstützt.');
+          }
+          const kp = await window.crypto.subtle.generateKey(
+            { name: 'ECDSA', namedCurve: 'P-256' },
+            true,
+            ['sign', 'verify']
+          );
+          const jwk = await window.crypto.subtle.exportKey('jwk', kp.privateKey);
+          const x = b64UrlDecodeBytes(jwk.x);
+          const y = b64UrlDecodeBytes(jwk.y);
+          const pubRaw = new Uint8Array(65);
+          pubRaw[0] = 4;
+          pubRaw.set(x, 1);
+          pubRaw.set(y, 33);
+          const pubKey = b64UrlEncodeBytes(pubRaw);
+          const privKey = jwk.d;
+
+          const inp = document.getElementById('adminVapidPubInput');
+          if (inp) inp.value = pubKey;
+          window.__junefGeneratedVapid = { pubKey, privKey };
+
+          const box = document.getElementById('adminVapidGeneratedBox');
+          if (box) {
+            box.style.display = 'block';
+            box.innerHTML = `
+              <strong style="color:var(--pine-deep);">Neue VAPID-Schlüssel erzeugt!</strong>
+              <div style="margin-top:5px;">Trage diese 3 Werte in Supabase unter <strong>Edge Functions &rarr; Secrets</strong> ein:</div>
+              <div style="margin-top:6px;">
+                <div><strong>VAPID_PUBLIC_KEY:</strong> <button type="button" class="btn btn-soft btn-xs" style="padding:2px 6px; font-size:10px;" onclick="copyTextV286(window.__junefGeneratedVapid.pubKey,'VAPID_PUBLIC_KEY')">Kopieren</button></div>
+                <div style="word-break:break-all; font-family:monospace; font-size:10.5px; opacity:0.88; margin-bottom:5px;">${escapeHtml(pubKey)}</div>
+                <div><strong>VAPID_PRIVATE_KEY:</strong> <button type="button" class="btn btn-soft btn-xs" style="padding:2px 6px; font-size:10px;" onclick="copyTextV286(window.__junefGeneratedVapid.privKey,'VAPID_PRIVATE_KEY')">Kopieren</button></div>
+                <div style="word-break:break-all; font-family:monospace; font-size:10.5px; opacity:0.88; margin-bottom:5px;">${escapeHtml(privKey)}</div>
+                <div><strong>VAPID_SUBJECT:</strong> <code>mailto:admin@junef.de</code></div>
+              </div>
+              <div style="margin-top:6px; color:var(--copper); font-weight:700;">Danach oben auf „2. Speichern &amp; Push aktivieren“ tippen!</div>`;
+          }
+          showToast('VAPID-Schlüsselpaar erzeugt! Kopiere beide Keys in Supabase Secrets.');
+        } catch (e) {
+          showToast('Fehler beim Erzeugen: ' + (e.message || e));
+        }
+      };
+
+      window.copyTextV286 = async function(val, label) {
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast(label + ' kopiert!');
+        } catch (e) {
+          prompt(label + ' kopieren:', val);
+        }
+      };
+
+      async function renderPushDiagnosticsV286(lastServerResult) {
+        const box = document.getElementById('adminPushDiagOutput');
+        const pill = document.getElementById('adminPushStatusPill');
+        const inp = document.getElementById('adminVapidPubInput');
+        const vapidKey = getConfiguredVapidPublicKey();
+        if (inp && vapidKey && !inp.value) inp.value = vapidKey;
+
+        const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+        let hasSw = false, hasSub = false;
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            hasSw = !!(reg && (reg.active || reg.waiting || reg.installing));
+            if (reg && reg.pushManager) {
+              const sub = await reg.pushManager.getSubscription();
+              hasSub = !!(sub && sub.endpoint);
+            }
+          }
+        } catch (e) {}
+
+        const rows = Array.isArray(window.__lastSyncAppSettings) ? window.__lastSyncAppSettings : [];
+        const totalSubs = rows.filter(r => r && r.key && r.key.startsWith('push_sub_')).length;
+        const iosWarn = isIosDevice() && !isStandalonePwa();
+
+        if (pill) {
+          if (vapidKey && hasSub) {
+            pill.textContent = `Aktiv (${totalSubs} Gerät${totalSubs === 1 ? '' : 'e'})`;
+            pill.className = 'pill pill-green';
+          } else if (vapidKey) {
+            pill.textContent = 'Key da · Abo fehlt';
+            pill.className = 'pill pill-copper';
+          } else {
+            pill.textContent = 'Nicht eingerichtet';
+            pill.className = 'pill pill-copper';
+          }
+        }
+
+        if (box) {
+          const okIco = (v) => v ? '<strong style="color:#1f8a4c;">OK</strong>' : '<strong style="color:#c44536;">FEHLT</strong>';
+          box.innerHTML = `
+            <div><strong>Geräte-Diagnose:</strong></div>
+            <div>• App-Modus: ${iosWarn ? '<strong style="color:#c44536;">iPhone Safari-Tab! Bitte „Zum Home-Bildschirm“ hinzufügen</strong>' : (isStandalonePwa() ? '<strong style="color:#1f8a4c;">Installierte App (PWA)</strong>' : 'Browser')}</div>
+            <div>• Benachrichtigung erlaubt: ${okIco(perm === 'granted')} (${escapeHtml(perm)})</div>
+            <div>• Service Worker aktiv: ${okIco(hasSw)} · Push-Abo auf diesem Gerät: ${okIco(hasSub)}</div>
+            <div>• VAPID Public Key in DB: ${okIco(!!vapidKey)} · Registrierte Geräte gesamt: <strong>${totalSubs}</strong></div>
+            ${lastServerResult ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed var(--border);"><strong>Letzter Server-Push:</strong> ${escapeHtml(lastServerResult)}</div>` : ''}`;
+        }
+      }
+
+      window.saveAdminVapidKeyV286 = async function() {
+        const inp = document.getElementById('adminVapidPubInput');
+        const key = (inp && inp.value || '').trim();
+        if (!key || key.length < 40) {
+          return showToast('Bitte erst auf „1. VAPID-Schlüssel erzeugen“ tippen oder Public Key eintragen.');
+        }
+        localStorage.setItem('junef_vapid_pub_key', key);
+        if (sbClient) {
+          const saved = await upsertAppSetting('web_push_vapid_public_key', key);
+          if (!saved) showToast('Warnung: Key konnte nicht in app_settings gespeichert werden (Admin-Rechte prüfen).');
+        }
+        await requestBrowserNotifications(true);
+        const ok = await window.ensureWebPushSubscriptionV283();
+        await syncFromSupabase(true);
+        await renderPushDiagnosticsV286(ok ? 'Gerät erfolgreich für Push abonniert!' : 'Push-Abo fehlgeschlagen (prüfe Home-Bildschirm & Erlaubnis).');
+        showToast(ok ? 'VAPID Key gespeichert & Push auf diesem Gerät aktiviert!' : 'VAPID Key gespeichert — bitte Benachrichtigungen erlauben.');
+      };
+
+      // Real Server Web Push caller returning detailed status (no silent failures!)
+      window.triggerServerWebPush = async function(payload, returnDetails) {
+        try {
+          if (!sbClient || !payload) return { ok: false, error: 'Keine Server-Verbindung' };
+          const vapidKey = getConfiguredVapidPublicKey();
+          if (!vapidKey && !returnDetails) return { ok: false, error: 'VAPID Key fehlt' };
+          const conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null') || { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+          if (!conf.url || !conf.key) return { ok: false, error: 'Supabase URL/Key fehlt' };
+          let token = conf.key;
+          try {
+            const { data } = await sbClient.auth.getSession();
+            if (data && data.session && data.session.access_token) token = data.session.access_token;
+          } catch (e) {}
+          const resp = await fetch(`${conf.url.replace(/\/$/, '')}/functions/v1/send-push`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': conf.key,
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(Object.assign({
+              senderId: (state.user && state.user.id) || '',
+              senderName: (state.user && state.user.name) || ''
+            }, payload))
+          });
+          const raw = await resp.text();
+          let parsed = null;
+          try { parsed = JSON.parse(raw); } catch (e) {}
+          if (!resp.ok) {
+            return {
+              ok: false,
+              status: resp.status,
+              error: (parsed && (parsed.error || parsed.message)) || (`HTTP ${resp.status}: ${raw.slice(0, 120)}`)
+            };
+          }
+          return parsed || { ok: true, raw };
+        } catch (e) {
+          return { ok: false, error: String(e && e.message || e) };
+        }
+      };
+
+      window.sendTestServerWebPushV286 = async function() {
+        await requestBrowserNotifications(true);
+        await window.ensureWebPushSubscriptionV283();
+        await renderPushDiagnosticsV286('Sende Test-Push an Supabase Edge Function send-push…');
+        const res = await window.triggerServerWebPush({
+          scope: 'user',
+          targetUserIds: state.user && state.user.id ? [state.user.id] : [],
+          targetUserNames: state.user && state.user.name ? [state.user.name] : [],
+          includeSender: true,
+          title: 'Junef Push funktioniert!',
+          body: 'Diese Benachrichtigung kam direkt über den Push-Server an.',
+          view: 'home'
+        }, true);
+        if (res && res.ok) {
+          const msg = `OK: An ${res.sent || 0} von ${res.totalSubs || 0} Abo(s) zugestellt${res.failed ? ` (${res.failed} fehlgeschlagen)` : ''}.`;
+          await renderPushDiagnosticsV286(msg);
+          showToast(res.sent > 0 ? 'Test-Push erfolgreich zugestellt!' : 'Server erreichbar, aber 0 aktive Geräte-Abos gefunden.');
+        } else {
+          const errMsg = `Fehler (${res && res.status ? res.status : 'Netzwerk'}): ${(res && res.error) || 'Unbekannt'}`;
+          await renderPushDiagnosticsV286(errMsg);
+          showToast('Push-Server Fehler — siehe Diagnose im Admin-Bereich.');
+        }
+      };
+
+      // Update profile notification description to also reflect closed-app Web Push status!
+      const _v285RenderProfile = renderProfile;
+      renderProfile = function() {
+        _v285RenderProfile();
+        renderPushDiagnosticsV286();
+        const desc = document.getElementById('notifStatusDesc');
+        if (desc && ('Notification' in window)) {
+          if (Notification.permission === 'granted') {
+            const hasKey = !!getConfiguredVapidPublicKey();
+            if (isIosDevice() && !isStandalonePwa()) {
+              desc.textContent = 'Auf dem iPhone erst „Zum Home-Bildschirm“ hinzufügen für Push!';
+            } else {
+              desc.textContent = hasKey
+                ? 'Aktiv — Push auch bei geschlossener App bereit'
+                : 'Erlaubt (Admin muss VAPID & send-push einmalig aktivieren)';
+            }
+          }
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 2. BULLETPROOF CHAT SENDING + INSTANT REALTIME BROADCAST + PUSH
+      // -------------------------------------------------------------------
+      function broadcastChatPing(gid) {
+        try {
+          if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+            sbRealtimeChannel.send({
+              type: 'broadcast',
+              event: 'chat_ping',
+              payload: { gid, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      // Enhance Realtime channel with instant broadcast listener (faster & works even if postgres_changes lags!)
+      const _origSetupRtV286 = setupRealtimeSubscriptions;
+      setupRealtimeSubscriptions = function() {
+        _origSetupRtV286();
+        try {
+          if (sbRealtimeChannel) {
+            sbRealtimeChannel.on('broadcast', { event: 'chat_ping' }, (ev) => {
+              const sid = ev && ev.payload && ev.payload.senderId;
+              if (sid && state.user && String(sid) === String(state.user.id)) return;
+              syncFromSupabase(true);
+            });
+          }
+        } catch (e) {}
+      };
+
+      sendChatMessage = async function(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const t = (inp && inp.value || '').trim();
+        if (!t) return;
+        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        activeGroupId = gid;
+
+        const sender = (state.user && state.user.name) || 'Ich';
+        const now = Date.now();
+        const localId = 'm_' + now + '_' + Math.floor(Math.random() * 9999);
+        const replyCopy = (typeof replyingToMsg !== 'undefined' && replyingToMsg) ? Object.assign({}, replyingToMsg) : null;
+        if (typeof clearChatReply === 'function') clearChatReply();
+
+        state.messages[gid] = state.messages[gid] || [];
+        const msgObj = {
+          id: localId,
+          sender,
+          senderId: state.user ? state.user.id : '',
+          text: t,
+          replyTo: replyCopy,
+          deletedBy: null,
+          time: new Date(now).toTimeString().slice(0, 5),
+          createdAt: now,
+          own: true,
+          localPending: true
+        };
+        state.messages[gid].push(msgObj);
+        if (inp) inp.value = '';
+        markGroupAsRead(gid);
+        saveState();
+        renderActiveChat();
+        try { renderChatList(); } catch (err) {}
+
+        const wireContent = replyCopy ? ('__REPLY__:' + JSON.stringify({ text: t, replyTo: replyCopy })) : t;
+        let sentOk = false;
+
+        if (sbClient && state.user) {
+          try {
+            const { data, error } = await sbClient.from('messages').insert({
+              group_id: isUuid(gid) ? gid : DEFAULT_MAIN_GROUP_ID,
+              sender_id: isUuid(state.user.id) ? state.user.id : null,
+              sender_name: sender,
+              content: wireContent
+            }).select().single();
+
+            if (!error && data && data.id) {
+              msgObj.id = data.id;
+              msgObj.localPending = false;
+              __seenMsgIds.add(String(data.id));
+              sentOk = true;
+            } else {
+              console.warn('messages.insert failed, trying fallback:', error);
+              const fbOk = await persistChatMessageFallback(gid, Object.assign({}, msgObj, { localPending: false }));
+              msgObj.localPending = !fbOk;
+              sentOk = fbOk;
+              if (!fbOk) {
+                showToast('Nachricht konnte nicht gesendet werden — bitte Internet/Login prüfen.');
+              }
+            }
+          } catch (err) {
+            const fbOk = await persistChatMessageFallback(gid, Object.assign({}, msgObj, { localPending: false }));
+            msgObj.localPending = !fbOk;
+            sentOk = fbOk;
+            if (!fbOk) showToast('Netzwerkfehler beim Senden — bitte erneut versuchen.');
+          }
+          saveState();
+          renderActiveChat();
+        }
+
+        if (sentOk) {
+          broadcastChatPing(gid);
+          const grp = getGroupById(gid);
+          window.triggerServerWebPush({
+            scope: isPublicMainGroup(grp) ? 'all' : 'group',
+            groupId: gid,
+            groupName: (grp && grp.name) || 'Gruppenchat',
+            title: (grp && grp.name) || 'Gruppenchat',
+            body: `${sender}: ${t.slice(0, 95)}`,
+            view: 'chats'
+          });
+        }
+      };
+
+      // Also send push on Chat Media/Voice & Polls & New Account Registration!
+      const _origSendMediaV286 = sendChatMediaBlob;
+      sendChatMediaBlob = async function(blob, fileName, mediaType, caption, extraMeta) {
+        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        const res = await _origSendMediaV286(blob, fileName, mediaType, caption, extraMeta);
+        broadcastChatPing(gid);
+        const grp = getGroupById(gid);
+        const label = (extraMeta && extraMeta.isVoice) ? 'Sprachnachricht'
+          : ((extraMeta && extraMeta.isCircleVideo) ? 'Kreis-Video' : (mediaType === 'image' ? 'Foto' : 'Datei'));
+        window.triggerServerWebPush({
+          scope: isPublicMainGroup(grp) ? 'all' : 'group',
+          groupId: gid,
+          groupName: (grp && grp.name) || 'Gruppenchat',
+          title: (grp && grp.name) || 'Gruppenchat',
+          body: `${(state.user && state.user.name) || 'Mitglied'}: ${caption ? caption.slice(0, 80) : label}`,
+          view: 'chats'
+        });
+        return res;
+      };
+
+      const _origPostPollV286 = postPollObject;
+      postPollObject = async function(question, optionsArr) {
+        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        const res = await _origPostPollV286(question, optionsArr);
+        broadcastChatPing(gid);
+        const grp = getGroupById(gid);
+        window.triggerServerWebPush({
+          scope: isPublicMainGroup(grp) ? 'all' : 'group',
+          groupId: gid,
+          groupName: (grp && grp.name) || 'Gruppenchat',
+          title: (grp && grp.name) || 'Gruppenchat',
+          body: `${(state.user && state.user.name) || 'Mitglied'}: Umfrage — ${String(question || '').slice(0, 75)}`,
+          view: 'chats'
+        });
+        return res;
+      };
+
+      // -------------------------------------------------------------------
+      // 3. ULTRA-CLEAN CHAT MESSAGES UI (AVATAR + KURZNAME + GRÖSSERE BLASE,
+      //    UHRZEIT, STATUS & AKTIONEN ERST BEIM ANTIPPEN!)
+      // -------------------------------------------------------------------
+      let expandedMsgIdV286 = null;
+
+      window.toggleMsgDetailV286 = function(mid, ev) {
+        if (ev && ev.target) {
+          if (ev.target.closest('button, a, audio, video, input, .msg-quote-box, .poll-opt, .rps-pick-btn, .react-pill, .react-picker-bar, .chat-doc-card, .chat-circle-video-wrap')) {
+            return;
+          }
+          if (ev.target.tagName === 'IMG' && ev.target.onclick) return;
+        }
+        expandedMsgIdV286 = (expandedMsgIdV286 === String(mid)) ? null : String(mid);
+        renderActiveChat();
+      };
+
+      function getShortFirstName(fullName) {
+        const parts = String(fullName || 'Mitglied').trim().split(/\s+/);
+        return parts[0] || 'Mitglied';
+      }
+
+      renderActiveChat = function() {
+        const grp = getGroupById(activeGroupId) || state.groups[0];
+        if (!grp) return;
+        const meta = getGroupMeta(grp.id);
+        const isPub = isPublicMainGroup(grp);
+        const me = (state.user && state.user.name) || 'Ich';
+        const meId = (state.user && state.user.id) || '';
+        const isAdmin = isAppAdmin() || isChatAdminForGroup(grp.id);
+        const canManage = isChatAdminForGroup(grp.id);
+
+        // Header
+        const avStyle = getGroupAvatarStyle(grp.id);
+        document.getElementById('chatHeader').innerHTML = `
+          <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+            <button type="button" class="btn-icon chat-back-btn" onclick="closeActiveChatRoom()" title="Zurück zu allen Chats" aria-label="Zurück">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Zurück</span>
+            </button>
+            <div class="chat-room-icon ${avStyle ? 'has-img' : ''}" style="cursor:pointer;${avStyle || ''}" onclick="openChatSettingsModal('${grp.id}')">${avStyle ? '' : escapeHtml(grp.icon)}</div>
+            <div style="min-width:0; flex:1; cursor:pointer;" onclick="openChatSettingsModal('${grp.id}')">
+              <strong style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px;">${escapeHtml(grp.name)}</strong>
+              <div style="font-size:11px; color:var(--muted);">Mitglieder &amp; Einstellungen</div>
+            </div>
+          </div>
+          <button type="button" class="btn-icon" onclick="openChatSettingsModal('${grp.id}')" title="Chat-Einstellungen" aria-label="Chat-Einstellungen">${wcIcon('settings', 20)}</button>`;
+
+        // Pinned Bar
+        const pinBar = document.getElementById('chatPinnedBar');
+        if (pinBar) {
+          if (typeof isGroupPinActive === 'function' ? isGroupPinActive(meta) : !!meta.pinnedNote) {
+            const untilBadge = (meta.pinMode === 'scheduled' && meta.pinEndAt)
+              ? `<span class="pill pill-copper" style="font-size:10px; flex-shrink:0;">Bis ${escapeHtml(formatPinTimestamp(meta.pinEndAt))}</span>`
+              : `<span class="pill" style="font-size:10px; flex-shrink:0;">Fixiert</span>`;
+            const jumpAttr = meta.pinnedMsgId ? `onclick="scrollToChatMessage('${escapeHtml(meta.pinnedMsgId)}')" style="cursor:pointer;display:flex;align-items:center;gap:6px;min-width:0;flex:1;"` : `style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;"`;
+            pinBar.innerHTML = `<div ${jumpAttr}>${wcIcon('star', 16)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>Fixiert:</strong> ${escapeHtml(meta.pinnedNote)}</span></div>${untilBadge}${canManage ? `<button type="button" class="btn btn-outline btn-xs" style="padding:3px 7px;font-size:10.5px;flex-shrink:0;" onclick="clearGroupPinSettings('${grp.id}')">Lösen</button>` : ''}`;
+            pinBar.classList.add('show');
+          } else {
+            pinBar.classList.remove('show');
+            pinBar.innerHTML = '';
+          }
+        }
+
+        // Messages list (respecting history cutoff for restricted private members)
+        let msgs = state.messages[grp.id] || [];
+        let restrictedHistory = false;
+        if (!isPub && !canManage && meId && meta.memberJoinedAt && meta.memberJoinedAt[meId] && meta.historyAccess && meta.historyAccess[meId] === false) {
+          const cutoff = meta.memberJoinedAt[meId];
+          msgs = msgs.filter(m => (m.createdAt || 0) >= cutoff);
+          restrictedHistory = true;
+        }
+
+        const box = document.getElementById('chatMessages');
+        if (!box) return;
+        const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
+
+        // Wallpaper
+        const wp = (state.chatWallpapers && state.chatWallpapers[grp.id]) || meta.wallpaper || { preset: 'default', customUrl: '' };
+        box.classList.remove('wp-forest', 'wp-warm', 'wp-night', 'wp-linen', 'wp-custom');
+        box.style.backgroundImage = '';
+        if (wp && wp.customUrl) {
+          box.classList.add('wp-custom');
+          box.style.backgroundImage = `url('${wp.customUrl}')`;
+        } else if (wp && wp.preset && wp.preset !== 'default') {
+          box.classList.add('wp-' + wp.preset);
+        }
+
+        const buildCleanMsgRow = (m, innerCardHtml, isBubbleEl) => {
+          const midStr = String(m.id);
+          const isOpen = (expandedMsgIdV286 === midStr);
+          const canDel = (m.own || m.sender === me || isAdmin);
+          const receipt = renderJunefReceiptHtml(grp.id, m);
+          const reactsHtml = renderChatReactionsHtml(grp.id, m.id);
+          const swipeAttr = `data-mid="${escapeHtml(midStr)}" ontouchstart="onMsgTouchStart(event,'${escapeHtml(midStr)}')" ontouchmove="onMsgTouchMove(event)" ontouchend="onMsgTouchEnd()"`;
+          const swipeHint = `<div class="msg-swipe-hint">${wcIcon('reply', 15)}</div>`;
+
+          const avatarCol = m.own ? '' : `
+            <div class="msg-avatar-col">
+              ${getAvatarHtmlForUser(m.sender, 34)}
+              <span class="msg-short-name">${escapeHtml(getShortFirstName(m.sender))}</span>
+            </div>`;
+
+          const drawerHtml = `
+            <div class="msg-tap-drawer ${isOpen ? 'open' : ''}">
+              <span><strong>${escapeHtml(m.sender)}</strong> · ${escapeHtml(m.time || '')} Uhr${receipt}</span>
+              <button type="button" class="msg-tap-act" onclick="setChatReply('${escapeHtml(midStr)}')">Antworten</button>
+              <button type="button" class="msg-tap-act" onclick="toggleChatReactPicker('${escapeHtml(midStr)}')">Reagieren</button>
+              ${canManage ? `<button type="button" class="msg-tap-act" onclick="openPinMessageModal('${escapeHtml(grp.id)}','${escapeHtml(midStr)}')">Fixieren</button>` : ''}
+              ${canDel ? `<button type="button" class="msg-tap-act danger" onclick="deleteChatMessage('${escapeHtml(midStr)}')">Löschen</button>` : ''}
+            </div>`;
+
+          const pendingNotice = (m.own && m.localPending) ? `<div class="msg-pending-tag">Wird gesendet…</div>` : '';
+
+          const wrappedContent = isBubbleEl
+            ? `<div class="msg-bubble ${isOpen ? 'msg-expanded' : ''}" data-mid="${escapeHtml(midStr)}" onclick="toggleMsgDetailV286('${escapeHtml(midStr)}', event)">${innerCardHtml}</div>`
+            : `<div onclick="toggleMsgDetailV286('${escapeHtml(midStr)}', event)" style="cursor:pointer;">${innerCardHtml}</div>`;
+
+          return `<div class="msg-row ${m.own ? 'own' : ''}" ${swipeAttr}>${swipeHint}
+            <div class="msg-clean-wrap">
+              ${avatarCol}
+              <div class="msg-bubble-col">
+                ${wrappedContent}
+                ${pendingNotice}
+                ${reactsHtml}
+                ${drawerHtml}
+              </div>
+            </div>
+          </div>`;
+        };
+
+        const renderedHtml = msgs.length ? msgs.map(m => {
+          if (m.deletedBy) {
+            return `<div class="msg-row deleted"><div class="msg-deleted-notice">${escapeHtml(m.deletedBy)} hat eine Nachricht gelöscht.</div></div>`;
+          }
+          const quoteHtml = m.replyTo
+            ? `<div class="msg-quote-box" onclick="event.stopPropagation(); scrollToChatMessage('${escapeHtml(m.replyTo.id)}')"><div style="font-weight:800; font-size:11px;">${escapeHtml(m.replyTo.sender)}</div><div>${escapeHtml(m.replyTo.snippet)}</div></div>`
+            : '';
+
+          if (m.prayerId) {
+            const pr = (state.prayerRequests || []).find(x => x.id === m.prayerId);
+            return buildCleanMsgRow(m, buildPrayerCardHtml(pr, false), false);
+          }
+          if (m.rpsId) {
+            const rps = state.rpsGames[m.rpsId];
+            return buildCleanMsgRow(m, buildRpsCardHtml(rps), false);
+          }
+          if (m.collabId) {
+            const doc = state.collabDocs[m.collabId];
+            const cTitle = (doc && doc.title) || (m.collabMeta && m.collabMeta.title) || 'Gemeinsames Dokument';
+            const cType = (doc && doc.type) || (m.collabMeta && m.collabMeta.type) || 'note';
+            const cCard = `<div class="collab-card">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                ${wcIcon(cType === 'table' ? 'table' : 'doc', 26)}
+                <div>
+                  <strong>${escapeHtml(cTitle)}</strong>
+                  <div style="font-size:11px; color:var(--muted);">${cType === 'table' ? 'Gemeinsame Tabelle' : 'Gemeinsame Notiz'}</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" style="width:100%;" onclick="openCollabDocModal('${escapeHtml(m.collabId)}')">Öffnen &amp; bearbeiten</button>
+            </div>`;
+            return buildCleanMsgRow(m, cCard, false);
+          }
+          if (m.sticker && m.sticker.url) {
+            return buildCleanMsgRow(m, `<img class="chat-sticker-img" src="${escapeHtml(m.sticker.url)}" alt="${escapeHtml(m.sticker.name || 'Sticker')}" />`, false);
+          }
+          if (m.invite) {
+            const inv = m.invite;
+            const btnAct = inv.kind === 'jerusalem' ? `joinJerusalemOnlineRoom('${escapeHtml(inv.code)}')` : `openDuelFromInvite('${escapeHtml(inv.code)}')`;
+            const invCard = `<div class="chat-invite-card">
+              <div class="page-kicker" style="margin-bottom:2px;">${inv.kind === 'jerusalem' ? 'Jerusalem schläft · Online-Runde' : 'Bibelquiz · Online-Duell'}</div>
+              <strong style="font-size:15px;">${escapeHtml(inv.title || 'Spieleinladung')}</strong>
+              <div style="font-size:12px; color:var(--muted); margin:4px 0 10px;">Code: <strong>${escapeHtml(inv.code)}</strong></div>
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="${btnAct}">Jetzt beitreten</button>
+            </div>`;
+            return buildCleanMsgRow(m, invCard, false);
+          }
+          if (m.poll) {
+            const totalVotes = m.poll.options.reduce((a, x) => a + (x.votes ? x.votes.length : 0), 0);
+            const userHasVoted = m.poll.options.some(o => (o.votes || []).includes(me));
+            const pollCard = `<div class="poll-card">
+              <strong>Umfrage: ${escapeHtml(m.poll.question)}</strong>
+              <div style="margin-top:8px;">
+                ${m.poll.options.map((o, idx) => {
+                  const vList = o.votes || [];
+                  const pct = userHasVoted ? Math.round((vList.length / Math.max(1, totalVotes)) * 100) : 0;
+                  const myPick = vList.includes(me);
+                  return `<button type="button" class="poll-opt ${myPick?'voted-opt':''}" onclick="votePoll('${m.id}',${idx})">
+                    <div class="poll-bar" style="width:${pct}%"></div>
+                    <div class="poll-opt-top"><span>${escapeHtml(o.label)}</span><span>${userHasVoted ? `${vList.length} (${pct}%)` : ''}</span></div>
+                    ${userHasVoted && vList.length ? `<div class="poll-voters-line">${escapeHtml(vList.join(', '))}</div>` : ''}
+                  </button>`;
+                }).join('')}
+              </div>
+              <div style="font-size:11px; color:var(--muted); margin-top:4px;">${userHasVoted ? `Gesamt: ${totalVotes} Stimme(n)` : 'Tippe zum Abstimmen'}</div>
+            </div>`;
+            return buildCleanMsgRow(m, pollCard, false);
+          }
+
+          const mediaFid = String(m.id).startsWith('mf_') ? m.id : ('mf_' + m.id);
+          let mediaHtml = '';
+          if (m.media && m.media.url) {
+            if (m.media.isCircleVideo) {
+              mediaHtml = `<div class="chat-circle-video-wrap" onclick="event.stopPropagation(); const v=this.querySelector('video'); if(v){ if(v.paused){v.muted=false;v.play();}else{v.pause();} }">
+                <video playsinline loop preload="metadata" src="${m.media.url}"></video>
+                <span class="chat-circle-video-badge">Kreis-Video${m.media.duration ? ' · ' + escapeHtml(m.media.duration) : ''}</span>
+              </div>`;
+            } else if (m.media.type === 'image') {
+              mediaHtml = `<img src="${m.media.url}" alt="${escapeHtml(m.media.name || 'Bild')}" style="max-width:240px; width:100%; border-radius:10px; display:block; margin-bottom:${m.text?'6px':'0'}; cursor:pointer;" onclick="event.stopPropagation(); openMediaDetail('${mediaFid}')" />`;
+            } else if (m.media.type === 'video') {
+              mediaHtml = `<div class="chat-video-wrap"><video controls playsinline preload="metadata" src="${m.media.url}"></video></div>`;
+            } else if (m.media.type === 'audio') {
+              const aTitle = m.media.isVoice ? ('Sprachnachricht' + (m.media.duration ? ' · ' + m.media.duration : '')) : (m.media.name || 'Audio');
+              mediaHtml = `<div class="chat-audio-card" style="margin-bottom:${m.text?'6px':'0'};">
+                <div style="font-size:12px; font-weight:700;">${escapeHtml(aTitle)}</div>
+                <audio controls preload="metadata" src="${m.media.url}"></audio>
+              </div>`;
+            } else {
+              const badge = escapeHtml(m.media.extLabel || getFileBadgeLabel(m.media.name || m.attachment || '', m.media.type));
+              mediaHtml = `<div class="chat-doc-card" onclick="event.stopPropagation(); openMediaDetail('${mediaFid}')" style="margin-bottom:${m.text?'6px':'0'};">
+                <span class="chat-doc-badge">${badge}</span>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.media.name || m.attachment || 'Datei')}</div>
+                  <div style="font-size:11px; opacity:0.8;">${escapeHtml(m.media.size || 'Antippen zum Öffnen')}</div>
+                </div>
+              </div>`;
+            }
+          } else if (m.attachment) {
+            mediaHtml = `<div style="margin-top:4px; font-size:13px; text-decoration:underline; cursor:pointer;" onclick="event.stopPropagation(); openMediaDetail('${mediaFid}')">Datei: ${escapeHtml(m.attachment)}</div>`;
+          }
+
+          return buildCleanMsgRow(m, `${quoteHtml}${mediaHtml}${escapeHtml(m.text)}`, true);
+        }).join('') : `<div class="empty-state" style="margin:auto;"><p>Noch keine Nachrichten in diesem Chat.</p></div>`;
+
+        box.innerHTML = (restrictedHistory
+          ? `<div class="msg-row deleted"><div class="msg-deleted-notice">Du siehst Nachrichten ab deinem Beitritt.</div></div>`
+          : '') + renderedHtml;
+
+        // Enforce Only-Admins-Write mode on composer
+        const inp = document.getElementById('chatInput');
+        if (inp) {
+          const locked = !!meta.onlyAdminsWrite && !canManage;
+          inp.disabled = locked;
+          inp.placeholder = locked ? 'Nur Admins können hier schreiben…' : 'Nachricht schreiben...';
+        }
+
+        if (wasNearBottom || !expandedMsgIdV286) {
+          box.scrollTop = box.scrollHeight;
+        }
+        if (typeof updateDualRecButtonUI === 'function') updateDualRecButtonUI();
+      };
+
+      // Auto-refresh WebPush subscription after sync if permission already granted
+      const _origSyncV286 = syncFromSupabase;
+      syncFromSupabase = async function(isBackground) {
+        const res = await _origSyncV286(isBackground);
+        if (!window.__junefPushAutoCheckedV286 && ('Notification' in window) && Notification.permission === 'granted' && getConfiguredVapidPublicKey()) {
+          window.__junefPushAutoCheckedV286 = true;
+          window.ensureWebPushSubscriptionV283().catch(() => {});
+        }
+        return res;
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -35343,4 +36197,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.5 -->
+
+<!-- Junef v28.6 -->

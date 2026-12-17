@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v28.5
+ * Junef PWA Service Worker v28.6
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
  * - Deep-Link Notification Clicks (works both when app is open AND closed!)
@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v28-5';
+const CACHE_VERSION = 'junef-shell-v28-6';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -95,13 +95,9 @@ async function loadSwMeta(key) {
   }
 }
 
-function buildFallbackGroupSvgIcon(groupName) {
-  const label = String(groupName || 'Chat').trim();
-  const words = label.split(/\s+/).filter(Boolean);
-  const init = (words.length >= 2 ? (words[0][0] + words[1][0]) : label.slice(0, 2)).toUpperCase() || 'CH';
-  const safeInit = init.replace(/[<>&"']/g, '');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><circle cx="96" cy="96" r="92" fill="#244638" stroke="#f8f7f3" stroke-width="6"/><text x="96" y="114" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="800" fill="#faf8f4">${safeInit}</text></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+function buildFallbackGroupSvgIcon(_groupName) {
+  // iOS Safari Web Push & Samsung Notification Manager require standard PNG icons (SVG data-URIs get silently dropped on iOS!)
+  return './icon-192.png';
 }
 
 function buildDeepLinkUrl(data) {
@@ -185,7 +181,7 @@ async function showJunefNotification(title, body, tag, extraData, customIcon) {
   const mergedData = Object.assign({ url: buildDeepLinkUrl(extraData) }, extraData || {});
   const opts = {
     body: body || '',
-    icon: customIcon || './icon-192.png',
+    icon: (customIcon && /^https?:|^\.\//.test(customIcon)) ? customIcon : './icon-192.png',
     badge: './badge-96.png',
     tag: tag || ('junef-bg-' + Date.now()),
     renotify: true,
@@ -525,4 +521,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v28.5
+// Junef SW v28.6

@@ -5911,6 +5911,608 @@
       transform: scale(0.97);
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.9 — iPHONE & SAMSUNG SAFE-AREA LAYOUT FIX
+       - Entfernt den störenden opaken Balken oben (#iosStatusBarGuard)
+       - Integriert env(safe-area-inset-top) direkt in alle Topbars (iPhone Uhr/
+         Akku sitzen nahtlos auf der Milchglas-Leiste; Samsung ohne Extra-Balken)
+       - Nutzt im Chat 100% der Bildschirmhöhe bis unten (kein doppeltes safe-bottom,
+         kein toter Platz unten auf iPhone!)
+       - Fixiert Header & Zurück-Button in allen Ansichten & Spielen dauerhaft
+       ===================================================================== */
+    #iosStatusBarGuard {
+      display: none !important;
+      height: 0 !important;
+    }
+
+    html {
+      height: 100%;
+    }
+    body {
+      min-height: 100dvh;
+      height: auto !important;
+    }
+
+    /* Mobile Haupt-Header: immer fest oben, nahtlos bis hinter die iPhone-Uhr */
+    @media (max-width: 860px) {
+      .mobile-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 62 !important;
+        padding: calc(8px + var(--safe-top, 0px)) 14px 8px !important;
+        min-height: calc(56px + var(--safe-top, 0px)) !important;
+        background: var(--nav-bg) !important;
+        backdrop-filter: blur(18px) saturate(1.1) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(1.1) !important;
+      }
+      .app-shell {
+        padding-top: calc(58px + var(--safe-top, 0px)) !important;
+      }
+      body.chat-fullscreen-active .app-shell,
+      body.bible-fullscreen-active .app-shell,
+      body.games-fullscreen-active .app-shell {
+        padding-top: 0 !important;
+      }
+      #androidNavGuard {
+        bottom: 0 !important;
+        height: calc(64px + var(--safe-bottom, 0px)) !important;
+        background: var(--nav-bg) !important;
+      }
+      .mobile-bottom-nav {
+        bottom: 0 !important;
+        padding: 6px 8px calc(8px + var(--safe-bottom, 0px)) !important;
+      }
+    }
+
+    /* VOLLBILD-CHAT: 100% PLATZAUSNUTZUNG BIS UNTEN (iPHONE + SAMSUNG) */
+    body.ios-device.chat-fullscreen-active {
+      position: static !important;
+      width: auto !important;
+      overflow: hidden !important;
+    }
+    body.chat-fullscreen-active {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+    body.chat-fullscreen-active #chatLayout {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      z-index: 90 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    body.chat-fullscreen-active.keyboard-open #chatLayout {
+      top: var(--junef-chat-top, 0px) !important;
+      bottom: auto !important;
+      height: var(--junef-chat-h, 100dvh) !important;
+      max-height: var(--junef-chat-h, 100dvh) !important;
+    }
+    body.chat-fullscreen-active #chatLayout .chat-main {
+      height: 100% !important;
+      min-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    body.chat-fullscreen-active .chat-header {
+      flex-shrink: 0 !important;
+      padding: calc(10px + var(--safe-top, 0px)) 14px 10px !important;
+      min-height: calc(58px + var(--safe-top, 0px)) !important;
+      background: var(--nav-bg) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      z-index: 5 !important;
+    }
+    body.chat-fullscreen-active.keyboard-open .chat-header {
+      padding-top: calc(10px + max(0px, var(--safe-top, 0px) - var(--junef-chat-top, 0px))) !important;
+      min-height: calc(56px + max(0px, var(--safe-top, 0px) - var(--junef-chat-top, 0px))) !important;
+    }
+    body.chat-fullscreen-active .chat-messages {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: contain !important;
+    }
+    body.chat-fullscreen-active .chat-composer {
+      flex-shrink: 0 !important;
+      padding: 8px 10px calc(10px + var(--safe-bottom, 0px)) !important;
+      background: var(--nav-bg) !important;
+    }
+    body.chat-fullscreen-active.keyboard-open .chat-composer,
+    body.chat-fullscreen-active.chat-typing-active .chat-composer {
+      padding: 8px 10px 8px !important;
+    }
+
+    /* VOLLBILD-SPIELE (#view-quiz): ZURÜCK-BUTTON IMMER FEST OBEN, CONTENT SCROLLT DARUNTER! */
+    body.ios-device.games-fullscreen-active {
+      position: static !important;
+      overflow: hidden !important;
+    }
+    body.games-fullscreen-active {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+    body.games-fullscreen-active #view-quiz {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      z-index: 150 !important;
+    }
+    body.games-fullscreen-active #gameArenaTopbar {
+      position: relative !important;
+      top: auto !important;
+      flex-shrink: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: calc(9px + var(--safe-top, 0px)) 14px 9px !important;
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-top: 0 !important;
+      border-bottom: 1px solid var(--border-strong) !important;
+      background: var(--nav-bg) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      z-index: 30 !important;
+    }
+    body.games-fullscreen-active #quizPanel-single,
+    body.games-fullscreen-active #quizPanel-multi,
+    body.games-fullscreen-active #quizPanel-jerusalem,
+    body.games-fullscreen-active #quizPanel-rank {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      max-width: 920px !important;
+      margin: 0 auto !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: contain !important;
+      padding: 12px 14px calc(26px + var(--safe-bottom, 0px)) !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #view-quiz {
+      top: 0 !important;
+      bottom: 0 !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 0 !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #quizPanel-single {
+      overflow: hidden !important;
+      padding: 6px 8px calc(8px + var(--safe-bottom, 0px)) !important;
+    }
+
+    /* BIBEL-VOLLBILD, LIEDERBUCH & MODALS: SAUBERE TOPBAR OHNE EXTRA-BALKEN */
+    body.bible-fullscreen-active #bibleFullscreenShell {
+      top: 0 !important;
+      bottom: 0 !important;
+      height: auto !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    body.bible-fullscreen-active .bible-fs-topbar {
+      flex-shrink: 0 !important;
+      padding: calc(9px + var(--safe-top, 0px)) 12px 9px !important;
+    }
+    .song-sheet-modal {
+      top: 0 !important;
+      bottom: 0 !important;
+      height: auto !important;
+    }
+    .song-sheet-topbar {
+      flex-shrink: 0 !important;
+      padding: calc(8px + var(--safe-top, 0px)) 12px 8px !important;
+    }
+    .modal-backdrop,
+    .sheet-backdrop,
+    .circle-video-overlay {
+      top: 0 !important;
+      bottom: 0 !important;
+      height: auto !important;
+      padding-top: calc(12px + var(--safe-top, 0px)) !important;
+      padding-bottom: calc(12px + var(--safe-bottom, 0px)) !important;
+    }
+    body.auth-locked #authModal,
+    body.auth-locked #pendingApprovalModal {
+      top: 0 !important;
+      bottom: 0 !important;
+      height: auto !important;
+    }
+    #mobileMoreSheet.sheet-backdrop {
+      top: 0 !important;
+      bottom: 0 !important;
+      height: auto !important;
+      padding: calc(12px + var(--safe-top, 0px)) 0 0 !important;
+    }
+    .top-live-popup-host {
+      top: calc(var(--safe-top, 0px) + 10px) !important;
+    }
+
+    /* =====================================================================
+       JUNEF V28.9 — JERUSALEM SCHLÄFT CINEMATIC STORY-GAME UI
+       - Große Szenerie-Bühne (Nacht mit Mond & Sternen, Blutmond, Rathaus, Morgen)
+       - Große Menschen-Karten mit echten Profilbildern & Namen
+       - Einstimmige Mörder-Abstimmung (z. B. 1/3 -> 3/3 + Weiter)
+       - Große Bürgermeister-Wahl mit Enthaltung
+       - Kompakter, aufklappbarer In-Game Mini-Chat-Drawer
+       ===================================================================== */
+    .j-stage-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 64px;
+    }
+    .j-hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 4px 16px 4px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .j-scene-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px 24px 6px 24px;
+      padding: 22px 18px 20px;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      color: #f8f5ee;
+      transition: background 0.45s ease;
+    }
+    .j-scene-stage.scene-night {
+      background: radial-gradient(circle at 82% 18%, rgba(236, 224, 186, 0.28) 0%, transparent 32%),
+                  linear-gradient(155deg, #0b1623 0%, #132539 55%, #1b3145 100%);
+      border-color: rgba(186, 212, 238, 0.28);
+    }
+    .j-scene-stage.scene-danger {
+      background: radial-gradient(circle at 82% 20%, rgba(226, 78, 66, 0.34) 0%, transparent 38%),
+                  linear-gradient(155deg, #1b0a0e 0%, #3a1218 55%, #551b20 100%);
+      border-color: rgba(232, 118, 108, 0.38);
+    }
+    .j-scene-stage.scene-amor {
+      background: radial-gradient(circle at 80% 18%, rgba(244, 152, 178, 0.32) 0%, transparent 40%),
+                  linear-gradient(155deg, #2b1024 0%, #4e1e3e 55%, #7c3556 100%);
+      border-color: rgba(244, 168, 192, 0.38);
+    }
+    .j-scene-stage.scene-mayor {
+      background: radial-gradient(circle at 82% 16%, rgba(245, 206, 122, 0.36) 0%, transparent 42%),
+                  linear-gradient(150deg, #1d342a 0%, #2d4c3d 52%, #7d5732 100%);
+      border-color: rgba(240, 198, 122, 0.48);
+    }
+    .j-scene-stage.scene-dawn {
+      background: radial-gradient(circle at 50% 10%, rgba(255, 208, 134, 0.42) 0%, transparent 48%),
+                  linear-gradient(160deg, #283645 0%, #5b4c57 48%, #b87e52 100%);
+      border-color: rgba(246, 198, 136, 0.42);
+    }
+    .j-scene-stage.scene-day {
+      background: radial-gradient(circle at 84% 16%, rgba(252, 224, 156, 0.32) 0%, transparent 44%),
+                  linear-gradient(150deg, #1f392e 0%, #345746 56%, #88613d 100%);
+      border-color: rgba(226, 182, 128, 0.38);
+    }
+    .j-scene-sky {
+      position: relative;
+      height: 82px;
+      margin: -6px -4px 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .j-scene-sky svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    @keyframes jTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .j-star { animation: jTwinkle 2.6s ease-in-out infinite; transform-origin: center; }
+    .j-star-2 { animation: jTwinkle 3.4s ease-in-out 0.8s infinite; transform-origin: center; }
+    .j-star-3 { animation: jTwinkle 2.1s ease-in-out 1.4s infinite; transform-origin: center; }
+
+    /* Große Menschen-Porträt-Karten (Profilbild + Name + Vote-Zähler) */
+    .j-human-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 480px) {
+      .j-human-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+    }
+    .j-human-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+      padding: 13px 10px 11px;
+      border-radius: 5px 18px 5px 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .j-human-card.selectable {
+      cursor: pointer;
+    }
+    .j-human-card.selectable:hover {
+      border-color: var(--copper);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .j-human-card.selectable:active {
+      transform: scale(0.97);
+    }
+    .j-human-card.selected {
+      border-color: var(--copper) !important;
+      background: linear-gradient(180deg, var(--copper-tint), var(--surface-solid)) !important;
+      box-shadow: 0 0 0 3px rgba(166, 116, 76, 0.28) !important;
+    }
+    .j-human-card.danger-selected {
+      border-color: #c84539 !important;
+      background: linear-gradient(180deg, rgba(200, 69, 57, 0.22), var(--surface-solid)) !important;
+      box-shadow: 0 0 0 3px rgba(200, 69, 57, 0.28) !important;
+    }
+    .j-human-card.unanimous-target {
+      border-color: #d63b2f !important;
+      box-shadow: 0 0 0 3px rgba(214, 59, 47, 0.42), 0 8px 20px rgba(214, 59, 47, 0.22) !important;
+    }
+    .j-human-card.dead {
+      opacity: 0.48;
+      filter: grayscale(0.85);
+    }
+    .j-human-avatar-ring {
+      position: relative;
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pine-deep), var(--copper));
+      box-shadow: var(--shadow-sm);
+    }
+    .j-human-card.danger-selected .j-human-avatar-ring,
+    .j-human-card.unanimous-target .j-human-avatar-ring {
+      background: linear-gradient(135deg, #b83227, #f07b67);
+    }
+    .j-human-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .j-human-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .j-vote-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--copper);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .j-vote-badge.full {
+      background: #c83e32;
+    }
+    .j-mayor-crown-pill {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #d4a13f;
+      color: #1a1408;
+    }
+    .j-voters-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .j-voters-mini-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--pine-tint);
+      color: var(--pine-deep);
+    }
+
+    /* Große Schlaf-Szenerie für schlafende Rollen */
+    .j-sleep-card {
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: 6px 20px 6px 20px;
+      background: linear-gradient(160deg, rgba(11, 22, 35, 0.90), rgba(22, 39, 58, 0.88));
+      border: 1.5px solid rgba(186, 212, 238, 0.25);
+      color: #eef2f6;
+      box-shadow: var(--shadow-md);
+    }
+    .j-sleep-card h3 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+      color: #f6e7c8;
+    }
+    .j-sleep-card p {
+      font-size: 13.5px;
+      color: rgba(232, 240, 248, 0.82);
+      max-width: 400px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Fortschrittsbalken für Abstimmungen */
+    .j-progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--pine-tint);
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .j-progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--pine-deep), var(--copper));
+      transition: width 0.28s ease;
+    }
+
+    /* Schwebender Mini-Chat-Button & kompakter Slide-Up Chat-Drawer im Spiel */
+    .j-chat-fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + var(--safe-bottom, 0px));
+      z-index: 162;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: 6px 20px 6px 20px;
+      background: linear-gradient(135deg, var(--pine-deep), var(--copper));
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(14, 26, 20, 0.42);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+    [data-theme="dark"] .j-chat-fab { color: #101d1b; }
+    .j-chat-fab-badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: #d63b2f;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .j-chat-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 170;
+      background: rgba(8, 14, 12, 0.56);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: calc(16px + var(--safe-top, 0px)) 10px calc(10px + var(--safe-bottom, 0px));
+    }
+    .j-chat-drawer-backdrop.open {
+      display: flex;
+    }
+    .j-chat-drawer {
+      width: 100%;
+      max-width: 520px;
+      max-height: 76dvh;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px 22px 8px 22px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .j-chat-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--nav-bg);
+    }
+    .j-chat-drawer-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px 4px;
+      flex-wrap: wrap;
+    }
+    .j-chat-drawer-msgs {
+      flex: 1 1 auto;
+      min-height: 180px;
+      max-height: 46dvh;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .j-chat-drawer-form {
+      display: flex;
+      gap: 7px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    /* Rollen-Peek-Modal innerhalb von Jerusalem */
+    .j-role-peek-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 175;
+      background: rgba(8, 14, 12, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .j-role-peek-backdrop.open {
+      display: flex;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -8545,22 +9147,22 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.8';
-    const APP_VERSION_LABEL = 'Update v28.8';
+    const APP_VERSION = '2026.12.28-v28.9';
+    const APP_VERSION_LABEL = 'Update v28.9';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v288_chat_send_recv_fix',
-        title: 'Chat-Senden, Live-Empfang & Auto-Retry repariert',
-        howTo: 'Nachrichten bleiben nicht mehr auf „Wird gesendet…“ hängen: schnellerer Chat-Sync, reparierter Realtime-Kanal, automatisches Nachsenden bei Verbindungsabbruch und direkter „Erneut senden“-Button bei Fehlern.',
-        actionLabel: 'Chats öffnen',
+        id: 'v289_iphone_samsung_layout_fix',
+        title: 'iPhone & Samsung Layout, Chat-Höhe & fester Zurück-Button',
+        howTo: 'Kein komischer Balken mehr oben auf Samsung oder iPhone, kein verschenkter Platz mehr unten im Chat und der Zurück-Button bleibt beim Scrollen in allen Ansichten und Spielen dauerhaft sichtbar.',
+        actionLabel: 'Chats prüfen',
         actionView: 'chats'
       },
       {
-        id: 'v288_bundled_clean_notifs',
-        title: 'Gebündelte & aufgeräumte Benachrichtigungen',
-        howTo: 'Keine doppelten oder unnötigen Meldungen mehr: mehrere gleichzeitige Nachrichten oder Updates werden ab sofort sauber zu einer einzigen Sammel-Benachrichtigung zusammengefasst.',
-        actionLabel: 'Zum Start',
-        actionView: 'home'
+        id: 'v289_jerusalem_story_overhaul',
+        title: 'Jerusalem schläft: Komplett überarbeitetes Story-Game',
+        howTo: 'Echte Nacht- & Wahl-Szenerien, alle Spieler mit Profilbildern & Namen, einstimmige Mörder-Abstimmung (z. B. 3/3 + Weiter), große Bürgermeister-Wahl mit Enthaltung, Spielleiter- oder Auto-Modus und kompakter In-Game-Chat.',
+        actionLabel: 'Jerusalem spielen',
+        actionView: 'quiz'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -29909,14 +30511,21 @@ end $$;`;
       document.body.classList.toggle('keyboard-open', kbOpen);
 
       if (document.body.classList.contains('chat-fullscreen-active')) {
-        // Clear any legacy inline styles so our CSS vars win cleanly!
+        // Clear any legacy inline styles so our CSS rules win cleanly!
         const lay = document.getElementById('chatLayout');
         if (lay) {
           lay.style.height = '';
           lay.style.top = '';
+          lay.style.bottom = '';
         }
-        document.documentElement.style.setProperty('--junef-chat-h', vvH + 'px');
-        document.documentElement.style.setProperty('--junef-chat-top', vvTop + 'px');
+        if (kbOpen) {
+          document.documentElement.style.setProperty('--junef-chat-h', vvH + 'px');
+          document.documentElement.style.setProperty('--junef-chat-top', vvTop + 'px');
+        } else {
+          // When keyboard is closed, let fixed top:0; bottom:0 use 100% of iPhone & Samsung screen height!
+          document.documentElement.style.removeProperty('--junef-chat-h');
+          document.documentElement.style.removeProperty('--junef-chat-top');
+        }
 
         // Keep iOS body pinned so Safari doesn't scroll the fixed header away
         if (kbOpen && window.scrollY > 0) {
@@ -36624,6 +37233,12 @@ end $$;`;
             if (sid && state.user && String(sid) === String(state.user.id)) return;
             onChatChange();
           })
+          .on('broadcast', { event: 'jroom_ping' }, (ev) => {
+            const sid = ev && ev.payload && ev.payload.senderId;
+            if (sid && state.user && String(sid) === String(state.user.id)) return;
+            if (typeof syncActiveJerusalemRoomFastV289 === 'function') syncActiveJerusalemRoomFastV289();
+            else syncFromSupabase(true);
+          })
           .subscribe();
       };
 
@@ -37388,6 +38003,1729 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V28.9 — JERUSALEM SCHLÄFT STORY-GAME OVERHAUL (ONLINE & LOKAL)
+       - Echte Nacht-, Blutmond-, Rathaus- & Sonnenaufgangs-Szenerien
+       - Große Menschen-Porträt-Karten mit echten Profilbildern & Namen
+       - Spielleiter-Modus ODER Automatischer Erzähler (Auto-Weiter)
+       - Einstimmige Mörder-Abstimmung (z. B. 1/3 -> 3/3 + Weiter-Button!)
+       - Große Bürgermeister-Wahl (Start & Neuwahl) mit „Enthalten“-Option
+       - Kompakter, aufklappbarer In-Game Mini-Chat (Alle / Mörder / Verliebte)
+       - Schneller 2.5s Live-Room-Sync + Realtime Broadcast
+       ===================================================================== */
+    (function initJunefV289JerusalemStoryEngine() {
+      let jChatDrawerOpen = false;
+      let jChatDrawerTab = 'all'; // 'all' | 'moerder' | 'lovers'
+      let jChatLastSeenCount = {};
+      let jRolePeekOpen = false;
+      let jRoomBusy = false;
+      let jRoomPollTimer = null;
+      let jNightIntroAutoTimer = null;
+      let jLocalShowMemberPicker = false;
+      let jLocalMayorVotes = {};
+
+      // -------------------------------------------------------------------
+      // 1. REALTIME ROOM BROADCAST & FAST 2.5s LIVE SYNC
+      // -------------------------------------------------------------------
+      function broadcastJerusalemPingV289(code) {
+        try {
+          if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+            sbRealtimeChannel.send({
+              type: 'broadcast',
+              event: 'jroom_ping',
+              payload: { code, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      const _origSetupRtV289 = setupRealtimeSubscriptions;
+      setupRealtimeSubscriptions = function() {
+        _origSetupRtV289();
+        // Also hook fast room polling when active in Jerusalem online room
+      };
+
+      window.syncActiveJerusalemRoomFastV289 = async function syncActiveJerusalemRoomFastV289() {
+        if (!sbClient || !activeJerusalemRoomCode) return;
+        if (currentView !== 'quiz' || activeQuizTab !== 'jerusalem' || activeJerusalemSubTab !== 'online') return;
+        if (jRoomBusy) return;
+        const activeEl = document.activeElement;
+        const typingInChat = activeEl && (activeEl.id === 'jDrawerChatInput' || activeEl.id === 'jDayVoteReasonInput');
+        try {
+          const code = activeJerusalemRoomCode;
+          const { data } = await sbClient.from('app_settings').select('value').eq('key', 'jroom_' + code).maybeSingle();
+          if (data && data.value) {
+            const remote = JSON.parse(data.value);
+            if (remote && remote.code) {
+              const prevStr = JSON.stringify(state.jerusalemRooms[code] || {});
+              const nextStr = JSON.stringify(remote);
+              if (prevStr !== nextStr) {
+                state.jerusalemRooms[code] = remote;
+                saveState();
+                if (!typingInChat) {
+                  renderJerusalemOnlineStage();
+                } else {
+                  updateJerusalemChatDrawerBodyOnly(remote);
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (jRoomPollTimer) clearInterval(jRoomPollTimer);
+      jRoomPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && activeJerusalemRoomCode && currentView === 'quiz' && activeQuizTab === 'jerusalem' && activeJerusalemSubTab === 'online') {
+          syncActiveJerusalemRoomFastV289();
+        }
+      }, 2500);
+
+      // -------------------------------------------------------------------
+      // 2. MEMBER AVATAR & PORTRAIT RENDERING HELPERS
+      // -------------------------------------------------------------------
+      function resolveMemberAvatarUrlV289(playerOrName, playerId) {
+        const direct = (playerOrName && typeof playerOrName === 'object' && playerOrName.avatar) ? playerOrName.avatar : '';
+        if (direct) return direct;
+        const pid = playerId || (playerOrName && typeof playerOrName === 'object' ? playerOrName.id : '');
+        const pName = (typeof playerOrName === 'string' ? playerOrName : (playerOrName && playerOrName.name)) || '';
+        const cleanName = String(pName).trim().toLowerCase();
+        const profs = Array.isArray(state.allProfiles) ? state.allProfiles : [];
+        if (pid) {
+          const byId = profs.find(x => x && String(x.id) === String(pid) && x.avatar);
+          if (byId) return byId.avatar;
+        }
+        if (cleanName) {
+          const byName = profs.find(x => x && x.name && x.name.trim().toLowerCase() === cleanName && x.avatar);
+          if (byName) return byName.avatar;
+        }
+        if (state.user && state.user.avatar) {
+          if ((pid && String(state.user.id) === String(pid)) || (cleanName && String(state.user.name || '').trim().toLowerCase() === cleanName)) {
+            return state.user.avatar;
+          }
+        }
+        return '';
+      }
+
+      function renderHumanPortraitAvatarV289(playerObj, sizePx) {
+        const sz = sizePx || 62;
+        const name = (playerObj && playerObj.name) || 'Mitglied';
+        const av = resolveMemberAvatarUrlV289(playerObj, playerObj && playerObj.id);
+        const ini = String(name).trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'J';
+        if (av) {
+          return `<span class="j-human-avatar-ring"><span class="avatar avatar-img" style="width:${sz}px;height:${sz}px;background-image:url('${escapeHtml(av)}');"></span></span>`;
+        }
+        return `<span class="j-human-avatar-ring"><span class="avatar" style="width:${sz}px;height:${sz}px;font-size:${Math.max(14, Math.round(sz * 0.34))}px;">${escapeHtml(ini)}</span></span>`;
+      }
+
+      // -------------------------------------------------------------------
+      // 3. ILLUSTRATED ATMOSPHERIC STORY SCENE BACKDROPS (SVG)
+      // -------------------------------------------------------------------
+      function buildSceneSkySvgV289(sceneType) {
+        if (sceneType === 'scene-night') {
+          return `<div class="j-scene-sky"><svg viewBox="0 0 400 82" preserveAspectRatio="xMidYMax slice">
+            <circle class="j-star" cx="42" cy="18" r="1.8" fill="#f9ecc8"/>
+            <circle class="j-star-2" cx="95" cy="12" r="1.4" fill="#ffffff"/>
+            <circle class="j-star-3" cx="152" cy="24" r="1.6" fill="#f9ecc8"/>
+            <circle class="j-star" cx="215" cy="14" r="1.5" fill="#ffffff"/>
+            <circle class="j-star-2" cx="272" cy="22" r="1.8" fill="#f9ecc8"/>
+            <circle class="j-star-3" cx="358" cy="16" r="1.5" fill="#ffffff"/>
+            <circle cx="322" cy="24" r="15" fill="#f5e3b3" opacity="0.92"/>
+            <circle cx="328" cy="20" r="13" fill="#132539"/>
+            <path d="M0 82 L0 58 L28 58 L28 50 L48 50 L48 58 L84 58 L84 44 C96 34 114 34 126 44 L126 58 L168 58 L168 48 L194 48 L194 58 L242 58 L242 40 L264 40 L264 58 L305 58 L305 46 C318 38 332 38 345 46 L345 58 L400 58 L400 82 Z" fill="rgba(7,14,22,0.72)"/>
+          </svg></div>`;
+        }
+        if (sceneType === 'scene-danger') {
+          return `<div class="j-scene-sky"><svg viewBox="0 0 400 82" preserveAspectRatio="xMidYMax slice">
+            <circle class="j-star" cx="55" cy="20" r="1.4" fill="#ffc4bc"/>
+            <circle class="j-star-2" cx="140" cy="14" r="1.6" fill="#ffd9d2"/>
+            <circle class="j-star-3" cx="240" cy="18" r="1.4" fill="#ffc4bc"/>
+            <circle cx="324" cy="26" r="17" fill="#d9463e" opacity="0.88"/>
+            <circle cx="324" cy="26" r="24" fill="#d9463e" opacity="0.22"/>
+            <path d="M0 82 L0 58 L36 58 L36 48 L64 48 L64 58 L112 58 L112 42 L134 42 L134 58 L198 58 L198 50 L236 50 L236 58 L292 58 L292 44 L348 44 L348 58 L400 58 L400 82 Z" fill="rgba(22,6,9,0.76)"/>
+          </svg></div>`;
+        }
+        if (sceneType === 'scene-mayor' || sceneType === 'scene-day') {
+          return `<div class="j-scene-sky"><svg viewBox="0 0 400 82" preserveAspectRatio="xMidYMax slice">
+            <circle cx="328" cy="24" r="18" fill="#f7d586" opacity="0.72"/>
+            <path d="M180 28 L188 14 L196 24 L200 11 L204 24 L212 14 L220 28 Z" fill="#f7d586" opacity="0.95"/>
+            <rect x="180" y="30" width="40" height="4" rx="2" fill="#f7d586" opacity="0.9"/>
+            <path d="M0 82 L0 60 L44 60 L44 48 L88 48 L88 60 L152 60 L152 44 C174 32 226 32 248 44 L248 60 L312 60 L312 50 L356 50 L356 60 L400 60 L400 82 Z" fill="rgba(16,30,24,0.48)"/>
+          </svg></div>`;
+        }
+        if (sceneType === 'scene-amor') {
+          return `<div class="j-scene-sky"><svg viewBox="0 0 400 82" preserveAspectRatio="xMidYMax slice">
+            <circle class="j-star" cx="65" cy="18" r="1.8" fill="#ffd8e6"/>
+            <circle class="j-star-2" cx="330" cy="18" r="1.8" fill="#ffd8e6"/>
+            <path d="M200 44 C194 34 178 30 178 19 C178 12 184 8 190 8 C195 8 198 11 200 15 C202 11 205 8 210 8 C216 8 222 12 222 19 C222 30 206 34 200 44 Z" fill="#f79bb6" opacity="0.92"/>
+            <path d="M0 82 L0 60 L90 60 L90 50 L140 50 L140 60 L260 60 L260 50 L310 50 L310 60 L400 60 L400 82 Z" fill="rgba(34,12,28,0.58)"/>
+          </svg></div>`;
+        }
+        // scene-dawn
+        return `<div class="j-scene-sky"><svg viewBox="0 0 400 82" preserveAspectRatio="xMidYMax slice">
+          <circle cx="200" cy="54" r="28" fill="#ffd48a" opacity="0.72"/>
+          <circle cx="200" cy="54" r="42" fill="#ffd48a" opacity="0.22"/>
+          <path d="M0 82 L0 58 L55 58 L55 48 L96 48 L96 58 L164 58 L164 46 C182 38 218 38 236 46 L236 58 L304 58 L304 49 L345 49 L345 58 L400 58 L400 82 Z" fill="rgba(26,22,28,0.52)"/>
+        </svg></div>`;
+      }
+
+      const STORIES_V289 = {
+        role_reveal: {
+          scene: 'scene-mayor',
+          kicker: 'Kapitel 1 · Geheime Rollen',
+          title: 'Die Rollen von Jerusalem',
+          text: 'Jeder Spieler schaut sich privat seine geheime Karte an. Sobald alle bereit sind, versammelt sich die Stadt zur großen Bürgermeister-Wahl!'
+        },
+        mayor_vote: {
+          scene: 'scene-mayor',
+          kicker: 'Große Ratswahl · Rathaus von Jerusalem',
+          title: 'Wahl des Bürgermeisters',
+          text: 'Die ganze Stadt tritt zusammen! Wählt gemeinsam euren Bürgermeister — seine Stimme zählt ab sofort doppelt (×2). Du kannst eine Person wählen oder dich enthalten.'
+        },
+        mayor_result: {
+          scene: 'scene-mayor',
+          kicker: 'Bürgermeister gewählt',
+          title: 'Das Volk hat entschieden!',
+          text: 'Der neue Bürgermeister tritt vor die Menge. Schon bald senkt sich die Dämmerung über die Stadtmauern…'
+        },
+        night_intro: {
+          scene: 'scene-night',
+          kicker: 'Die Nacht bricht herein',
+          title: 'Jerusalem schläft ein…',
+          text: 'Die Stadttore schließen sich, Fackeln erlöschen und tiefe Stille legt sich über die Gassen. Alle Bewohner schließen die Augen — die Nacht beginnt.'
+        },
+        night_amor: {
+          scene: 'scene-amor',
+          kicker: 'Nacht 1 · Nur einmal im Spiel',
+          title: 'Amor erwacht',
+          text: 'Im Schutz der ersten Nacht wählt Amor zwei Bewohner aus, deren Herzen und Rollen fortan untrennbar verbunden sind.'
+        },
+        night_lovers: {
+          scene: 'scene-amor',
+          kicker: 'Nacht 1 · Der Bund der Verliebten',
+          title: 'Die Verliebten erwachen',
+          text: 'Zwei Seelen öffnen heimlich die Augen, sehen einander und teilen von nun an ihre Rollen und ihr Schicksal.'
+        },
+        night_moerder: {
+          scene: 'scene-danger',
+          kicker: 'Nacht · Gefahr in den Gassen',
+          title: 'Die Mörder erwachen',
+          text: 'Im Schatten des Mondes erwachen alle Mörder. Sie müssen sich gemeinsam auf genau ein Opfer einigen und ihre Wahl bestätigen.'
+        },
+        night_apostel: {
+          scene: 'scene-night',
+          kicker: 'Nacht · Im Obergemach',
+          title: 'Die Apostel erwachen',
+          text: 'Im stillen Kerzenschein erkennen die Apostel einander, stärken sich gegenseitig und merken sich, wem sie am Morgen vertrauen können.'
+        },
+        night_prophet: {
+          scene: 'scene-night',
+          kicker: 'Nacht · Stimme der Wahrheit',
+          title: 'Der Prophet erwacht',
+          text: 'Der Prophet prüft im Stillen einen Bewohner von Jerusalem und erfährt die Wahrheit: Gut oder Böse.'
+        },
+        night_arzt: {
+          scene: 'scene-night',
+          kicker: 'Nacht · Über Leben und Tod',
+          title: 'Der Arzt erwacht',
+          text: 'Der Arzt erfährt, wer in Gefahr schwebt: Er darf 1× im Spiel retten, 1× im Spiel vergiften — oder sich nicht einmischen.'
+        },
+        day_announce: {
+          scene: 'scene-dawn',
+          kicker: 'Der Morgen graut',
+          title: 'Jerusalem erwacht!',
+          text: 'Die Sonne steigt über die Mauern. Alle Bewohner treten aus ihren Häusern und erfahren, was in der Nacht geschehen ist.'
+        },
+        hunter_shot: {
+          scene: 'scene-danger',
+          kicker: 'Letzter Schuss des Jägers',
+          title: 'Der Jäger greift zum Bogen!',
+          text: 'Im letzten Augenblick darf der gefallene Jäger eine weitere Person mit sich aus dem Spiel ziehen.'
+        },
+        day_vote: {
+          scene: 'scene-day',
+          kicker: 'Tag · Große Ratsversammlung',
+          title: 'Abstimmung auf dem Marktplatz',
+          text: 'Diskutiert im Chat oder vor Ort und stimmt ab, wer Jerusalem verlassen muss! Der Bürgermeister hat 2 Stimmen — Enthaltung ist möglich.'
+        },
+        day_result: {
+          scene: 'scene-dawn',
+          kicker: 'Urteil des Marktplatzes',
+          title: 'Die Stimmen sind ausgezählt',
+          text: 'Die Versammlung endet und die Schatten werden wieder länger…'
+        },
+        finished: {
+          scene: 'scene-mayor',
+          kicker: 'Spielende · Chronik von Jerusalem',
+          title: 'Die Geschichte ist entschieden!',
+          text: 'Alle Geheimnisse werden gelüftet und die Sieger erhalten +20 Punkte für das Junef-Ranking!'
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 4. OVERRIDE JOIN / CREATE / RESET / SAVE FOR ROCK-SOLID SYNC
+      // -------------------------------------------------------------------
+      const _origSaveJRoomV289 = saveJerusalemRoomOnline;
+      saveJerusalemRoomOnline = async function(room) {
+        if (!room || !room.code) return;
+        room.updatedAt = Date.now();
+        await _origSaveJRoomV289(room);
+        broadcastJerusalemPingV289(room.code);
+      };
+
+      joinJerusalemOnlineRoom = async function(code) {
+        const clean = (code || '').trim().toUpperCase();
+        if (!clean) return;
+        if (sbClient) {
+          try {
+            const { data } = await sbClient.from('app_settings').select('*').eq('key', 'jroom_' + clean).maybeSingle();
+            if (data && data.value) {
+              const parsed = JSON.parse(data.value);
+              state.jerusalemRooms = state.jerusalemRooms || {};
+              state.jerusalemRooms[clean] = parsed;
+            }
+          } catch (e) {}
+        }
+        const room = state.jerusalemRooms && state.jerusalemRooms[clean];
+        if (!room) return showToast('Online-Runde mit Code „' + clean + '“ nicht gefunden.');
+        const u = state.user;
+        if (!u) return showToast('Bitte melde dich zuerst an.');
+        const existing = (room.players || []).find(p => p.id === u.id);
+        if (!existing) {
+          if (room.status !== 'lobby') return showToast('Diese Runde läuft bereits.');
+          room.players = room.players || [];
+          room.players.push({ id: u.id, name: u.name, avatar: u.avatar || '', alive: true });
+          await saveJerusalemRoomOnline(room);
+        } else if (u.avatar && existing.avatar !== u.avatar) {
+          existing.avatar = u.avatar;
+          await saveJerusalemRoomOnline(room);
+        }
+        activeJerusalemRoomCode = clean;
+        jOnlineCardFlipped = false;
+        activeQuizTab = 'jerusalem';
+        activeJerusalemSubTab = 'online';
+        navigate('quiz');
+        if (typeof enterGameArena === 'function') {
+          enterGameArena('jerusalem');
+        } else {
+          setQuizTab('jerusalem');
+        }
+        setJerusalemSubTab('online');
+        showToast('Du bist in der Runde ' + clean + ' dabei!');
+      };
+
+      createJerusalemOnlineRoom = async function() {
+        const u = state.user;
+        if (!u) return showToast('Bitte melde dich zuerst an.');
+        state.jerusalemCards = normalizeJerusalemRoleCards(state.jerusalemCards);
+        const code = 'JRS-' + Math.floor(1000 + Math.random() * 9000);
+        const room = {
+          code,
+          hostId: u.id,
+          hostName: u.name,
+          gmMode: 'auto', // 'auto' (sobald Aktion fertig, automatisch weiter!) | 'gm' (gewählter Spielleiter steuert!)
+          gmId: u.id,
+          gmPlays: true,
+          status: 'lobby',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          players: [{ id: u.id, name: u.name, avatar: u.avatar || '', alive: true }],
+          cards: JSON.parse(JSON.stringify(state.jerusalemCards)),
+          assignments: {},
+          phase: 'role_reveal',
+          round: 1,
+          roleReady: {},
+          mayorId: null,
+          mayorVotes: {},
+          mayorResultText: '',
+          lovers: [],
+          loverAcks: {},
+          moerderVotes: {},
+          apostelReady: {},
+          prophetChecks: {},
+          doctorHealUsed: false,
+          doctorPoisonUsed: false,
+          doctorAction: null,
+          nightKillId: null,
+          nightSummary: '',
+          nightDeaths: [],
+          daySummary: '',
+          dayDeaths: [],
+          dayAnnounceAcks: {},
+          pendingHunterId: null,
+          hunterReturnPhase: 'day_vote',
+          dayVotes: {},
+          chat: [{ id: 'jc_0', sender: 'Erzähler', sys: true, text: 'Willkommen in Jerusalem! Wartet in der Lobby, bis alle da sind.', time: new Date().toTimeString().slice(0,5) }],
+          moerderChat: [],
+          loversChat: [],
+          winners: [],
+          winResult: null,
+          rankingAwarded: false
+        };
+        activeJerusalemRoomCode = code;
+        jOnlineCardFlipped = false;
+        await saveJerusalemRoomOnline(room);
+        setJerusalemSubTab('online');
+        showToast('Online-Spiel erstellt! Teile den Link jetzt in deiner Gruppe.');
+      };
+
+      roomResetToLobby = async function(code) {
+        const room = await fetchFreshRoom(code);
+        if (!room) return;
+        room.status = 'lobby';
+        room.phase = 'role_reveal';
+        room.round = 1;
+        room.assignments = {};
+        room.roleReady = {};
+        room.mayorId = null;
+        room.mayorVotes = {};
+        room.mayorResultText = '';
+        room.lovers = [];
+        room.loverAcks = {};
+        room.moerderVotes = {};
+        room.apostelReady = {};
+        room.prophetChecks = {};
+        room.doctorHealUsed = false;
+        room.doctorPoisonUsed = false;
+        room.doctorAction = null;
+        room.nightKillId = null;
+        room.nightSummary = '';
+        room.nightDeaths = [];
+        room.daySummary = '';
+        room.dayDeaths = [];
+        room.dayAnnounceAcks = {};
+        room.pendingHunterId = null;
+        room.dayVotes = {};
+        room.moerderChat = [];
+        room.loversChat = [];
+        room.winners = [];
+        room.winResult = null;
+        room.rankingAwarded = false;
+        (room.players || []).forEach(p => { p.alive = true; delete p.roleKey; delete p.evil; delete p.title; });
+        jOnlineCardFlipped = false;
+        await saveJerusalemRoomOnline(room);
+        renderJerusalemOnlineStage();
+        showToast('Zurück in der Lobby für eine neue Runde!');
+      };
+
+      window.jOnlineSetGmModeV289 = async function(code, mode) {
+        const room = await fetchFreshRoom(code); if (!room) return;
+        room.gmMode = (mode === 'gm') ? 'gm' : 'auto';
+        if (!room.gmId) room.gmId = room.hostId;
+        await saveJerusalemRoomOnline(room);
+        renderJerusalemOnlineStage();
+      };
+
+      window.jOnlineSelectGmV289 = async function(code, gmId) {
+        const room = await fetchFreshRoom(code); if (!room) return;
+        room.gmId = gmId;
+        await saveJerusalemRoomOnline(room);
+        renderJerusalemOnlineStage();
+      };
+
+      window.jOnlinePickRandomGmV289 = async function(code) {
+        const room = await fetchFreshRoom(code); if (!room || !room.players || !room.players.length) return;
+        const pick = room.players[Math.floor(Math.random() * room.players.length)];
+        room.gmId = pick.id;
+        room.gmMode = 'gm';
+        await saveJerusalemRoomOnline(room);
+        renderJerusalemOnlineStage();
+        showToast(`${pick.name} wurde als Spielleiter ausgelost!`);
+      };
+
+      startJerusalemOnlineDistribution = async function(code) {
+        const room = await fetchFreshRoom(code); if (!room) return;
+        room.cards = normalizeJerusalemRoleCards(room.cards);
+        const cM = room.cards.find(c => getRoleMetaForCard(c).rk === 'moerder');
+        const cA = room.cards.find(c => getRoleMetaForCard(c).rk === 'apostel');
+        if (!cM || (cM.count || 0) < 1) return showToast('Mindestens 1 Mörder erforderlich.');
+        if (!cA || (cA.count || 0) < 1) return showToast('Mindestens 1 Apostel erforderlich.');
+        const deck = [];
+        room.cards.forEach(c => {
+          const { rk, isEvil } = getRoleMetaForCard(c);
+          for (let i = 0; i < (parseInt(c.count, 10) || 0); i++) {
+            deck.push({ id: c.id, roleKey: rk, evil: isEvil, title: c.title, icon: c.icon, desc: c.desc || '' });
+          }
+        });
+        if (deck.length !== room.players.length) {
+          return showToast(`Kartenanzahl (${deck.length}) muss zur Spielerzahl (${room.players.length}) passen — nutze „Auto-Abgleich“!`);
+        }
+        const shuffled = secureShuffle(deck);
+        room.assignments = {};
+        room.players.forEach((p, idx) => {
+          p.alive = true;
+          p.avatar = resolveMemberAvatarUrlV289(p, p.id);
+          p.roleKey = shuffled[idx].roleKey;
+          p.evil = shuffled[idx].evil;
+          p.title = shuffled[idx].title;
+          room.assignments[p.id] = shuffled[idx];
+        });
+        room.status = 'playing';
+        room.round = 1;
+        room.phase = 'role_reveal';
+        room.roleReady = {};
+        room.mayorId = null;
+        room.mayorVotes = {};
+        room.mayorResultText = '';
+        room.lovers = [];
+        room.loverAcks = {};
+        room.moerderVotes = {};
+        room.apostelReady = {};
+        room.prophetChecks = {};
+        room.doctorHealUsed = false;
+        room.doctorPoisonUsed = false;
+        room.doctorAction = null;
+        room.nightKillId = null;
+        room.nightSummary = '';
+        room.nightDeaths = [];
+        room.daySummary = '';
+        room.dayDeaths = [];
+        room.dayAnnounceAcks = {};
+        room.pendingHunterId = null;
+        room.dayVotes = {};
+        room.moerderChat = [];
+        room.loversChat = [];
+        room.winResult = null;
+        room.rankingAwarded = false;
+        room.chat = room.chat || [];
+        room.chat.push({ id: 'jc_' + Date.now(), sender: 'Erzähler', sys: true, text: 'Die Rollen wurden geheim verteilt! Schaut eure Karte an und tippt auf „Bereit“.', time: new Date().toTimeString().slice(0,5) });
+        jOnlineCardFlipped = false;
+        await saveJerusalemRoomOnline(room);
+        renderJerusalemOnlineStage();
+        showToast('Rollen verteilt — das Story-Game startet!');
+      };
+
+      // -------------------------------------------------------------------
+      // 5. CLEAN STATE MACHINE (ZERO BUGS, ALL ROLES, NIGHT INTRO & MAYOR!)
+      // -------------------------------------------------------------------
+      function getNextOnlinePhaseV289(room, cur) {
+        const alive = (room.players || []).filter(p => p.alive);
+        const hasRole = rk => alive.some(p => playerHasRole(p, rk, room.players, room.lovers));
+        if (cur === 'role_reveal') return 'mayor_vote';
+        if (cur === 'mayor_vote') return 'mayor_result';
+        if (cur === 'mayor_result') return 'night_intro';
+        if (cur === 'night_intro') {
+          if (room.round === 1 && hasRole('amor')) return 'night_amor';
+          return 'night_moerder';
+        }
+        if (cur === 'night_amor') return 'night_lovers';
+        if (cur === 'night_lovers') return 'night_moerder';
+        if (cur === 'night_moerder') {
+          if (hasRole('apostel')) return 'night_apostel';
+          if (hasRole('prophet')) return 'night_prophet';
+          if (hasRole('arzt')) return 'night_arzt';
+          return 'day_announce';
+        }
+        if (cur === 'night_apostel') {
+          if (hasRole('prophet')) return 'night_prophet';
+          if (hasRole('arzt')) return 'night_arzt';
+          return 'day_announce';
+        }
+        if (cur === 'night_prophet') {
+          if (hasRole('arzt')) return 'night_arzt';
+          return 'day_announce';
+        }
+        if (cur === 'night_arzt') return 'day_announce';
+        if (cur === 'day_announce') return 'day_vote';
+        if (cur === 'day_vote') return 'day_result';
+        if (cur === 'day_result') {
+          // If mayor died during day/night, run a fresh Big Mayor Election before next night!
+          const mayorAlive = room.mayorId && alive.some(p => p.id === room.mayorId);
+          if (!mayorAlive && alive.length >= 2) return 'mayor_vote';
+          return 'night_intro';
+        }
+        return 'night_intro';
+      }
+
+      function onlineKillChainDetailedV289(room, pid, reason) {
+        const p = (room.players || []).find(x => x.id === pid);
+        if (!p || !p.alive) return [];
+        const died = [];
+        p.alive = false;
+        died.push({ id: p.id, name: p.name, avatar: resolveMemberAvatarUrlV289(p, p.id), title: p.title, reason });
+        if (playerHasRole(p, 'jaeger', room.players, room.lovers)) {
+          room.pendingHunterId = p.id;
+        }
+        const partner = getPartnerOfPlayer(p.id, room.players, room.lovers);
+        if (partner && partner.alive) {
+          partner.alive = false;
+          died.push({ id: partner.id, name: partner.name, avatar: resolveMemberAvatarUrlV289(partner, partner.id), title: partner.title, reason: `Liebeskummer mit ${p.name}` });
+          if (playerHasRole(partner, 'jaeger', room.players, room.lovers)) {
+            room.pendingHunterId = partner.id;
+          }
+        }
+        if (room.mayorId === p.id || (partner && room.mayorId === partner.id)) {
+          room.mayorId = null;
+        }
+        return died;
+      }
+
+      async function resolveOnlineNightV289(room) {
+        const diedList = [];
+        const docAct = room.doctorAction || { action: 'pass', poisonTargetId: null };
+        let savedMsg = '';
+        if (room.nightKillId) {
+          if (docAct.action === 'heal') {
+            savedMsg = 'Der Arzt griff in letzter Sekunde ein und rettete ein Leben!';
+          } else {
+            diedList.push(...onlineKillChainDetailedV289(room, room.nightKillId, 'Opfer der Mörder'));
+          }
+        }
+        if (docAct.action === 'poison' && docAct.poisonTargetId) {
+          diedList.push(...onlineKillChainDetailedV289(room, docAct.poisonTargetId, 'Gifttrank des Arztes'));
+        }
+        room.nightDeaths = diedList;
+        const summaryParts = [];
+        if (savedMsg) summaryParts.push(savedMsg);
+        diedList.forEach(d => summaryParts.push(`${d.name} (${d.title}) — ${d.reason}`));
+        room.nightSummary = summaryParts.length ? summaryParts.join(' · ') : 'Wie durch ein Wunder haben alle die Nacht unversehrt überlebt!';
+        room.chat.push({ id: 'jc_' + Date.now(), sender: 'Erzähler', sys: true, text: `Morgen (Runde ${room.round}): ${room.nightSummary}`, time: new Date().toTimeString().slice(0,5) });
+        room.nightKillId = null;
+        room.doctorAction = null;
+        room.moerderVotes = {};
+        room.apostelReady = {};
+        room.dayAnnounceAcks = {};
+        if (room.pendingHunterId) {
+          room.hunterReturnPhase = 'day_announce';
+          room.phase = 'hunter_shot';
+          return;
+        }
+        const ended = await checkAndFinalizeOnlineWin(room);
+        if (!ended) room.phase = 'day_announce';
+      }
+
+      async function finalizeOnlineMayorVoteV289(room) {
+        const votes = room.mayorVotes || {};
+        const tally = {};
+        let abstainCount = 0;
+        Object.values(votes).forEach(tid => {
+          if (tid === '__ABSTAIN__') abstainCount++;
+          else if (tid) tally[tid] = (tally[tid] || 0) + 1;
+        });
+        const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+        if (!sorted.length) {
+          room.mayorId = null;
+          room.mayorResultText = `Alle (${abstainCount}) haben sich enthalten — Jerusalem startet ohne Bürgermeister.`;
+        } else {
+          const maxV = sorted[0][1];
+          const tied = sorted.filter(x => x[1] === maxV);
+          const winEntry = tied[Math.floor(Math.random() * tied.length)];
+          room.mayorId = winEntry[0];
+          const mp = room.players.find(x => x.id === room.mayorId);
+          room.mayorResultText = tied.length > 1
+            ? `Gleichstand (${maxV} Stimmen) — das Los entscheidet: ${mp?.name || 'Mitglied'} ist neuer Bürgermeister (×2 Stimmen)!`
+            : `${mp?.name || 'Mitglied'} wurde mit ${maxV} Stimme(n) zum Bürgermeister gewählt (×2 Stimmen)!`;
+        }
+        room.chat.push({ id: 'jc_' + Date.now(), sender: 'Erzähler', sys: true, text: room.mayorResultText, time: new Date().toTimeString().slice(0,5) });
+        room.mayorVotes = {};
+        room.phase = 'mayor_result';
+      }
+
+      async function finalizeOnlineDayVoteV289(room) {
+        const tally = {};
+        let abstainCount = 0;
+        Object.entries(room.dayVotes || {}).forEach(([voterId, v]) => {
+          if (!v || v.targetId === '__ABSTAIN__') { abstainCount++; return; }
+          const weight = (voterId === room.mayorId) ? 2 : 1;
+          tally[v.targetId] = (tally[v.targetId] || 0) + weight;
+        });
+        const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+        room.dayDeaths = [];
+        if (!sorted.length) {
+          room.daySummary = `Niemand wurde rausgevotet (${abstainCount} Enthaltung(en)) — die nächste Nacht bricht herein.`;
+        } else if (sorted.length > 1 && sorted[0][1] === sorted[1][1]) {
+          room.daySummary = `Gleichstand (${sorted[0][1]} Stimmen) auf dem Marktplatz — niemand wird verbannt!`;
+        } else {
+          const topId = sorted[0][0];
+          const died = onlineKillChainDetailedV289(room, topId, 'Urteil des Marktplatzes');
+          room.dayDeaths = died;
+          room.daySummary = died.map(d => `${d.name} (${d.title}) — ${d.reason}`).join(' · ');
+        }
+        room.chat.push({ id: 'jc_' + Date.now(), sender: 'Erzähler', sys: true, text: `Tag-Abstimmung: ${room.daySummary}`, time: new Date().toTimeString().slice(0,5) });
+        room.dayVotes = {};
+        if (room.pendingHunterId) {
+          room.hunterReturnPhase = 'day_result';
+          room.phase = 'hunter_shot';
+          return;
+        }
+        const ended = await checkAndFinalizeOnlineWin(room);
+        if (!ended) room.phase = 'day_result';
+      }
+
+      // -------------------------------------------------------------------
+      // 6. ALL PLAYER INTERACTION HANDLERS (BUG-FREE, LOCK-SAFE)
+      // -------------------------------------------------------------------
+      async function withRoomActionV289(code, fn) {
+        if (jRoomBusy) return;
+        jRoomBusy = true;
+        try {
+          const room = await fetchFreshRoom(code);
+          if (!room) return;
+          const changed = await fn(room);
+          if (changed !== false) {
+            await saveJerusalemRoomOnline(room);
+          }
+          renderJerusalemOnlineStage();
+        } finally {
+          jRoomBusy = false;
+        }
+      }
+
+      window.jOnlineRoleReadyV289 = (code) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'role_reveal' || !state.user) return false;
+        room.roleReady = room.roleReady || {};
+        room.roleReady[state.user.id] = true;
+        const alive = (room.players || []).filter(p => p.alive);
+        if (room.gmMode !== 'gm' && alive.every(p => room.roleReady[p.id])) {
+          room.phase = 'mayor_vote';
+          room.mayorVotes = {};
+          room.chat.push({ id: 'jc_' + Date.now(), sender: 'Erzähler', sys: true, text: 'Alle kennen ihre Rolle! Die große Bürgermeister-Wahl beginnt.', time: new Date().toTimeString().slice(0,5) });
+        }
+      });
+
+      window.jOnlineVoteMayorV289 = (code, targetId) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'mayor_vote' || !state.user) return false;
+        const myP = (room.players || []).find(p => p.id === state.user.id);
+        if (!myP || !myP.alive) return false;
+        room.mayorVotes = room.mayorVotes || {};
+        room.mayorVotes[state.user.id] = targetId; // playerId OR '__ABSTAIN__'
+        const alive = (room.players || []).filter(p => p.alive);
+        if (room.gmMode !== 'gm' && alive.every(p => !!room.mayorVotes[p.id])) {
+          await finalizeOnlineMayorVoteV289(room);
+        }
+      });
+
+      window.jOnlineContinueFromSceneV289 = (code) => withRoomActionV289(code, async (room) => {
+        if (room.phase === 'role_reveal') {
+          room.phase = 'mayor_vote';
+          room.mayorVotes = {};
+        } else if (room.phase === 'mayor_vote') {
+          await finalizeOnlineMayorVoteV289(room);
+        } else if (room.phase === 'mayor_result') {
+          room.phase = 'night_intro';
+          room.nightIntroStartedAt = Date.now();
+        } else if (room.phase === 'night_intro') {
+          room.phase = getNextOnlinePhaseV289(room, 'night_intro');
+        } else if (room.phase === 'day_announce') {
+          const ended = await checkAndFinalizeOnlineWin(room);
+          if (!ended) {
+            room.phase = 'day_vote';
+            room.dayVotes = {};
+          }
+        } else if (room.phase === 'day_vote') {
+          await finalizeOnlineDayVoteV289(room);
+        } else if (room.phase === 'day_result') {
+          const ended = await checkAndFinalizeOnlineWin(room);
+          if (!ended) {
+            const nextP = getNextOnlinePhaseV289(room, 'day_result');
+            if (nextP === 'night_intro') {
+              room.round = (room.round || 1) + 1;
+              room.nightIntroStartedAt = Date.now();
+            } else if (nextP === 'mayor_vote') {
+              room.round = (room.round || 1) + 1;
+              room.mayorVotes = {};
+            }
+            room.phase = nextP;
+          }
+        } else {
+          room.phase = getNextOnlinePhaseV289(room, room.phase);
+          if (room.phase === 'day_announce') await resolveOnlineNightV289(room);
+        }
+      });
+
+      // UNANIMOUS MURDERER VOTE: Tap to vote (1/3, 2/3, 3/3) -> ONLY advances when ALL agree + tap "Weiter"!
+      window.jOnlineMoerderTapVoteV289 = (code, targetId) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_moerder' || !state.user) return false;
+        room.moerderVotes = room.moerderVotes || {};
+        room.moerderVotes[state.user.id] = targetId;
+      });
+
+      window.jOnlineMoerderConfirmNextV289 = (code) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_moerder') return false;
+        const alive = (room.players || []).filter(p => p.alive);
+        const team = alive.filter(p => playerHasRole(p, 'moerder', room.players, room.lovers));
+        const votes = room.moerderVotes || {};
+        const targets = team.map(m => votes[m.id]).filter(Boolean);
+        const allAgreed = team.length > 0 && targets.length === team.length && targets.every(t => t === targets[0]);
+        if (!allAgreed) {
+          showToast(`Alle ${team.length} Mörder müssen zuerst auf dieselbe Person tippen!`);
+          return false;
+        }
+        room.nightKillId = targets[0];
+        room.phase = getNextOnlinePhaseV289(room, 'night_moerder');
+        if (room.phase === 'day_announce') await resolveOnlineNightV289(room);
+      });
+
+      window.jOnlineToggleAmorV289 = (code, targetId) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_amor') return false;
+        room.lovers = room.lovers || [];
+        const i = room.lovers.indexOf(targetId);
+        if (i > -1) room.lovers.splice(i, 1);
+        else if (room.lovers.length < 2) room.lovers.push(targetId);
+      });
+
+      window.jOnlineConfirmAmorV289 = (code) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_amor') return false;
+        if ((room.lovers || []).length !== 2) {
+          showToast('Bitte wähle genau 2 Verliebte.');
+          return false;
+        }
+        room.phase = 'night_lovers';
+        room.loverAcks = {};
+      });
+
+      window.jOnlineAckLoverV289 = (code) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_lovers' || !state.user) return false;
+        room.loverAcks = room.loverAcks || {};
+        room.loverAcks[state.user.id] = true;
+        if (room.gmMode !== 'gm' && (room.lovers || []).every(id => room.loverAcks[id])) {
+          room.phase = 'night_moerder';
+        }
+      });
+
+      window.jOnlineApostelDoneV289 = (code) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_apostel' || !state.user) return false;
+        room.apostelReady = room.apostelReady || {};
+        room.apostelReady[state.user.id] = true;
+        const team = (room.players || []).filter(p => p.alive && playerHasRole(p, 'apostel', room.players, room.lovers));
+        if (room.gmMode !== 'gm' && team.every(a => room.apostelReady[a.id])) {
+          room.phase = getNextOnlinePhaseV289(room, 'night_apostel');
+          if (room.phase === 'day_announce') await resolveOnlineNightV289(room);
+        }
+      });
+
+      window.jOnlineProphetInspectV289 = (code, targetId) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_prophet') return false;
+        const target = (room.players || []).find(x => x.id === targetId);
+        if (!target) return false;
+        const isEvil = !!target.evil || playerHasRole(target, 'moerder', room.players, room.lovers);
+        room.prophetChecks = room.prophetChecks || {};
+        room.prophetChecks[room.round] = {
+          targetId,
+          targetName: target.name,
+          targetAvatar: resolveMemberAvatarUrlV289(target, target.id),
+          isEvil
+        };
+      });
+
+      window.jOnlineProphetNextV289 = (code) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_prophet') return false;
+        room.phase = getNextOnlinePhaseV289(room, 'night_prophet');
+        if (room.phase === 'day_announce') await resolveOnlineNightV289(room);
+      });
+
+      window.jOnlineDoctorActV289 = (code, action, poisonTargetId) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'night_arzt') return false;
+        room.doctorAction = { action, poisonTargetId: poisonTargetId || null };
+        if (action === 'heal') room.doctorHealUsed = true;
+        if (action === 'poison') room.doctorPoisonUsed = true;
+        await resolveOnlineNightV289(room);
+      });
+
+      window.jOnlineHunterShootV289 = (code, targetId) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'hunter_shot') return false;
+        room.pendingHunterId = null;
+        const died = onlineKillChainDetailedV289(room, targetId, 'letzter Schuss des Jägers');
+        room.chat.push({ id: 'jc_' + Date.now(), sender: 'Erzähler', sys: true, text: `Jäger-Schuss! ${died.map(d => d.name + ' (' + d.title + ')').join(' · ')}`, time: new Date().toTimeString().slice(0,5) });
+        const ended = await checkAndFinalizeOnlineWin(room);
+        if (!ended) {
+          room.phase = room.hunterReturnPhase || 'day_vote';
+          if (room.phase === 'day_vote') room.dayVotes = {};
+        }
+      });
+
+      window.jOnlineCastDayVoteV289 = (code, targetId) => withRoomActionV289(code, async (room) => {
+        if (room.phase !== 'day_vote' || !state.user) return false;
+        const myP = (room.players || []).find(x => x.id === state.user.id);
+        if (!myP || !myP.alive) {
+          showToast('Ausgeschiedene Spieler können nicht abstimmen.');
+          return false;
+        }
+        const reason = (document.getElementById('jDayVoteReasonInput')?.value || '').trim();
+        room.dayVotes = room.dayVotes || {};
+        room.dayVotes[state.user.id] = { targetId, reason, voterName: state.user.name };
+        if (targetId !== '__ABSTAIN__' && reason) {
+          const tP = room.players.find(x => x.id === targetId);
+          if (tP) {
+            room.chat.push({ id: 'jc_' + Date.now(), sender: state.user.name, sys: false, text: `Stimmt für ${tP.name}: „${reason}“`, time: new Date().toTimeString().slice(0,5) });
+          }
+        }
+        const alive = (room.players || []).filter(p => p.alive);
+        if (room.gmMode !== 'gm' && alive.every(p => !!room.dayVotes[p.id])) {
+          await finalizeOnlineDayVoteV289(room);
+        }
+      });
+
+      // -------------------------------------------------------------------
+      // 7. COMPACT IN-GAME MINI-CHAT DRAWER (ALLE / MÖRDER / VERLIEBTE)
+      // -------------------------------------------------------------------
+      function getTotalChatCountForRoomV289(room, myEffRoles, amILover) {
+        let cnt = (room.chat || []).length;
+        if (myEffRoles.includes('moerder')) cnt += (room.moerderChat || []).length;
+        if (amILover) cnt += (room.loversChat || []).length;
+        return cnt;
+      }
+
+      window.openJerusalemChatDrawerV289 = function(tab) {
+        jChatDrawerOpen = true;
+        if (tab) jChatDrawerTab = tab;
+        const room = activeJerusalemRoomCode ? state.jerusalemRooms[activeJerusalemRoomCode] : null;
+        if (room) {
+          const u = state.user || { id: '' };
+          const myP = (room.players || []).find(p => p.id === u.id);
+          const myEff = myP ? getEffectiveRolesForPlayer(myP, room.players, room.lovers) : [];
+          const amILover = Array.isArray(room.lovers) && room.lovers.includes(u.id);
+          jChatLastSeenCount[room.code] = getTotalChatCountForRoomV289(room, myEff, amILover);
+        }
+        renderJerusalemOnlineStage();
+        setTimeout(() => {
+          const box = document.getElementById('jDrawerMsgsBox');
+          if (box) box.scrollTop = box.scrollHeight;
+        }, 40);
+      };
+
+      window.closeJerusalemChatDrawerV289 = function() {
+        jChatDrawerOpen = false;
+        renderJerusalemOnlineStage();
+      };
+
+      window.setJerusalemChatTabV289 = function(tab) {
+        jChatDrawerTab = tab;
+        renderJerusalemOnlineStage();
+        setTimeout(() => {
+          const box = document.getElementById('jDrawerMsgsBox');
+          if (box) box.scrollTop = box.scrollHeight;
+        }, 30);
+      };
+
+      window.sendJerusalemDrawerChatV289 = async function(e, code) {
+        if (e) e.preventDefault();
+        const inp = document.getElementById('jDrawerChatInput');
+        const txt = (inp && inp.value || '').trim();
+        if (!txt || !state.user) return;
+        const room = await fetchFreshRoom(code);
+        if (!room) return;
+        const msg = { id: 'jc_' + Date.now(), sender: state.user.name, sys: false, text: txt, time: new Date().toTimeString().slice(0,5) };
+        if (jChatDrawerTab === 'moerder') {
+          room.moerderChat = room.moerderChat || [];
+          room.moerderChat.push(msg);
+          if (room.moerderChat.length > 60) room.moerderChat = room.moerderChat.slice(-60);
+        } else if (jChatDrawerTab === 'lovers') {
+          room.loversChat = room.loversChat || [];
+          room.loversChat.push(msg);
+          if (room.loversChat.length > 60) room.loversChat = room.loversChat.slice(-60);
+        } else {
+          room.chat = room.chat || [];
+          room.chat.push(msg);
+          if (room.chat.length > 80) room.chat = room.chat.slice(-80);
+        }
+        if (inp) inp.value = '';
+        await saveJerusalemRoomOnline(room);
+        updateJerusalemChatDrawerBodyOnly(room);
+      };
+
+      function buildChatMessagesHtmlV289(arr, emptyText) {
+        if (!arr || !arr.length) {
+          return `<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:18px 8px;">${emptyText}</div>`;
+        }
+        return arr.slice(-40).map(c => `<div class="j-chat-line ${c.sys ? 'sys' : ''}">
+          <strong>${escapeHtml(c.sender)}</strong> <span style="font-size:10px; opacity:0.65;">${escapeHtml(c.time || '')}</span>
+          <div style="margin-top:2px;">${escapeHtml(c.text)}</div>
+        </div>`).join('');
+      }
+
+      function updateJerusalemChatDrawerBodyOnly(room) {
+        const box = document.getElementById('jDrawerMsgsBox');
+        if (!box || !room) return;
+        const arr = jChatDrawerTab === 'moerder' ? (room.moerderChat || [])
+          : (jChatDrawerTab === 'lovers' ? (room.loversChat || []) : (room.chat || []));
+        const emptyTxt = jChatDrawerTab === 'moerder' ? 'Geheimer Mörder-Chat — sprecht euch hier ab!'
+          : (jChatDrawerTab === 'lovers' ? 'Geheimer Verliebten-Chat — nur für euch zwei.' : 'Noch keine Chat-Nachrichten in dieser Runde.');
+        box.innerHTML = buildChatMessagesHtmlV289(arr, emptyTxt);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      window.toggleJerusalemRolePeekV289 = function(open) {
+        jRolePeekOpen = !!open;
+        renderJerusalemOnlineStage();
+      };
+
+      // -------------------------------------------------------------------
+      // 8. FULL CINEMATIC ONLINE STAGE RENDERER
+      // -------------------------------------------------------------------
+      renderJerusalemOnlineStage = function() {
+        const box = document.getElementById('jerusalemOnlineStage');
+        if (!box) return;
+        const u = state.user || { id: '', name: '' };
+        const rooms = Object.values(state.jerusalemRooms || {}).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+
+        if (jNightIntroAutoTimer) { clearTimeout(jNightIntroAutoTimer); jNightIntroAutoTimer = null; }
+
+        if (!activeJerusalemRoomCode || !state.jerusalemRooms[activeJerusalemRoomCode]) {
+          const activeRoomsHtml = rooms.slice(0, 8).map(r => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:11px 13px; border-radius:4px 14px 4px 14px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${renderHumanPortraitAvatarV289({ id: r.hostId, name: r.hostName }, 38)}
+                <div>
+                  <strong>Raum ${escapeHtml(r.code)}</strong> <span class="pill ${r.status==='playing'?'pill-green':'pill-copper'}" style="margin-left:5px;">${r.status==='lobby'?'Lobby offen':(r.status==='playing'?'Läuft':'Beendet')}</span>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">Leitung: ${escapeHtml(r.hostName)} · ${(r.players||[]).length} Spieler</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" onclick="joinJerusalemOnlineRoom('${r.code}')">Öffnen / Beitreten</button>
+            </div>`).join('');
+          box.innerHTML = `<div class="card">
+            <div class="section-head"><div class="section-title">Online-Runden (Jerusalem schläft)</div><button type="button" class="btn btn-primary btn-sm" onclick="createJerusalemOnlineRoom()">+ Neue Runde</button></div>
+            ${activeRoomsHtml || '<div class="empty-state" style="padding:20px;"><p>Noch keine Online-Runde aktiv. Erstelle eine Runde und schicke den Link direkt in eine Gruppe!</p></div>'}
+          </div>`;
+          return;
+        }
+
+        const room = state.jerusalemRooms[activeJerusalemRoomCode];
+        room.cards = normalizeJerusalemRoleCards(room.cards);
+        const isHost = room.hostId === u.id || u.role === 'admin';
+        const isGm = (room.gmId ? room.gmId === u.id : isHost) || isHost;
+        const totalDeck = room.cards.reduce((a,c) => a + (parseInt(c.count,10)||0), 0);
+
+        // === A) LOBBY WITH REAL MEMBER PORTRAITS & SPIELLEITER / AUTO-MODE ===
+        if (room.status === 'lobby') {
+          const gmMode = room.gmMode || 'auto';
+          const gmPlayer = (room.players || []).find(p => p.id === (room.gmId || room.hostId));
+          box.innerHTML = `<div class="dashboard-cols">
+            <div class="card">
+              <div class="section-head">
+                <div><div class="page-kicker" style="margin-bottom:2px;">Online-Lobby · Story-Game</div><div class="section-title">Raum ${escapeHtml(room.code)}</div></div>
+                <div style="display:flex; gap:6px;">
+                  ${isHost ? `<button type="button" class="btn btn-danger btn-xs" onclick="cancelJerusalemOnlineRoom('${room.code}')">Abbrechen</button>` : `<button type="button" class="btn btn-outline btn-xs" onclick="leaveJerusalemOnlineRoom('${room.code}')">Verlassen</button>`}
+                  <button type="button" class="btn btn-outline btn-xs" onclick="activeJerusalemRoomCode=null; renderJerusalemOnlineStage();">Alle</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                <button type="button" class="btn btn-copper btn-sm" onclick="shareJerusalemInviteToGroup('${room.code}')">In Gruppe einladen</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="copyJerusalemInviteLink('${room.code}')">Link kopieren</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="syncActiveJerusalemRoomFastV289()">Aktualisieren</button>
+              </div>
+
+              <div class="field-label">Mitspieler (${room.players.length}) — echte Profilbilder &amp; Namen</div>
+              <div class="j-human-grid" style="margin-bottom:14px;">
+                ${room.players.map(p => {
+                  const isCurrentGm = p.id === (room.gmId || room.hostId);
+                  return `<div class="j-human-card ${isHost && gmMode==='gm' ? 'selectable' : ''} ${isCurrentGm ? 'selected' : ''}" ${isHost && gmMode==='gm' ? `onclick="jOnlineSelectGmV289('${room.code}','${p.id}')"` : ''}>
+                    ${isCurrentGm ? `<span class="j-mayor-crown-pill">${gmMode==='gm' ? 'Spielleiter' : 'Host'}</span>` : ''}
+                    ${renderHumanPortraitAvatarV289(p, 56)}
+                    <div class="j-human-name">${escapeHtml(p.name)}</div>
+                    <div class="j-human-sub">${isCurrentGm ? (gmMode==='gm' ? 'Führt die Story' : 'Startet die Runde') : (isHost && gmMode==='gm' ? 'Tippen = Spielleiter' : 'Bereit')}</div>
+                  </div>`;
+                }).join('')}
+              </div>
+
+              ${isHost ? `<div style="padding:11px 12px; border-radius:4px 14px 4px 14px; background:var(--surface-soft); border:1px solid var(--border);">
+                <div class="field-label" style="margin-bottom:6px;">Story-Steuerung</div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:7px;">
+                  <button type="button" class="chip-tab ${gmMode==='auto'?'active':''}" onclick="jOnlineSetGmModeV289('${room.code}','auto')">Auto-Erzähler (automatisch weiter)</button>
+                  <button type="button" class="chip-tab ${gmMode==='gm'?'active':''}" onclick="jOnlineSetGmModeV289('${room.code}','gm')">Spielleiter wählt &amp; steuert</button>
+                </div>
+                ${gmMode === 'gm'
+                  ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted);">
+                      <span>Spielleiter: <strong>${escapeHtml(gmPlayer ? gmPlayer.name : room.hostName)}</strong> (tippe oben auf ein Mitglied)</span>
+                      <button type="button" class="btn btn-outline btn-xs" onclick="jOnlinePickRandomGmV289('${room.code}')">Zufällig wählen</button>
+                    </div>`
+                  : `<div style="font-size:12px; color:var(--muted);">Sobald eine Rolle oder Abstimmung fertig ist und auf „Weiter“ getippt wurde, läuft die ganze Story automatisch für alle weiter!</div>`}
+              </div>` : `<div style="padding:12px; border-radius:12px; background:var(--surface-soft); font-size:13px; color:var(--muted);">Warte darauf, dass <strong>${escapeHtml(room.hostName)}</strong> die Rollen einstellt und startet. Danach erscheint sofort deine geheime Rolle &amp; die Story!</div>`}
+            </div>
+
+            ${isHost ? `<div class="card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title" style="font-size:20px;">Rollen für ${room.players.length} Spieler</div>
+                  <div style="font-size:12px; color:var(--muted);">Eingestellt: <strong>${totalDeck}</strong> / ${room.players.length} · mind. 1 Mörder &amp; 1 Apostel</div>
+                </div>
+                <button type="button" class="btn btn-soft btn-xs" onclick="autoSyncOnlineCardsToPlayers('${room.code}')">Auto-Abgleich</button>
+              </div>
+              ${room.cards.map(c => {
+                const { min, max } = getRoleMetaForCard(c);
+                return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:11px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:9px;">
+                    <img src="${JERUSALEM_ICONS[c.icon] || JERUSALEM_ICONS.bewohner}" style="width:34px; height:34px; border-radius:9px; object-fit:cover;" />
+                    <div><strong style="font-size:13.5px;">${escapeHtml(c.title)}</strong><div style="font-size:10.5px;color:var(--muted);">${max===1?'max. 1':(min>=1?'mind. '+min:'ab 0')}</div></div>
+                  </div>
+                  <div class="qty-stepper">
+                    <button type="button" onclick="adjustOnlineRoomCardCount('${room.code}','${c.id}',-1)">&minus;</button>
+                    <input type="number" readonly value="${c.count||0}" />
+                    <button type="button" onclick="adjustOnlineRoomCardCount('${room.code}','${c.id}',1)">+</button>
+                  </div>
+                </div>`;
+              }).join('')}
+              <button type="button" class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="startJerusalemOnlineDistribution('${room.code}')">Rollen verteilen &amp; Story starten</button>
+            </div>` : ''}
+          </div>`;
+          return;
+        }
+
+        // === B) ACTIVE OR FINISHED CINEMATIC STORY GAME ===
+        const myP = (room.players || []).find(p => p.id === u.id);
+        const myRole = room.assignments ? room.assignments[u.id] : null;
+        const myPartner = myP ? getPartnerOfPlayer(myP.id, room.players, room.lovers) : null;
+        const myEffRoles = myP ? getEffectiveRolesForPlayer(myP, room.players, room.lovers) : [];
+        const amILover = Array.isArray(room.lovers) && room.lovers.length === 2 && room.lovers.includes(u.id);
+        const amIMoerder = myEffRoles.includes('moerder');
+        const alive = (room.players || []).filter(p => p.alive);
+        const canAct = !!(myP && myP.alive);
+        const st = STORIES_V289[room.phase] || STORIES_V289.night_intro;
+        const myImg = myRole ? (JERUSALEM_ICONS[myRole.icon] || JERUSALEM_ICONS.bewohner) : JERUSALEM_ICONS.bewohner;
+        const mayorObj = room.mayorId ? (room.players || []).find(x => x.id === room.mayorId) : null;
+
+        // Auto-advance night_intro after 3.2s in Auto-Mode (host/first alive player triggers cleanly!)
+        if (room.phase === 'night_intro' && room.gmMode !== 'gm') {
+          const triggerOwner = isGm || (alive[0] && alive[0].id === u.id);
+          if (triggerOwner) {
+            const elapsed = Date.now() - (room.nightIntroStartedAt || 0);
+            const waitMs = Math.max(800, 3200 - elapsed);
+            jNightIntroAutoTimer = setTimeout(() => {
+              if (state.jerusalemRooms[room.code] && state.jerusalemRooms[room.code].phase === 'night_intro') {
+                jOnlineContinueFromSceneV289(room.code);
+              }
+            }, waitMs);
+          }
+        }
+
+        // Build phase-specific FULL-SCENE body
+        let sceneBodyHtml = '';
+
+        if (room.phase === 'role_reveal') {
+          const readyCnt = Object.keys(room.roleReady || {}).length;
+          const myReady = !!(room.roleReady && room.roleReady[u.id]);
+          const pct = Math.round((readyCnt / Math.max(1, alive.length)) * 100);
+          sceneBodyHtml = `
+            <div class="card" style="text-align:center;">
+              <div class="page-kicker">Nur für deine Augen · Tippe auf die Karte</div>
+              <div class="j-flip-stage" style="margin:10px auto 12px;">
+                <div class="j-flip-card ${jOnlineCardFlipped ? 'flipped' : ''}" onclick="jOnlineCardFlipped=!jOnlineCardFlipped; renderJerusalemOnlineStage();">
+                  <div class="j-flip-face j-flip-back">
+                    <div class="j-flip-back-crest"></div>
+                    <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#eac196; font-weight:800;">Jerusalem schläft</div>
+                    <h3 style="font-family:var(--font-serif); font-size:28px; margin:6px 0;">Deine geheime Rolle</h3>
+                    <p style="font-size:13px; opacity:0.86;">Tippen zum Aufdecken</p>
+                  </div>
+                  <div class="j-flip-face j-flip-front">
+                    <img class="j-flip-front-art" src="${myImg}" alt="${escapeHtml(myRole ? myRole.title : 'Rolle')}" />
+                    <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--copper); font-weight:800;">Du bist</div>
+                    <h3 style="font-family:var(--font-serif); font-size:28px; margin:3px 0 6px;">${escapeHtml(myRole ? myRole.title : 'Zuschauer')}</h3>
+                    <p style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(myRole ? myRole.desc : '')}</p>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted);">Bereit: <strong>${readyCnt} / ${alive.length}</strong> Spieler</div>
+              <div class="j-progress-bar-wrap"><div class="j-progress-bar-fill" style="width:${pct}%"></div></div>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                ${canAct ? `<button type="button" class="btn btn-primary" ${myReady ? 'disabled' : ''} onclick="jOnlineRoleReadyV289('${room.code}')">${myReady ? 'Bereit — warte auf die anderen…' : 'Rolle gemerkt · Bereit!'}</button>` : ''}
+                ${isGm ? `<button type="button" class="btn btn-copper btn-sm" onclick="jOnlineContinueFromSceneV289('${room.code}')">Direkt zur Bürgermeister-Wahl &rarr;</button>` : ''}
+              </div>
+            </div>`;
+
+        } else if (room.phase === 'mayor_vote') {
+          const votes = room.mayorVotes || {};
+          const myV = votes[u.id] || '';
+          const decidedCnt = Object.keys(votes).length;
+          const pct = Math.round((decidedCnt / Math.max(1, alive.length)) * 100);
+          const abstainVoters = Object.entries(votes).filter(([, tid]) => tid === '__ABSTAIN__').map(([vid]) => (room.players.find(x => x.id === vid) || {}).name || '');
+
+          sceneBodyHtml = `
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px;">Große Bürgermeister-Wahl</div>
+                  <div class="section-title" style="font-size:24px;">Wer soll Jerusalem führen?</div>
+                </div>
+                <span class="pill pill-copper">${decidedCnt} / ${alive.length} entschieden</span>
+              </div>
+              <div class="j-progress-bar-wrap"><div class="j-progress-bar-fill" style="width:${pct}%"></div></div>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Tippe auf das Profilbild deines Favoriten — die Stimme des Bürgermeisters zählt bei jeder Tag-Abstimmung <strong>doppelt (×2)</strong>. Alle müssen wählen oder sich enthalten!</p>
+
+              <div class="j-human-grid">
+                ${alive.map(p => {
+                  const votersFor = Object.entries(votes).filter(([, tid]) => tid === p.id).map(([vid]) => (room.players.find(x => x.id === vid) || {}).name || '');
+                  const hasDecided = !!votes[p.id];
+                  return `<button type="button" class="j-human-card ${canAct ? 'selectable' : ''} ${myV === p.id ? 'selected' : ''}" ${canAct ? `onclick="jOnlineVoteMayorV289('${room.code}','${p.id}')"` : ''}>
+                    ${votersFor.length ? `<span class="j-vote-badge">${votersFor.length}</span>` : ''}
+                    ${hasDecided ? `<span class="j-mayor-crown-pill" style="background:rgba(34,150,82,0.18);color:#1f8a4c;">✓</span>` : ''}
+                    ${renderHumanPortraitAvatarV289(p, 64)}
+                    <div class="j-human-name">${escapeHtml(p.name)}</div>
+                    ${votersFor.length
+                      ? `<div class="j-voters-mini-row">${votersFor.map(vn => `<span class="j-voters-mini-tag">${escapeHtml(vn.split(' ')[0])}</span>`).join('')}</div>`
+                      : `<div class="j-human-sub">${myV === p.id ? 'Deine Wahl' : 'Antippen zum Wählen'}</div>`}
+                  </button>`;
+                }).join('')}
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+                ${canAct ? `<button type="button" class="btn ${myV === '__ABSTAIN__' ? 'btn-copper' : 'btn-outline'}" style="width:100%;" onclick="jOnlineVoteMayorV289('${room.code}','__ABSTAIN__')">
+                  ${myV === '__ABSTAIN__' ? '✓ Du enthältst dich (erneut tippen zum Ändern)' : 'Ich enthalte mich bei dieser Wahl'}${abstainVoters.length ? ` (${abstainVoters.length})` : ''}
+                </button>` : ''}
+                ${isGm ? `<button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="jOnlineContinueFromSceneV289('${room.code}')">${decidedCnt >= alive.length ? 'Ergebnis verkünden &rarr;' : 'Wahl jetzt auswerten (Spielleiter)'}</button>` : ''}
+              </div>
+            </div>`;
+
+        } else if (room.phase === 'mayor_result') {
+          sceneBodyHtml = `
+            <div class="card" style="text-align:center; padding:24px 18px;">
+              <div class="page-kicker">Amtliches Ergebnis</div>
+              ${mayorObj ? `<div style="margin:12px auto 10px; display:inline-block;">${renderHumanPortraitAvatarV289(mayorObj, 86)}</div>
+                <h3 style="font-family:var(--font-serif); font-size:30px; margin-bottom:4px;">${escapeHtml(mayorObj.name)}</h3>
+                <span class="pill pill-copper" style="margin-bottom:10px;">Bürgermeister von Jerusalem · ×2 Stimmen</span>`
+                : `<h3 style="font-family:var(--font-serif); font-size:26px; margin:8px 0;">Kein Bürgermeister gewählt</h3>`}
+              <p style="font-size:13.5px; color:var(--muted); max-width:420px; margin:8px auto 16px;">${escapeHtml(room.mayorResultText || '')}</p>
+              <button type="button" class="btn btn-primary" style="min-width:220px;" onclick="jOnlineContinueFromSceneV289('${room.code}')">Die Nacht bricht herein &rarr;</button>
+            </div>`;
+
+        } else if (room.phase === 'night_intro') {
+          sceneBodyHtml = `
+            <div class="j-sleep-card">
+              <div style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#eac196; font-weight:800;">Runde ${room.round} · Nacht beginnt</div>
+              <h3>Alle Bewohner schlafen ein…</h3>
+              <p>Schließt die Augen. In wenigen Augenblicken erwachen die ersten geheimen Rollen in den dunklen Gassen von Jerusalem.</p>
+              <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:16px;">
+                ${alive.map(p => `<div style="display:flex; flex-direction:column; align-items:center; gap:3px; opacity:0.86;">${renderHumanPortraitAvatarV289(p, 42)}<span style="font-size:10.5px;">${escapeHtml(p.name.split(' ')[0])}</span></div>`).join('')}
+              </div>
+              <button type="button" class="btn btn-copper btn-sm" style="margin-top:16px;" onclick="jOnlineContinueFromSceneV289('${room.code}')">Jetzt in die Nacht &rarr;</button>
+            </div>`;
+
+        } else if (room.phase === 'night_amor') {
+          if (canAct && myP.roleKey === 'amor') {
+            const picks = room.lovers || [];
+            sceneBodyHtml = `<div class="card">
+              <div class="page-kicker" style="color:var(--copper);">Du bist Amor · Nur in Nacht 1</div>
+              <div class="section-title" style="font-size:23px;">Wähle 2 Verliebte (${picks.length} / 2)</div>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">Tippe 2 Mitglieder an — sie verlieben sich und teilen ihre Rollen!</p>
+              <div class="j-human-grid">
+                ${alive.map(p => `<button type="button" class="j-human-card selectable ${picks.includes(p.id)?'selected':''}" onclick="jOnlineToggleAmorV289('${room.code}','${p.id}')">
+                  ${picks.includes(p.id) ? `<span class="j-vote-badge">♥</span>` : ''}
+                  ${renderHumanPortraitAvatarV289(p, 62)}
+                  <div class="j-human-name">${escapeHtml(p.name)}</div>
+                </button>`).join('')}
+              </div>
+              <button type="button" class="btn btn-primary" style="width:100%; margin-top:14px;" ${picks.length !== 2 ? 'disabled' : ''} onclick="jOnlineConfirmAmorV289('${room.code}')">Verliebte verbinden &amp; Weiter &rarr;</button>
+            </div>`;
+          } else {
+            sceneBodyHtml = `<div class="j-sleep-card">
+              <h3>Du schläfst tief und fest…</h3>
+              <p>Im Schutz der ersten Nacht spannt Amor lautlos seinen Bogen über Jerusalem.</p>
+              ${isGm ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:14px; color:#f6e7c8; border-color:rgba(255,255,255,0.35);" onclick="jOnlineContinueFromSceneV289('${room.code}')">Spielleiter: Überspringen &rarr;</button>` : ''}
+            </div>`;
+          }
+
+        } else if (room.phase === 'night_lovers') {
+          if (canAct && myPartner) {
+            const acked = !!(room.loverAcks && room.loverAcks[u.id]);
+            sceneBodyHtml = `<div class="card" style="text-align:center;">
+              <div class="page-kicker" style="color:#b33b5b;">Der Bund der Verliebten</div>
+              <div style="display:flex; align-items:center; justify-content:center; gap:14px; margin:12px 0;">
+                ${renderHumanPortraitAvatarV289(myP, 68)}
+                <span style="font-size:28px; color:#d64870;">♥</span>
+                ${renderHumanPortraitAvatarV289(myPartner, 68)}
+              </div>
+              <h3 style="font-family:var(--font-serif); font-size:26px;">Du &amp; ${escapeHtml(myPartner.name)}</h3>
+              <p style="font-size:13.5px; color:var(--muted); margin:6px auto 14px; max-width:420px;">Rolle deines Partners: <strong>${escapeHtml(myPartner.title)}</strong>. Ihr übernehmt gegenseitig eure Fähigkeiten — und ihr habt ab sofort euren eigenen geheimen Chat!</p>
+              <button type="button" class="btn btn-primary" style="width:100%;" ${acked ? 'disabled' : ''} onclick="jOnlineAckLoverV289('${room.code}')">${acked ? 'Warte auf deinen Partner…' : 'Verstanden &amp; Augen schließen &rarr;'}</button>
+            </div>`;
+          } else {
+            sceneBodyHtml = `<div class="j-sleep-card">
+              <h3>Stille über den Dächern…</h3>
+              <p>Zwei Verliebte öffnen heimlich die Augen und erkennen einander.</p>
+              ${isGm ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:14px; color:#f6e7c8; border-color:rgba(255,255,255,0.35);" onclick="jOnlineContinueFromSceneV289('${room.code}')">Spielleiter: Weiter &rarr;</button>` : ''}
+            </div>`;
+          }
+
+        } else if (room.phase === 'night_moerder') {
+          if (canAct && amIMoerder) {
+            const team = alive.filter(p => playerHasRole(p, 'moerder', room.players, room.lovers));
+            const votes = room.moerderVotes || {};
+            const myV = votes[u.id] || '';
+            const teamVotes = team.map(m => votes[m.id]).filter(Boolean);
+            const isUnanimous = team.length > 0 && teamVotes.length === team.length && teamVotes.every(t => t === teamVotes[0]);
+            const agreedVictim = isUnanimous ? alive.find(x => x.id === teamVotes[0]) : null;
+            const maxVotesForOne = alive.reduce((mx, p) => Math.max(mx, team.filter(m => votes[m.id] === p.id).length), 0);
+
+            sceneBodyHtml = `<div class="card" style="border-color:rgba(200,69,57,0.45) !important;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <div>
+                  <div class="page-kicker" style="color:#c84539; margin-bottom:2px;">Du bist erwacht · Mörder-Absprache</div>
+                  <div class="section-title" style="font-size:23px;">Wählt gemeinsam euer Opfer!</div>
+                </div>
+                <span class="pill" style="background:rgba(200,69,57,0.16); color:#c84539;">${maxVotesForOne} von ${team.length} einig</span>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 10px; border-radius:10px; background:rgba(200,69,57,0.09); margin-bottom:10px; font-size:12px;">
+                <strong>Dein Mörder-Team (${team.length}):</strong>
+                ${team.map(m => `<span class="member-tag" style="padding:2px 8px;">${escapeHtml(m.name)}</span>`).join('')}
+                <button type="button" class="btn btn-outline btn-xs" style="margin-left:auto;" onclick="openJerusalemChatDrawerV289('moerder')">Mörder-Chat</button>
+              </div>
+
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Tippt alle auf <strong>dieselbe Person</strong>. Erst wenn <strong>${team.length} von ${team.length}</strong> einig sind, wird „Weiter“ freigeschaltet!</p>
+
+              <div class="j-human-grid">
+                ${alive.map(p => {
+                  const voters = team.filter(m => votes[m.id] === p.id);
+                  const cnt = voters.length;
+                  const fullAgree = cnt === team.length && team.length > 0;
+                  const isTeamMate = team.some(m => m.id === p.id);
+                  return `<button type="button" class="j-human-card selectable ${myV === p.id ? 'danger-selected' : ''} ${fullAgree ? 'unanimous-target' : ''}" onclick="jOnlineMoerderTapVoteV289('${room.code}','${p.id}')">
+                    ${cnt > 0 ? `<span class="j-vote-badge ${fullAgree ? 'full' : ''}">${cnt} / ${team.length}</span>` : ''}
+                    ${isTeamMate ? `<span class="j-mayor-crown-pill" style="background:rgba(200,69,57,0.18);color:#c84539;">Team</span>` : ''}
+                    ${renderHumanPortraitAvatarV289(p, 64)}
+                    <div class="j-human-name">${escapeHtml(p.name)}</div>
+                    ${cnt > 0
+                      ? `<div class="j-voters-mini-row">${voters.map(v => `<span class="j-voters-mini-tag">${escapeHtml(v.name.split(' ')[0])}</span>`).join('')}</div>`
+                      : `<div class="j-human-sub">Tippen zum Auswählen</div>`}
+                  </button>`;
+                }).join('')}
+              </div>
+
+              <button type="button" class="btn ${isUnanimous ? 'btn-primary' : 'btn-outline'}" style="width:100%; margin-top:14px;" ${!isUnanimous ? 'disabled' : ''} onclick="jOnlineMoerderConfirmNextV289('${room.code}')">
+                ${isUnanimous
+                  ? `✓ Einig (${team.length}/${team.length}): ${escapeHtml(agreedVictim ? agreedVictim.name : '')} wählen & Weiter →`
+                  : `Alle ${team.length} Mörder müssen auf dieselbe Person tippen (${maxVotesForOne}/${team.length})`}
+              </button>
+            </div>`;
+          } else {
+            sceneBodyHtml = `<div class="j-sleep-card">
+              <h3>Du schläfst tief und fest…</h3>
+              <p>Leise Schritte hallen durch die dunklen Gassen von Jerusalem. Die Mörder beraten gerade im Schatten.</p>
+              ${isGm ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:14px; color:#f6e7c8; border-color:rgba(255,255,255,0.35);" onclick="jOnlineContinueFromSceneV289('${room.code}')">Spielleiter: Überspringen &rarr;</button>` : ''}
+            </div>`;
+          }
+
+        } else if (room.phase === 'night_apostel') {
+          if (canAct && myEffRoles.includes('apostel')) {
+            const team = alive.filter(p => playerHasRole(p, 'apostel', room.players, room.lovers));
+            const done = !!(room.apostelReady && room.apostelReady[u.id]);
+            const doneCnt = team.filter(a => room.apostelReady && room.apostelReady[a.id]).length;
+            sceneBodyHtml = `<div class="card">
+              <div class="page-kicker">Im Obergemach · Apostel erwachen</div>
+              <div class="section-title" style="font-size:23px;">Eure Gemeinschaft (${team.length})</div>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Merke dir die Gesichter deiner vertrauenswürdigen Mit-Apostel für die morgige Diskussion!</p>
+              <div class="j-human-grid">
+                ${team.map(a => `<div class="j-human-card selected">
+                  ${renderHumanPortraitAvatarV289(a, 64)}
+                  <div class="j-human-name">${escapeHtml(a.name)}</div>
+                  <div class="j-human-sub">Apostel</div>
+                </div>`).join('')}
+              </div>
+              <button type="button" class="btn btn-primary" style="width:100%; margin-top:14px;" ${done ? 'disabled' : ''} onclick="jOnlineApostelDoneV289('${room.code}')">${done ? `Bereit (${doneCnt}/${team.length}) — warte…` : 'Gesehen &amp; Weiter &rarr;'}</button>
+            </div>`;
+          } else {
+            sceneBodyHtml = `<div class="j-sleep-card">
+              <h3>Du schläfst…</h3>
+              <p>Im Obergemach flackert noch eine Kerze — die Apostel erkennen einander im Stillen.</p>
+              ${isGm ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:14px; color:#f6e7c8; border-color:rgba(255,255,255,0.35);" onclick="jOnlineContinueFromSceneV289('${room.code}')">Spielleiter: Weiter &rarr;</button>` : ''}
+            </div>`;
+          }
+
+        } else if (room.phase === 'night_prophet') {
+          if (canAct && myEffRoles.includes('prophet')) {
+            const chk = room.prophetChecks && room.prophetChecks[room.round];
+            if (chk) {
+              const tObj = room.players.find(x => x.id === chk.targetId) || { name: chk.targetName, avatar: chk.targetAvatar };
+              sceneBodyHtml = `<div class="card" style="text-align:center;">
+                <div class="page-kicker">Vision des Propheten</div>
+                <div style="margin:10px auto;">${renderHumanPortraitAvatarV289(tObj, 78)}</div>
+                <h3 style="font-family:var(--font-serif); font-size:26px;">${escapeHtml(chk.targetName)}</h3>
+                <div style="margin:12px auto; padding:14px; border-radius:4px 16px 4px 16px; background:${chk.isEvil ? 'rgba(200,69,57,0.16)' : 'rgba(34,150,82,0.16)'}; border:1.5px solid ${chk.isEvil ? '#c84539' : '#1f8a4c'};">
+                  <strong style="font-size:19px; color:${chk.isEvil ? '#c84539' : '#1f8a4c'};">${chk.isEvil ? '👎 DAUMEN RUNTER — BÖSE (Mörder!)' : '👍 DAUMEN HOCH — GUT'}</strong>
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="jOnlineProphetNextV289('${room.code}')">Verstanden &amp; Augen schließen &rarr;</button>
+              </div>`;
+            } else {
+              sceneBodyHtml = `<div class="card">
+                <div class="page-kicker">Du bist der Prophet</div>
+                <div class="section-title" style="font-size:23px;">Wen möchtest du heute Nacht prüfen?</div>
+                <div class="j-human-grid">
+                  ${alive.filter(p => p.id !== u.id).map(p => `<button type="button" class="j-human-card selectable" onclick="jOnlineProphetInspectV289('${room.code}','${p.id}')">
+                    ${renderHumanPortraitAvatarV289(p, 64)}
+                    <div class="j-human-name">${escapeHtml(p.name)}</div>
+                    <div class="j-human-sub">Prüfen</div>
+                  </button>`).join('')}
+                </div>
+              </div>`;
+            }
+          } else {
+            sceneBodyHtml = `<div class="j-sleep-card">
+              <h3>Du schläfst…</h3>
+              <p>Der Prophet sucht in der Stille nach der Wahrheit über einen Bewohner.</p>
+              ${isGm ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:14px; color:#f6e7c8; border-color:rgba(255,255,255,0.35);" onclick="jOnlineContinueFromSceneV289('${room.code}')">Spielleiter: Weiter &rarr;</button>` : ''}
+            </div>`;
+          }
+
+        } else if (room.phase === 'night_arzt') {
+          if (canAct && myEffRoles.includes('arzt')) {
+            const victim = room.players.find(x => x.id === room.nightKillId);
+            sceneBodyHtml = `<div class="card">
+              <div class="page-kicker">Du bist der Arzt</div>
+              <div class="section-title" style="font-size:23px;">Entscheidung über Leben &amp; Tod</div>
+              <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:4px 16px 4px 16px; background:rgba(200,69,57,0.12); border:1px solid rgba(200,69,57,0.35); margin:10px 0 14px;">
+                ${victim ? renderHumanPortraitAvatarV289(victim, 58) : ''}
+                <div>
+                  <div style="font-size:11.5px; color:var(--muted);">Opfer der Mörder heute Nacht:</div>
+                  <strong style="font-size:17px;">${victim ? escapeHtml(victim.name) : 'Niemand'}${victim && victim.id === u.id ? ' (Du selbst!)' : ''}</strong>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                ${victim && !room.doctorHealUsed
+                  ? `<button type="button" class="btn btn-primary" style="flex:1;" onclick="jOnlineDoctorActV289('${room.code}','heal',null)">💚 ${escapeHtml(victim.name)} retten (1× im Spiel)</button>`
+                  : `<span class="pill">Heiltrank verbraucht / nicht nötig</span>`}
+                <button type="button" class="btn btn-outline" style="flex:1;" onclick="jOnlineDoctorActV289('${room.code}','pass',null)">Nicht einmischen &rarr;</button>
+              </div>
+              ${!room.doctorPoisonUsed ? `<div class="field-label">Oder 1× im ganzen Spiel jemanden vergiften:</div>
+                <div class="j-human-grid">
+                  ${alive.filter(p => p.id !== u.id).map(p => `<button type="button" class="j-human-card selectable" onclick="jOnlineDoctorActV289('${room.code}','poison','${p.id}')">
+                    ${renderHumanPortraitAvatarV289(p, 58)}
+                    <div class="j-human-name">${escapeHtml(p.name)}</div>
+                    <div class="j-human-sub" style="color:#c84539;">Vergiften</div>
+                  </button>`).join('')}
+                </div>` : ''}
+            </div>`;
+          } else {
+            sceneBodyHtml = `<div class="j-sleep-card">
+              <h3>Kurz vor Morgengrauen…</h3>
+              <p>Der Arzt entscheidet im Verborgenen über Heilung oder Gift.</p>
+              ${isGm ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:14px; color:#f6e7c8; border-color:rgba(255,255,255,0.35);" onclick="jOnlineContinueFromSceneV289('${room.code}')">Spielleiter: Weiter &rarr;</button>` : ''}
+            </div>`;
+          }
+
+        } else if (room.phase === 'hunter_shot') {
+          const hunterP = room.players.find(x => x.id === room.pendingHunterId);
+          if (room.pendingHunterId === u.id) {
+            sceneBodyHtml = `<div class="card" style="border-color:#c84539 !important;">
+              <div class="page-kicker" style="color:#c84539;">Dein letzter Schuss!</div>
+              <div class="section-title" style="font-size:23px;">Wen nimmst du mit aus dem Spiel?</div>
+              <div class="j-human-grid">
+                ${alive.map(p => `<button type="button" class="j-human-card selectable" onclick="jOnlineHunterShootV289('${room.code}','${p.id}')">
+                  ${renderHumanPortraitAvatarV289(p, 64)}
+                  <div class="j-human-name">${escapeHtml(p.name)}</div>
+                  <div class="j-human-sub" style="color:#c84539;">Zielen &amp; Schießen</div>
+                </button>`).join('')}
+              </div>
+            </div>`;
+          } else {
+            sceneBodyHtml = `<div class="j-sleep-card">
+              <h3>${escapeHtml(hunterP ? hunterP.name : 'Der Jäger')} greift zum Bogen!</h3>
+              <p>Noch im Fallen wählt der Jäger sein letztes Ziel…</p>
+            </div>`;
+          }
+
+        } else if (room.phase === 'day_announce') {
+          const nd = Array.isArray(room.nightDeaths) ? room.nightDeaths : [];
+          sceneBodyHtml = `<div class="card" style="text-align:center;">
+            <div class="page-kicker">Nachtbericht · Runde ${room.round}</div>
+            ${nd.length ? `
+              <h3 style="font-family:var(--font-serif); font-size:26px; margin:4px 0 10px;">Trauer in Jerusalem</h3>
+              <div class="j-human-grid" style="max-width:440px; margin:0 auto 12px;">
+                ${nd.map(d => `<div class="j-human-card dead" style="opacity:0.9; filter:none; border-color:#c84539;">
+                  ${renderHumanPortraitAvatarV289(d, 64)}
+                  <div class="j-human-name">${escapeHtml(d.name)}</div>
+                  <span class="pill pill-copper" style="font-size:10px;">${escapeHtml(d.title)}</span>
+                  <div class="j-human-sub">${escapeHtml(d.reason)}</div>
+                </div>`).join('')}
+              </div>` : `
+              <h3 style="font-family:var(--font-serif); font-size:26px; margin:4px 0 8px;">Alle haben überlebt!</h3>`}
+            <p style="font-size:13.5px; color:var(--muted); margin-bottom:14px;">${escapeHtml(room.nightSummary || 'Eine ruhige Nacht.')}</p>
+            <button type="button" class="btn btn-primary" style="min-width:220px;" onclick="jOnlineContinueFromSceneV289('${room.code}')">Zur Marktplatz-Abstimmung &rarr;</button>
+          </div>`;
+
+        } else if (room.phase === 'day_vote') {
+          const votes = room.dayVotes || {};
+          const myVote = votes[u.id] || null;
+          const decidedCnt = Object.keys(votes).length;
+          const pct = Math.round((decidedCnt / Math.max(1, alive.length)) * 100);
+          const voteWeights = {};
+          let abstainCnt = 0;
+          Object.entries(votes).forEach(([vid, v]) => {
+            if (!v || v.targetId === '__ABSTAIN__') { abstainCnt++; return; }
+            voteWeights[v.targetId] = (voteWeights[v.targetId] || 0) + (vid === room.mayorId ? 2 : 1);
+          });
+
+          sceneBodyHtml = `<div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div class="page-kicker" style="margin-bottom:2px;">Tag-Abstimmung · Runde ${room.round}</div>
+                <div class="section-title" style="font-size:23px;">Wen verdächtigt die Stadt?</div>
+              </div>
+              <span class="pill pill-copper">${decidedCnt} / ${alive.length} entschieden</span>
+            </div>
+            <div class="j-progress-bar-wrap"><div class="j-progress-bar-fill" style="width:${pct}%"></div></div>
+            ${canAct ? `<div class="field-group" style="margin-bottom:10px;">
+              <input class="input" id="jDayVoteReasonInput" placeholder="Optionale Begründung (erscheint im Spiel-Chat)..." />
+            </div>` : `<div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Du bist ausgeschieden und beobachtest die Abstimmung.</div>`}
+
+            <div class="j-human-grid">
+              ${alive.map(p => {
+                const w = voteWeights[p.id] || 0;
+                const isSel = !!(myVote && myVote.targetId === p.id);
+                const votersFor = Object.entries(votes).filter(([, v]) => v && v.targetId === p.id).map(([vid]) => (room.players.find(x => x.id === vid) || {}).name || '');
+                return `<button type="button" class="j-human-card ${canAct ? 'selectable' : ''} ${isSel ? 'danger-selected' : ''}" ${canAct ? `onclick="jOnlineCastDayVoteV289('${room.code}','${p.id}')"` : ''}>
+                  ${p.id === room.mayorId ? `<span class="j-mayor-crown-pill">👑 BM ×2</span>` : ''}
+                  ${w > 0 ? `<span class="j-vote-badge full">${w}</span>` : ''}
+                  ${renderHumanPortraitAvatarV289(p, 64)}
+                  <div class="j-human-name">${escapeHtml(p.name)}</div>
+                  ${votersFor.length
+                    ? `<div class="j-voters-mini-row">${votersFor.map(vn => `<span class="j-voters-mini-tag">${escapeHtml(vn.split(' ')[0])}</span>`).join('')}</div>`
+                    : `<div class="j-human-sub">${isSel ? 'Deine Stimme' : 'Antippen'}</div>`}
+                </button>`;
+              }).join('')}
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+              ${canAct ? `<button type="button" class="btn ${myVote && myVote.targetId === '__ABSTAIN__' ? 'btn-copper' : 'btn-outline'}" style="width:100%;" onclick="jOnlineCastDayVoteV289('${room.code}','__ABSTAIN__')">
+                ${myVote && myVote.targetId === '__ABSTAIN__' ? '✓ Du enthältst dich' : 'Ich enthalte mich'}${abstainCnt ? ` (${abstainCnt})` : ''}
+              </button>` : ''}
+              ${isGm ? `<button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="jOnlineContinueFromSceneV289('${room.code}')">Abstimmung jetzt auswerten &rarr;</button>` : ''}
+            </div>
+          </div>`;
+
+        } else if (room.phase === 'day_result') {
+          const dd = Array.isArray(room.dayDeaths) ? room.dayDeaths : [];
+          const mayorAlive = room.mayorId && alive.some(p => p.id === room.mayorId);
+          sceneBodyHtml = `<div class="card" style="text-align:center;">
+            <div class="page-kicker">Ergebnis der Ratsversammlung</div>
+            ${dd.length ? `<div class="j-human-grid" style="max-width:440px; margin:10px auto 12px;">
+              ${dd.map(d => `<div class="j-human-card dead" style="opacity:0.92; filter:none; border-color:#c84539;">
+                ${renderHumanPortraitAvatarV289(d, 64)}
+                <div class="j-human-name">${escapeHtml(d.name)}</div>
+                <span class="pill pill-copper" style="font-size:10px;">${escapeHtml(d.title)}</span>
+                <div class="j-human-sub">${escapeHtml(d.reason)}</div>
+              </div>`).join('')}
+            </div>` : ''}
+            <p style="font-size:14px; color:var(--ink); margin:8px auto 16px; max-width:440px;">${escapeHtml(room.daySummary || '')}</p>
+            <button type="button" class="btn btn-primary" style="min-width:220px;" onclick="jOnlineContinueFromSceneV289('${room.code}')">${(!mayorAlive && alive.length >= 2) ? 'Neuen Bürgermeister wählen &rarr;' : 'Die nächste Nacht bricht herein &rarr;'}</button>
+          </div>`;
+
+        } else if (room.phase === 'finished') {
+          sceneBodyHtml = `<div class="card" style="text-align:center;">
+            <div class="page-kicker">Sieger von Jerusalem</div>
+            <h3 style="font-family:var(--font-serif); font-size:30px; margin:4px 0 6px;">${escapeHtml(room.winResult?.title || 'Spiel beendet')}</h3>
+            <p style="font-size:13.5px; color:var(--muted); margin-bottom:8px;">${escapeHtml(room.winResult?.text || '')}</p>
+            <div class="pill pill-copper" style="margin-bottom:14px;">+20 Ranking-Punkte: ${escapeHtml((room.winners || []).join(', '))}</div>
+            <div class="j-human-grid" style="margin-bottom:14px;">
+              ${(room.players || []).map(p => `<div class="j-human-card ${p.alive ? 'selected' : 'dead'}">
+                ${renderHumanPortraitAvatarV289(p, 58)}
+                <div class="j-human-name">${escapeHtml(p.name)}</div>
+                <span class="pill" style="font-size:10.5px;">${escapeHtml(p.title || 'Rolle')}</span>
+                <div class="j-human-sub">${p.alive ? 'Überlebt' : 'Ausgeschieden'}</div>
+              </div>`).join('')}
+            </div>
+            ${isHost ? `<button type="button" class="btn btn-primary" style="width:100%;" onclick="roomResetToLobby('${room.code}')">Neue Runde mit dieser Gruppe</button>` : ''}
+          </div>`;
+        }
+
+        // Unread count for compact Mini-Chat button
+        const totalMsgs = getTotalChatCountForRoomV289(room, myEffRoles, amILover);
+        if (jChatLastSeenCount[room.code] === undefined) jChatLastSeenCount[room.code] = totalMsgs;
+        const unreadChat = jChatDrawerOpen ? 0 : Math.max(0, totalMsgs - (jChatLastSeenCount[room.code] || 0));
+        if (jChatDrawerOpen) jChatLastSeenCount[room.code] = totalMsgs;
+
+        // Validate current chat tab permissions
+        if (jChatDrawerTab === 'moerder' && !amIMoerder) jChatDrawerTab = 'all';
+        if (jChatDrawerTab === 'lovers' && !amILover) jChatDrawerTab = 'all';
+        const drawerArr = jChatDrawerTab === 'moerder' ? (room.moerderChat || [])
+          : (jChatDrawerTab === 'lovers' ? (room.loversChat || []) : (room.chat || []));
+        const drawerEmpty = jChatDrawerTab === 'moerder' ? 'Geheimer Mörder-Chat — sprecht euch hier ab!'
+          : (jChatDrawerTab === 'lovers' ? 'Geheimer Verliebten-Chat — nur für euch zwei.' : 'Noch keine Nachrichten im Spiel-Chat.');
+
+        box.innerHTML = `<div class="j-stage-shell">
+          <!-- Kompakte HUD-Leiste: Status, Bürgermeister, Rolle kurz ansehen, Abbrechen -->
+          <div class="j-hud-bar">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="pill">Runde ${room.round || 1}</span>
+              <span class="pill pill-green">${alive.length}/${room.players.length} am Leben</span>
+              ${mayorObj ? `<span class="pill pill-copper">👑 ${escapeHtml(mayorObj.name.split(' ')[0])}</span>` : ''}
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${myRole ? `<button type="button" class="btn btn-soft btn-xs" onclick="toggleJerusalemRolePeekV289(true)">Meine Rolle</button>` : ''}
+              <button type="button" class="btn btn-outline btn-xs" onclick="openJerusalemChatDrawerV289('all')">💬 Chat${unreadChat ? ` (${unreadChat})` : ''}</button>
+              ${isHost ? `<button type="button" class="btn btn-danger btn-xs" onclick="cancelJerusalemOnlineRoom('${room.code}')">Beenden</button>` : `<button type="button" class="btn btn-outline btn-xs" onclick="leaveJerusalemOnlineRoom('${room.code}')">Verlassen</button>`}
+            </div>
+          </div>
+
+          <!-- Große atmosphärische Story-Szenerie -->
+          <div class="j-scene-stage ${st.scene}">
+            ${buildSceneSkySvgV289(st.scene)}
+            <div class="j-story-kicker">${escapeHtml(st.kicker)}</div>
+            <div class="j-story-title">${escapeHtml(st.title)}</div>
+            <div class="j-story-text">${escapeHtml(st.text)}</div>
+          </div>
+
+          <!-- Interaktive Szene (Porträt-Karten / Abstimmung / Schlaf-Szene) -->
+          ${sceneBodyHtml}
+
+          <!-- Schwebender kompakter Chat-Button unten rechts -->
+          <button type="button" class="j-chat-fab" onclick="openJerusalemChatDrawerV289()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chat</span>
+            ${unreadChat ? `<span class="j-chat-fab-badge">${unreadChat}</span>` : ''}
+          </button>
+
+          <!-- Aufklappbarer kompakter Mini-Chat-Drawer -->
+          <div class="j-chat-drawer-backdrop ${jChatDrawerOpen ? 'open' : ''}" onclick="if(event.target===this) closeJerusalemChatDrawerV289()">
+            <div class="j-chat-drawer">
+              <div class="j-chat-drawer-head">
+                <strong style="font-family:var(--font-serif); font-size:21px;">Jerusalem Chat</strong>
+                <button type="button" class="btn-icon" onclick="closeJerusalemChatDrawerV289()" aria-label="Schließen">&times;</button>
+              </div>
+              <div class="j-chat-drawer-tabs">
+                <button type="button" class="chip-tab ${jChatDrawerTab==='all'?'active':''}" onclick="setJerusalemChatTabV289('all')">Alle &amp; Chronik</button>
+                ${amIMoerder ? `<button type="button" class="chip-tab ${jChatDrawerTab==='moerder'?'active':''}" onclick="setJerusalemChatTabV289('moerder')">Mörder geheim</button>` : ''}
+                ${amILover ? `<button type="button" class="chip-tab ${jChatDrawerTab==='lovers'?'active':''}" onclick="setJerusalemChatTabV289('lovers')">♥ Verliebte</button>` : ''}
+              </div>
+              <div class="j-chat-drawer-msgs" id="jDrawerMsgsBox">${buildChatMessagesHtmlV289(drawerArr, drawerEmpty)}</div>
+              <form class="j-chat-drawer-form" onsubmit="sendJerusalemDrawerChatV289(event,'${room.code}')">
+                <input class="input" id="jDrawerChatInput" placeholder="${jChatDrawerTab==='moerder'?'Geheim an Mörder schreiben…':(jChatDrawerTab==='lovers'?'Geheim an Partner schreiben…':'Nachricht in die Runde schreiben…')}" autocomplete="off" />
+                <button type="submit" class="btn btn-primary btn-sm">Senden</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Geheime Rolle kurz nachsehen -->
+          <div class="j-role-peek-backdrop ${jRolePeekOpen ? 'open' : ''}" onclick="if(event.target===this) toggleJerusalemRolePeekV289(false)">
+            <div class="card" style="max-width:360px; width:100%; text-align:center; padding:22px 18px;">
+              <img class="j-flip-front-art" src="${myImg}" alt="${escapeHtml(myRole ? myRole.title : 'Rolle')}" style="margin:0 auto 12px;" />
+              <div class="page-kicker">Deine geheime Rolle</div>
+              <h3 style="font-family:var(--font-serif); font-size:28px; margin:2px 0 6px;">${escapeHtml(myRole ? myRole.title : 'Zuschauer')}</h3>
+              <p style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(myRole ? myRole.desc : '')}</p>
+              ${myPartner ? `<div class="pill pill-copper" style="margin-top:10px;">♥ Verliebt in ${escapeHtml(myPartner.name)} (${escapeHtml(myPartner.title)})</div>` : ''}
+              <button type="button" class="btn btn-primary" style="width:100%; margin-top:16px;" onclick="toggleJerusalemRolePeekV289(false)">Wieder verdecken</button>
+            </div>
+          </div>
+        </div>`;
+      };
+
+      // -------------------------------------------------------------------
+      // 9. LOCAL (1-HANDY) STORY GAME ENHANCED WITH MEMBER PORTRAITS & MAYOR SCENE!
+      // -------------------------------------------------------------------
+      window.jLocalAssignMemberToSlotV289 = function(idx, profId) {
+        if (!jLocalGame || !jLocalGame.players[idx]) return;
+        const prof = (state.allProfiles || []).find(x => x && String(x.id) === String(profId));
+        if (!prof) return;
+        jLocalGame.players[idx].name = prof.name;
+        jLocalGame.players[idx].avatar = prof.avatar || '';
+        jLocalGame.players[idx].profileId = prof.id;
+        renderJerusalemLocalStage();
+      };
+
+      window.jLocalToggleMayorVoteV289 = function(voterIdx, targetId) {
+        if (!jLocalGame) return;
+        jLocalMayorVotes[voterIdx] = targetId;
+        renderJerusalemLocalStage();
+      };
+
+      const _origRenderLocalV289 = renderJerusalemLocalStage;
+      renderJerusalemLocalStage = function() {
+        const box = document.getElementById('jerusalemLocalStage');
+        if (!box) return;
+        if (!jLocalGame) {
+          return _origRenderLocalV289();
+        }
+        const g = jLocalGame;
+        // Deal phase: allow picking real Junef member profiles with avatars!
+        if (g.mode === 'deal') {
+          const curP = g.players[g.idx];
+          const cardImg = JERUSALEM_ICONS[curP.icon] || JERUSALEM_ICONS.bewohner;
+          const approvedProfs = (state.allProfiles || []).filter(p => p && p.name && p.approvalStatus !== 'deleted');
+          const usedIds = new Set(g.players.map((x, i) => i !== g.idx ? x.profileId : null).filter(Boolean));
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+              <span class="pill pill-copper">Spieler ${g.idx + 1} von ${g.players.length}</span>
+              <button type="button" class="btn btn-danger btn-xs" onclick="cancelJerusalemLocalGame()">Runde abbrechen</button>
+            </div>
+            <div class="field-group" style="max-width:380px; margin:0 auto 10px;">
+              <label class="field-label" style="text-align:center;">Wer ist dran? (Name oder Mitglied antippen)</label>
+              <input class="input" style="text-align:center;" value="${escapeHtml(curP.name)}" placeholder="Name von Spieler ${g.idx+1}..." oninput="updateLocalPlayerName(${g.idx}, this.value)" />
+              ${approvedProfs.length ? `<div style="display:flex; gap:6px; overflow-x:auto; padding:8px 2px 2px; -webkit-overflow-scrolling:touch;">
+                ${approvedProfs.filter(p => !usedIds.has(p.id)).slice(0, 24).map(p => `<button type="button" class="chip-tab ${curP.profileId===p.id?'active':''}" style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;" onclick="jLocalAssignMemberToSlotV289(${g.idx},'${p.id}')">${getAvatarHtmlForUser(p.name, 22)}<span>${escapeHtml(p.name.split(' ')[0])}</span></button>`).join('')}
+              </div>` : ''}
+            </div>
+            <div class="j-flip-stage">
+              <div class="j-flip-card ${g.flipped ? 'flipped' : ''}" id="jLocalFlipCard" onclick="toggleJerusalemLocalFlip()">
+                <div class="j-flip-face j-flip-back">
+                  <div class="j-flip-back-crest"></div>
+                  <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#eac196; font-weight:800;">Jerusalem schläft</div>
+                  <h3 style="font-family:var(--font-serif); font-size:28px; margin:6px 0;">${escapeHtml(curP.name)}</h3>
+                  <p style="font-size:13px; opacity:0.86;">Tippen, um deine geheime Rolle zu sehen</p>
+                </div>
+                <div class="j-flip-face j-flip-front">
+                  <img class="j-flip-front-art" src="${cardImg}" alt="${escapeHtml(curP.title)}" />
+                  <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--copper); font-weight:800;">Geheime Rolle</div>
+                  <h3 style="font-family:var(--font-serif); font-size:28px; margin:3px 0 6px;">${escapeHtml(curP.title)}</h3>
+                  <p style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(curP.desc || '')}</p>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="nextJerusalemLocalPlayer()">${g.idx + 1 >= g.players.length ? 'Verdecken &amp; Story starten &rarr;' : 'Verdecken &amp; Weitergeben &rarr;'}</button>
+            </div>`;
+          return;
+        }
+
+        // GM / Story Mode: render big scene + human portrait cards!
+        const st = STORIES_V289[g.phase] || JERUSALEM_STORIES[g.phase] || STORIES_V289.night_intro;
+        const alive = g.players.filter(p => p.alive);
+        const mayorObj = g.mayorId ? g.players.find(x => x.id === g.mayorId) : null;
+        let bodyHtml = '';
+
+        if (g.phase === 'mayor_vote') {
+          bodyHtml = `<div class="card">
+            <div class="page-kicker">Große Bürgermeister-Wahl</div>
+            <div class="section-title" style="font-size:23px;">Tippe den gewählten Bürgermeister an</div>
+            <div class="j-human-grid">
+              ${alive.map(p => `<button type="button" class="j-human-card selectable" onclick="localSetMayor('${p.id}')">
+                ${renderHumanPortraitAvatarV289(p, 64)}
+                <div class="j-human-name">${escapeHtml(p.name)}</div>
+                <div class="j-human-sub">Zum Bürgermeister wählen</div>
+              </button>`).join('')}
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%; margin-top:12px;" onclick="jLocalGame.mayorId=null; jLocalGame.phase='night_intro'; renderJerusalemLocalStage();">Enthalten / Ohne Bürgermeister starten &rarr;</button>
+          </div>`;
+        } else if (g.phase === 'night_intro') {
+          bodyHtml = `<div class="j-sleep-card">
+            <h3>Alle Bewohner schließen die Augen…</h3>
+            <p>Die Lichter in Jerusalem erlöschen. Spielleiter: Gib das Zeichen, wenn alle schlafen.</p>
+            <button type="button" class="btn btn-copper" style="margin-top:16px;" onclick="jLocalGame.phase=getFirstLocalNightPhase(jLocalGame); renderJerusalemLocalStage();">Erste Rolle wecken &rarr;</button>
+          </div>`;
+        } else {
+          // Delegate remaining phases cleanly & enhance player avatars
+          _origRenderLocalV289();
+          return;
+        }
+
+        box.innerHTML = `<div class="j-stage-shell" style="padding-bottom:12px;">
+          <div class="j-hud-bar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="pill">Runde ${g.round}</span>
+              <span class="pill pill-green">${alive.length}/${g.players.length} am Leben</span>
+              ${mayorObj ? `<span class="pill pill-copper">👑 ${escapeHtml(mayorObj.name)}</span>` : ''}
+            </div>
+            <button type="button" class="btn btn-danger btn-xs" onclick="cancelJerusalemLocalGame()">Beenden</button>
+          </div>
+          <div class="j-scene-stage ${st.scene}">
+            ${buildSceneSkySvgV289(st.scene)}
+            <div class="j-story-kicker">${escapeHtml(st.kicker)}</div>
+            <div class="j-story-title">${escapeHtml(st.title)}</div>
+            <div class="j-story-text">${escapeHtml(st.text)}</div>
+          </div>
+          ${bodyHtml}
+        </div>`;
+      };
+
+      const _origLocalSetMayorV289 = localSetMayor;
+      localSetMayor = function(pid) {
+        if (!jLocalGame) return;
+        jLocalGame.mayorId = pid;
+        const p = jLocalGame.players.find(x => x.id === pid);
+        if (p) jLocalGame.log.unshift(`${p.name} wurde zum Bürgermeister gewählt (2 Stimmen).`);
+        jLocalGame.phase = 'night_intro';
+        renderJerusalemLocalStage();
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -37499,4 +39837,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.8 -->
+
+<!-- Junef v28.9 -->

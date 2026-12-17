@@ -6635,6 +6635,176 @@
       margin-bottom: 8px;
     }
 
+  
+    /* =====================================================================
+       JUNEF V29.2 — ADMIN HUB, NO NESTED SCROLL TRAPS, CLICKABLE HOME CARDS,
+       PINNED CHATS & PINNED MESSAGES FOR EVERYONE
+       ===================================================================== */
+
+    /* 1. Eliminate trapped inner scroll boxes in overviews (natural page scroll!) */
+    #view-chats .chat-layout.chat-overview-mode {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+    }
+    #view-chats .chat-layout.chat-overview-mode .chat-sidebar {
+      overflow: visible !important;
+      height: auto !important;
+    }
+    #view-chats .chat-layout.chat-overview-mode .chat-list {
+      overflow: visible !important;
+      flex: none !important;
+      max-height: none !important;
+    }
+    .bible-reader:not(.parallel-mode) {
+      max-height: none !important;
+      overflow-y: visible !important;
+    }
+    .songs-list-panel {
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    .songs-scroll {
+      overflow: visible !important;
+    }
+
+    /* 2. Admin Hub Tiles (separate tap-to-open sub-pages, zero accidental scroll) */
+    .admin-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 11px;
+    }
+    .admin-hub-tile {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 15px 16px;
+      border-radius: 4px 18px 4px 18px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      transition: transform 0.13s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .admin-hub-tile:hover {
+      border-color: var(--copper);
+      transform: translateY(-1px);
+    }
+    .admin-hub-tile:active {
+      transform: scale(0.985);
+    }
+    .admin-hub-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 4px 14px 4px 14px;
+      background: var(--pine-tint);
+      color: var(--pine-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .admin-hub-ico svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 1.9;
+    }
+    .admin-hub-tile.urgent {
+      border-color: #c44536;
+      background: linear-gradient(135deg, rgba(196, 69, 54, 0.10), var(--surface));
+    }
+    .admin-hub-tile.urgent .admin-hub-ico {
+      background: rgba(196, 69, 54, 0.15);
+      color: #c44536;
+    }
+
+    /* 3. Clickable Home Cards cursor & subtle feedback */
+    #homeUpcomingCard,
+    #homeDriversCard,
+    .home-clickable-card {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    #homeUpcomingCard:hover,
+    #homeDriversCard:hover,
+    .home-clickable-card:hover {
+      border-color: var(--copper) !important;
+    }
+    #homeAboveFold #homeEventsAccordionContainer .home-ev-acc-card {
+      margin-bottom: 0 !important;
+      border-color: rgba(166, 116, 76, 0.55) !important;
+      background: linear-gradient(135deg, var(--surface), var(--copper-tint)) !important;
+    }
+
+    /* 4. Chat Pinning (in Chat Overview & Pinned Messages inside Chat) */
+    .chat-room-row-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 3px 13px 3px 13px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+      border: 1px solid transparent;
+    }
+    .chat-room-row-wrap.is-pinned-chat {
+      background: linear-gradient(135deg, var(--copper-tint), rgba(255, 255, 255, 0.04));
+      border-color: rgba(166, 116, 76, 0.42);
+    }
+    .chat-room-row-wrap .chat-room-item {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-pin-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 3px 10px 3px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-right: 4px;
+      color: var(--muted-soft);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+    .chat-pin-toggle-btn:hover {
+      background: var(--pine-tint);
+      color: var(--ink);
+    }
+    .chat-pin-toggle-btn.pinned {
+      color: var(--copper);
+      background: var(--copper-tint);
+      border-color: rgba(166, 116, 76, 0.45);
+    }
+    .msg-pinned-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--copper);
+      margin-bottom: 3px;
+    }
+    .chat-pinned-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 4px 12px 4px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .chat-pinned-list-item:hover {
+      border-color: var(--copper);
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -6755,10 +6925,10 @@
             </div>
             <div id="homeEventsList"></div>
           </div>
-        </div>
 
-        <!-- AUFKLAPPBARER EVENTS-PUNKT AUF START (V28.7) -->
-        <div id="homeEventsAccordionContainer"></div>
+          <!-- AUFKLAPPBARER EVENTS-PUNKT IMMER AM START SOLANGE EVENTS ANSTEHEN (V29.2) -->
+          <div id="homeEventsAccordionContainer"></div>
+        </div>
 
         <!-- AKTUELL LAUFENDE TERMINE -->
         <div id="homeRunningEventsContainer"></div>
@@ -7488,7 +7658,7 @@
 
       <!-- 12. APP-FEEDBACK -->
       <section class="view" id="view-feedback">
-        <div class="dashboard-cols">
+        <div style="max-width:640px; margin:0 auto;">
           <div class="card">
             <div class="section-title" style="margin-bottom:10px;">Feedback senden</div>
             <form onsubmit="submitAppFeedback(event)">
@@ -7511,20 +7681,14 @@
               </div>
             </form>
           </div>
-          <div class="card" id="adminFeedbackInboxCard">
-            <div class="section-head">
-              <div class="section-title">Eingegangenes Feedback</div>
-              <span class="pill pill-copper" id="fbCountPill">0</span>
-            </div>
-            <div id="feedbackListWrap"></div>
-          </div>
+
         </div>
         <p class="fine-print" style="margin-top:14px;">Wünsche · Ideen · Fehler melden — dein Feedback geht direkt an das Admin-Team.</p>
       </section>
 
       <!-- 13. PROFIL, BENACHRICHTIGUNGEN & ADMIN -->
       <section class="view" id="view-profile">
-        <div class="dashboard-cols">
+        <div style="max-width:680px; margin:0 auto;">
           <div class="card">
             <div class="section-title" style="margin-bottom:12px;">Mein Account &amp; Profilbild</div>
             <form onsubmit="saveProfile(event)">
@@ -7577,83 +7741,121 @@
             </form>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:16px;">
-            <div class="card" id="adminApprovalCard" style="display:none;">
-              <div class="section-head" style="margin-bottom:8px;">
-                <div>
-                  <div class="section-title">Admin-Freigaben</div>
-                  <div style="font-size:12px; color:var(--muted);">Neue Anmeldungen prüfen und freigeben.</div>
-                </div>
-                <div style="display:flex; gap:6px; align-items:center;">
-                  <button class="btn btn-soft btn-sm" onclick="syncFromSupabase()">Aktualisieren</button>
-                  <span class="pill pill-copper" id="pendingCountPill">0 offen</span>
-                </div>
-              </div>
-              <div class="field-row-2" style="margin-bottom:10px;">
-                <div><label class="field-label">Admin-E-Mail</label><input class="input" id="adminEmailInput" placeholder="deine@email.de" onchange="saveAdminContacts()" /></div>
-                <div><label class="field-label">Admin-Handynummer</label><input class="input" id="adminPhoneInput" placeholder="+49 176 ..." onchange="saveAdminContacts()" /></div>
-              </div>
-              <div id="pendingApprovalsList"></div>
-            </div>
-
-            <div class="card" id="adminMembersCard" style="display:none;">
-              <div class="section-head" style="margin-bottom:8px;">
-                <div>
-                  <div class="section-title">Mitglieder-Verwaltung</div>
-                  <div style="font-size:12px; color:var(--muted);">Mitglieder zu Admins machen, Rechte entziehen oder Accounts entfernen.</div>
-                </div>
-                <span class="pill" id="membersCountPill">0</span>
-              </div>
-              <div id="adminMembersList" style="max-height:260px; overflow-y:auto;"></div>
-            </div>
-
-            <div class="card" id="adminOnlyDbCard" style="display:none;">
-              <div class="section-head" style="margin-bottom:6px;">
-                <div class="section-title">Admin: Server-Verbindung</div>
-                <span class="pill" id="sbConnPill">Aktiv</span>
-              </div>
-              <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-                Nur für den Haupt-Admin sichtbar und bearbeitbar.
-              </p>
-              <div class="field-group"><label class="field-label">Server-URL</label><input class="input" id="sbUrlInput" value="https://wvqrzbmoaitkrbvwtqmr.supabase.co" /></div>
-              <div class="field-group"><label class="field-label">Zugangs-Schlüssel</label><input class="input" id="sbKeyInput" placeholder="Zugangs-Schlüssel..." /></div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="connectSupabaseFromUI()">Speichern &amp; neu verbinden</button>
-                <button type="button" class="btn btn-copper btn-sm" onclick="runAdminSyncDiagnostic()">Sync testen &amp; reparieren</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="disconnectSupabase()">Zurücksetzen</button>
-              </div>
-              <div class="sync-diag-box" id="syncDiagOutput"></div>
-              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-                  <strong style="font-size:13.5px;">Echte Push-Benachrichtigungen (iOS &amp; Android)</strong>
-                  <span class="pill" id="adminPushStatusPill" style="font-size:10.5px;">Prüfe…</span>
-                </div>
-                <p style="font-size:11.5px; color:var(--muted); margin-bottom:8px; line-height:1.45;">
-                  Erzeuge hier mit 1 Klick deine VAPID-Schlüssel, trage sie in Supabase (<strong>Edge Functions &rarr; Secrets</strong>) ein und deploye <code>send-push</code>. Danach kommen Pushs auch bei komplett geschlossener App an.
-                </p>
-                <div class="field-group" style="margin-bottom:8px;">
-                  <input class="input" id="adminVapidPubInput" placeholder="VAPID Public Key (z. B. BEl62i...)" style="font-size:12.5px;" />
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-                  <button type="button" class="btn btn-copper btn-xs" onclick="generateVapidKeysInBrowserV286()">1. VAPID-Schlüssel erzeugen</button>
-                  <button type="button" class="btn btn-primary btn-xs" onclick="saveAdminVapidKeyV286()">2. Speichern &amp; Push aktivieren</button>
-                  <button type="button" class="btn btn-soft btn-xs" onclick="sendTestServerWebPushV286()">3. Echten Test-Push senden</button>
-                </div>
-                <div id="adminVapidGeneratedBox" style="display:none; padding:10px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1.5px solid var(--copper); margin-bottom:8px; font-size:11.5px; line-height:1.5;"></div>
-                <div id="adminPushDiagOutput" style="padding:9px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1px solid var(--border); font-size:11.5px; line-height:1.5; color:var(--muted);"></div>
-              </div>
+          <div class="card" style="margin-top:14px; padding:14px 16px;">
+            <div class="page-kicker" style="margin-bottom:8px;">App-Hilfe &amp; Sitzung</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'whatsnew')">Neuheiten-Rundgang</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'full')">Komplett-Rundgang</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="showWhatsNewModal(true)">Was ist neu?</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openInstallGuide(null)">App installieren</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="logoutSession()">Abmelden</button>
             </div>
           </div>
         </div>
-      
-        <div class="card" style="margin-top:14px; padding:14px 16px;">
-          <div class="page-kicker" style="margin-bottom:8px;">App-Hilfe &amp; Sitzung</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'whatsnew')">Neuheiten-Rundgang</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'full')">Komplett-Rundgang</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="showWhatsNewModal(true)">Was ist neu?</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="openInstallGuide(null)">App installieren</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="logoutSession()">Abmelden</button>
+      </section>
+
+      <!-- 14. EIGENER ADMIN-BEREICH (NUR FÜR ADMINS SICHTBAR, MIT SEPARATEN UNTERPUNKTEN) -->
+      <section class="view" id="view-admin">
+        <div style="max-width:740px; margin:0 auto;">
+          <div class="page-header" id="adminHubHeader" style="margin-bottom:14px;">
+            <div>
+              <div class="page-kicker">Nur für Admins</div>
+              <h1 class="page-title">Admin-Einstellungen</h1>
+              <p class="page-subtitle">Tippe einen Bereich an, um genau diese Einstellungen zu öffnen.</p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="syncFromSupabase()">Aktualisieren</button>
+          </div>
+
+          <!-- ÜBERSICHTS-MENÜ (OHNE VERSEHENTLICHES REINSCROLLEN) -->
+          <div class="admin-hub-grid" id="adminHubMenu"></div>
+
+          <!-- ZURÜCK-LEISTE WENN EIN UNTERPUNKT GEÖFFNET IST -->
+          <div class="card admin-sub-bar" id="adminSubViewHeader" style="display:none; margin-bottom:12px; padding:11px 14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="closeAdminSectionV292()">&lsaquo; Admin-Menü</button>
+              <strong id="adminSubViewTitle" style="font-family:var(--font-serif); font-size:21px; color:var(--ink); text-align:right;">Bereich</strong>
+            </div>
+          </div>
+
+          <!-- UNTERPUNKT 1: ACCOUNT-ANFRAGEN & FREIGABEN -->
+          <div class="card" id="adminApprovalCard" style="display:none;">
+            <div class="section-head" style="margin-bottom:8px;">
+              <div>
+                <div class="section-title">Account-Anfragen &amp; Freigaben</div>
+                <div style="font-size:12px; color:var(--muted);">Neue Anmeldungen prüfen, Dienste zuweisen und freigeben.</div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="syncFromSupabase()">Aktualisieren</button>
+                <span class="pill pill-copper" id="pendingCountPill">0 offen</span>
+              </div>
+            </div>
+            <div class="field-row-2" style="margin-bottom:10px;">
+              <div><label class="field-label">Admin-E-Mail</label><input class="input" id="adminEmailInput" placeholder="deine@email.de" onchange="saveAdminContacts()" /></div>
+              <div><label class="field-label">Admin-Handynummer</label><input class="input" id="adminPhoneInput" placeholder="+49 176 ..." onchange="saveAdminContacts()" /></div>
+            </div>
+            <div id="pendingApprovalsList"></div>
+          </div>
+
+          <!-- UNTERPUNKT 2: MITGLIEDER-VERWALTUNG -->
+          <div class="card" id="adminMembersCard" style="display:none;">
+            <div class="section-head" style="margin-bottom:8px;">
+              <div>
+                <div class="section-title">Mitglieder-Verwaltung</div>
+                <div style="font-size:12px; color:var(--muted);">Mitglieder zu Admins machen, Rechte entziehen oder Accounts entfernen.</div>
+              </div>
+              <span class="pill" id="membersCountPill">0</span>
+            </div>
+            <div id="adminMembersList"></div>
+          </div>
+
+          <!-- UNTERPUNKT 3: SERVER-VERBINDUNG & SYNC -->
+          <div class="card" id="adminOnlyDbCard" style="display:none;">
+            <div class="section-head" style="margin-bottom:6px;">
+              <div class="section-title">Server-Verbindung &amp; Sync</div>
+              <span class="pill" id="sbConnPill">Aktiv</span>
+            </div>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+              Nur für den Haupt-Admin sichtbar und bearbeitbar.
+            </p>
+            <div class="field-group"><label class="field-label">Server-URL</label><input class="input" id="sbUrlInput" value="https://wvqrzbmoaitkrbvwtqmr.supabase.co" /></div>
+            <div class="field-group"><label class="field-label">Zugangs-Schlüssel</label><input class="input" id="sbKeyInput" placeholder="Zugangs-Schlüssel..." /></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="connectSupabaseFromUI()">Speichern &amp; neu verbinden</button>
+              <button type="button" class="btn btn-copper btn-sm" onclick="runAdminSyncDiagnostic()">Sync testen &amp; reparieren</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="disconnectSupabase()">Zurücksetzen</button>
+            </div>
+            <div class="sync-diag-box" id="syncDiagOutput"></div>
+          </div>
+
+          <!-- UNTERPUNKT 4: ECHTE PUSH-BENACHRICHTIGUNGEN (VAPID) -->
+          <div class="card" id="adminPushCard" style="display:none;">
+            <div class="section-head" style="margin-bottom:8px;">
+              <div class="section-title" style="font-size:22px;">Push-Benachrichtigungen</div>
+              <span class="pill" id="adminPushStatusPill" style="font-size:10.5px;">Prüfe…</span>
+            </div>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+              VAPID Public Key speichern, Push-Abo auf diesem Gerät aktivieren und echte Hintergrund-Pushs (iOS &amp; Android) testen.
+            </p>
+            <div class="field-group" style="margin-bottom:8px;">
+              <label class="field-label">VAPID Public Key</label>
+              <input class="input" id="adminVapidPubInput" placeholder="VAPID Public Key (z. B. BEl62i...)" style="font-size:12.5px;" />
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+              <button type="button" class="btn btn-copper btn-xs" onclick="generateVapidKeysInBrowserV286()">1. VAPID-Schlüssel erzeugen</button>
+              <button type="button" class="btn btn-primary btn-xs" onclick="saveAdminVapidKeyV286()">2. Speichern &amp; Push aktivieren</button>
+              <button type="button" class="btn btn-soft btn-xs" onclick="sendTestServerWebPushV286()">3. Echten Test-Push senden</button>
+            </div>
+            <div id="adminVapidGeneratedBox" style="display:none; padding:10px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1.5px solid var(--copper); margin-bottom:8px; font-size:11.5px; line-height:1.5;"></div>
+            <div id="adminPushDiagOutput" style="padding:9px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1px solid var(--border); font-size:11.5px; line-height:1.5; color:var(--muted);"></div>
+          </div>
+
+          <!-- UNTERPUNKT 5: EINGEGANGENES FEEDBACK -->
+          <div class="card" id="adminFeedbackInboxCard" style="display:none;">
+            <div class="section-head">
+              <div class="section-title">Eingegangenes Feedback</div>
+              <span class="pill pill-copper" id="fbCountPill">0</span>
+            </div>
+            <div id="feedbackListWrap"></div>
           </div>
         </div>
       </section>
@@ -9269,22 +9471,29 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v29.1';
-    const APP_VERSION_LABEL = 'Update v29.1';
+    const APP_VERSION = '2026.12.28-v29.2';
+    const APP_VERSION_LABEL = 'Update v29.2';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v291_supabase_autoconnect_chat',
-        title: 'Supabase Auto-Verbindung, Chat- & Schnell-Chat-Senden repariert',
-        howTo: 'Mehrstufiges Auto-Laden & Wiederverbinden für Supabase (kein „Nicht verbunden“-Fehler mehr bei langsamem Netz), fehlerfreier Chat-Sync für Antworten/Sticker und zuverlässiges Posten im Schnell-Chat.',
-        actionLabel: 'Chats öffnen',
-        actionView: 'chats'
+        id: 'v292_start_events_clickable',
+        title: 'Events immer am Start & ganze Felder anklickbar',
+        howTo: 'Solange Events anstehen, siehst du auf Start direkt die kompakte Events-Leiste zum Aufklappen. Außerdem öffnen jetzt ganze Karten-Flächen (z. B. Diese Woche, Events, Fahrdienste) beim Antippen direkt den Kalender bzw. Bereich.',
+        actionLabel: 'Start ansehen',
+        actionView: 'home'
       },
       {
-        id: 'v291_snap_emoji_zoom_birthdate',
-        title: 'Schnell-Chat Emojis zoomen ohne Hintergrund + Geburtsdatum-Fix',
-        howTo: 'Ausgeschnittene Emojis im Schnell-Chat lassen sich jetzt per 2-Finger-Zoom oder +/- skalieren, ohne dass sich das Foto dahinter bewegt. Geburtsdaten werden zuverlässig im Profil gespeichert und angezeigt.',
-        actionLabel: 'Schnell-Chat testen',
-        actionView: 'fastchat'
+        id: 'v292_admin_hub_no_trap_scroll',
+        title: 'Eigener Admin-Bereich unter „Mehr“ & flüssiges Scrollen',
+        howTo: 'Für Admins gibt es unter „Mehr“ jetzt den eigenen Punkt „Admin-Einstellungen“ mit separaten Unterpunkten (Anfragen, Mitglieder, Server & Sync, Push, Feedback) — komplett getrennt vom Profil. Zudem gibt es keine störenden inneren Scroll-Kästen mehr.',
+        actionLabel: 'Profil öffnen',
+        actionView: 'profile'
+      },
+      {
+        id: 'v292_pin_chats_and_msgs',
+        title: 'Chats anpinnen & Nachrichten im Chat anpinnen (für alle)',
+        howTo: 'Du kannst wichtige Chats in der Übersicht oben anpinnen und im Chat jede Nachricht direkt per Tipp anpinnen, oben anspringen oder wieder lösen.',
+        actionLabel: 'Chats öffnen',
+        actionView: 'chats'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -23321,7 +23530,7 @@ end $$;`;
     }
 
     function openPinMessageModal(gid, mid) {
-      if (!isChatAdminForGroup(gid)) return showToast('Nur Admins oder Chat-Admins dürfen Nachrichten fixieren.');
+      if (!state.user) return showToast('Bitte melde dich zuerst an.');
       const msg = (state.messages[gid] || []).find(m => String(m.id) === String(mid));
       const meta = getGroupMeta(gid);
       document.getElementById('pinModalGid').value = gid;
@@ -23370,7 +23579,7 @@ end $$;`;
     }
 
     async function saveGroupPinSettings(gid) {
-      if (!isChatAdminForGroup(gid)) return showToast('Keine Berechtigung.');
+      if (!state.user) return showToast('Bitte melde dich zuerst an.');
       const selMid = document.getElementById('csPinMsgSelect')?.value || '';
       let text = (document.getElementById('csPinTextInput')?.value || '').trim();
       if (!text && selMid) {
@@ -23403,7 +23612,7 @@ end $$;`;
     }
 
     async function clearGroupPinSettings(gid) {
-      if (!isChatAdminForGroup(gid)) return showToast('Keine Berechtigung.');
+      if (!state.user) return showToast('Bitte melde dich zuerst an.');
       const meta = getGroupMeta(gid);
       meta.pinnedNote = '';
       meta.pinnedMsgId = '';
@@ -23478,7 +23687,7 @@ end $$;`;
       const pinEndT = meta.pinEndAt ? new Date(meta.pinEndAt).toTimeString().slice(0,5) : '20:00';
       const pinIsSched = meta.pinMode === 'scheduled';
 
-      const pinSectionHtml = canManage ? `
+      const pinSectionHtml = state.user ? `
         <div style="padding:11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1.5px solid var(--copper); margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
             <div class="field-label" style="margin:0;">Nachricht im Chat fixieren</div>
@@ -27418,6 +27627,9 @@ end $$;`;
           break;
         case 'profile':
           safeCall(renderProfile);
+          break;
+        case 'admin':
+          if (typeof renderAdminHubV292 === 'function') safeCall(renderAdminHubV292);
           break;
         case 'quiz':
           safeCall(renderQuizRankingHero);
@@ -35237,13 +35449,12 @@ end $$;`;
           return;
         }
 
-        if (v === 'profile' && info.action === 'pending') {
-          navigate('profile');
-          setTimeout(() => {
-            safeCall(renderProfile);
-            const card = document.getElementById('adminApprovalCard');
-            if (card && card.style.display !== 'none') pulseHighlightEl(card);
-          }, 140);
+        if ((v === 'profile' || v === 'admin') && info.action === 'pending') {
+          if (typeof openAdminSectionV292 === 'function') {
+            openAdminSectionV292('approvals');
+          } else {
+            navigate('admin');
+          }
           return;
         }
 
@@ -36932,7 +37143,7 @@ end $$;`;
               <span><strong>${escapeHtml(m.sender)}</strong> · ${escapeHtml(m.time || '')} Uhr${receipt}</span>
               <button type="button" class="msg-tap-act" onclick="setChatReply('${escapeHtml(midStr)}')">Antworten</button>
               <button type="button" class="msg-tap-act" onclick="toggleChatReactPicker('${escapeHtml(midStr)}')">Reagieren</button>
-              ${canManage ? `<button type="button" class="msg-tap-act" onclick="openPinMessageModal('${escapeHtml(grp.id)}','${escapeHtml(midStr)}')">Fixieren</button>` : ''}
+              <button type="button" class="msg-tap-act" onclick="toggleQuickPinChatMsgV292('${escapeHtml(grp.id)}','${escapeHtml(midStr)}')">Anpinnen</button>
               ${canDel ? `<button type="button" class="msg-tap-act danger" onclick="deleteChatMessage('${escapeHtml(midStr)}')">Löschen</button>` : ''}
             </div>`;
 
@@ -41105,6 +41316,726 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V29.2 — EVENTS IMMER AM START, GANZE FELDER ANKLICKBAR,
+       EIGENER ADMIN-BEREICH UNTER "MEHR", KEIN REINSCROLLEN,
+       CHATS ANPINNEN & NACHRICHTEN IM CHAT ANPINNEN (FÜR ALLE!)
+       ===================================================================== */
+    (function initJunefV292AdminEventsPinEngine() {
+      let activeAdminSubSection = null; // null | 'approvals' | 'members' | 'server' | 'push' | 'feedback'
+
+      const PIN_SVG_FILLED = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+      const PIN_SVG_OUTLINE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+
+      // -------------------------------------------------------------------
+      // 1. EIGENER ADMIN-BEREICH UNTER "MEHR" (NUR FÜR ADMINS!)
+      // -------------------------------------------------------------------
+      const ADMIN_SUB_TITLES = {
+        approvals: 'Account-Anfragen & Freigaben',
+        members: 'Mitglieder-Verwaltung',
+        server: 'Server-Verbindung & Sync',
+        push: 'Push-Benachrichtigungen',
+        feedback: 'Eingegangenes Feedback'
+      };
+
+      window.openAdminSectionV292 = function(sec) {
+        if (!isAppAdmin()) {
+          showToast('Nur für Admins sichtbar.');
+          if (currentView === 'admin') navigate('home');
+          return;
+        }
+        const u = state.user || {};
+        const isMainAdmin = u.role === 'admin';
+        if ((sec === 'members' || sec === 'server' || sec === 'push') && !isMainAdmin) {
+          return showToast('Nur für den Haupt-Admin verfügbar.');
+        }
+        activeAdminSubSection = sec || null;
+        if (currentView !== 'admin') {
+          navigate('admin');
+        } else {
+          window.renderAdminHubV292();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (activeAdminSubSection) {
+          try { pushJunefBackGuard('admin-sub-' + activeAdminSubSection); } catch (e) {}
+        }
+      };
+
+      window.closeAdminSectionV292 = function() {
+        activeAdminSubSection = null;
+        window.renderAdminHubV292();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.renderAdminHubV292 = function() {
+        const u = state.user || {};
+        const isAnyAdmin = isAppAdmin();
+        const isMainAdmin = u.role === 'admin';
+
+        // Strict guard: non-admins can NEVER see admin content!
+        if (!isAnyAdmin) {
+          if (currentView === 'admin') navigate('home');
+          return;
+        }
+
+        // Populate underlying data via existing profile/feedback/push renderers
+        try { renderProfile(); } catch (e) {}
+        try { renderFeedback(); } catch (e) {}
+        try { if (typeof renderPushDiagnosticsV286 === 'function') renderPushDiagnosticsV286(); } catch (e) {}
+
+        const hubHeader = document.getElementById('adminHubHeader');
+        const hubMenu = document.getElementById('adminHubMenu');
+        const subHeader = document.getElementById('adminSubViewHeader');
+        const subTitle = document.getElementById('adminSubViewTitle');
+
+        const cards = {
+          approvals: document.getElementById('adminApprovalCard'),
+          members: document.getElementById('adminMembersCard'),
+          server: document.getElementById('adminOnlyDbCard'),
+          push: document.getElementById('adminPushCard'),
+          feedback: document.getElementById('adminFeedbackInboxCard')
+        };
+
+        // Hide all sub-cards first
+        Object.values(cards).forEach(c => { if (c) c.style.display = 'none'; });
+
+        if (!activeAdminSubSection) {
+          if (hubHeader) hubHeader.style.display = 'flex';
+          if (hubMenu) hubMenu.style.display = 'grid';
+          if (subHeader) subHeader.style.display = 'none';
+
+          const pendCnt = (state.pendingUsers || []).length;
+          const memCnt = (state.allProfiles || []).length;
+          const fbCnt = (state.feedbackList || []).length;
+          const sbOk = !!sbClient;
+          const rows = Array.isArray(window.__lastSyncAppSettings) ? window.__lastSyncAppSettings : [];
+          const pushCnt = rows.filter(r => r && r.key && r.key.startsWith('push_sub_')).length;
+
+          const tiles = [];
+          tiles.push(`
+            <button type="button" class="admin-hub-tile ${pendCnt > 0 ? 'urgent' : ''}" onclick="openAdminSectionV292('approvals')">
+              <div class="admin-hub-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:15px;">Account-Anfragen</strong>
+                  <span class="pill ${pendCnt > 0 ? 'pill-copper' : ''}" style="font-size:10.5px;">${pendCnt} offen</span>
+                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">Neue Mitglieder prüfen &amp; freigeben</div>
+              </div>
+              <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+            </button>`);
+
+          if (isMainAdmin) {
+            tiles.push(`
+              <button type="button" class="admin-hub-tile" onclick="openAdminSectionV292('members')">
+                <div class="admin-hub-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="font-size:15px;">Mitglieder-Verwaltung</strong>
+                    <span class="pill" style="font-size:10.5px;">${memCnt}</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">Admin-Rechte vergeben &amp; Accounts verwalten</div>
+                </div>
+                <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+              </button>`);
+
+            tiles.push(`
+              <button type="button" class="admin-hub-tile" onclick="openAdminSectionV292('server')">
+                <div class="admin-hub-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="font-size:15px;">Server &amp; Sync</strong>
+                    <span class="pill ${sbOk ? 'pill-green' : 'pill-copper'}" style="font-size:10.5px;">${sbOk ? 'Live verbunden' : 'Getrennt'}</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">Supabase-Verbindung &amp; Sync testen</div>
+                </div>
+                <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+              </button>`);
+
+            tiles.push(`
+              <button type="button" class="admin-hub-tile" onclick="openAdminSectionV292('push')">
+                <div class="admin-hub-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="font-size:15px;">Push-Benachrichtigungen</strong>
+                    <span class="pill ${pushCnt > 0 ? 'pill-green' : 'pill-copper'}" style="font-size:10.5px;">${pushCnt} Gerät${pushCnt===1?'':'e'}</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">VAPID-Schlüssel, Geräte &amp; Test-Push</div>
+                </div>
+                <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+              </button>`);
+          }
+
+          tiles.push(`
+            <button type="button" class="admin-hub-tile" onclick="openAdminSectionV292('feedback')">
+              <div class="admin-hub-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:15px;">Eingegangenes Feedback</strong>
+                  <span class="pill pill-copper" style="font-size:10.5px;">${fbCnt}</span>
+                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">Wünsche, Ideen &amp; Fehlermeldungen ansehen</div>
+              </div>
+              <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+            </button>`);
+
+          if (hubMenu) hubMenu.innerHTML = tiles.join('');
+        } else {
+          if (hubHeader) hubHeader.style.display = 'none';
+          if (hubMenu) hubMenu.style.display = 'none';
+          if (subHeader) subHeader.style.display = 'block';
+          if (subTitle) subTitle.textContent = ADMIN_SUB_TITLES[activeAdminSubSection] || 'Admin';
+          const activeCard = cards[activeAdminSubSection];
+          if (activeCard) activeCard.style.display = 'block';
+        }
+      };
+
+      // Guard navigate('admin') & reset sub-section cleanly when entering Admin fresh
+      const _origNavV292 = navigate;
+      navigate = function(viewId, fromPopstate) {
+        if (viewId === 'admin' && !isAppAdmin()) {
+          showToast('Kein Admin-Zugriff.');
+          return _origNavV292('home', fromPopstate);
+        }
+        if (viewId !== 'admin') {
+          activeAdminSubSection = null;
+        }
+        const res = _origNavV292(viewId, fromPopstate);
+        if (viewId === 'admin') {
+          window.renderAdminHubV292();
+        }
+        return res;
+      };
+
+      // Hardware/Browser back inside an Admin sub-section goes back to Admin Menu first!
+      window.addEventListener('popstate', () => {
+        if (currentView === 'admin' && activeAdminSubSection) {
+          activeAdminSubSection = null;
+          window.renderAdminHubV292();
+        }
+      });
+
+      // Inject "Admin-Einstellungen" into "Mehr" sheet & Desktop Sidebar — STRICTLY ONLY FOR ADMINS!
+      const _origRenderNavV292 = renderNav;
+      renderNav = function() {
+        _origRenderNavV292();
+        const isAnyAdmin = isAppAdmin();
+        const pendCnt = isAnyAdmin ? (state.pendingUsers || []).length : 0;
+
+        // 1. Mobile / Mehr Sheet Tile (ONLY for Admins!)
+        const mGrid = document.getElementById('mobileMoreGrid');
+        if (mGrid) {
+          const oldTile = document.getElementById('moreTileAdminV292');
+          if (oldTile) oldTile.remove();
+          if (isAnyAdmin) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'moreTileAdminV292';
+            btn.className = 'more-tile' + (currentView === 'admin' ? ' active' : '');
+            btn.style.borderColor = 'var(--copper)';
+            btn.onclick = () => {
+              closeMoreSheet();
+              activeAdminSubSection = null;
+              navigate('admin');
+            };
+            btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Admin-Einstellungen</span>${pendCnt > 0 ? `<span class="nav-badge" style="background:#c44536;color:#fff;margin-left:auto;">${pendCnt}</span>` : ''}`;
+            const firstTile = mGrid.firstElementChild;
+            if (firstTile) firstTile.insertAdjacentElement('afterend', btn);
+            else mGrid.appendChild(btn);
+          }
+        }
+
+        // 2. Desktop Sidebar Item (ONLY for Admins!)
+        const dNav = document.getElementById('desktopNav');
+        if (dNav) {
+          const oldD = document.getElementById('desktopNavAdminV292');
+          if (oldD) oldD.remove();
+          if (isAnyAdmin) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'desktopNavAdminV292';
+            btn.className = 'nav-item' + (currentView === 'admin' ? ' active' : '');
+            btn.onclick = () => { activeAdminSubSection = null; navigate('admin'); };
+            btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Admin-Einstellungen</span>${pendCnt > 0 ? `<span class="nav-badge" style="background:#c44536;color:#fff;">${pendCnt}</span>` : ''}`;
+            dNav.appendChild(btn);
+          }
+        }
+
+        // 3. Bottom nav short label when on Admin view
+        const moreBtn = document.querySelector('#mobileBottomNav .mnav-btn[data-mnav="more"]');
+        if (moreBtn && currentView === 'admin' && !document.getElementById('mobileMoreSheet')?.classList.contains('open')) {
+          moreBtn.classList.add('active');
+          const lbl = moreBtn.querySelector('span:not(.mnav-ico-box):not(.unread-badge)');
+          if (lbl) lbl.textContent = 'Admin';
+        }
+      };
+
+      // Also ensure renderProfile NEVER shows admin cards inside #view-profile (and respects activeAdminSubSection!)
+      const _origRenderProfileV292 = renderProfile;
+      renderProfile = function() {
+        _origRenderProfileV292();
+        if (currentView !== 'admin') {
+          ['adminApprovalCard', 'adminMembersCard', 'adminOnlyDbCard', 'adminPushCard', 'adminFeedbackInboxCard'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+          });
+        } else {
+          // Keep ONLY activeAdminSubSection visible inside #view-admin!
+          const map = {
+            approvals: 'adminApprovalCard',
+            members: 'adminMembersCard',
+            server: 'adminOnlyDbCard',
+            push: 'adminPushCard',
+            feedback: 'adminFeedbackInboxCard'
+          };
+          Object.entries(map).forEach(([k, id]) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = (activeAdminSubSection === k) ? 'block' : 'none';
+          });
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 2. STARTSEITE: EVENTS IMMER SICHTBAR SOLANGE ES EVENTS GIBT +
+      //    GANZE FELDER ANKLICKBAR (NICHT NUR KLEINE BUTTONS!)
+      // -------------------------------------------------------------------
+      function toLocalIsoV292(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      const _origRenderHomeV292 = renderHome;
+      renderHome = function() {
+        _origRenderHomeV292();
+
+        const todayIso = toLocalIsoV292(new Date());
+
+        // A) Events-Button am Start: IMMER sichtbar solange es anstehende/laufende Events gibt (inkl. wöchentlicher Events)!
+        const accBox = document.getElementById('homeEventsAccordionContainer');
+        if (accBox) {
+          const visEv = getVisibleEvents();
+          const upcomingEvents = visEv.filter(ev => {
+            if (!ev || !ev.showInEvents) return false;
+            if (getEventEndDate(ev) >= todayIso) return true;
+            if (typeof getEventRepeatInfo === 'function') {
+              const rep = getEventRepeatInfo(ev);
+              if (rep && rep.weekly && (!rep.until || rep.until >= todayIso)) return true;
+            }
+            return false;
+          }).sort((a, b) => (String(a.date || '') + ' ' + String(a.time || '')).localeCompare(String(b.date || '') + ' ' + String(b.time || '')));
+
+          if (!upcomingEvents.length) {
+            accBox.innerHTML = '';
+          } else {
+            // Make sure Events bar is crisp, prominent, and clicking anywhere opens it
+            const accCard = accBox.querySelector('.home-ev-acc-card');
+            if (!accCard) {
+              // If previous renderer skipped repeating events, re-render cleanly
+              const firstEv = upcomingEvents[0];
+              const running = isEventRunningToday(firstEv);
+              const untilLbl = running ? 'Läuft heute' : (formatDaysUntilBadge(firstEv.date) || formatEventDateRange(firstEv));
+              const previewText = `${firstEv.title} · ${untilLbl}${upcomingEvents.length > 1 ? ` · +${upcomingEvents.length - 1} weitere` : ''}`;
+              accBox.innerHTML = `<div class="card home-ev-acc-card" onclick="toggleHomeEventsAccordionV287()" style="cursor:pointer;">
+                <button type="button" class="home-ev-acc-head">
+                  <div class="home-ev-acc-left">
+                    <span class="home-ev-acc-dot"></span>
+                    <div style="min-width:0; flex:1;">
+                      <div class="home-ev-acc-title-row">
+                        <span class="home-ev-acc-title">Events</span>
+                        <span class="pill pill-copper" style="font-size:10.5px; padding:2px 8px;">${upcomingEvents.length}</span>
+                      </div>
+                      <div class="home-ev-acc-preview">${escapeHtml(previewText)}</div>
+                    </div>
+                  </div>
+                  <span class="home-ev-acc-chev" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </button>
+              </div>`;
+            }
+          }
+        }
+
+        // B) Ganze "Diese Woche"-Karte anklickbar -> öffnet Kalender (nicht nur kleiner "Kalender"-Button!)
+        const wkCard = document.getElementById('homeUpcomingCard');
+        if (wkCard) {
+          wkCard.onclick = (e) => {
+            if (e.target.closest('button')) return;
+            calSelectedDate = todayIso;
+            if (typeof setCalViewMode === 'function') setCalViewMode('week');
+            navigate('calendar');
+          };
+          // Ensure week navigation buttons stop propagation cleanly
+          wkCard.querySelectorAll('.home-wk-nav, .home-wk-today').forEach(b => {
+            if (!b.dataset.v292Stop) {
+              b.dataset.v292Stop = '1';
+              b.addEventListener('click', (ev) => ev.stopPropagation());
+            }
+          });
+        }
+
+        // C) Ganze Fahrdienste-Karte anklickbar -> öffnet Fahrdienste
+        const drvCard = document.getElementById('homeDriversCard');
+        if (drvCard) {
+          drvCard.onclick = (e) => {
+            if (e.target.closest('button')) return;
+            navigate('drivers');
+          };
+        }
+
+        // D) Ganze Admin-Freigaben-Karte auf Start -> öffnet direkt Admin -> Account-Anfragen!
+        const admBox = document.getElementById('homeAdminPendingContainer');
+        if (admBox) {
+          admBox.querySelectorAll('.card').forEach(c => {
+            c.classList.add('home-clickable-card');
+            c.onclick = (e) => {
+              if (e.target.closest('button')) return;
+              openAdminSectionV292('approvals');
+            };
+          });
+        }
+
+        // E) Ganze Erinnerungen- & Termin-Notizen-Karten anklickbar -> Bibelplan / Kalender
+        const remBox = document.getElementById('inAppRemindersContainer');
+        if (remBox) {
+          remBox.querySelectorAll('.card').forEach(c => {
+            c.classList.add('home-clickable-card');
+            c.onclick = (e) => {
+              if (e.target.closest('button')) return;
+              if (typeof setBibleSubTab === 'function') setBibleSubTab('plan');
+              navigate('bible');
+            };
+          });
+        }
+        const notesBox = document.getElementById('activeEventNotesContainer');
+        if (notesBox) {
+          notesBox.querySelectorAll('.card').forEach(c => {
+            c.classList.add('home-clickable-card');
+            c.onclick = (e) => {
+              if (e.target.closest('button, input, textarea, form')) return;
+              navigate('calendar');
+            };
+          });
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 3. CHATS ANPINNEN (PERSÖNLICH PRO NUTZER, OBEN SORTIERT & GESYNCED)
+      // -------------------------------------------------------------------
+      function getPinnedChatIdsV292() {
+        if (!Array.isArray(state.pinnedChatIds)) state.pinnedChatIds = [];
+        return state.pinnedChatIds;
+      }
+
+      window.togglePinChatV292 = async function(gid, ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        if (!gid) return;
+        const arr = getPinnedChatIdsV292().slice();
+        const idx = arr.indexOf(gid);
+        let pinnedNow = false;
+        if (idx > -1) {
+          arr.splice(idx, 1);
+          pinnedNow = false;
+        } else {
+          arr.unshift(gid);
+          pinnedNow = true;
+        }
+        state.pinnedChatIds = arr;
+        saveState();
+        renderChatList();
+        showToast(pinnedNow ? 'Chat oben angepinnt!' : 'Chat gelöst.');
+        if (sbClient && state.user && state.user.id) {
+          try { await upsertAppSetting('user_pinned_chats_' + state.user.id, arr); } catch (e) {}
+        }
+      };
+
+      // Sync pinned chat list from app_settings on syncFromSupabase
+      const _origSyncV292 = syncFromSupabase;
+      syncFromSupabase = async function(isBackground) {
+        const res = await _origSyncV292(isBackground);
+        try {
+          if (state.user && state.user.id && Array.isArray(window.__lastSyncAppSettings)) {
+            const pKey = 'user_pinned_chats_' + state.user.id;
+            const row = window.__lastSyncAppSettings.find(r => r && r.key === pKey && r.value);
+            if (row && row.value) {
+              const parsed = JSON.parse(row.value);
+              if (Array.isArray(parsed)) {
+                state.pinnedChatIds = parsed;
+                saveState();
+                if (currentView === 'chats') renderChatList();
+              }
+            }
+          }
+        } catch (e) {}
+        return res;
+      };
+
+      // Upgrade renderChatList: Pinned chats ALWAYS at top + 1-Tap Pin button on every chat row!
+      renderChatList = function() {
+        recomputeAllowedUserGroups();
+        const q = (document.getElementById('chatSearchInput')?.value || '').toLowerCase();
+        const pinnedIds = getPinnedChatIdsV292();
+        const pinnedSet = new Set(pinnedIds);
+
+        const list = (state.groups || [])
+          .filter(g => canUserAccessGroup(g) && g.name.toLowerCase().includes(q))
+          .sort((a, b) => {
+            const pa = pinnedSet.has(a.id) ? pinnedIds.indexOf(a.id) : 9999;
+            const pb = pinnedSet.has(b.id) ? pinnedIds.indexOf(b.id) : 9999;
+            if (pa !== pb) return pa - pb;
+            return 0;
+          });
+
+        const el = document.getElementById('chatRoomList');
+        if (!el) return;
+        if (!list.length) {
+          el.innerHTML = `<div style="padding:18px; text-align:center; font-size:13px; color:var(--muted);">Keine Gruppen gefunden.</div>`;
+          updateUnreadNavBadges();
+          return;
+        }
+        el.innerHTML = list.map(g => {
+          const unread = getUnreadCountForGroup(g.id);
+          const isPin = pinnedSet.has(g.id);
+          const pubBadge = isPublicMainGroup(g) ? '' : `<span class="pill" style="font-size:10px; padding:2px 6px;">Privat</span>`;
+          const avStyle = getGroupAvatarStyle(g.id);
+          const msgs = (state.messages && state.messages[g.id]) || [];
+          const lastM = msgs.length ? msgs[msgs.length - 1] : null;
+          let previewSub = g.desc || 'Gruppenchat';
+          if (lastM && !lastM.deletedBy) {
+            const pTxt = lastM.text || (lastM.media ? (lastM.media.isVoice ? 'Sprachnachricht' : 'Medium') : (lastM.invite ? 'Spieleinladung' : (lastM.poll ? 'Umfrage' : (lastM.sticker ? 'Sticker' : ''))));
+            if (pTxt) previewSub = `${lastM.sender}: ${pTxt}`;
+          }
+          return `<div class="chat-room-row-wrap ${isPin ? 'is-pinned-chat' : ''}">
+            <button type="button" class="chat-room-item ${g.id===activeGroupId && !document.getElementById('chatLayout')?.classList.contains('chat-overview-mode') ? 'active' : ''}" onclick="openChatGroup('${g.id}')">
+              <div class="chat-room-icon ${avStyle?'has-img':''}" style="${avStyle}">${avStyle ? '' : escapeHtml(g.icon)}</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.name)}</span>
+                  ${pubBadge}
+                </div>
+                <div style="font-size:11.5px; opacity:0.78; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(previewSub)}</div>
+              </div>
+              ${unread > 0 ? `<span class="chat-room-unread">${unread > 99 ? '99+' : unread}</span>` : ''}
+            </button>
+            <button type="button" class="chat-pin-toggle-btn ${isPin ? 'pinned' : ''}" onclick="togglePinChatV292('${g.id}', event)" title="${isPin ? 'Chat lösen' : 'Chat oben anpinnen'}" aria-label="${isPin ? 'Chat lösen' : 'Chat oben anpinnen'}">
+              ${isPin ? PIN_SVG_FILLED : PIN_SVG_OUTLINE}
+            </button>
+          </div>`;
+        }).join('');
+        updateUnreadNavBadges();
+      };
+
+      // -------------------------------------------------------------------
+      // 4. NACHRICHTEN IM CHAT ANPINNEN (FÜR JEDEN, 1-TIPP + MEHRERE PINS!)
+      // -------------------------------------------------------------------
+      function getActivePinnedItemsV292(meta) {
+        if (!meta) return [];
+        const now = Date.now();
+        let list = Array.isArray(meta.pinnedItems) ? meta.pinnedItems.slice() : [];
+        // Migrate legacy single pinnedNote seamlessly
+        if (!list.length && meta.pinnedNote && (typeof isGroupPinActive !== 'function' || isGroupPinActive(meta))) {
+          list.push({
+            id: 'pin_legacy',
+            msgId: meta.pinnedMsgId || '',
+            text: meta.pinnedNote,
+            pinnedBy: '',
+            mode: meta.pinMode || 'manual',
+            startAt: meta.pinStartAt || null,
+            endAt: meta.pinEndAt || null,
+            createdAt: now
+          });
+        }
+        return list.filter(it => {
+          if (!it || !it.text) return false;
+          if (it.mode === 'scheduled') {
+            if (it.startAt && now < it.startAt) return false;
+            if (it.endAt && now > it.endAt) return false;
+          }
+          return true;
+        });
+      }
+
+      function syncLegacyPinFieldsV292(meta) {
+        const active = getActivePinnedItemsV292(meta);
+        if (active.length) {
+          const top = active[0];
+          meta.pinnedNote = top.text;
+          meta.pinnedMsgId = top.msgId || '';
+          meta.pinMode = top.mode || 'manual';
+          meta.pinStartAt = top.startAt || null;
+          meta.pinEndAt = top.endAt || null;
+        } else {
+          meta.pinnedNote = '';
+          meta.pinnedMsgId = '';
+          meta.pinMode = 'manual';
+          meta.pinStartAt = null;
+          meta.pinEndAt = null;
+        }
+      }
+
+      window.toggleQuickPinChatMsgV292 = async function(gid, mid) {
+        if (!state.user) return showToast('Bitte melde dich zuerst an.');
+        const msg = (state.messages[gid] || []).find(m => String(m.id) === String(mid));
+        if (!msg) return;
+        const meta = getGroupMeta(gid);
+        meta.pinnedItems = getActivePinnedItemsV292(meta);
+
+        const existingIdx = meta.pinnedItems.findIndex(x => x.msgId && String(x.msgId) === String(mid));
+        let pinnedNow = false;
+        if (existingIdx > -1) {
+          meta.pinnedItems.splice(existingIdx, 1);
+          pinnedNow = false;
+        } else {
+          const preview = msg.text || (msg.media ? (msg.media.isVoice ? 'Sprachnachricht' : (msg.media.name || 'Medium')) : (msg.invite ? 'Spieleinladung' : (msg.poll ? ('Umfrage: ' + msg.poll.question) : 'Nachricht')));
+          meta.pinnedItems.unshift({
+            id: 'pin_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+            msgId: String(mid),
+            text: `${msg.sender ? msg.sender + ': ' : ''}${String(preview).slice(0, 140)}`,
+            pinnedBy: state.user.name || 'Mitglied',
+            mode: 'manual',
+            startAt: null,
+            endAt: null,
+            createdAt: Date.now()
+          });
+          if (meta.pinnedItems.length > 15) meta.pinnedItems = meta.pinnedItems.slice(0, 15);
+          pinnedNow = true;
+        }
+        syncLegacyPinFieldsV292(meta);
+        saveState();
+        if (sbClient) await upsertAppSetting('grp_meta_' + gid, meta);
+        renderActiveChat();
+        showToast(pinnedNow ? 'Nachricht im Chat angepinnt!' : 'Angepinnte Nachricht gelöst.');
+      };
+
+      window.removePinnedItemV292 = async function(gid, pinId) {
+        if (!state.user) return;
+        const meta = getGroupMeta(gid);
+        meta.pinnedItems = getActivePinnedItemsV292(meta).filter(x => String(x.id) !== String(pinId));
+        syncLegacyPinFieldsV292(meta);
+        saveState();
+        if (sbClient) await upsertAppSetting('grp_meta_' + gid, meta);
+        renderActiveChat();
+        if (document.getElementById('appPickerModal')?.classList.contains('open')) {
+          closeModal('appPickerModal');
+        }
+        showToast('Angepinnte Nachricht gelöst.');
+      };
+
+      window.openPinnedMessagesListV292 = function(gid) {
+        const meta = getGroupMeta(gid);
+        const items = getActivePinnedItemsV292(meta);
+        if (!items.length) return showToast('Keine angepinnten Nachrichten.');
+        const titleEl = document.getElementById('appPickerTitle');
+        const sw = document.getElementById('appPickerSearchWrap');
+        const box = document.getElementById('appPickerList');
+        if (!box) return;
+        if (titleEl) titleEl.textContent = `Angepinnte Nachrichten (${items.length})`;
+        if (sw) sw.style.display = 'none';
+        box.innerHTML = items.map(it => `
+          <div class="chat-pinned-list-item" onclick="closeModal('appPickerModal'); ${it.msgId ? `scrollToChatMessage('${escapeHtml(it.msgId)}')` : ''}">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:13.5px; font-weight:600; color:var(--ink); word-break:break-word;">${escapeHtml(it.text)}</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:3px;">
+                ${it.pinnedBy ? `Angepinnt von ${escapeHtml(it.pinnedBy)}` : 'Angepinnt'}${it.mode === 'scheduled' && it.endAt ? ` · Bis ${escapeHtml(formatPinTimestamp(it.endAt))}` : ''}
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); removePinnedItemV292('${escapeHtml(gid)}','${escapeHtml(it.id)}')">Lösen</button>
+          </div>
+        `).join('');
+        openModal('appPickerModal');
+      };
+
+      // Keep savePinMessageModal & clearGroupPinSettings synced with pinnedItems
+      const _origSavePinModalV292 = savePinMessageModal;
+      savePinMessageModal = async function() {
+        await _origSavePinModalV292();
+        const gid = document.getElementById('pinModalGid')?.value || activeGroupId;
+        if (!gid) return;
+        const meta = getGroupMeta(gid);
+        if (meta && meta.pinnedNote) {
+          meta.pinnedItems = getActivePinnedItemsV292(meta).filter(x => x.text !== meta.pinnedNote);
+          meta.pinnedItems.unshift({
+            id: 'pin_' + Date.now(),
+            msgId: meta.pinnedMsgId || '',
+            text: meta.pinnedNote,
+            pinnedBy: (state.user && state.user.name) || 'Mitglied',
+            mode: meta.pinMode || 'manual',
+            startAt: meta.pinStartAt || null,
+            endAt: meta.pinEndAt || null,
+            createdAt: Date.now()
+          });
+          saveState();
+          if (sbClient) await upsertAppSetting('grp_meta_' + gid, meta);
+          renderActiveChat();
+        }
+      };
+
+      const _origClearPinV292 = clearGroupPinSettings;
+      clearGroupPinSettings = async function(gid) {
+        const meta = getGroupMeta(gid);
+        if (meta) meta.pinnedItems = [];
+        return _origClearPinV292(gid);
+      };
+
+      // Enhance renderActiveChat: show rich pinned bar (with "Lösen" & "Alle (X)" for EVERY member)
+      // + mark pinned messages inside the chat & show "Lösen" instead of "Anpinnen" if already pinned!
+      const _origRenderActiveChatV292 = renderActiveChat;
+      renderActiveChat = function() {
+        _origRenderActiveChatV292();
+        const grp = getGroupById(activeGroupId);
+        if (!grp) return;
+        const meta = getGroupMeta(grp.id);
+        const items = getActivePinnedItemsV292(meta);
+        const pinBar = document.getElementById('chatPinnedBar');
+        if (pinBar) {
+          if (items.length) {
+            const top = items[0];
+            const jumpAttr = top.msgId
+              ? `onclick="scrollToChatMessage('${escapeHtml(top.msgId)}')" style="cursor:pointer;display:flex;align-items:center;gap:7px;min-width:0;flex:1;"`
+              : `style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;"`;
+            const moreBtn = items.length > 1
+              ? `<button type="button" class="btn btn-soft btn-xs" style="padding:3px 8px;font-size:10.5px;flex-shrink:0;" onclick="openPinnedMessagesListV292('${escapeHtml(grp.id)}')">Alle (${items.length})</button>`
+              : '';
+            const unpinBtn = `<button type="button" class="btn btn-outline btn-xs" style="padding:3px 7px;font-size:10.5px;flex-shrink:0;" onclick="removePinnedItemV292('${escapeHtml(grp.id)}','${escapeHtml(top.id)}')">Lösen</button>`;
+            pinBar.innerHTML = `<div ${jumpAttr}><span style="color:var(--copper);display:inline-flex;flex-shrink:0;">${PIN_SVG_FILLED}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>Angepinnt:</strong> ${escapeHtml(top.text)}</span></div>${moreBtn}${unpinBtn}`;
+            pinBar.classList.add('show');
+          } else {
+            pinBar.classList.remove('show');
+            pinBar.innerHTML = '';
+          }
+        }
+
+        // Update pinned label & drawer button text on already-pinned messages inside chat
+        const pinnedMidSet = new Set(items.map(x => String(x.msgId || '')).filter(Boolean));
+        if (pinnedMidSet.size) {
+          const msgBox = document.getElementById('chatMessages');
+          if (msgBox) {
+            msgBox.querySelectorAll('[data-mid]').forEach(row => {
+              const mid = row.getAttribute('data-mid');
+              if (!mid || !pinnedMidSet.has(mid)) return;
+              const pinBtn = row.querySelector('.msg-tap-drawer button[onclick*="toggleQuickPinChatMsgV292"]');
+              if (pinBtn) pinBtn.textContent = 'Lösen';
+              const bodyCol = row.querySelector('.msg-content-col') || row;
+              if (bodyCol && !bodyCol.querySelector('.msg-pinned-tag')) {
+                bodyCol.insertAdjacentHTML('afterbegin', `<div class="msg-pinned-tag">${PIN_SVG_FILLED}<span>Angepinnt</span></div>`);
+              }
+            });
+          }
+        }
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -41223,4 +42154,5 @@ end $$;`;
 
 
 
-<!-- Junef v29.1 -->
+
+<!-- Junef v29.2 -->

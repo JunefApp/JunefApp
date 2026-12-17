@@ -5497,6 +5497,144 @@
       display: inline-block !important;
     }
 
+  
+    /* =====================================================================
+       JUNEF V28.5 — DEZENTER HINTERGRUND IN WIDGETS, ULTRA-MINIMALER START,
+       FEHLERFREIES "MEHR"-MENÜ OHNE HINTERGRUND-SCROLL
+       ===================================================================== */
+
+    /* 1. Dezenter, augenfreundlicher Hintergrund & ruhigere Widget-Flächen */
+    #appForestBackdrop {
+      filter: saturate(0.74) contrast(0.92);
+    }
+    #appForestBackdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 244, 239, 0.44);
+      pointer-events: none;
+    }
+    [data-theme="dark"] #appForestBackdrop {
+      filter: saturate(0.72) brightness(0.86);
+    }
+    [data-theme="dark"] #appForestBackdrop::after {
+      background: rgba(11, 20, 19, 0.48);
+    }
+    :root {
+      --surface: rgba(252, 251, 248, 0.90) !important;
+      --surface-soft: rgba(246, 244, 239, 0.92) !important;
+      --nav-bg: rgba(250, 249, 245, 0.93) !important;
+    }
+    [data-theme="dark"] {
+      --surface: rgba(17, 30, 29, 0.89) !important;
+      --surface-soft: rgba(22, 38, 36, 0.90) !important;
+      --nav-bg: rgba(14, 25, 24, 0.93) !important;
+    }
+    .card {
+      border-color: rgba(30, 53, 43, 0.16) !important;
+      box-shadow: 0 2px 12px rgba(20, 34, 26, 0.05) !important;
+    }
+    [data-theme="dark"] .card {
+      border-color: rgba(220, 236, 228, 0.14) !important;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.30) !important;
+    }
+    .card::before {
+      opacity: 0.45 !important;
+    }
+
+    /* 2. Minimaler Startbildschirm: kein Willkommens-Riesenbanner, keine Hinzufügen-Buttons */
+    #view-home .hero-card {
+      display: none !important;
+    }
+    #view-home .home-vod-compact {
+      cursor: pointer;
+      border-left: 3px solid rgba(166, 116, 76, 0.65) !important;
+      padding: 13px 15px !important;
+      transition: transform 0.12s ease;
+    }
+    #view-home .home-vod-compact:active {
+      transform: scale(0.992);
+    }
+    #view-home .home-week-card {
+      cursor: pointer;
+      padding: 13px 14px !important;
+    }
+    #view-home .home-week-head {
+      margin-bottom: 10px !important;
+    }
+    #view-home .home-week-head .home-wk-nav,
+    #view-home .home-week-head .home-wk-today,
+    #view-home .home-week-head .btn-soft {
+      display: none !important;
+    }
+    #view-home .home-sel-day-bar {
+      display: none !important;
+    }
+    .home-min-empty {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 4px 2px;
+    }
+
+    /* 3. "Mehr"-Menü (#mobileMoreSheet): Komplett sichtbar, nichts abgeschnitten, KEIN Hintergrund-Scroll! */
+    html.junef-scroll-locked,
+    body.junef-scroll-locked {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
+    }
+    body.junef-scroll-locked {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+    }
+    #mobileMoreSheet.sheet-backdrop {
+      position: fixed !important;
+      top: var(--safe-top, 0px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: calc(100dvh - var(--safe-top, 0px)) !important;
+      z-index: 165 !important;
+      padding: 12px 0 0 !important;
+      align-items: flex-end !important;
+      overscroll-behavior: contain !important;
+      touch-action: none !important;
+    }
+    #mobileMoreSheet .sheet-card {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100dvh - var(--safe-top, 0px) - 24px) !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior: contain !important;
+      touch-action: pan-y !important;
+      border-radius: 20px 20px 0 0 !important;
+      padding: 12px 16px calc(30px + var(--safe-bottom, 0px)) !important;
+      box-sizing: border-box !important;
+    }
+    #mobileMoreSheet .sheet-card::before {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+    #mobileMoreSheet .more-grid {
+      gap: 10px !important;
+      padding-bottom: 10px !important;
+    }
+    #mobileMoreSheet .more-tile {
+      padding: 13px 12px !important;
+      min-height: 48px;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -6482,6 +6620,22 @@
                 <button type="button" class="btn btn-outline btn-sm" onclick="disconnectSupabase()">Zurücksetzen</button>
               </div>
               <div class="sync-diag-box" id="syncDiagOutput"></div>
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                  <strong style="font-size:13.5px;">Echte Push-Benachrichtigungen (App geschlossen)</strong>
+                  <span class="pill" id="adminPushStatusPill" style="font-size:10.5px;">Prüfe…</span>
+                </div>
+                <p style="font-size:11.5px; color:var(--muted); margin-bottom:8px; line-height:1.42;">
+                  Trage hier einmalig deinen VAPID Public Key ein (aus Supabase Edge Function <code>send-push</code>). Danach empfangen iPhones (Home-Bildschirm) &amp; Android-Handys Benachrichtigungen auch bei komplett geschlossener App.
+                </p>
+                <div class="field-group" style="margin-bottom:8px;">
+                  <input class="input" id="adminVapidPubInput" placeholder="VAPID Public Key (z. B. BEl62i...)" style="font-size:12.5px;" />
+                </div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-xs" onclick="saveAdminVapidKeyV285()">Speichern &amp; Push aktivieren</button>
+                  <button type="button" class="btn btn-soft btn-xs" onclick="sendTestServerWebPushV285()">Test-Push senden</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -8109,38 +8263,36 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v28.4';
-    const APP_VERSION_LABEL = 'Update v28.4';
+    const APP_VERSION = '2026.12.28-v28.5';
+    const APP_VERSION_LABEL = 'Update v28.5';
     const APP_UPDATE_GUIDE = [
       {
-        title: 'Kalender-Wochenansicht, Privat- & Gruppentermine',
-        howTo: 'Auf dem Startbildschirm siehst du immer deine Wochenübersicht. Im Kalender wechselst du zwischen Tag, Woche und Monat und kannst Termine öffentlich, privat (nur für dich) oder exklusiv für eine Gruppe anlegen.',
-        actionLabel: 'Zum Kalender',
-        actionView: 'calendar'
+        id: 'v285_minimal_home',
+        title: 'Minimalistischer Startbildschirm',
+        howTo: 'Auf Start siehst du jetzt nur noch das Wichtigste auf einen Blick — ohne Hinzufügen-Buttons oder unnötigen Text. Ein Tipp auf die Wochenansicht öffnet direkt den Kalender.',
+        actionLabel: 'Zum Start',
+        actionView: 'home'
       },
       {
-        title: 'Liederbuch: Akkord-Filter (Ja/Nein) & 1-Klick-Akkord-Wechsel',
-        howTo: 'Im geöffneten Lied gibt es jetzt oben eine Schnellsuche, klares Vor/Zurück-Blättern und einen verbesserten Akkord-Editor (Akkorde einfügen, komplett tauschen & offline speichern mit automatischem Sync).',
-        actionLabel: 'Liederbuch öffnen',
-        actionView: 'songs'
+        id: 'v285_soft_bg',
+        title: 'Ruhigerer Hintergrund in den Widgets',
+        howTo: 'Der Hintergrund ist jetzt deutlich dezenter und blendet weniger, damit Texte und Karten entspannter lesbar sind.',
+        actionLabel: '',
+        actionView: ''
       },
       {
-        title: 'Live Online-Status & klickbare Pop-ups',
-        howTo: 'In der Chat-Mitgliederliste und bei den Online-Spielen siehst du sofort, wer gerade online ist. Neue Nachrichten, Uploads und Spielanfragen erscheinen oben als klickbares Pop-up.',
-        actionLabel: 'Chats öffnen',
-        actionView: 'chats'
+        id: 'v285_more_scroll_fix',
+        title: '„Mehr“-Menü komplett sichtbar & ohne Hintergrund-Scroll',
+        howTo: 'Im „Mehr“-Menü werden alle Punkte vollständig angezeigt und der Hintergrund bleibt beim Scrollen fest stehen.',
+        actionLabel: '',
+        actionView: ''
       },
       {
-        title: 'Schnell-Chat dauerhaft + Emojis, Drehen & PiP-Tausch',
-        howTo: 'Beiträge bleiben dauerhaft gespeichert (neue Mitglieder sehen erst ab ihrer Registrierung). Im Editor kannst du drehen, zoomen und freigestellte Einzel-Emojis platzieren — bei Split-Fotos tauscht ein Tipp aufs kleine Feld die Ansicht.',
-        actionLabel: 'Schnell-Chat öffnen',
-        actionView: 'fastchat'
-      },
-      {
-        title: 'Vollbild-Spiele, Wordle (4–8 Buchstaben) & Quiz-Erklärungen',
-        howTo: 'Jedes Spiel öffnet jetzt im großen Vollbild mit direkter Online-Duell-Anfrage, Zeitbonus, Trostpunkten, Unentschieden, wählbarer Wordle-Wortlänge und nachlesbaren biblischen Erklärungen im Spielverlauf.',
-        actionLabel: 'Zu den Spielen',
-        actionView: 'quiz'
+        id: 'v285_real_webpush',
+        title: 'Echte Push-Benachrichtigungen vorbereitet',
+        howTo: 'Die App unterstützt jetzt direkte Web-Push-Abos (VAPID) und automatische Server-Pushs für geschlossene iPhones & Android-Geräte — im Profil-Adminbereich aktivierbar.',
+        actionLabel: 'Zum Profil',
+        actionView: 'profile'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -34628,6 +34780,461 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V28.5 — ULTRA-MINIMALER START, MEHR-SCROLL-LOCK, SMART UPDATE-
+       CHANGELOG (KEINE WIEDERHOLUNGEN) & ECHTER WEB-PUSH SERVER-TRIGGER
+       ===================================================================== */
+    (function initJunefV285Engine() {
+      function toLocalIsoV285(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      }
+
+      // -------------------------------------------------------------------
+      // 1. ULTRA-MINIMALER STARTBILDSCHIRM (KEINE HINZUFÜGEN-BUTTONS, KEIN BALLAST)
+      // -------------------------------------------------------------------
+      const _v284RenderHome = renderHome;
+      renderHome = function() {
+        _v284RenderHome();
+
+        // A) Vers des Tages — komplett clean, Tipp öffnet direkt das Kapitel
+        const vodCard = document.getElementById('verseOfDayCard');
+        if (vodCard) {
+          const vod = getVerseOfDay();
+          vodCard.onclick = () => openVerseOfDayInBible();
+          vodCard.innerHTML = `
+            <div style="font-size:10.5px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--copper); margin-bottom:4px;">Vers des Tages</div>
+            <div class="verse-day-text">„${escapeHtml(vod.text)}“</div>
+            <div class="verse-day-ref">${escapeHtml(vod.ref)}</div>`;
+        }
+
+        // B) Wochenansicht — purer Kurzüberblick; Tipp führt direkt zum Kalender!
+        const card = document.getElementById('homeUpcomingCard');
+        const listBox = document.getElementById('homeEventsList');
+        if (card && listBox) {
+          const nowD = new Date();
+          const todayIso = toLocalIsoV285(nowD);
+          const mon = new Date(nowD);
+          const diffToMon = (nowD.getDay() + 6) % 7;
+          mon.setDate(nowD.getDate() - diffToMon);
+          const sun = new Date(mon);
+          sun.setDate(mon.getDate() + 6);
+
+          const titleEl = card.querySelector('.section-title');
+          if (titleEl) titleEl.textContent = 'Diese Woche';
+          const subEl = document.getElementById('homeWeekRangeSub');
+          if (subEl) {
+            subEl.style.display = 'block';
+            subEl.textContent = `${mon.toLocaleDateString('de-DE', { day:'2-digit', month:'short' })} – ${sun.toLocaleDateString('de-DE', { day:'2-digit', month:'short' })}`;
+          }
+
+          card.onclick = (e) => {
+            if (e.target.closest('button') || e.target.closest('.home-ev-row')) return;
+            calSelectedDate = todayIso;
+            if (typeof setCalViewMode === 'function') setCalViewMode('week');
+            navigate('calendar');
+          };
+
+          const vis = getVisibleEvents();
+          const dayNames = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+          const weekAll = [];
+          let stripHtml = '<div class="home-week-grid">';
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(mon);
+            d.setDate(mon.getDate() + i);
+            const iso = toLocalIsoV285(d);
+            const evs = vis.filter(e => eventCoversDate(e, iso));
+            evs.forEach(e => { if (!weekAll.some(x => x.id === e.id)) weekAll.push(e); });
+            const isWknd = i >= 5;
+            stripHtml += `<button type="button" class="home-week-day ${isWknd?'weekend':''} ${iso===todayIso?'today':''} ${evs.length?'has-ev':''}" onclick="event.stopPropagation(); calSelectedDate='${iso}'; if(typeof setCalViewMode==='function') setCalViewMode('day'); navigate('calendar');">
+              <span class="hw-wd">${dayNames[i]}</span>
+              <span class="hw-num">${d.getDate()}</span>
+              <div class="cal-dots" style="justify-content:center; min-height:6px;">${evs.slice(0,3).map(ev => {
+                const sm = getEventScopeMeta(ev);
+                return `<span class="cal-dot ${sm.dot}"></span>`;
+              }).join('')}</div>
+            </button>`;
+          }
+          stripHtml += '</div>';
+
+          const sortedWeek = weekAll
+            .filter(ev => (ev.endDate || ev.date || '') >= todayIso)
+            .sort((a, b) => (String(a.date || '') + ' ' + String(a.time || '')).localeCompare(String(b.date || '') + ' ' + String(b.time || '')));
+
+          let bodyHtml = '';
+          if (sortedWeek.length) {
+            bodyHtml = `<div class="home-week-events-list">${sortedWeek.slice(0, 4).map(ev => {
+              const sm = getEventScopeMeta(ev);
+              const dObj = ev.date ? new Date(ev.date + 'T12:00:00') : null;
+              const shortDate = dObj ? dObj.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' }) : '';
+              return `<div class="home-ev-row ${sm.cls}" onclick="event.stopPropagation(); calSelectedDate='${ev.date}'; if(typeof setCalViewMode==='function') setCalViewMode('day'); navigate('calendar');">
+                <div class="home-ev-time-badge">${ev.time ? escapeHtml(ev.time) : 'Tag'}${shortDate ? `<div style="font-size:9px; opacity:0.8; font-weight:700;">${escapeHtml(shortDate)}</div>` : ''}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:800; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(ev.title)}</div>
+                  <div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(ev.location || 'Jugendetage')}</div>
+                </div>
+              </div>`;
+            }).join('')}</div>`;
+          } else {
+            bodyHtml = `<div class="home-min-empty">Keine Termine diese Woche</div>`;
+          }
+
+          listBox.innerHTML = stripHtml + bodyHtml;
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 2. STRENGER HINTERGRUND-SCROLL-LOCK FÜR "MEHR" & ALLE SHEETS
+      // -------------------------------------------------------------------
+      let _savedScrollY = 0;
+      let _scrollLocked = false;
+
+      function syncBackgroundScrollLock() {
+        const anySheetOpen = !!document.querySelector('#mobileMoreSheet.open, #wordSongsSheet.open');
+        if (anySheetOpen && !_scrollLocked) {
+          _savedScrollY = window.scrollY || window.pageYOffset || 0;
+          _scrollLocked = true;
+          document.documentElement.classList.add('junef-scroll-locked');
+          document.body.classList.add('junef-scroll-locked');
+          document.body.style.top = `-${_savedScrollY}px`;
+        } else if (!anySheetOpen && _scrollLocked) {
+          _scrollLocked = false;
+          document.documentElement.classList.remove('junef-scroll-locked');
+          document.body.classList.remove('junef-scroll-locked');
+          document.body.style.top = '';
+          window.scrollTo(0, _savedScrollY);
+        }
+      }
+
+      const _origOpenMoreV285 = openMoreSheet;
+      openMoreSheet = function() {
+        const res = _origOpenMoreV285();
+        syncBackgroundScrollLock();
+        return res;
+      };
+      const _origCloseMoreV285 = closeMoreSheet;
+      closeMoreSheet = function() {
+        const res = _origCloseMoreV285();
+        syncBackgroundScrollLock();
+        return res;
+      };
+      if (typeof openWordSongsSheet === 'function') {
+        const _origOpenWS = openWordSongsSheet;
+        openWordSongsSheet = function() {
+          const res = _origOpenWS();
+          syncBackgroundScrollLock();
+          return res;
+        };
+      }
+      if (typeof closeWordSongsSheet === 'function') {
+        const _origCloseWS = closeWordSongsSheet;
+        closeWordSongsSheet = function() {
+          const res = _origCloseWS();
+          syncBackgroundScrollLock();
+          return res;
+        };
+      }
+
+      // Block background touchmove completely when touching backdrop or overscrolling #mobileMoreSheet!
+      ['mobileMoreSheet', 'wordSongsSheet'].forEach(sid => {
+        const sh = document.getElementById(sid);
+        if (!sh || sh.__v285ScrollGuarded) return;
+        sh.__v285ScrollGuarded = true;
+        let startY = 0;
+        sh.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+        }, { passive: true });
+        sh.addEventListener('touchmove', (e) => {
+          const card = e.target.closest('.sheet-card, .ws-fast-pane');
+          if (!card) {
+            e.preventDefault();
+            return;
+          }
+          const dy = (e.touches && e.touches[0] ? e.touches[0].clientY : startY) - startY;
+          const atTop = card.scrollTop <= 0;
+          const atBottom = card.scrollTop + card.clientHeight >= card.scrollHeight - 1;
+          const cantScroll = card.scrollHeight <= card.clientHeight + 1;
+          if (cantScroll || (atTop && dy > 0) || (atBottom && dy < 0)) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+      });
+
+      // -------------------------------------------------------------------
+      // 3. ONBOARDING NUR FÜR NEUE NUTZER · UPDATES ZEIGEN NUR WIRKLICH NEUES!
+      // -------------------------------------------------------------------
+      const V285_FULL_TOUR = [
+        { view: 'home',     selector: '#homeUpcomingCard',  title: 'Willkommen auf Start', text: 'Hier siehst du auf einen Blick deinen Vers des Tages und die aktuelle Woche. Tippe auf die Wochenansicht, um direkt in den Kalender zu springen.' },
+        { view: 'chats',    selector: '#chatRoomList',      title: 'Gruppenchats', text: 'Schreibe in deinen Gruppen, sieh wer online ist und nutze das „+“ neben dem Textfeld für Umfragen, Sticker, Fotos & Dateien.' },
+        { view: 'fastchat', selector: '#snapFeedGrid',      title: 'Schnell-Chat', text: 'Teile Momente mit Kamera, Split-Ansicht, Emojis & Kommentaren — einfach unten rechts auf „+“ tippen.' },
+        { view: 'files',    selector: '#filesGrid',         title: 'Medien & PDFs', text: 'Alle Fotos, Videos, Audios und PDFs aus deinen Chats findest du hier gesammelt zum Ansehen, Zoomen und Bearbeiten.' },
+        { view: 'home',     selector: '#mobileBottomNav',   title: 'Alles Weitere unter „Mehr“', text: 'Kalender, Bibel & Liederbuch, Spiele (Single- & Multiplayer), Dienste, Fahrdienst und dein Profil findest du übersichtlich unter „Mehr“.' }
+      ];
+
+      function getSeenFeatureIds() {
+        try {
+          const ls = JSON.parse(localStorage.getItem('junef_seen_feature_ids_v1') || '[]');
+          const st = Array.isArray(state.seenFeatureIds) ? state.seenFeatureIds : [];
+          return Array.from(new Set([...ls, ...st]));
+        } catch (e) { return []; }
+      }
+
+      function markFeaturesAndVersionSeen(ids) {
+        const merged = Array.from(new Set([...getSeenFeatureIds(), ...(ids || [])]));
+        state.seenFeatureIds = merged;
+        state.lastSeenVersion = APP_VERSION;
+        try {
+          localStorage.setItem('junef_seen_feature_ids_v1', JSON.stringify(merged));
+          localStorage.setItem('junef_last_seen_ver_v1', APP_VERSION);
+        } catch (e) {}
+        saveState();
+      }
+
+      const _v27StartTourV285 = startAppTour;
+      startAppTour = function(force, mode) {
+        if (mode === 'whatsnew') {
+          showWhatsNewModal(!!force);
+          return;
+        }
+        activeTourMode = 'full';
+        activeTourSteps = V285_FULL_TOUR;
+        appTourIdx = 0;
+        openModal('appTourModal');
+        renderAppTourStep();
+      };
+
+      const _origFinishTourV285 = finishAppTour;
+      finishAppTour = function() {
+        _origFinishTourV285();
+        markFeaturesAndVersionSeen((APP_UPDATE_GUIDE || []).map(x => x.id).filter(Boolean));
+      };
+
+      showWhatsNewModal = function(force) {
+        const seenIds = getSeenFeatureIds();
+        const items = force
+          ? (APP_UPDATE_GUIDE || [])
+          : (APP_UPDATE_GUIDE || []).filter(item => !item.id || !seenIds.includes(item.id));
+        if (!force && !items.length) {
+          markFeaturesAndVersionSeen([]);
+          return;
+        }
+        const vp = document.getElementById('whatsNewVerPill');
+        if (vp) vp.textContent = APP_VERSION_LABEL || APP_VERSION;
+        const list = document.getElementById('whatsNewList');
+        if (list) {
+          list.innerHTML = items.map((item, idx) =>
+            `<div class="guide-step-card">
+              <div class="guide-step-num">${idx + 1}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:800; font-size:13.5px; color:var(--ink); margin-bottom:2px;">${escapeHtml(item.title)}</div>
+                <div style="font-size:12.5px; color:var(--muted); line-height:1.42;">${escapeHtml(item.howTo)}</div>
+                ${item.actionView ? `<button type="button" class="btn btn-soft btn-xs" style="margin-top:6px;" onclick="dismissWhatsNew(); navigate('${item.actionView}');">${escapeHtml(item.actionLabel || 'Öffnen')} &rarr;</button>` : ''}
+              </div>
+            </div>`
+          ).join('');
+        }
+        openModal('whatsNewModal');
+      };
+
+      dismissWhatsNew = function() {
+        markFeaturesAndVersionSeen((APP_UPDATE_GUIDE || []).map(x => x.id).filter(Boolean));
+        closeModal('whatsNewModal');
+        if (!state.tourSeen) setTimeout(() => startAppTour(true, 'full'), 240);
+      };
+
+      maybeShowWhatsNewOrTour = function() {
+        ensureVersionFirstSeenStamped();
+        if (!state.user || state.user.approvalStatus !== 'approved') return;
+        const lsVer = localStorage.getItem('junef_last_seen_ver_v1') || '';
+        const seenVer = state.lastSeenVersion || lsVer;
+
+        // 1) Brand-new registered user -> clean full onboarding tour ONCE
+        if (!state.tourSeen) {
+          enqueueInfoPopup('tour_full_new_user', () => startAppTour(true, 'full'));
+          return;
+        }
+        // 2) Existing user after a NEW index.html update -> show ONLY truly unseen new changes!
+        if (seenVer !== APP_VERSION) {
+          const seenIds = getSeenFeatureIds();
+          const unseen = (APP_UPDATE_GUIDE || []).filter(item => !item.id || !seenIds.includes(item.id));
+          if (unseen.length) {
+            enqueueInfoPopup('whatsnew_only_' + APP_VERSION, () => showWhatsNewModal(false));
+          } else {
+            markFeaturesAndVersionSeen([]);
+          }
+        }
+      };
+
+      // -------------------------------------------------------------------
+      // 4. ECHTE WEB-PUSH BENACHRICHTIGUNGEN (GESCHLOSSENE APP iOS & ANDROID)
+      // -------------------------------------------------------------------
+      function updateAdminPushUiStatus() {
+        const pill = document.getElementById('adminPushStatusPill');
+        const inp = document.getElementById('adminVapidPubInput');
+        const rows = Array.isArray(window.__lastSyncAppSettings) ? window.__lastSyncAppSettings : [];
+        const row = rows.find(r => r && r.key === 'web_push_vapid_public_key' && r.value);
+        const key = (row && row.value) || localStorage.getItem('junef_vapid_pub_key') || '';
+        if (inp && key && !inp.value) inp.value = key;
+        if (pill) {
+          if (key) {
+            pill.textContent = 'VAPID aktiv';
+            pill.className = 'pill pill-green';
+          } else {
+            pill.textContent = 'Schlüssel fehlt';
+            pill.className = 'pill pill-copper';
+          }
+        }
+      }
+
+      window.saveAdminVapidKeyV285 = async function() {
+        const inp = document.getElementById('adminVapidPubInput');
+        const key = (inp && inp.value || '').trim();
+        if (!key || key.length < 40) {
+          return showToast('Bitte gültigen VAPID Public Key eintragen.');
+        }
+        localStorage.setItem('junef_vapid_pub_key', key);
+        if (sbClient) {
+          try { await upsertAppSetting('web_push_vapid_public_key', key); } catch (e) {}
+        }
+        await requestBrowserNotifications(true);
+        const ok = (typeof window.ensureWebPushSubscriptionV283 === 'function')
+          ? await window.ensureWebPushSubscriptionV283()
+          : false;
+        updateAdminPushUiStatus();
+        showToast(ok ? 'Web-Push gespeichert & auf diesem Gerät abonniert!' : 'VAPID Key gespeichert! Bitte Benachrichtigungen erlauben.');
+      };
+
+      window.triggerServerWebPush = async function(payload) {
+        try {
+          if (!sbClient || !payload) return;
+          const rows = Array.isArray(window.__lastSyncAppSettings) ? window.__lastSyncAppSettings : [];
+          const hasVapid = !!(localStorage.getItem('junef_vapid_pub_key') || rows.some(r => r && r.key === 'web_push_vapid_public_key' && r.value));
+          if (!hasVapid) return;
+          const conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null') || { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+          if (!conf.url || !conf.key) return;
+          let token = conf.key;
+          try {
+            const { data } = await sbClient.auth.getSession();
+            if (data && data.session && data.session.access_token) token = data.session.access_token;
+          } catch (e) {}
+          fetch(`${conf.url.replace(/\/$/, '')}/functions/v1/send-push`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': conf.key,
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(Object.assign({
+              senderId: (state.user && state.user.id) || '',
+              senderName: (state.user && state.user.name) || ''
+            }, payload))
+          }).catch(() => {});
+        } catch (e) {}
+      };
+
+      window.sendTestServerWebPushV285 = async function() {
+        await requestBrowserNotifications(true);
+        if (typeof window.ensureWebPushSubscriptionV283 === 'function') {
+          await window.ensureWebPushSubscriptionV283();
+        }
+        await triggerServerWebPush({
+          targetUserIds: state.user && state.user.id ? [state.user.id] : [],
+          includeSender: true,
+          title: 'Junef Test-Push',
+          body: 'Echte Hintergrund-Benachrichtigungen funktionieren!',
+          view: 'home'
+        });
+        showToast('Test-Push an Server gesendet — schließe kurz die App zum Prüfen.');
+      };
+
+      // Hook real Web Push triggers into Chat, Calendar, Schnell-Chat, Duels & Registration!
+      const _origSendChatV285 = sendChatMessage;
+      sendChatMessage = async function(e) {
+        const txt = (document.getElementById('chatInput')?.value || '').trim();
+        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        const res = await _origSendChatV285(e);
+        if (txt) {
+          const grp = getGroupById(gid);
+          triggerServerWebPush({
+            scope: 'group',
+            groupId: gid,
+            groupName: (grp && grp.name) || 'Gruppenchat',
+            title: (grp && grp.name) || 'Gruppenchat',
+            body: `${(state.user && state.user.name) || 'Mitglied'}: ${txt.slice(0, 90)}`,
+            view: 'chats'
+          });
+        }
+        return res;
+      };
+
+      const _origSaveCalEvV285 = saveCalendarEvent;
+      saveCalendarEvent = async function(e) {
+        const evTitle = (document.getElementById('evTitle')?.value || '').trim();
+        const evDate = (document.getElementById('evDate')?.value || '').trim();
+        const evScope = document.getElementById('evScope')?.value || 'public';
+        const res = await _origSaveCalEvV285(e);
+        if (evTitle && evScope !== 'private') {
+          triggerServerWebPush({
+            scope: evScope === 'group' ? 'group' : 'all',
+            groupId: evScope === 'group' ? (document.getElementById('evGroupId')?.value || '') : '',
+            title: 'Neuer Termin im Kalender',
+            body: `${evTitle}${evDate ? ' (' + evDate + ')' : ''}`,
+            view: 'calendar',
+            date: evDate
+          });
+        }
+        return res;
+      };
+
+      const _origPublishSnapV285 = publishSnap;
+      publishSnap = async function() {
+        const cap = (document.getElementById('snapPostCaption')?.value || '').trim();
+        const res = await _origPublishSnapV285();
+        triggerServerWebPush({
+          scope: 'all',
+          title: 'Neuer Schnell-Chat Beitrag',
+          body: `${(state.user && state.user.name) || 'Mitglied'}: ${(cap || 'Hat einen neuen Moment geteilt').slice(0, 80)}`,
+          view: 'fastchat'
+        });
+        return res;
+      };
+
+      const _origCreateDuelV285 = createMultiplayerDuel;
+      createMultiplayerDuel = async function(e) {
+        const opp = (document.getElementById('duelOpponentInput')?.value || '').trim();
+        const res = await _origCreateDuelV285(e);
+        if (opp) {
+          const prof = (state.allProfiles || []).find(p => p && p.name === opp);
+          triggerServerWebPush({
+            scope: 'user',
+            targetUserIds: prof && prof.id ? [prof.id] : [],
+            targetUserNames: [opp],
+            title: 'Neue Online-Spielanfrage',
+            body: `${(state.user && state.user.name) || 'Jemand'} fordert dich zum Duell heraus — tippen zum Annehmen!`,
+            view: 'quiz',
+            arena: 'multi'
+          });
+        }
+        return res;
+      };
+
+      const _origReqNotifV285 = requestBrowserNotifications;
+      requestBrowserNotifications = async function(silent) {
+        const ok = await _origReqNotifV285(silent);
+        if (ok && typeof window.ensureWebPushSubscriptionV283 === 'function') {
+          window.ensureWebPushSubscriptionV283();
+        }
+        return ok;
+      };
+
+      const _origRenderProfileV285 = renderProfile;
+      renderProfile = function() {
+        _origRenderProfileV285();
+        updateAdminPushUiStatus();
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -34735,4 +35342,5 @@ end $$;`;
 
 
 
-<!-- Junef v28.4 -->
+
+<!-- Junef v28.5 -->

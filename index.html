@@ -8309,6 +8309,165 @@
       touch-action: manipulation !important;
     }
 
+  
+    /* =====================================================================
+       JUNEF V30.9 — WORDLE BOARD FIX (IMMER SICHTBAR VOR ERSTER EINGABE),
+       SCHARFES S (ß) TASTATUR & IN-GAME SCHWIERIGKEITS-LEISTE
+       ===================================================================== */
+
+    /* 1. Rock-solid Wordle Fullscreen Container on ALL Phones (Android, Samsung, iOS & Desktop) */
+    body.games-fullscreen-active.wordle-active-mode {
+      overflow: hidden !important;
+      height: 100dvh !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #view-quiz {
+      position: fixed !important;
+      inset: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: var(--junef-vv-top, 0px) !important;
+      bottom: auto !important;
+      width: 100% !important;
+      height: var(--junef-vv-height, 100dvh) !important;
+      max-height: var(--junef-vv-height, 100dvh) !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      z-index: 88 !important;
+      padding: calc(6px + var(--safe-top, env(safe-area-inset-top, 0px))) 6px calc(8px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) 6px !important;
+      box-sizing: border-box !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #gameArenaTopbar,
+    body.games-fullscreen-active.wordle-active-mode #inGameDiffBarV309 {
+      flex: 0 0 auto !important;
+      margin-bottom: 4px !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #quizPanel-single,
+    body.games-fullscreen-active.wordle-active-mode #quizPanel-multi {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      width: 100% !important;
+      max-width: 640px !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode #singleGameStage,
+    body.games-fullscreen-active.wordle-active-mode #activeDuelPlayCard {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      padding: 8px 6px 8px !important;
+      overflow: hidden !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode .wordle-fit-shell {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode .wordle-fit-head {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode .wordle-fit-mid {
+      flex: 1 1 auto !important;
+      min-height: 165px !important;
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: visible !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode .wordle-fit-foot {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+    }
+
+    /* 2. Sharp-S (ß) Display Fidelity + Clean 3-Row Keyboard Grid (Row 3 has 8 letters incl. ß + Enter + Del) */
+    .wordle-cell,
+    .kb-key {
+      text-transform: none !important;
+    }
+    .kb-row {
+      display: grid !important;
+      grid-template-columns: repeat(11, minmax(0, 1fr)) !important;
+      gap: 3px !important;
+      width: 100% !important;
+    }
+    .kb-row:last-child {
+      grid-template-columns: 1.55fr repeat(8, minmax(0, 1fr)) 1.55fr !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode .wordle-fit-shell .kb-key {
+      height: clamp(36px, 5.1dvh, 46px) !important;
+      font-size: clamp(12px, 3.2vw, 14.5px) !important;
+    }
+    body.games-fullscreen-active.wordle-active-mode .wordle-fit-shell .kb-key.wide {
+      font-size: clamp(10px, 2.6vw, 12px) !important;
+    }
+
+    /* 3. Compact In-Game Difficulty Switcher Bar (inside every Singleplayer & Online game!) */
+    .in-game-diff-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto 8px;
+      padding: 5px 8px;
+      border-radius: 3px 13px 3px 13px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .in-game-diff-chip {
+      flex: 1 1 auto;
+      min-width: 64px;
+      padding: 5px 8px;
+      border-radius: 2px 9px 2px 9px;
+      font-size: 11.5px;
+      font-weight: 750;
+      text-align: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.14s ease;
+    }
+    .in-game-diff-chip.active {
+      background: var(--pine-deep);
+      border-color: var(--pine-deep);
+      color: #fff;
+      box-shadow: 1px 2px 0 rgba(166, 116, 76, 0.35);
+    }
+    [data-theme="dark"] .in-game-diff-chip.active {
+      color: #101d1b;
+    }
+    .in-game-diff-chip.is-extreme.active {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #fff;
+    }
+    [data-theme="dark"] .in-game-diff-chip.is-extreme.active {
+      color: #101d1b;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -8691,6 +8850,8 @@
           </button>
           <button type="button" class="btn btn-outline btn-sm" id="gameArenaGuideBtn" onclick="openActiveGameGuide()">Anleitung</button>
         </div>
+        <!-- V30.9 Permanenter Schwierigkeits-Umschalter direkt in jedem Spiel (Lokal & Online) -->
+        <div id="inGameDiffBarV309" class="in-game-diff-bar" style="display:none;"></div>
 
         <!-- V26.8 Permanentes Top-3 Ranking ganz oben im Spiele-Startbereich (Tipp öffnet alle Plätze) -->
         <div id="quizRankingHeroBanner" class="quiz-rank-hero"></div>
@@ -11111,9 +11272,18 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.30-v30.8';
-    const APP_VERSION_LABEL = 'Update v30.8';
+    const APP_VERSION = '2026.12.30-v30.9';
+    const APP_VERSION_LABEL = 'Update v30.9';
     const APP_UPDATE_GUIDE = [
+      {
+        id: 'v309_deeplink_wordle_sz_diff_debug',
+        title: 'Push-Direktsprung, Wordle-Brett + ß & feste Schwierigkeit',
+        howTo: 'Benachrichtigungen & Einladungen springen jetzt direkt zum Ziel statt auf Start. Das Wordle-Feld ist auf jedem Handy sofort sichtbar, unterstützt ß sowie deutsche Wörter wie „SUPER“, und deine Schwierigkeitsstufe wird gespeichert und ist in jedem Spiel direkt umschaltbar.',
+        view: 'quiz',
+        selector: '#gamesHubOverview',
+        actionLabel: 'Zu den Spielen',
+        actionView: 'quiz'
+      },
       {
         id: 'v308_sticky_upload_nodup_delete_admin',
         title: 'Schnell-Chat Posten, kein Doppel-Senden, Löschen & Admin-Fix',
@@ -15104,7 +15274,7 @@ end $$;`;
       if (['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
       if (e.key === 'Backspace') { e.preventDefault(); handleWordleKey('DEL'); }
       else if (e.key === 'Enter') { e.preventDefault(); handleWordleKey('ENTER'); }
-      else if (/^[a-zA-ZäöüÄÖÜ]$/.test(e.key)) { e.preventDefault(); handleWordleKey(e.key.toUpperCase()); }
+      else if (e.key === 'ß') { e.preventDefault(); handleWordleKey('ß'); } else if (/^[a-zA-ZäöüÄÖÜ]$/.test(e.key)) { e.preventDefault(); handleWordleKey(e.key.toUpperCase()); }
     });
 
     function renderWordleUI() {
@@ -25436,7 +25606,7 @@ end $$;`;
             <strong style="font-size:15px;">${escapeHtml(grp.name)}</strong>
             <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escapeHtml(grp.desc || 'Keine Beschreibung hinterlegt')}</div>
             ${canManage ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
-              <label class="btn btn-soft btn-xs" style="cursor:pointer;">Gruppenbild wählen<input type="file" accept="image/*" style="display:none;" onchange="handleEditGroupAvatar(event,'${grp.id}')" /></label>
+              <label class="btn btn-soft btn-xs" style="cursor:pointer;">Gruppenbild wählen<input type="file" accept="image/*" style="display:none;" onchange="handleEditGroupAvatarPick(event,'${grp.id}')" /></label>
               ${meta.avatar ? `<button type="button" class="btn btn-danger btn-xs" onclick="removeGroupAvatar('${grp.id}')">Bild entfernen</button>` : ''}
             </div>` : ''}
           </div>
@@ -38265,12 +38435,13 @@ end $$;`;
       saveCalendarEvent = async function(e) {
         const evTitle = (document.getElementById('evTitle')?.value || '').trim();
         const evDate = (document.getElementById('evDate')?.value || '').trim();
-        const evScope = document.getElementById('evScope')?.value || 'public';
+        const evVis = (document.getElementById('evVisibility')?.value || 'public').trim();
         const res = await _origSaveCalEvV285(e);
-        if (evTitle && evScope !== 'private') {
+        if (evTitle && evVis !== 'private') {
+          const isGroup = !!(evVis && evVis !== 'public' && evVis !== 'g_all' && evVis !== DEFAULT_MAIN_GROUP_ID);
           triggerServerWebPush({
-            scope: evScope === 'group' ? 'group' : 'all',
-            groupId: evScope === 'group' ? (document.getElementById('evGroupId')?.value || '') : '',
+            scope: isGroup ? 'group' : 'all',
+            groupId: isGroup ? evVis : '',
             title: 'Neuer Termin im Kalender',
             body: `${evTitle}${evDate ? ' (' + evDate + ')' : ''}`,
             view: 'calendar',
@@ -44738,7 +44909,7 @@ end $$;`;
         if (m === 'mcq') return mcqState ? { mode: m, state: mcqState } : null;
         if (m === 'who') return (typeof whoState !== 'undefined' && whoState) ? { mode: m, state: whoState } : null;
         if (m === 'sort') return (typeof sortState !== 'undefined' && sortState) ? { mode: m, state: sortState } : null;
-        if (m === 'verse') return (typeof verseSprintState !== 'undefined' && verseSprintState) ? { mode: m, state: verseSprintState } : null;
+        if (m === 'verses') return (typeof verseSprintState !== 'undefined' && verseSprintState) ? { mode: m, state: verseSprintState } : null;
         if (m === 'memory') return (typeof memState !== 'undefined' && memState) ? { mode: m, state: memState } : null;
         return null;
       }
@@ -44750,7 +44921,7 @@ end $$;`;
         if (info.mode === 'mcq') return !s.questions || s.idx >= s.questions.length;
         if (info.mode === 'who') return !!(s.solved || s.failed);
         if (info.mode === 'sort') return !!s.checked;
-        if (info.mode === 'verse') return !s.pool || s.idx >= s.pool.length;
+        if (info.mode === 'verses') return !s.pool || s.idx >= s.pool.length;
         if (info.mode === 'memory') return !!s.finished;
         return true;
       }
@@ -44826,7 +44997,7 @@ end $$;`;
         const _origSetSingleV298 = setSingleGame;
         setSingleGame = function(mode) {
           const saved = loadSavedGameStateV298(mode);
-          if (saved && !isGameTimedV298({ mode, state: saved }) && !isGameFinishedV298({ mode, state: saved })) {
+          if (saved && (!saved.diff || saved.diff === gameDifficulty) && !isGameTimedV298({ mode, state: saved }) && !isGameFinishedV298({ mode, state: saved })) {
             activeSingleGame = mode;
             if (mode === 'wordle' || mode === 'daily') {
               wordleState = saved;
@@ -44852,7 +45023,7 @@ end $$;`;
               showToast('Gespeicherter Spielstand geladen!');
               return;
             }
-            if (mode === 'verse' && typeof renderVerseSprintGame === 'function') {
+            if (mode === 'verses' && typeof renderVerseSprintGame === 'function') {
               verseSprintState = saved;
               renderVerseSprintGame();
               showToast('Gespeicherter Spielstand geladen!');
@@ -45004,6 +45175,14 @@ end $$;`;
 
       // Common German 4-8 letter words (including Ä, Ö, Ü) for instant offline validation
       const EXTRA_DE_WORDS = (
+        'BELLE CAFE FORT GRAND HAUT HUMAN IMAGE LARGE LEVEL LUNCH MAIS MATCH MINUTE MORAL OLIVE ORDER PAPIER PARTY PIANO PILOT PIZZA PLAGE PLUS PORTE POWER RADIO RANGE RAPID RATIO ROBOT ROUGE ROUTE ROYAL SALUT SAUCE SCORE SCOUT SENSE SHIRT SMART SOLAR SOLID SOUND SPARE SPEED SPORT SPRAY STAND STARE START STEAK STILL STOCK STORY STYLE SUITE SUPER SWING TASTE TIGER TOAST TOKEN TOTAL TRACK TREND TRICK TRUCK TUMOR TUTOR TWIST ULTRA UNION URBAN VELO VERS VERSE VIDEO VILLA VINYL VIOLA VIPER VIRAL VIRUS VISTA VITAL VODKA VOGUE WIDER WRACK YACHT ZEBRA ' +
+        'GROß WEIß HEIß SPAß GRUß FUßE MAßE BUßE SOßE STOß FLOß KLOß RUßE SAßE MUßT LAßT SÜßE ' +
+        'GROßE WEIßE HEIßE SÜßEN SÜßER SÜßES STRAßE GRÖßE FÜßEN SCHOß SCHUß FLUßE PREIß REIßT ' +
+        'BEIßT GIEßT LIEßT MÜßTE AUßEN AUßER BLÖßE BLÄßE FRÄßE FRAßE GIEßE GRÜßE GRÜßT HEIßT ' +
+        'REIßE BEIßE SAßEN STÖßE STÖßT STIEß SÜßEM WEIßT WÜßTE MAßEN FLEIß SCHLOß SPROß FLIEßT ' +
+        'FLIEßE GENIEß SCHIEß SCHLIEß STRAßEN GRÖßER GRÖßTE HEIßEN HEIßER HEIßES GROßEN GROßER ' +
+        'GROßES WEIßEN WEIßER WEIßES GRÜßEN REIßEN BEIßEN GIEßEN BARFUß FUßBALL VERDRUß GENUß ' +
+        'SCHLUß EINFLUß BESCHLUß ANSTOß AUFSTOß AUSSTOß ZUSTOß ZULIEß VERLAß VERGIEß MAßNAHME ' +
         'ABER ALLES ALTE AMEN APFEL ARZT AUGE AUTO BACH BAUM BERG BETEN BILD BLATT BLUME BLUT BOOT BROT BRUDER BUCH BURG ' +
         'DACH DANK DANN DEIN DING DORF DREI DRIN DUFT ECHT EHRE EILE EINS EISEN ENDE ENGEL ERDE ERNST ERSTE ESEL ESSEN ' +
         'FAHRT FALL FANG FARB FAST FELD FELS FERN FEST FEUER FIEBER FILM FINGER FISCH FLUSS FOLGE FORM FRAGE FRAU FREI ' +
@@ -45059,49 +45238,41 @@ end $$;`;
 
       // Explicit blocklist of common English / French words (NEVER allowed in German Wordle!)
       const FOREIGN_BLOCKLIST = new Set([
-        'APPLE','HOUSE','WATER','WORLD','HELLO','LIGHT','NIGHT','HEART','SMILE','HAPPY','TABLE','CHAIR','BREAD','STONE',
-        'GREEN','BLACK','WHITE','BROWN','SWEET','CLEAN','CLEAR','CLOUD','DREAM','EARTH','FAITH','FLAME','FLOOR','FRUIT',
-        'GLASS','GRACE','GREAT','GROUP','GUARD','GUIDE','HEAVY','HONEY','HORSE','HUMAN','IMAGE','JUDGE','KNIFE','LAUGH',
-        'LEARN','LEAVE','LEMON','LEVEL','LIVER','LUNCH','MAGIC','MARCH','MATCH','MAYBE','MONEY','MONTH','MORAL','MOUNT',
-        'MOUSE','MOUTH','MOVIE','MUSIC','NEVER','NOISE','NORTH','NURSE','OCEAN','OFFER','OLIVE','ONION','ORDER','OTHER',
-        'PAINT','PAPER','PARTY','PEACE','PEACH','PEARL','PHONE','PHOTO','PIANO','PIECE','PILOT','PITCH','PIZZA','PLACE',
-        'PLAIN','PLANE','PLANT','PLATE','POINT','POUND','POWER','PRESS','PRICE','PRIDE','PRIME','PRINT','PRIZE','PROOF',
-        'PROUD','QUEEN','QUICK','QUIET','QUITE','RADIO','RAISE','RANGE','RAPID','RATIO','REACH','REACT','READY','REFER',
-        'RIGHT','RIVER','ROAST','ROBOT','ROUGH','ROUND','ROUTE','ROYAL','RURAL','SALAD','SAUCE','SCALE','SCARE','SCENE',
-        'SCENT','SCOPE','SCORE','SCOUT','SENSE','SERVE','SEVEN','SHADE','SHAKE','SHALL','SHAME','SHAPE','SHARE','SHARK',
-        'SHARP','SHEEP','SHEER','SHEET','SHELF','SHELL','SHIFT','SHINE','SHIRT','SHOCK','SHOOT','SHORT','SHOUT','SHOWN',
-        'SIGHT','SILLY','SINCE','SIXTH','SIXTY','SIZED','SKILL','SLEEP','SLICE','SLIDE','SLOPE','SMALL','SMART','SMELL',
-        'SMOKE','SNAKE','SOLAR','SOLID','SOLVE','SORRY','SOUND','SOUTH','SPACE','SPARE','SPARK','SPEAK','SPEED','SPELL',
-        'SPEND','SPENT','SPICE','SPINE','SPITE','SPLIT','SPOKE','SPOON','SPORT','SPRAY','SQUAD','STACK','STAFF','STAGE',
-        'STAIN','STAIR','STAKE','STAMP','STAND','STARE','START','STATE','STEAK','STEAL','STEAM','STEEL','STEEP','STEER',
-        'STICK','STIFF','STILL','STING','STOCK','STOLE','STOOL','STORE','STORM','STORY','STOVE','STRAP','STRAW','STRIP',
-        'STUCK','STUDY','STUFF','STYLE','SUGAR','SUITE','SUNNY','SUPER','SURGE','SWAMP','SWEAR','SWEAT','SWEEP','SWELL',
-        'SWEPT','SWIFT','SWING','SWISS','SWORD','SYRUP','TASTE','TEACH','TEETH','THANK','THEFT','THEIR','THEME','THERE',
-        'THESE','THICK','THIEF','THIGH','THING','THINK','THIRD','THOSE','THREE','THREW','THROW','THUMB','TIGER','TIGHT',
-        'TIRED','TITLE','TOAST','TODAY','TOKEN','TOOTH','TOPIC','TORCH','TOTAL','TOUCH','TOUGH','TOWEL','TOWER','TOXIC',
-        'TRACE','TRACK','TRADE','TRAIL','TRAIN','TRAIT','TRASH','TREAT','TREND','TRIAL','TRIBE','TRICK','TRIED','TROOP',
-        'TROUT','TRUCK','TRULY','TRUMP','TRUNK','TRUST','TRUTH','TULIP','TUMOR','TUTOR','TWICE','TWIST','TYING','ULTRA',
-        'UNCLE','UNDER','UNDUE','UNFIT','UNION','UNITE','UNITY','UNTIL','UPPER','UPSET','URBAN','USAGE','USUAL','VALID',
-        'VALUE','VALVE','VAPOR','VAULT','VENUE','VERGE','VERSE','VIDEO','VIGOR','VILLA','VINYL','VIOLA','VIPER','VIRAL',
-        'VIRUS','VISIT','VISOR','VISTA','VITAL','VIVID','VIXEN','VOCAL','VODKA','VOGUE','VOICE','VOILA','VOTER','VOUCH',
-        'VOWEL','WAFER','WAGER','WAGON','WAIST','WAIVE','WALTZ','WASTE','WATCH','WEARY','WEAVE','WEDGE','WEIGH','WEIRD',
-        'WHALE','WHARF','WHEAT','WHEEL','WHERE','WHICH','WHILE','WHINE','WHIRL','WHISK','WHOLE','WHOSE','WIDEN','WIDER',
-        'WIDOW','WIDTH','WIELD','WITCH','WOMAN','WOMEN','WORLD','WORRY','WORSE','WORST','WORTH','WOULD','WOUND','WOVEN',
-        'WRACK','WRATH','WREAK','WRECK','WREST','WRING','WRIST','WRITE','WRONG','WROTE','YACHT','YEARN','YEAST','YIELD',
-        'YOUNG','YOUTH','ZEBRA','ZESTY',
-        // Common French 4-8 letter words
-        'MERCI','AMOUR','SALUT','TEMPS','MONDE','FLEUR','COEUR','SOEUR','FRERE','CHIEN','PLUIE','NUAGE','VERRE','LIVRE',
-        'ARBRE','TERRE','MAISON','SOLEIL','ETOILE','FEMME','HOMME','ENFANT','PETIT','GRAND','BLANC','ROUGE','JAUNE',
-        'BONJOUR','BONSOIR','DEMAIN','MATIN','NUIT','JOUR','SEMAINE','ANNEE','HEURE','MINUTE','EAU','PAIN','LAIT','CAFE',
-        'POMME','POIRE','PECHE','RAISIN','FROMAGE','BEURRE','SUCRE','POIVRE','VIANDE','POULET','POISSON','TABLE','CHAISE',
-        'PORTE','FENETRE','CHAMBRE','CUISINE','JARDIN','ECOLE','CLASSE','CRAYON','PAPIER','CAHIER','STYLO','VILLE','ROUTE',
-        'TRAIN','AVION','BATEAU','VOITURE','VELO','CHEMIN','PONT','PLACE','EGLISE','MUSEE','THEATRE','CINEMA','PLAGE',
-        'FORET','RIVIERE','LAC','MER','VENT','NEIGE','FROID','CHAUD','DOUX','FORT','FAIBLE','RICHE','PAUVRE','JEUNE',
-        'VIEUX','NOUVEAU','BEAU','BELLE','JOLI','LAID','LONG','COURT','HAUT','BAS','LARGE','ETROIT','PLEIN','VIDE',
-        'OUVERT','FERME','FACILE','DIFFICILE','VRAI','FAUX','JUSTE','LIBRE','SEUL','TOUT','RIEN','BIEN','MAL','PEU',
-        'TROP','ASSEZ','TRES','PLUS','MOINS','AUSSI','ENCORE','TOUJOURS','JAMAIS','SOUVENT','PARFOIS','ICI','LA','LOIN',
-        'PRES','DANS','SUR','SOUS','AVEC','SANS','POUR','CONTRE','ENTRE','VERS','CHEZ','PARMI','DEPUIS','PENDANT','AVANT',
-        'APRES','QUAND','COMME','SI','MAIS','OU','ET','DONC','OR','NI','CAR','QUE','QUI','QUOI','DONT','LEQUEL','PARCE'
+        'AMOUR','ANNEE','APPLE','APRES','ARBRE','ASSEZ','AUSSI','AVANT','AVEC','AVION','BAS','BATEAU','BEAU','BEURRE',
+        'BIEN','BLACK','BLANC','BONJOUR','BONSOIR','BREAD','BROWN','CAHIER','CAR','CHAIR','CHAISE','CHAMBRE','CHAUD','CHEMIN',
+        'CHEZ','CHIEN','CINEMA','CLASSE','CLEAN','CLEAR','CLOUD','COEUR','COMME','CONTRE','COURT','CRAYON','CUISINE','DANS',
+        'DEMAIN','DEPUIS','DIFFICILE','DONC','DONT','DOUX','DREAM','EARTH','EAU','ECOLE','EGLISE','ENCORE','ENFANT','ENTRE',
+        'ET','ETOILE','ETROIT','FACILE','FAIBLE','FAITH','FAUX','FEMME','FENETRE','FERME','FLAME','FLEUR','FLOOR','FORET',
+        'FRERE','FROID','FROMAGE','FRUIT','GLASS','GRACE','GREAT','GREEN','GROUP','GUARD','GUIDE','HAPPY','HEART','HEAVY',
+        'HELLO','HEURE','HOMME','HONEY','HORSE','HOUSE','ICI','JAMAIS','JARDIN','JAUNE','JEUNE','JOLI','JOUR','JUDGE',
+        'JUSTE','KNIFE','LA','LAC','LAID','LAIT','LAUGH','LEARN','LEAVE','LEMON','LEQUEL','LIBRE','LIGHT','LIVER',
+        'LIVRE','LOIN','LONG','MAGIC','MAISON','MAL','MARCH','MATIN','MAYBE','MER','MERCI','MOINS','MONDE','MONEY',
+        'MONTH','MOUNT','MOUSE','MOUTH','MOVIE','MUSEE','MUSIC','NEIGE','NEVER','NI','NIGHT','NOISE','NORTH','NOUVEAU',
+        'NUAGE','NUIT','NURSE','OCEAN','OFFER','ONION','OR','OTHER','OU','OUVERT','PAIN','PAINT','PAPER','PARCE',
+        'PARFOIS','PARMI','PAUVRE','PEACE','PEACH','PEARL','PECHE','PENDANT','PETIT','PEU','PHONE','PHOTO','PIECE','PITCH',
+        'PLACE','PLAIN','PLANE','PLANT','PLATE','PLEIN','PLUIE','POINT','POIRE','POISSON','POIVRE','POMME','PONT','POULET',
+        'POUND','POUR','PRES','PRESS','PRICE','PRIDE','PRIME','PRINT','PRIZE','PROOF','PROUD','QUAND','QUE','QUEEN',
+        'QUI','QUICK','QUIET','QUITE','QUOI','RAISE','RAISIN','REACH','REACT','READY','REFER','RICHE','RIEN','RIGHT',
+        'RIVER','RIVIERE','ROAST','ROUGH','ROUND','RURAL','SALAD','SANS','SCALE','SCARE','SCENE','SCENT','SCOPE','SEMAINE',
+        'SERVE','SEUL','SEVEN','SHADE','SHAKE','SHALL','SHAME','SHAPE','SHARE','SHARK','SHARP','SHEEP','SHEER','SHEET',
+        'SHELF','SHELL','SHIFT','SHINE','SHOCK','SHOOT','SHORT','SHOUT','SHOWN','SI','SIGHT','SILLY','SINCE','SIXTH',
+        'SIXTY','SIZED','SKILL','SLEEP','SLICE','SLIDE','SLOPE','SMALL','SMELL','SMILE','SMOKE','SNAKE','SOEUR','SOLEIL',
+        'SOLVE','SORRY','SOUS','SOUTH','SOUVENT','SPACE','SPARK','SPEAK','SPELL','SPEND','SPENT','SPICE','SPINE','SPITE',
+        'SPLIT','SPOKE','SPOON','SQUAD','STACK','STAFF','STAGE','STAIN','STAIR','STAKE','STAMP','STATE','STEAL','STEAM',
+        'STEEL','STEEP','STEER','STICK','STIFF','STING','STOLE','STONE','STOOL','STORE','STORM','STOVE','STRAP','STRAW',
+        'STRIP','STUCK','STUDY','STUFF','STYLO','SUCRE','SUGAR','SUNNY','SUR','SURGE','SWAMP','SWEAR','SWEAT','SWEEP',
+        'SWEET','SWELL','SWEPT','SWIFT','SWISS','SWORD','SYRUP','TABLE','TEACH','TEETH','TEMPS','TERRE','THANK','THEATRE',
+        'THEFT','THEIR','THEME','THERE','THESE','THICK','THIEF','THIGH','THING','THINK','THIRD','THOSE','THREE','THREW',
+        'THROW','THUMB','TIGHT','TIRED','TITLE','TODAY','TOOTH','TOPIC','TORCH','TOUCH','TOUGH','TOUJOURS','TOUT','TOWEL',
+        'TOWER','TOXIC','TRACE','TRADE','TRAIL','TRAIN','TRAIT','TRASH','TREAT','TRES','TRIAL','TRIBE','TRIED','TROOP',
+        'TROP','TROUT','TRULY','TRUMP','TRUNK','TRUST','TRUTH','TULIP','TWICE','TYING','UNCLE','UNDER','UNDUE','UNFIT',
+        'UNITE','UNITY','UNTIL','UPPER','UPSET','USAGE','USUAL','VALID','VALUE','VALVE','VAPOR','VAULT','VENT','VENUE',
+        'VERGE','VERRE','VIANDE','VIDE','VIEUX','VIGOR','VILLE','VISIT','VISOR','VIVID','VIXEN','VOCAL','VOICE','VOILA',
+        'VOITURE','VOTER','VOUCH','VOWEL','VRAI','WAFER','WAGER','WAGON','WAIST','WAIVE','WALTZ','WASTE','WATCH','WATER',
+        'WEARY','WEAVE','WEDGE','WEIGH','WEIRD','WHALE','WHARF','WHEAT','WHEEL','WHERE','WHICH','WHILE','WHINE','WHIRL',
+        'WHISK','WHITE','WHOLE','WHOSE','WIDEN','WIDOW','WIDTH','WIELD','WITCH','WOMAN','WOMEN','WORLD','WORRY','WORSE',
+        'WORST','WORTH','WOULD','WOUND','WOVEN','WRATH','WREAK','WRECK','WREST','WRING','WRIST','WRITE','WRONG','WROTE',
+        'YEARN','YEAST','YIELD','YOUNG','YOUTH','ZESTY'
       ]);
 
       function loadDictCacheV299() {
@@ -45118,13 +45289,13 @@ end $$;`;
       }
 
       function normalizeWordV299(word) {
-        return String(word || '').toUpperCase().trim();
+        return String(word || '').trim().replace(/ß/g, '__SZ__').toUpperCase().replace(/__SZ__/g, 'ß');
       }
 
       // Strict synchronous check (local German dict + cache ONLY — NO blind fallback!)
       isValidGermanWordleWord = function(word) {
         const w = normalizeWordV299(word);
-        if (!/^[A-ZÄÖÜ]{4,8}$/.test(w)) return false;
+        if (!/^[A-ZÄÖÜß]{4,8}$/.test(w)) return false;
         if (FOREIGN_BLOCKLIST.has(w)) return false;
         if (STRICT_DE_DICT.has(w)) return true;
         const cache = loadDictCacheV299();
@@ -45135,7 +45306,7 @@ end $$;`;
       // Live German Wiktionary check (Duden-Ebene: ONLY pages with German language section!)
       async function verifyGermanWordLiveV299(word) {
         const w = normalizeWordV299(word);
-        if (!/^[A-ZÄÖÜ]{4,8}$/.test(w)) return false;
+        if (!/^[A-ZÄÖÜß]{4,8}$/.test(w)) return false;
         if (FOREIGN_BLOCKLIST.has(w)) return false;
         if (STRICT_DE_DICT.has(w)) return true;
 
@@ -45150,7 +45321,7 @@ end $$;`;
 
         try {
           const lower = w.toLowerCase();
-          const titleCase = w[0] + lower.slice(1);
+          const titleCase = (w[0] === 'ß' ? 'ß' : w[0].toUpperCase()) + lower.slice(1);
           const titles = Array.from(new Set([titleCase, lower])).join('|');
           const url = `https://de.wiktionary.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*`;
           const ctrl = new AbortController();
@@ -46687,7 +46858,7 @@ end $$;`;
       renderHome = function() {
         const res = _origRenderHomeDuelV305();
         const me = ((state.user && state.user.name) || '').trim().toLowerCase();
-        const invBox = document.getElementById('homeGameInvitesContainer');
+        const invBox = document.getElementById('homeMultiplayerInvites');
         if (invBox) {
           const pendingDuels = (state.duels || []).filter(d => d && d.status === 'pending' && d.oScore === -1 && String(d.opponent || '').trim().toLowerCase() === me);
           const cards = invBox.querySelectorAll('.event-notes-banner');
@@ -49282,6 +49453,568 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V30.9 — ZIELGENAUES NOTIFICATION/EINLADUNGS-TELEPORTING,
+       WORDLE FELD- & ß-FIX, DAUERHAFTE IN-GAME SCHWIERIGKEIT & FULL-APP DEBUG
+       ===================================================================== */
+    (function initJunefV309MasterDebugEngine() {
+      const DIFF_LS_KEY = 'junef_game_difficulty_v309';
+
+      // Global alias fix for any legacy call to handleEditGroupAvatar
+      if (typeof handleEditGroupAvatarPick === 'function' && typeof window.handleEditGroupAvatar !== 'function') {
+        window.handleEditGroupAvatar = handleEditGroupAvatarPick;
+      }
+
+      // -------------------------------------------------------------------
+      // 1. PERSISTENT DIFFICULTY + IN-GAME SWITCHER (LOCAL & ONLINE!)
+      // -------------------------------------------------------------------
+      function loadSavedDifficultyV309() {
+        try {
+          const fromLs = localStorage.getItem(DIFF_LS_KEY);
+          if (fromLs && DIFF_MULT[fromLs]) return fromLs;
+        } catch (e) {}
+        if (state && state.gameDifficulty && DIFF_MULT[state.gameDifficulty]) return state.gameDifficulty;
+        return (typeof gameDifficulty !== 'undefined' && DIFF_MULT[gameDifficulty]) ? gameDifficulty : 'medium';
+      }
+
+      function persistDifficultyV309(diff) {
+        const clean = DIFF_MULT[diff] ? diff : 'medium';
+        gameDifficulty = clean;
+        try { localStorage.setItem(DIFF_LS_KEY, clean); } catch (e) {}
+        if (state) {
+          state.gameDifficulty = clean;
+          try { saveState(); } catch (e) {}
+        }
+        const dSel = document.getElementById('duelDiffSelect');
+        if (dSel && dSel.value !== clean) {
+          dSel.value = clean;
+          try {
+            if (typeof refreshSingleCustomTrigger === 'function') refreshSingleCustomTrigger('duelDiffSelect');
+          } catch (e) {}
+        }
+        return clean;
+      }
+
+      // Restore persisted difficulty immediately!
+      const _initDiffV309 = loadSavedDifficultyV309();
+      persistDifficultyV309(_initDiffV309);
+
+      // Sync when user changes Online Duel difficulty dropdown directly!
+      document.addEventListener('change', (ev) => {
+        if (ev.target && ev.target.id === 'duelDiffSelect') {
+          const val = ev.target.value;
+          if (DIFF_MULT[val]) {
+            persistDifficultyV309(val);
+            renderInGameDiffBarV309();
+          }
+        }
+      }, true);
+
+      function renderInGameDiffBarV309() {
+        const bar = document.getElementById('inGameDiffBarV309');
+        if (!bar) return;
+        const inArena = document.body.classList.contains('games-fullscreen-active');
+        if (!inArena || currentView !== 'quiz') {
+          bar.style.display = 'none';
+          return;
+        }
+        if (activeQuizTab === 'jerusalem' || activeQuizTab === 'rank') {
+          bar.style.display = 'none';
+          return;
+        }
+
+        const inActiveDuelRound = activeQuizTab === 'multi' && document.body.classList.contains('duel-round-active');
+        const opts = [
+          { id: 'easy', label: 'Leicht' },
+          { id: 'medium', label: 'Mittel' },
+          { id: 'hard', label: 'Schwer' },
+          { id: 'extreme', label: 'Sehr schwer' }
+        ];
+
+        bar.style.display = 'flex';
+        if (inActiveDuelRound) {
+          const subTxt = document.getElementById('gameArenaSub')?.textContent || (DIFF_LABEL[gameDifficulty] || '');
+          bar.innerHTML = `<span style="font-size:11.5px; font-weight:750; color:var(--muted);">Online-Duell Stufe: <strong style="color:var(--copper);">${escapeHtml(subTxt)}</strong></span>`;
+          return;
+        }
+
+        bar.innerHTML = opts.map(o => `
+          <button type="button"
+            class="in-game-diff-chip ${o.id === 'extreme' ? 'is-extreme' : ''} ${gameDifficulty === o.id ? 'active' : ''}"
+            onclick="selectInGameDifficultyV309('${o.id}')">
+            ${o.label}
+          </button>`).join('');
+      }
+      window.renderInGameDiffBarV309 = renderInGameDiffBarV309;
+
+      window.selectInGameDifficultyV309 = function(diff) {
+        const clean = persistDifficultyV309(diff);
+        if (activeQuizTab === 'single' && activeSingleGame) {
+          try { localStorage.removeItem('junef_saved_game_v298_' + activeSingleGame); } catch (e) {}
+        }
+        setGameDifficulty(clean);
+        const g = (typeof GAMES_CATALOG !== 'undefined' && activeArenaGameId)
+          ? GAMES_CATALOG.find(x => x.id === activeArenaGameId) : null;
+        const sEl = document.getElementById('gameArenaSub');
+        if (sEl && g && g.tab === 'single') {
+          sEl.textContent = `${g.badge} · ${DIFF_LABEL[clean] || clean}`;
+        }
+        renderInGameDiffBarV309();
+        showToast(`Schwierigkeit: ${DIFF_LABEL[clean] || clean}`);
+      };
+
+      const _origSetGameDiffV309 = setGameDifficulty;
+      setGameDifficulty = function(diff) {
+        const clean = persistDifficultyV309(diff);
+        const res = _origSetGameDiffV309(clean);
+        renderInGameDiffBarV309();
+        return res;
+      };
+
+      const _origEnterArenaV309 = enterGameArena;
+      enterGameArena = function(gameId) {
+        const clean = loadSavedDifficultyV309();
+        persistDifficultyV309(clean);
+        const res = _origEnterArenaV309(gameId);
+        const dSel = document.getElementById('duelDiffSelect');
+        if (dSel) {
+          dSel.value = clean;
+          try { if (typeof refreshSingleCustomTrigger === 'function') refreshSingleCustomTrigger('duelDiffSelect'); } catch (e) {}
+        }
+        renderInGameDiffBarV309();
+        return res;
+      };
+
+      const _origExitArenaV309 = exitGameArena;
+      exitGameArena = function() {
+        const res = _origExitArenaV309();
+        renderInGameDiffBarV309();
+        return res;
+      };
+
+      const _origSetQuizTabV309 = setQuizTab;
+      setQuizTab = function(tab) {
+        const res = _origSetQuizTabV309(tab);
+        renderInGameDiffBarV309();
+        return res;
+      };
+
+      const _origPlayDuelV309 = playMultiplayerDuelRound;
+      playMultiplayerDuelRound = function(duelId, role) {
+        const res = _origPlayDuelV309(duelId, role);
+        setTimeout(renderInGameDiffBarV309, 40);
+        return res;
+      };
+
+      const _origRenderHubV309 = renderGamesHubOverview;
+      renderGamesHubOverview = function() {
+        gameDifficulty = loadSavedDifficultyV309();
+        return _origRenderHubV309();
+      };
+
+      // -------------------------------------------------------------------
+      // 2. WORDLE: FULL-FIT GEOMETRY FIX + SHARP S (ß) KEYBOARD
+      // -------------------------------------------------------------------
+      function computeWordleCellFitV309() {
+        const activeWordle = document.body.classList.contains('games-fullscreen-active') &&
+          !!wordleState &&
+          !!document.getElementById(wordleState.targetElId || 'singleGameStage')?.querySelector('.wordle-fit-shell');
+        document.body.classList.toggle('wordle-active-mode', !!activeWordle);
+        if (!activeWordle || !wordleState) return;
+
+        const stage = document.getElementById(wordleState.targetElId || 'singleGameStage');
+        const shell = stage && stage.querySelector('.wordle-fit-shell');
+        const mid = shell && shell.querySelector('.wordle-fit-mid');
+        const head = shell && shell.querySelector('.wordle-fit-head');
+        const foot = shell && shell.querySelector('.wordle-fit-foot');
+        if (!shell || !mid) return;
+
+        const cols = wordleState.wordLen || 5;
+        const rows = wordleState.maxAttempts || 6;
+        const gap = cols >= 7 ? 4 : 5;
+
+        const vvH = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || 680;
+        const topH = (document.getElementById('gameArenaTopbar')?.offsetHeight || 48) +
+                     (document.getElementById('inGameDiffBarV309')?.offsetHeight || 38);
+        const headH = head ? head.offsetHeight : 54;
+        const footH = foot ? foot.offsetHeight : 165;
+        const computedMidH = Math.max(170, vvH - topH - headH - footH - 36);
+        const availH = Math.max(mid.clientHeight || 0, computedMidH);
+        const availW = Math.max(240, (mid.clientWidth || stage.clientWidth || window.innerWidth) - 16);
+
+        const maxByW = Math.floor((availW - (cols - 1) * gap) / cols);
+        const maxByH = Math.floor((availH - (rows - 1) * gap) / rows);
+        const cell = Math.max(28, Math.min(52, maxByW, maxByH));
+
+        shell.style.setProperty('--w-cell', cell + 'px');
+        shell.style.setProperty('--w-gap', gap + 'px');
+      }
+
+      const _origRenderWordleV309 = renderWordleUI;
+      renderWordleUI = function() {
+        const res = _origRenderWordleV309();
+        if (!wordleState) return res;
+        const el = document.getElementById(wordleState.targetElId);
+        if (!el) return res;
+
+        // Upgrade Row 3 of the Wordle keyboard to include sharp S (ß)!
+        const rows = el.querySelectorAll('.kb-rows .kb-row');
+        const lastRow = rows && rows[rows.length - 1];
+        if (lastRow && !lastRow.querySelector('button[onclick*="handleWordleKey(\'ß\')"]')) {
+          const delBtn = lastRow.querySelector('button[onclick*="handleWordleKey(\'DEL\')"]');
+          if (delBtn) {
+            const prio = { absent: 1, present: 2, correct: 3 };
+            let szStatus = '';
+            (wordleState.guesses || []).forEach(g => {
+              const w = String(g.word || '');
+              for (let i = 0; i < w.length; i++) {
+                if (w[i] === 'ß') {
+                  const st = g.evals && g.evals[i];
+                  if (st && (!szStatus || prio[st] > prio[szStatus])) szStatus = st;
+                }
+              }
+            });
+            const szBtn = document.createElement('button');
+            szBtn.type = 'button';
+            szBtn.className = 'kb-key ' + szStatus;
+            szBtn.textContent = 'ß';
+            szBtn.setAttribute('onclick', "handleWordleKey('ß')");
+            lastRow.insertBefore(szBtn, delBtn);
+          }
+        }
+
+        requestAnimationFrame(computeWordleCellFitV309);
+        setTimeout(computeWordleCellFitV309, 90);
+        setTimeout(computeWordleCellFitV309, 260);
+        return res;
+      };
+
+      const _origHandleWordleV309 = handleWordleKey;
+      handleWordleKey = function(k) {
+        if (!wordleState || wordleState.finished) return;
+        if (k === 'ß') {
+          const n = wordleState.wordLen || 5;
+          wordleState.invalidMsg = '';
+          wordleState.shakeRow = false;
+          if ((wordleState.current || '').length < n) {
+            wordleState.current = (wordleState.current || '') + 'ß';
+            renderWordleUI();
+          }
+          return;
+        }
+        return _origHandleWordleV309(k);
+      };
+
+      window.addEventListener('resize', () => {
+        if (document.body.classList.contains('wordle-active-mode')) {
+          requestAnimationFrame(computeWordleCellFitV309);
+        }
+      });
+
+      // -------------------------------------------------------------------
+      // 3. BULLETPROOF NOTIFICATION & INVITATION TELEPORT (ZERO START SPAWN!)
+      // -------------------------------------------------------------------
+      let _v309LastDeepLinkFp = '';
+      let _v309LastDeepLinkTs = 0;
+
+      function normalizeDeepLinkV309(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const m = Object.assign({}, (raw.data && typeof raw.data === 'object') ? raw.data : {}, raw);
+        const d = {
+          view: m.view || m.n_view || '',
+          groupId: m.groupId || m.group_id || m.n_group || '',
+          date: m.date || m.event_date || m.n_date || '',
+          arena: m.arena || m.n_arena || '',
+          snapId: m.snapId || m.snap_id || m.n_snap || '',
+          action: m.action || m.n_action || '',
+          subTab: m.subTab || m.n_sub || '',
+          duelId: m.duelId || m.duel_id || m.n_duel || '',
+          duelCode: m.duelCode || m.duel_code || m.n_code || m.duel || '',
+          roomCode: m.roomCode || m.room_code || m.n_room || m.jroom || '',
+          eventId: m.eventId || m.event_id || m.n_event || ''
+        };
+        if (d.action === 'pending') d.view = 'admin';
+        if (!d.view) {
+          if (d.groupId) d.view = 'chats';
+          else if (d.duelId || d.duelCode || d.roomCode || d.arena) d.view = 'quiz';
+          else if (d.snapId) d.view = 'fastchat';
+          else if (d.eventId && d.action === 'driver_offer') d.view = 'drivers';
+          else if (d.date) d.view = 'calendar';
+          else return null;
+        }
+        return d;
+      }
+
+      const _origCloseChatRoomV309 = closeActiveChatRoom;
+      closeActiveChatRoom = function() {
+        if (window.__deepLinkChatLockUntil && Date.now() < window.__deepLinkChatLockUntil && window.__deepLinkTargetChatGid) {
+          return;
+        }
+        return _origCloseChatRoomV309();
+      };
+
+      openDuelFromInvite = async function(code) {
+        const clean = String(code || '').trim().toUpperCase();
+        if (!clean) return;
+        let duel = (state.duels || []).find(d => d && String(d.code || '').toUpperCase() === clean);
+        if (!duel && sbClient) {
+          await syncFromSupabase(true).catch(() => {});
+          duel = (state.duels || []).find(d => d && String(d.code || '').toUpperCase() === clean);
+        }
+        navigate('quiz');
+        enterGameArena('multi');
+        setQuizTab('multi');
+        if (!duel) {
+          safeCall(renderMultiplayerLobby);
+          return showToast('Kein offenes Online-Duell mit diesem Code gefunden.');
+        }
+        const me = ((state.user && state.user.name) || '').trim().toLowerCase();
+        const isCh = String(duel.challenger || '').trim().toLowerCase() === me;
+        const isOpp = String(duel.opponent || '').trim().toLowerCase() === me;
+        if (isCh && duel.cScore === null) {
+          playMultiplayerDuelRound(duel.id, 'challenger');
+        } else if (isOpp) {
+          if (duel.oScore === -1) {
+            safeCall(renderMultiplayerLobby);
+            setTimeout(() => {
+              const card = document.querySelector(`[data-duel-id="${CSS.escape(String(duel.id))}"]`) ||
+                           document.querySelector(`[data-duel-code="${CSS.escape(clean)}"]`);
+              if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.add('notif-target-highlight');
+                setTimeout(() => card.classList.remove('notif-target-highlight'), 3200);
+              }
+            }, 180);
+          } else if (duel.oScore === null) {
+            playMultiplayerDuelRound(duel.id, 'opponent');
+          } else {
+            showToast('Du hast deine Runde in diesem Duell bereits gespielt.');
+          }
+        } else {
+          showToast(`Dieses Duell läuft zwischen ${duel.challenger} und ${duel.opponent}.`);
+        }
+      };
+
+      window.handleNotificationDeepLink = async function(rawInfo) {
+        const d = normalizeDeepLinkV309(rawInfo);
+        if (!d) return;
+
+        if (typeof isStrictApprovedUser === 'function' && !isStrictApprovedUser()) {
+          window.__pendingNotifDeepLink = d;
+          return;
+        }
+
+        const fp = JSON.stringify(d);
+        if (fp === _v309LastDeepLinkFp && (Date.now() - _v309LastDeepLinkTs) < 1600) return;
+        _v309LastDeepLinkFp = fp;
+        _v309LastDeepLinkTs = Date.now();
+
+        window.__pendingNotifDeepLink = null;
+        window.__suppressTourForDeepLinkUntil = Date.now() + 10000;
+
+        try {
+          if ('caches' in window) {
+            const cache = await caches.open('junef-sw-meta-v1');
+            await cache.delete(new Request('./__sw_meta_pending_deeplink')).catch(() => {});
+          }
+        } catch (e) {}
+
+        try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+        document.getElementById('mobileMoreSheet')?.classList.remove('open');
+        document.getElementById('wordSongsSheet')?.classList.remove('open');
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+          if (m.id !== 'authModal') m.classList.remove('open');
+        });
+
+        const v = String(d.view || 'home');
+        if (v !== 'quiz' && document.body.classList.contains('games-fullscreen-active')) {
+          try { exitGameArena(); } catch (e) {}
+        }
+
+        if (!sbClient && navigator.onLine && typeof window.ensureSupabaseConnectedV291 === 'function') {
+          try { await Promise.race([window.ensureSupabaseConnectedV291(true), new Promise(r => setTimeout(r, 1400))]); } catch (e) {}
+        }
+        if (sbClient && ['chats', 'quiz', 'fastchat', 'calendar', 'admin', 'drivers', 'bible'].includes(v)) {
+          try { await Promise.race([syncFromSupabase(true), new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
+        }
+
+        if (v === 'admin' || d.action === 'pending') {
+          if (typeof openAdminSectionV292 === 'function') {
+            openAdminSectionV292(d.action === 'pending' ? 'approvals' : null);
+          } else {
+            navigate('admin');
+          }
+          return;
+        }
+
+        if (v === 'drivers') {
+          navigate('drivers');
+          if (d.eventId) {
+            setTimeout(() => {
+              if (typeof openDriverModalForEvent === 'function') openDriverModalForEvent(d.eventId);
+            }, 220);
+          } else {
+            setTimeout(() => {
+              const t = document.getElementById('driverPendingEventsWrap') || document.getElementById('driversGrid');
+              if (t) {
+                t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                t.classList.add('notif-target-highlight');
+                setTimeout(() => t.classList.remove('notif-target-highlight'), 2600);
+              }
+            }, 220);
+          }
+          return;
+        }
+
+        if (v === 'chats') {
+          if (d.groupId) {
+            window.__deepLinkTargetChatGid = d.groupId;
+            window.__deepLinkChatLockUntil = Date.now() + 2600;
+          }
+          navigate('chats');
+          if (d.groupId) {
+            const openTarget = () => {
+              if (typeof openChatGroup === 'function') openChatGroup(d.groupId);
+              if (typeof syncChatMessagesFast === 'function') syncChatMessagesFast().catch(() => {});
+            };
+            setTimeout(openTarget, 80);
+            setTimeout(openTarget, 320);
+          }
+          return;
+        }
+
+        if (v === 'quiz') {
+          navigate('quiz');
+          if (d.roomCode) {
+            setTimeout(() => {
+              enterGameArena('jerusalem');
+              setTimeout(() => {
+                if (typeof joinJerusalemOnlineRoom === 'function') joinJerusalemOnlineRoom(d.roomCode);
+              }, 160);
+            }, 90);
+            return;
+          }
+          const targetArena = d.arena || 'multi';
+          setTimeout(() => {
+            enterGameArena(targetArena);
+            if (targetArena === 'multi') {
+              document.body.classList.remove('duel-round-active', 'wordle-active-mode');
+              setQuizTab('multi');
+              safeCall(renderMultiplayerLobby);
+              setTimeout(() => {
+                const box = document.getElementById('multiDuelsList');
+                let card = null;
+                if (d.duelId) card = document.querySelector(`[data-duel-id="${CSS.escape(String(d.duelId))}"]`);
+                if (!card && d.duelCode) card = document.querySelector(`[data-duel-code="${CSS.escape(String(d.duelCode))}"]`);
+                if (!card && box) {
+                  card = box.querySelector('button[onclick*="respondToDuelInvite"], button[onclick*="playMultiplayerDuelRound"]')?.closest('[data-duel-id]');
+                }
+                if (card && card.style.display === 'none' && typeof window.toggleExpandDuelsV27 === 'function') {
+                  window.toggleExpandDuelsV27();
+                  card = (d.duelId && document.querySelector(`[data-duel-id="${CSS.escape(String(d.duelId))}"]`)) ||
+                         (d.duelCode && document.querySelector(`[data-duel-code="${CSS.escape(String(d.duelCode))}"]`)) || card;
+                }
+                const hl = card || box;
+                if (hl) {
+                  hl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  hl.classList.remove('notif-target-highlight');
+                  void hl.offsetWidth;
+                  hl.classList.add('notif-target-highlight');
+                  setTimeout(() => hl.classList.remove('notif-target-highlight'), 3200);
+                }
+              }, 220);
+            }
+          }, 90);
+          return;
+        }
+
+        if (v === 'fastchat') {
+          navigate('fastchat');
+          if (d.snapId) {
+            setTimeout(() => {
+              if (typeof openSnapViewer === 'function') openSnapViewer(d.snapId);
+            }, 220);
+          }
+          return;
+        }
+
+        if (v === 'calendar') {
+          if (d.date && /^\d{4}-\d{2}-\d{2}$/.test(d.date)) {
+            calSelectedDate = d.date;
+            const p = d.date.split('-');
+            calYear = parseInt(p[0], 10);
+            calMonth = parseInt(p[1], 10) - 1;
+          }
+          navigate('calendar');
+          setTimeout(() => {
+            if (typeof setCalViewMode === 'function') setCalViewMode('day');
+            safeCall(renderCalendar);
+            const target = document.getElementById('calDayEvents');
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              target.classList.add('notif-target-highlight');
+              setTimeout(() => target.classList.remove('notif-target-highlight'), 2800);
+            }
+          }, 180);
+          return;
+        }
+
+        if (v === 'bible') {
+          if (d.subTab === 'plan') bibleSubTab = 'plan';
+          navigate('bible');
+          setTimeout(() => {
+            if (d.subTab === 'plan' && typeof setBibleSubTab === 'function') setBibleSubTab('plan');
+            if (d.action === 'challenge') {
+              const t = document.getElementById('bibleChallengeCard');
+              if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.add('notif-target-highlight'); }
+            }
+          }, 180);
+          return;
+        }
+
+        navigate(v);
+      };
+
+      async function drainPendingDeepLinksV309() {
+        try {
+          if (typeof isStrictApprovedUser === 'function' && !isStrictApprovedUser()) return;
+
+          if (window.__pendingNotifDeepLink) {
+            const p = window.__pendingNotifDeepLink;
+            window.__pendingNotifDeepLink = null;
+            await window.handleNotificationDeepLink(p);
+            return;
+          }
+          if ('caches' in window) {
+            const cache = await caches.open('junef-sw-meta-v1');
+            const req = new Request('./__sw_meta_pending_deeplink');
+            const res = await cache.match(req);
+            if (res) {
+              const obj = await res.json().catch(() => null);
+              if (obj && obj.data && obj.ts && (Date.now() - Number(obj.ts)) < 60000) {
+                await cache.delete(req).catch(() => {});
+                await window.handleNotificationDeepLink(obj.data);
+              } else {
+                await cache.delete(req).catch(() => {});
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      window.drainPendingDeepLinksV309 = drainPendingDeepLinksV309;
+
+      setTimeout(drainPendingDeepLinksV309, 140);
+      setTimeout(drainPendingDeepLinksV309, 900);
+      setTimeout(drainPendingDeepLinksV309, 2200);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) setTimeout(drainPendingDeepLinksV309, 90);
+      });
+      window.addEventListener('pageshow', () => setTimeout(drainPendingDeepLinksV309, 90));
+      window.addEventListener('focus', () => setTimeout(drainPendingDeepLinksV309, 90));
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -49390,8 +50123,11 @@ end $$;`;
           const c = pendingJoinJerusalemCode; pendingJoinJerusalemCode = null; joinJerusalemOnlineRoom(c);
         } else if (pendingJoinDuelCode) {
           const c = pendingJoinDuelCode; pendingJoinDuelCode = null; openDuelFromInvite(c);
+        } else if (window.__pendingNotifDeepLink && typeof window.drainPendingDeepLinksV309 === 'function') {
+          window.drainPendingDeepLinksV309();
         } else {
           maybeShowWhatsNewOrTour();
+          if (typeof window.drainPendingDeepLinksV309 === 'function') window.drainPendingDeepLinksV309();
         }
       }
     })();
@@ -49421,4 +50157,4 @@ end $$;`;
 
 
 
-<!-- Junef v30.8 -->
+<!-- Junef v30.9 -->

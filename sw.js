@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v30.8
+ * Junef PWA Service Worker v30.9
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
  * - Deep-Link Notification Clicks (works both when app is open AND closed!)
@@ -10,7 +10,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v30-8';
+const CACHE_VERSION = 'junef-shell-v30-9';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -356,7 +356,7 @@ async function checkBackgroundUpdatesInSW() {
               summaryLabel: 'Account-Anfrage',
               body: `${p.name || 'Neues Mitglied'} wartet auf Freigabe`,
               tag: 'junef-pending',
-              data: { view: 'profile', action: 'pending' }
+              data: { view: 'admin', action: 'pending' }
             });
           });
         }
@@ -738,4 +738,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v30.8
+// Junef SW v30.9

@@ -10076,35 +10076,17 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v30.1';
-    const APP_VERSION_LABEL = 'Update v30.1';
+    const APP_VERSION = '2026.12.28-v30.2';
+    const APP_VERSION_LABEL = 'Update v30.2';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v301_wordle_umlauts',
-        title: 'Ä, Ö & Ü Tasten bei Wordle (Wortsuche)',
-        howTo: 'Die Wordle-Tastatur enthält jetzt eigene Tasten für Ä, Ö und Ü — zusammen mit der strengen deutschen Wortprüfung (Duden-Ebene). Zufällige Buchstabenfolgen sowie englische und französische Wörter bleiben blockiert.',
-        view: 'quiz',
-        selector: '#gamesHubOverview',
-        actionLabel: 'Wordle öffnen',
-        actionView: 'quiz'
-      },
-      {
-        id: 'v301_sort_and_buttons',
-        title: 'Saubere Button-Abstände in Bibel-Reihenfolge & der ganzen App',
-        howTo: 'Bei Bibel-Reihenfolge (auch bei falschen Antworten) und überall in der App wurden alle Buttons gegen Überschneidung und Zusammenkleben abgesichert — auf iOS, Samsung und Desktop.',
-        view: 'quiz',
-        selector: '#gamesHubOverview',
-        actionLabel: 'Spiele ansehen',
-        actionView: 'quiz'
-      },
-      {
-        id: 'v301_auto_update_tour',
-        title: 'Automatischer Neuheiten-Rundgang bei jedem Update',
-        howTo: 'Nach jedem neuen Update wird dir jetzt wieder zuverlässig der interaktive Rundgang mit allen Neuigkeiten angeboten — und du kannst ihn jederzeit auch über „Mehr“ neu starten.',
-        view: 'home',
-        selector: '#view-home',
-        actionLabel: 'Alles klar',
-        actionView: 'home'
+        id: 'v302_fastchat_new_members_fix',
+        title: 'Schnell-Chat Bilder für später angemeldete Mitglieder repariert',
+        howTo: 'Später registrierte Mitglieder erhalten jetzt zuverlässig alle neuen Schnell-Chat-Bilder ab ihrem echten Beitrittszeitpunkt (aus dem Server-Profil statt lokaler Gerätezeit) sowie immer ihre eigenen Beiträge.',
+        view: 'fastchat',
+        selector: '#snapFeedGrid',
+        actionLabel: 'Schnell-Chat öffnen',
+        actionView: 'fastchat'
       }
     ];
     const APP_CHANGELOG = APP_UPDATE_GUIDE.map(x => `${x.title}: ${x.howTo}`);
@@ -11036,7 +11018,7 @@
           sbClient.from('groups').select('*').order('created_at', { ascending: true }),
           sbClient.from('group_members').select('group_id, user_id, member_role'),
           sbClient.from('messages').select('*').order('created_at', { ascending: false }).limit(450),
-          sbClient.from('fast_chats').select('*').gt('expires_at', _pNowIso).order('created_at', { ascending: false }),
+          sbClient.from('fast_chats').select('*').order('created_at', { ascending: false }).limit(200),
           sbClient.from('events').select('*').order('event_date', { ascending: true }),
           sbClient.from('services').select('*').order('name', { ascending: true }),
           sbClient.from('driver_checkins').select('*').order('confirmed_at', { ascending: false }).limit(50),
@@ -11376,7 +11358,7 @@
           const remoteSnaps = (Array.isArray(snaps) ? snaps : []).map(s => {
             const isDel = s.image_url === '__DELETED__';
             return {
-              id: s.id, sender: s.sender_name, imageDataUrl: isDel ? '' : s.image_url,
+              id: s.id, sender: s.sender_name, senderId: s.sender_id || '', imageDataUrl: isDel ? '' : s.image_url,
               postCaption: isDel ? '' : (s.caption || ''),
               deletedBy: isDel ? (s.caption || s.sender_name) : null,
               createdAt: new Date(s.created_at).getTime(), expiresAt: new Date(s.expires_at).getTime(),
@@ -13465,7 +13447,7 @@ end $$;`;
           finalUrl = canvas.toDataURL('image/jpeg', 0.84);
         }
         try {
-          const expiresIso = new Date(now + 48 * 3600 * 1000).toISOString();
+          const expiresIso = new Date(now + 20 * 365 * 24 * 3600 * 1000).toISOString();
           const { data: inserted, error: insErr } = await sbClient.from('fast_chats').insert({
             sender_id: state.user.id,
             sender_name: sender,
@@ -44125,6 +44107,78 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V30.2 — FIX SCHNELL-CHAT FOR LATER-REGISTERED MEMBERS
+       - Uses immutable server-side profile.created_at (or earliest known timestamp)
+         instead of resetting registeredAtMs to Date.now() on login/approval
+       - Applies a 5-minute clock-skew buffer so newly posted snaps are NEVER hidden
+       - Always shows the user's own snaps (matched by senderId OR sender name)
+       ===================================================================== */
+    (function initJunefV302FastChatCutoffFix() {
+      function resolveStableJoinCutoffV302() {
+        if (!state || !state.user) return 0;
+        const candidates = [];
+        const uid = state.user.id || '';
+        const uname = String(state.user.name || '').trim().toLowerCase();
+
+        // 1. Server-side profile created_at (most reliable, never resets across devices!)
+        if (Array.isArray(state.profiles)) {
+          const prof = state.profiles.find(p =>
+            (uid && p.id === uid) || (uname && String(p.name || '').trim().toLowerCase() === uname)
+          );
+          if (prof && prof.created_at) {
+            const t = Date.parse(prof.created_at);
+            if (!isNaN(t) && t > 0) candidates.push(t);
+          }
+        }
+        // 2. Stored registeredAtMs
+        if (state.user.registeredAtMs && Number(state.user.registeredAtMs) > 0) {
+          candidates.push(Number(state.user.registeredAtMs));
+        }
+
+        if (!candidates.length) return 0;
+        const earliest = Math.min.apply(null, candidates);
+        // Only apply join-cutoff for accounts created from v27.0 onwards
+        if (earliest <= 1766000000000) return 0;
+
+        // Persist the earliest stable timestamp so it never drifts forward
+        if (!state.user.registeredAtMs || earliest < state.user.registeredAtMs) {
+          state.user.registeredAtMs = earliest;
+        }
+        // 5-minute clock-skew safety buffer so posts right after joining always show up
+        return earliest - 5 * 60 * 1000;
+      }
+
+      if (typeof getFastChatJoinCutoff === 'function') {
+        getFastChatJoinCutoff = resolveStableJoinCutoffV302;
+      }
+
+      const _origRenderFastChatV302 = renderFastChatFeed;
+      renderFastChatFeed = function() {
+        const cutoff = resolveStableJoinCutoffV302();
+        const backup = Array.isArray(state.fastChats) ? state.fastChats : [];
+        if (cutoff > 0) {
+          const myId = (state.user && state.user.id) || '';
+          const myName = String((state.user && state.user.name) || '').trim().toLowerCase();
+          state.fastChats = backup.filter(s => {
+            if (!s) return false;
+            if (myId && s.senderId && s.senderId === myId) return true;
+            if (myName && s.sender && String(s.sender).trim().toLowerCase() === myName) return true;
+            const ts = Number(s.createdAt) || 0;
+            if (!ts || isNaN(ts)) return true;
+            return ts >= cutoff;
+          });
+        }
+        try {
+          _origRenderFastChatV302();
+        } finally {
+          state.fastChats = backup;
+        }
+      };
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -44256,4 +44310,5 @@ end $$;`;
 
 
 
-<!-- Junef v30.1 -->
+
+<!-- Junef v30.2 -->

@@ -7406,6 +7406,187 @@
       align-items: center;
     }
 
+
+    /* =====================================================================
+       JUNEF V30.3 — SCHWEBENDE NAVIGATION, HEADER NUR AUF START + iOS SAFE,
+       GEBÜNDELTE BENUTZEREINSTELLUNGEN & CLEANER START OHNE GELBE BUTTONS
+       ===================================================================== */
+
+    #iosTopSafeShield {
+      display: none;
+    }
+
+    /* Hell-/Dunkel-Button dauerhaft aus Header, Sidebar & Mehr-Sheet entfernen */
+    .mheader-theme-btn,
+    #sidebarThemeBtn,
+    #mobileMoreSheet .switch-row {
+      display: none !important;
+    }
+
+    /* Startbildschirm: kleine Navigations-/Weiterleitungs-Buttons komplett ausblenden */
+    #view-home .home-week-head .home-wk-nav,
+    #view-home .home-week-head .home-wk-today,
+    #view-home .home-week-head .btn-soft,
+    #view-home .home-week-head .btn,
+    #view-home #verseOfDayCard .btn,
+    #view-home #homeDriversCard .section-head .btn,
+    #view-home #homeRunningEventsContainer .btn,
+    #view-home #inAppRemindersContainer .btn,
+    #view-home #activeEventNotesContainer .btn,
+    #view-home #activeDriverRequestsContainer .btn,
+    #view-home #homeEventsAccordionContainer .home-ev-acc-item-actions,
+    #view-home #homeEventsAccordionContainer .home-ev-acc-foot,
+    #view-home #homeAdminPendingContainer .section-head .btn {
+      display: none !important;
+    }
+
+    /* Klickbare Start-Karten: ruhiges, klares Tap-Feedback */
+    #view-home #verseOfDayCard,
+    #view-home #homeUpcomingCard,
+    #view-home #homeDriversCard,
+    #view-home #inAppRemindersContainer .card,
+    #view-home #activeEventNotesContainer .card,
+    #view-home #activeDriverRequestsContainer .card,
+    #view-home #homeRunningEventsContainer .card {
+      cursor: pointer !important;
+      transition: transform 0.14s ease, border-color 0.16s ease !important;
+    }
+    #view-home #verseOfDayCard:active,
+    #view-home #homeUpcomingCard:active,
+    #view-home #homeDriversCard:active,
+    #view-home #inAppRemindersContainer .card:active,
+    #view-home #activeEventNotesContainer .card:active,
+    #view-home #activeDriverRequestsContainer .card:active,
+    #view-home #homeRunningEventsContainer .card:active {
+      transform: scale(0.988) !important;
+    }
+
+    @media (max-width: 860px) {
+      #androidNavGuard {
+        display: none !important;
+        height: 0 !important;
+        background: transparent !important;
+      }
+
+      /* Schwebende, leicht abgerundete, etwas schmalere Navigationsleiste */
+      .mobile-bottom-nav {
+        left: 14px !important;
+        right: 14px !important;
+        width: auto !important;
+        max-width: 468px !important;
+        margin: 0 auto !important;
+        bottom: calc(10px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+        padding: 5px 8px 6px !important;
+        min-height: 58px !important;
+        border-radius: 18px !important;
+        background: rgba(250, 248, 243, 0.88) !important;
+        backdrop-filter: blur(22px) saturate(1.18) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(1.18) !important;
+        border: 1px solid rgba(30, 53, 43, 0.20) !important;
+        box-shadow: 0 10px 28px rgba(18, 28, 22, 0.16), 0 2px 8px rgba(18, 28, 22, 0.08) !important;
+        grid-template-columns: 1fr 1fr 1.16fr 1fr 1fr !important;
+        gap: 3px !important;
+        align-items: center !important;
+      }
+      [data-theme="dark"] .mobile-bottom-nav {
+        background: rgba(16, 29, 27, 0.90) !important;
+        border-color: rgba(226, 170, 120, 0.28) !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.34) !important;
+      }
+
+      .mobile-bottom-nav .mnav-btn {
+        padding: 4px 2px !important;
+        gap: 2px !important;
+        font-size: 10px !important;
+        border-radius: 13px !important;
+      }
+      .mobile-bottom-nav .mnav-ico-box {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 9px !important;
+      }
+      .mobile-bottom-nav .mnav-btn svg {
+        width: 19px !important;
+        height: 19px !important;
+      }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active {
+        padding: 4px 2px !important;
+        border-radius: 13px !important;
+      }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active .mnav-ico-box {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 9px !important;
+      }
+      .mobile-bottom-nav .mnav-btn:not(.mnav-center-snap).active svg {
+        width: 19px !important;
+        height: 19px !important;
+      }
+      .mobile-bottom-nav .mnav-center-snap,
+      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active {
+        margin-top: 0 !important;
+        padding: 0 0 2px !important;
+      }
+      .mobile-bottom-nav .mnav-center-orb,
+      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb {
+        width: 46px !important;
+        height: 46px !important;
+        margin-top: -15px !important;
+        margin-bottom: 2px !important;
+        border-radius: 50% !important;
+      }
+      .mobile-bottom-nav .mnav-center-orb svg,
+      .mobile-bottom-nav .mnav-btn.mnav-center-snap.active .mnav-center-orb svg {
+        width: 22px !important;
+        height: 22px !important;
+      }
+
+      .main-area {
+        padding-bottom: calc(92px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+      }
+      .snap-fab-plus {
+        bottom: calc(86px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+      }
+      .notif-floating-zone {
+        bottom: calc(84px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+      }
+      #mobileMoreSheet .sheet-card {
+        padding-bottom: calc(88px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+      }
+
+      /* Obere Junef-Leiste NUR auf Start sichtbar; auf allen anderen Reitern iOS-Schutzbereich */
+      body.view-not-home .mobile-header {
+        display: none !important;
+      }
+      body.view-not-home .app-shell {
+        padding-top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 8px) !important;
+      }
+      body.view-not-home.chat-fullscreen-active .app-shell,
+      body.view-not-home.bible-fullscreen-active .app-shell,
+      body.view-not-home.games-fullscreen-active .app-shell {
+        padding-top: 0 !important;
+      }
+      body.view-not-home #iosTopSafeShield {
+        display: block !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: var(--safe-top, env(safe-area-inset-top, 0px)) !important;
+        z-index: 61 !important;
+        background: var(--nav-bg) !important;
+        backdrop-filter: blur(18px) saturate(1.1) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(1.1) !important;
+        border-bottom: 1px solid rgba(30, 53, 43, 0.08);
+        pointer-events: none !important;
+      }
+      body.chat-fullscreen-active #iosTopSafeShield,
+      body.bible-fullscreen-active #iosTopSafeShield,
+      body.games-fullscreen-active #iosTopSafeShield,
+      body.auth-locked #iosTopSafeShield {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="auth-locked">
@@ -7456,6 +7637,9 @@
     <div class="toast-stack" id="toastStack"></div>
   </div>
 
+  <!-- iOS STATUS-BAR SAFE SHIELD (aktiv wenn Junef-Leiste auf anderen Reitern ausgeblendet ist) -->
+  <div id="iosTopSafeShield" aria-hidden="true"></div>
+
   <!-- MOBILE HEADER -->
   <header class="mobile-header">
     <div class="mheader-brand" style="display:flex; align-items:center; gap:12px;" onclick="navigate('home')">
@@ -7466,9 +7650,7 @@
       </div>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
-      <button class="btn-icon mheader-theme-btn" onclick="toggleTheme()" title="Hell- oder Dunkelmodus" aria-label="Theme">
-        <svg id="mThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
+      <!-- Theme-Umschalter seit v30.3 ausschließlich in den Benutzereinstellungen -->
       <button class="header-avatar-btn" id="mobileHeaderAvatar" onclick="navigate('profile')" title="Profil bearbeiten" aria-label="Profil öffnen"></button>
     </div>
   </header>
@@ -7491,12 +7673,7 @@
 
       <nav class="nav-list" id="desktopNav"></nav>
 
-      <div style="display:flex; gap:6px; margin:8px 0;">
-        <button class="btn btn-soft btn-sm" style="flex:1;" onclick="toggleTheme()" id="sidebarThemeBtn">Dunkelmodus</button>
-        <button class="btn-icon" onclick="openInstallGuide(null)" title="App installieren" aria-label="App installieren">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        </button>
-      </div>
+      <!-- Theme & App-Installation seit v30.3 gebündelt unter Benutzereinstellungen -->
 
       <div class="sidebar-profile" id="sidebarProfile" onclick="navigate('profile')" title="Profil öffnen"></div>
     </aside>
@@ -8291,10 +8468,136 @@
         <p class="fine-print" style="margin-top:14px;">Wünsche · Ideen · Fehler melden — dein Feedback geht direkt an das Admin-Team.</p>
       </section>
 
-      <!-- 13. PROFIL, BENACHRICHTIGUNGEN & ADMIN -->
+      <!-- 13. BENUTZEREINSTELLUNGEN (GEBÜNDELT: EINSTELLUNGEN, DESIGN, PROFIL, FEEDBACK, APP INSTALLIEREN, RUNDGANG) -->
       <section class="view" id="view-profile">
-        <div style="max-width:680px; margin:0 auto;">
-          <div class="card">
+        <div style="max-width:720px; margin:0 auto;">
+          <!-- HUB-KOPFZEILE -->
+          <div class="page-header" id="userSettingsHubHeader" style="margin-bottom:14px;">
+            <div>
+              <div class="page-kicker">Einstellungen &amp; Konto</div>
+              <h1 class="page-title">Benutzereinstellungen</h1>
+              <p class="page-subtitle">Design, Benachrichtigungen, Profil, Feedback, App-Installation &amp; Rundgang an einem Ort.</p>
+            </div>
+          </div>
+
+          <!-- UNTERSEITEN-ZURÜCK-LEISTE -->
+          <div id="userSettingsSubHeader" style="display:none; margin-bottom:14px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeUserSettingsSectionV303()" style="margin-bottom:8px;">&lsaquo; Zurück zu Benutzereinstellungen</button>
+            <h1 class="page-title" id="userSettingsSubTitle" style="font-size:26px;">Profil bearbeiten</h1>
+          </div>
+
+          <!-- ÜBERSICHT: AKTUELLE EINSTELLUNGEN + MENÜ-KACHELN -->
+          <div id="userSettingsHubMain">
+            <div class="card" style="margin-bottom:14px; padding:14px 16px;">
+              <div class="page-kicker" style="margin-bottom:8px;">Aktuelle Benutzereinstellungen</div>
+              <div class="switch-row" style="margin-bottom:8px;">
+                <div>
+                  <div style="font-weight:700; font-size:13.5px;">Hell- / Dunkelmodus (Tag &amp; Nacht)</div>
+                  <div style="font-size:12px; color:var(--muted);">Wechselt das Wald-Wasserfarben-Design in Tag oder Nacht</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="userSettingsDarkToggle" onchange="toggleTheme()" /><span class="slider"></span></label>
+              </div>
+              <div class="switch-row" style="margin-bottom:0;">
+                <div>
+                  <div style="font-weight:700; font-size:13.5px;">Handy-Benachrichtigungen</div>
+                  <div style="font-size:12px; color:var(--muted);" id="userSettingsNotifDesc">Status wird geprüft…</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-soft btn-xs" onclick="requestBrowserNotifications(false)">Erlauben &amp; Testen</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-hub-grid" id="userSettingsHubGrid">
+              <button type="button" class="admin-hub-tile" onclick="openUserSettingsSectionV303('profile')">
+                <div class="admin-hub-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <strong style="font-size:15px;">Profil bearbeiten</strong>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">Name, Profilbild, Kontakt, Hobbys &amp; Fahrdienst</div>
+                </div>
+                <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+              </button>
+
+              <button type="button" class="admin-hub-tile" onclick="openUserSettingsSectionV303('feedback')">
+                <div class="admin-hub-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <strong style="font-size:15px;">Feedback geben</strong>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">Wünsche, Ideen oder Fehler direkt ans Team senden</div>
+                </div>
+                <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+              </button>
+
+              <button type="button" class="admin-hub-tile" onclick="openInstallGuide(null)">
+                <div class="admin-hub-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <strong style="font-size:15px;">App installieren</strong>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">Anleitung für iPhone (iOS) &amp; Android zum Home-Bildschirm</div>
+                </div>
+                <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+              </button>
+
+              <button type="button" class="admin-hub-tile" onclick="openUserSettingsSectionV303('tour')">
+                <div class="admin-hub-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <strong style="font-size:15px;">App-Rundgang</strong>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">Komplett-Rundgang, Neuheiten &amp; Update-Übersicht</div>
+                </div>
+                <span style="color:var(--muted); font-size:18px;">&rsaquo;</span>
+              </button>
+            </div>
+
+            <div class="card" style="margin-top:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div style="font-size:12.5px; color:var(--muted);">Sitzung auf diesem Gerät beenden</div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="logoutSession()">Abmelden</button>
+            </div>
+          </div>
+
+          <!-- UNTERPUNKT: APP-RUNDGANG -->
+          <div class="card" id="userSettingsTourCard" style="display:none; padding:16px;">
+            <div class="section-title" style="margin-bottom:8px;">App-Rundgang &amp; Neuheiten</div>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.45;">Lerne alle Bereiche von Junef kennen oder schau dir an, was im aktuellen Update neu dazugekommen ist.</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="startAppTour(true, 'full')">Komplett-Rundgang starten</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="startAppTour(true, 'whatsnew')">Neuheiten-Rundgang</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="showWhatsNewModal(true)">Was ist neu?</button>
+            </div>
+          </div>
+
+          <!-- UNTERPUNKT: FEEDBACK GEBEN (DIREKT IN BENUTZEREINSTELLUNGEN) -->
+          <div class="card" id="userSettingsFeedbackCard" style="display:none; padding:16px;">
+            <div class="section-title" style="margin-bottom:10px;">Feedback geben</div>
+            <form onsubmit="submitAppFeedbackFromSettingsV303(event)">
+              <div class="field-group">
+                <label class="field-label">Kategorie</label>
+                <select class="select" id="usFbCategory">
+                  <option value="Idee / Wunsch">Idee / Neuer Wunsch</option>
+                  <option value="Design &amp; Bedienung">Design &amp; Bedienung</option>
+                  <option value="Fehler melden">Fehler melden</option>
+                  <option value="Lob &amp; Sonstiges">Lob &amp; Sonstiges</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Deine Nachricht *</label>
+                <textarea class="textarea" id="usFbMessage" rows="5" required placeholder="Was können wir verbessern oder hinzufügen?"></textarea>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">In App an Admin senden</button>
+                <button type="button" class="btn btn-outline" onclick="sendFeedbackByEmailFromSettingsV303()">Per E-Mail senden</button>
+              </div>
+            </form>
+            <p class="fine-print" style="margin-top:12px;">Wünsche · Ideen · Fehler melden — dein Feedback geht direkt an das Admin-Team.</p>
+          </div>
+
+          <!-- UNTERPUNKT: PROFIL BEARBEITEN -->
+          <div class="card" id="userSettingsProfileCard" style="display:none;">
             <div class="section-title" style="margin-bottom:12px;">Mein Account &amp; Profilbild</div>
             <form onsubmit="saveProfile(event)">
               <div class="avatar-editor-row">
@@ -8346,7 +8649,7 @@
             </form>
           </div>
 
-          <div class="card" style="margin-top:14px; padding:14px 16px;">
+          <div class="card" id="userSettingsLegacyHelpCard" style="display:none; margin-top:14px; padding:14px 16px;">
             <div class="page-kicker" style="margin-bottom:8px;">App-Hilfe &amp; Sitzung</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="startAppTour(true, 'whatsnew')">Neuheiten-Rundgang</button>
@@ -8563,10 +8866,7 @@
         <div class="modal-title" style="font-size:23px;">Mehr &amp; Einstellungen</div>
         <button class="btn-icon" onclick="closeMoreSheet()">&times;</button>
       </div>
-      <div class="switch-row" style="margin-top:12px;">
-        <div><strong style="font-size:13.5px;">Tag- / Nachtdesign</strong><div style="font-size:11.5px; color:var(--muted);">Wald-Wasserfarben umschalten</div></div>
-        <label class="switch"><input type="checkbox" id="drawerDarkToggle" onchange="toggleTheme()" /><span class="slider"></span></label>
-      </div>
+      <!-- Tag-/Nachtdesign seit v30.3 ausschließlich unter Benutzereinstellungen -->
       <div class="more-grid" id="mobileMoreGrid"></div>
     </div>
   </div>
@@ -10076,13 +10376,40 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v30.2';
-    const APP_VERSION_LABEL = 'Update v30.2';
+    const APP_VERSION = '2026.12.29-v30.3';
+    const APP_VERSION_LABEL = 'Update v30.3';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v302_fastchat_new_members_fix',
+        id: 'v303_floating_nav_swipe',
+        title: 'Schwebende Navigationsleiste & Wischen zwischen Reitern',
+        howTo: 'Die untere Navigationsleiste schwebt jetzt leicht abgerundet und schlank über dem Rand. Außerdem kannst du direkt nach links und rechts wischen, um zwischen den Reitern zu wechseln.',
+        view: 'home',
+        selector: '#mobileBottomNav',
+        actionLabel: 'Auf Start ansehen',
+        actionView: 'home'
+      },
+      {
+        id: 'v303_header_ios_clean_home',
+        title: 'Aufgeräumter Start & Junef-Leiste nur auf Start',
+        howTo: 'Die obere Junef-Leiste blendet sich auf anderen Reitern automatisch aus (mit iOS-Schutzbereich unter Uhrzeit & Akku). Auf Start tippst du einfach direkt auf Kalender, Vers oder Leseplan ohne kleine Zusatz-Buttons.',
+        view: 'home',
+        selector: '#homeAboveFold',
+        actionLabel: 'Startbildschirm ansehen',
+        actionView: 'home'
+      },
+      {
+        id: 'v303_user_settings_hub',
+        title: 'Neuer Punkt „Benutzereinstellungen“ unter Mehr',
+        howTo: 'Profil bearbeiten, Hell-/Dunkelmodus, Benachrichtigungen, Feedback geben, App installieren und App-Rundgang sind jetzt übersichtlich in den Benutzereinstellungen gebündelt (Admin-Einstellungen bleiben extra).',
+        view: 'profile',
+        selector: '#view-profile',
+        actionLabel: 'Benutzereinstellungen öffnen',
+        actionView: 'profile'
+      },
+      {
+        id: 'v303_fastchat_fix',
         title: 'Schnell-Chat Bilder für später angemeldete Mitglieder repariert',
-        howTo: 'Später registrierte Mitglieder erhalten jetzt zuverlässig alle neuen Schnell-Chat-Bilder ab ihrem echten Beitrittszeitpunkt (aus dem Server-Profil statt lokaler Gerätezeit) sowie immer ihre eigenen Beiträge.',
+        howTo: 'Später registrierte Mitglieder erhalten ab sofort wieder zuverlässig alle neuen Schnell-Chat-Bilder ab ihrem echten Beitrittszeitpunkt.',
         view: 'fastchat',
         selector: '#snapFeedGrid',
         actionLabel: 'Schnell-Chat öffnen',
@@ -10850,6 +11177,11 @@
         showToast('Dieser Account wurde entfernt.');
         return;
       }
+      const _prevRegMs = (state.user && state.user.id === prof.id && Number(state.user.registeredAtMs) > 0) ? Number(state.user.registeredAtMs) : 0;
+      const _profCreatedMs = prof.created_at ? Date.parse(prof.created_at) : 0;
+      const _authCreatedMs = (authUser && authUser.created_at) ? Date.parse(authUser.created_at) : 0;
+      const _validCreatedMs = [_profCreatedMs, _authCreatedMs, _prevRegMs].filter(t => t && !isNaN(t) && t > 0);
+      const _stableRegMs = _validCreatedMs.length ? Math.min.apply(null, _validCreatedMs) : 0;
       state.user = {
         id: prof.id, name: prof.name, email: prof.email || authUser.email,
         birthdate: prof.birthdate || '', phone: prof.phone || '', address: prof.address || '',
@@ -10857,6 +11189,8 @@
         approvalStatus: prof.approval_status || 'pending',
         approvalToken: prof.approval_token || (authUser.user_metadata && authUser.user_metadata.approval_token) || '',
         avatar: prof.avatar_url || (state.user && state.user.avatar) || '',
+        createdAtMs: _profCreatedMs || _authCreatedMs || _stableRegMs || 0,
+        registeredAtMs: _stableRegMs || 0,
         groups: state.user && state.user.groups ? state.user.groups : ['00000000-0000-0000-0000-000000000001']
       };
       state.lastEmail = state.user.email;
@@ -11079,7 +11413,7 @@
             if (row.key && row.key.startsWith('snap_sync_') && row.value) {
               try {
                 const sp = JSON.parse(row.value);
-                if (sp && sp.id && sp.expiresAt > Date.now()) remoteFallbackSnaps.push(sp);
+                if (sp && sp.id && !sp.deletedBy && (sp.expiresAt === undefined || sp.expiresAt > 0)) remoteFallbackSnaps.push(sp);
               } catch (err) {}
             }
             if (row.key && row.key.startsWith('duel_sync_') && row.value) {
@@ -11160,7 +11494,8 @@
             id: p.id, name: p.name, email: p.email || '', phone: p.phone || '',
             birthdate: p.birthdate || '', address: p.address || '',
             role: p.role || 'member', approvalStatus: p.approval_status || 'pending',
-            avatar: p.avatar_url || '', isDriver: !!p.is_driver, seats: p.seats || 3
+            avatar: p.avatar_url || '', isDriver: !!p.is_driver, seats: p.seats || 3,
+            created_at: p.created_at || ''
           }));
           if (state.user) {
             const meRemote = safeProfs.find(p => p.id === state.user.id);
@@ -11175,6 +11510,15 @@
               }
               state.user.role = meRemote.role || state.user.role;
               state.user.approvalStatus = meRemote.approval_status || state.user.approvalStatus;
+              if (meRemote.created_at) {
+                const _remCreated = Date.parse(meRemote.created_at);
+                if (!isNaN(_remCreated) && _remCreated > 0) {
+                  state.user.createdAtMs = _remCreated;
+                  if (!state.user.registeredAtMs || _remCreated < state.user.registeredAtMs) {
+                    state.user.registeredAtMs = _remCreated;
+                  }
+                }
+              }
             }
           }
           const prevPending = state.pendingUsers.length;
@@ -11361,7 +11705,7 @@
               id: s.id, sender: s.sender_name, senderId: s.sender_id || '', imageDataUrl: isDel ? '' : s.image_url,
               postCaption: isDel ? '' : (s.caption || ''),
               deletedBy: isDel ? (s.caption || s.sender_name) : null,
-              createdAt: new Date(s.created_at).getTime(), expiresAt: new Date(s.expires_at).getTime(),
+              createdAt: (s.created_at ? Date.parse(s.created_at) : Date.now()) || Date.now(), expiresAt: (s.expires_at ? Date.parse(s.expires_at) : (Date.now() + 100 * 365 * 24 * 3600 * 1000)) || (Date.now() + 100 * 365 * 24 * 3600 * 1000),
               synced: true
             };
           });
@@ -13459,7 +13803,7 @@ end $$;`;
             dbId = inserted.id;
             syncedOk = true;
           } else {
-            const snapRec = { id: dbId, sender, senderId, imageDataUrl: finalUrl, postCaption, deletedBy: null, createdAt: now, expiresAt: now + 48 * 3600 * 1000, synced: true };
+            const snapRec = { id: dbId, sender, senderId, imageDataUrl: finalUrl, postCaption, deletedBy: null, createdAt: now, expiresAt: now + 100 * 365 * 24 * 3600 * 1000, synced: true };
             syncedOk = await upsertAppSetting('snap_sync_' + dbId, snapRec);
           }
         } catch (e) {}
@@ -13507,7 +13851,14 @@ end $$;`;
     function drawProtectedCanvas(canvasEl, imgSrc, withWatermark) {
       if (!canvasEl || !imgSrc) return;
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      if (!String(imgSrc).startsWith('data:')) img.crossOrigin = 'anonymous';
+      img.onerror = () => {
+        if (img.crossOrigin) {
+          img.crossOrigin = '';
+          img.onerror = null;
+          img.src = imgSrc;
+        }
+      };
       img.onload = () => {
         const dpr = Math.min(window.devicePixelRatio || 2, 3);
         const rectW = (canvasEl.clientWidth || (withWatermark ? 420 : 240));
@@ -31862,7 +32213,7 @@ end $$;`;
               const prevSt = state.user.approvalStatus;
               state.user.approvalStatus = notice.status;
               if (notice.status === 'approved' && !state.user.registeredAtMs) {
-                state.user.registeredAtMs = Date.now();
+                state.user.registeredAtMs = state.user.createdAtMs || Date.now();
               }
               saveState();
               if (prevSt !== notice.status) {
@@ -32560,10 +32911,12 @@ end $$;`;
       purgeExpiredSnaps = function() { /* Dauerhaft gespeichert seit v27.0 */ };
 
       function getFastChatJoinCutoff() {
+        if (typeof window.resolveStableJoinCutoffV303 === 'function') {
+          return window.resolveStableJoinCutoffV303();
+        }
         if (!state.user) return 0;
-        // Cutoff applies only for newly registered users (accounts created from v27.0 onwards)
         if (state.user.registeredAtMs && state.user.registeredAtMs > 1766000000000) {
-          return state.user.registeredAtMs;
+          return state.user.registeredAtMs - 5 * 60 * 1000;
         }
         return 0;
       }
@@ -41840,7 +42193,7 @@ end $$;`;
                 }
               }
               saveState();
-              renderFastChat();
+              renderFastChatFeed();
             } catch (e) {}
           }
           // Broadcast snap_ping so all open phones immediately see the new Schnell-Chat post!
@@ -44109,61 +44462,67 @@ end $$;`;
 
 
     /* =====================================================================
-       JUNEF V30.2 — FIX SCHNELL-CHAT FOR LATER-REGISTERED MEMBERS
-       - Uses immutable server-side profile.created_at (or earliest known timestamp)
-         instead of resetting registeredAtMs to Date.now() on login/approval
-       - Applies a 5-minute clock-skew buffer so newly posted snaps are NEVER hidden
-       - Always shows the user's own snaps (matched by senderId OR sender name)
+       JUNEF V30.3 — SCHWEBENDE NAV, HEADER NUR AUF START + iOS SAFE-AREA,
+       SWIPE-NAVIGATION, BENUTZEREINSTELLUNGEN, CLEANER START & SCHNELL-CHAT FIX
        ===================================================================== */
-    (function initJunefV302FastChatCutoffFix() {
-      function resolveStableJoinCutoffV302() {
+    (function initJunefV303Upgrade() {
+      // 1. SCHNELL-CHAT FIX FÜR SPÄTER ANGEMELDETE MITGLIEDER
+      function resolveStableJoinCutoffV303() {
         if (!state || !state.user) return 0;
         const candidates = [];
         const uid = state.user.id || '';
         const uname = String(state.user.name || '').trim().toLowerCase();
 
-        // 1. Server-side profile created_at (most reliable, never resets across devices!)
-        if (Array.isArray(state.profiles)) {
-          const prof = state.profiles.find(p =>
-            (uid && p.id === uid) || (uname && String(p.name || '').trim().toLowerCase() === uname)
-          );
-          if (prof && prof.created_at) {
-            const t = Date.parse(prof.created_at);
-            if (!isNaN(t) && t > 0) candidates.push(t);
-          }
+        if (state.user.createdAtMs && Number(state.user.createdAtMs) > 0) {
+          candidates.push(Number(state.user.createdAtMs));
         }
-        // 2. Stored registeredAtMs
+
+        const profList = Array.isArray(state.allProfiles) && state.allProfiles.length
+          ? state.allProfiles
+          : (Array.isArray(state.profiles) ? state.profiles : []);
+        const prof = profList.find(p =>
+          p && ((uid && p.id === uid) || (uname && String(p.name || '').trim().toLowerCase() === uname))
+        );
+        if (prof && prof.created_at) {
+          const t = Date.parse(prof.created_at);
+          if (!isNaN(t) && t > 0) candidates.push(t);
+        }
+
         if (state.user.registeredAtMs && Number(state.user.registeredAtMs) > 0) {
           candidates.push(Number(state.user.registeredAtMs));
         }
 
+        try {
+          const sbRaw = localStorage.getItem('junef_sb_auth_v1');
+          const sbSess = sbRaw ? JSON.parse(sbRaw) : null;
+          const authCreated = sbSess && sbSess.user && sbSess.user.created_at;
+          if (authCreated) {
+            const t = Date.parse(authCreated);
+            if (!isNaN(t) && t > 0) candidates.push(t);
+          }
+        } catch (e) {}
+
         if (!candidates.length) return 0;
         const earliest = Math.min.apply(null, candidates);
-        // Only apply join-cutoff for accounts created from v27.0 onwards
         if (earliest <= 1766000000000) return 0;
 
-        // Persist the earliest stable timestamp so it never drifts forward
         if (!state.user.registeredAtMs || earliest < state.user.registeredAtMs) {
           state.user.registeredAtMs = earliest;
         }
-        // 5-minute clock-skew safety buffer so posts right after joining always show up
         return earliest - 5 * 60 * 1000;
       }
+      window.resolveStableJoinCutoffV303 = resolveStableJoinCutoffV303;
 
-      if (typeof getFastChatJoinCutoff === 'function') {
-        getFastChatJoinCutoff = resolveStableJoinCutoffV302;
-      }
-
-      const _origRenderFastChatV302 = renderFastChatFeed;
+      const _origRenderFastChatV303 = renderFastChatFeed;
       renderFastChatFeed = function() {
-        const cutoff = resolveStableJoinCutoffV302();
+        const cutoff = resolveStableJoinCutoffV303();
         const backup = Array.isArray(state.fastChats) ? state.fastChats : [];
         if (cutoff > 0) {
           const myId = (state.user && state.user.id) || '';
           const myName = String((state.user && state.user.name) || '').trim().toLowerCase();
           state.fastChats = backup.filter(s => {
             if (!s) return false;
-            if (myId && s.senderId && s.senderId === myId) return true;
+            if (myId && s.senderId && String(s.senderId) === String(myId)) return true;
             if (myName && s.sender && String(s.sender).trim().toLowerCase() === myName) return true;
             const ts = Number(s.createdAt) || 0;
             if (!ts || isNaN(ts)) return true;
@@ -44171,11 +44530,444 @@ end $$;`;
           });
         }
         try {
-          _origRenderFastChatV302();
+          _origRenderFastChatV303();
         } finally {
           state.fastChats = backup;
         }
       };
+
+      let _lastFastChatDirectFetchV303 = 0;
+      async function refreshFastChatsDirectV303() {
+        if (!sbClient || !state || !state.user || state.user.approvalStatus !== 'approved') return;
+        const now = Date.now();
+        if (now - _lastFastChatDirectFetchV303 < 3500) return;
+        _lastFastChatDirectFetchV303 = now;
+        try {
+          const { data: snaps, error } = await sbClient
+            .from('fast_chats')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(200);
+          if (!error && Array.isArray(snaps)) {
+            const remoteSnaps = snaps.map(s => {
+              const isDel = s.image_url === '__DELETED__';
+              return {
+                id: s.id,
+                sender: s.sender_name,
+                senderId: s.sender_id || '',
+                imageDataUrl: isDel ? '' : s.image_url,
+                postCaption: isDel ? '' : (s.caption || ''),
+                deletedBy: isDel ? (s.caption || s.sender_name) : null,
+                createdAt: (s.created_at ? Date.parse(s.created_at) : Date.now()) || Date.now(),
+                expiresAt: (s.expires_at ? Date.parse(s.expires_at) : (Date.now() + 100 * 365 * 24 * 3600 * 1000)) || (Date.now() + 100 * 365 * 24 * 3600 * 1000),
+                synced: true
+              };
+            });
+            const sMap = new Map();
+            const existing = Array.isArray(state.fastChats) ? state.fastChats : [];
+            remoteSnaps.forEach(sp => {
+              const prev = existing.find(x => x && String(x.id) === String(sp.id));
+              if (prev && prev.secondaryImageUrl) {
+                sp.splitMode = prev.splitMode;
+                sp.primaryImageUrl = prev.primaryImageUrl;
+                sp.secondaryImageUrl = prev.secondaryImageUrl;
+              }
+              sMap.set(String(sp.id), sp);
+            });
+            existing.forEach(sp => {
+              if (!sp || !sp.id) return;
+              if (!sMap.has(String(sp.id)) && (sp.synced === false || String(sp.id).startsWith('snap_'))) {
+                sMap.set(String(sp.id), sp);
+              }
+            });
+            state.fastChats = Array.from(sMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveState();
+            if (currentView === 'fastchat') renderFastChatFeed();
+          }
+        } catch (e) {}
+      }
+
+      // 2. OBERE JUNEF-LEISTE NUR AUF START (MIT iOS SAFE-AREA-SCHUTZ)
+      function syncHomeHeaderVisibilityV303(viewId) {
+        const v = viewId || currentView || 'home';
+        const isHome = (v === 'home');
+        document.body.classList.toggle('view-is-home', isHome);
+        document.body.classList.toggle('view-not-home', !isHome);
+      }
+      window.syncHomeHeaderVisibilityV303 = syncHomeHeaderVisibilityV303;
+
+      // 3. BENUTZEREINSTELLUNGEN HUB
+      let activeUserSettingsSubV303 = null;
+      const USER_SETTINGS_TITLES_V303 = {
+        profile: 'Profil bearbeiten',
+        feedback: 'Feedback geben',
+        tour: 'App-Rundgang'
+      };
+
+      window.renderUserSettingsHubV303 = function() {
+        const hubHeader = document.getElementById('userSettingsHubHeader');
+        const subHeader = document.getElementById('userSettingsSubHeader');
+        const subTitle = document.getElementById('userSettingsSubTitle');
+        const hubMain = document.getElementById('userSettingsHubMain');
+        const cards = {
+          profile: document.getElementById('userSettingsProfileCard'),
+          feedback: document.getElementById('userSettingsFeedbackCard'),
+          tour: document.getElementById('userSettingsTourCard')
+        };
+
+        const darkTgl = document.getElementById('userSettingsDarkToggle');
+        if (darkTgl) darkTgl.checked = (state.theme === 'dark');
+        const notifSrc = document.getElementById('notifStatusDesc');
+        const notifDst = document.getElementById('userSettingsNotifDesc');
+        if (notifDst) {
+          if (notifSrc && notifSrc.textContent) {
+            notifDst.textContent = notifSrc.textContent;
+          } else if ('Notification' in window) {
+            const p = Notification.permission;
+            notifDst.textContent = p === 'granted' ? 'Status: Aktiviert' : (p === 'denied' ? 'Status: Blockiert (in Handy-Einstellungen erlauben)' : 'Status: Nicht aktiviert');
+          } else {
+            notifDst.textContent = 'Status: Auf diesem Gerät nicht unterstützt';
+          }
+        }
+
+        Object.values(cards).forEach(el => { if (el) el.style.display = 'none'; });
+
+        if (!activeUserSettingsSubV303) {
+          if (hubHeader) hubHeader.style.display = 'flex';
+          if (subHeader) subHeader.style.display = 'none';
+          if (hubMain) hubMain.style.display = 'block';
+        } else {
+          if (hubHeader) hubHeader.style.display = 'none';
+          if (subHeader) subHeader.style.display = 'block';
+          if (subTitle) subTitle.textContent = USER_SETTINGS_TITLES_V303[activeUserSettingsSubV303] || 'Benutzereinstellungen';
+          if (hubMain) hubMain.style.display = 'none';
+          const activeEl = cards[activeUserSettingsSubV303];
+          if (activeEl) activeEl.style.display = 'block';
+        }
+      };
+
+      window.openUserSettingsSectionV303 = function(sec) {
+        activeUserSettingsSubV303 = sec || null;
+        if (currentView !== 'profile') {
+          navigate('profile');
+        }
+        window.renderUserSettingsHubV303();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.closeUserSettingsSectionV303 = function() {
+        activeUserSettingsSubV303 = null;
+        window.renderUserSettingsHubV303();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.submitAppFeedbackFromSettingsV303 = async function(e) {
+        if (e) e.preventDefault();
+        const catEl = document.getElementById('usFbCategory');
+        const msgEl = document.getElementById('usFbMessage');
+        const origCat = document.getElementById('fbCategory');
+        const origMsg = document.getElementById('fbMessage');
+        if (origCat && catEl) origCat.value = catEl.value;
+        if (origMsg && msgEl) origMsg.value = msgEl.value;
+        if (typeof submitAppFeedback === 'function') {
+          await submitAppFeedback(e);
+        }
+        if (msgEl) msgEl.value = '';
+      };
+
+      window.sendFeedbackByEmailFromSettingsV303 = function() {
+        const catEl = document.getElementById('usFbCategory');
+        const msgEl = document.getElementById('usFbMessage');
+        const origCat = document.getElementById('fbCategory');
+        const origMsg = document.getElementById('fbMessage');
+        if (origCat && catEl) origCat.value = catEl.value;
+        if (origMsg && msgEl) origMsg.value = msgEl.value;
+        if (typeof sendFeedbackByEmail === 'function') sendFeedbackByEmail();
+      };
+
+      if (typeof applyTheme === 'function') {
+        const _origApplyThemeV303 = applyTheme;
+        applyTheme = function(t) {
+          _origApplyThemeV303(t);
+          const uTgl = document.getElementById('userSettingsDarkToggle');
+          if (uTgl) uTgl.checked = (state.theme === 'dark');
+        };
+      }
+
+      if (typeof updateNotifStatusUI === 'function') {
+        const _origUpdNotifV303 = updateNotifStatusUI;
+        updateNotifStatusUI = function() {
+          _origUpdNotifV303();
+          const notifSrc = document.getElementById('notifStatusDesc');
+          const notifDst = document.getElementById('userSettingsNotifDesc');
+          if (notifSrc && notifDst) notifDst.textContent = notifSrc.textContent;
+        };
+      }
+
+      if (typeof renderProfile === 'function') {
+        const _origRenderProfileV303 = renderProfile;
+        renderProfile = function() {
+          _origRenderProfileV303();
+          window.renderUserSettingsHubV303();
+        };
+      }
+
+      window.addEventListener('popstate', () => {
+        if (currentView === 'profile' && activeUserSettingsSubV303) {
+          activeUserSettingsSubV303 = null;
+          window.renderUserSettingsHubV303();
+        }
+      });
+
+      // 4. "MEHR"-MENÜ & SIDEBAR AUFRÄUMEN
+      const _origRenderNavV303 = renderNav;
+      renderNav = function() {
+        _origRenderNavV303();
+
+        const isAnyAdmin = isAppAdmin();
+        const pendCnt = isAnyAdmin ? (state.pendingUsers || []).length : 0;
+        const isMoreOpen = !!document.getElementById('mobileMoreSheet')?.classList.contains('open');
+
+        const mGrid = document.getElementById('mobileMoreGrid');
+        if (mGrid) {
+          const isWordOpen = !!document.getElementById('wordSongsSheet')?.classList.contains('open');
+          const cleanDrawerIds = ['calendar', 'bible', 'songs', 'quiz', 'events', 'services', 'drivers'];
+          let tilesHtml =
+            `<button type="button" class="more-tile ${isWordOpen ? 'active' : ''}" onclick="closeMoreSheet(); openWordSongsSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7v6"/><circle cx="10.5" cy="13" r="1.5"/></svg><span>Bibel &amp; Lieder</span></button>` +
+            `<button type="button" id="moreTileUserSettingsV303" class="more-tile ${(currentView === 'profile' || currentView === 'feedback') ? 'active' : ''}" onclick="closeMoreSheet(); openUserSettingsSectionV303(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Benutzereinstellungen</span></button>`;
+
+          if (isAnyAdmin) {
+            tilesHtml +=
+              `<button type="button" id="moreTileAdminV292" class="more-tile ${currentView === 'admin' ? 'active' : ''}" style="border-color:var(--copper);" onclick="closeMoreSheet(); navigate('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Admin-Einstellungen</span>${pendCnt > 0 ? `<span class="nav-badge" style="background:#c44536;color:#fff;margin-left:auto;">${pendCnt}</span>` : ''}</button>`;
+          }
+
+          tilesHtml += cleanDrawerIds.map(id => {
+            const item = NAV_ITEMS.find(x => x.id === id);
+            if (!item) return '';
+            return `<button type="button" class="more-tile ${currentView === id ? 'active' : ''}" onclick="closeMoreSheet(); navigate('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${item.icon}</svg><span>${item.label}</span></button>`;
+          }).join('');
+
+          mGrid.innerHTML = tilesHtml;
+        }
+
+        const dNav = document.getElementById('desktopNav');
+        if (dNav) {
+          dNav.querySelectorAll('.nav-item').forEach(btn => {
+            const oc = btn.getAttribute('onclick') || '';
+            if (oc.includes("navigate('feedback')")) btn.remove();
+          });
+          if (!document.getElementById('desktopNavUserSettingsV303')) {
+            const uBtn = document.createElement('button');
+            uBtn.type = 'button';
+            uBtn.id = 'desktopNavUserSettingsV303';
+            uBtn.className = 'nav-item' + ((currentView === 'profile' || currentView === 'feedback') ? ' active' : '');
+            uBtn.onclick = () => openUserSettingsSectionV303(null);
+            uBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Benutzereinstellungen</span>`;
+            const admD = document.getElementById('desktopNavAdminV292');
+            if (admD) admD.insertAdjacentElement('beforebegin', uBtn);
+            else dNav.appendChild(uBtn);
+          } else {
+            document.getElementById('desktopNavUserSettingsV303').classList.toggle('active', currentView === 'profile' || currentView === 'feedback');
+          }
+        }
+
+        const moreBtn = document.querySelector('#mobileBottomNav .mnav-btn[data-mnav="more"]');
+        if (moreBtn && !isMoreOpen && (currentView === 'profile' || currentView === 'feedback')) {
+          moreBtn.classList.add('active');
+          const lbl = moreBtn.querySelector('span:not(.mnav-ico-box):not(.unread-badge)');
+          if (lbl) lbl.textContent = 'Einst.';
+        }
+      };
+
+      // 5. STARTBILDSCHIRM: KEINE KLEINEN NAVIGATION-BUTTONS, KARTEN DIREKT KLICKBAR
+      const _origRenderHomeV303 = renderHome;
+      renderHome = function() {
+        _origRenderHomeV303();
+
+        const vodCard = document.getElementById('verseOfDayCard');
+        if (vodCard) {
+          vodCard.querySelectorAll('button').forEach(b => b.remove());
+          vodCard.onclick = () => openVerseOfDayInBible();
+        }
+
+        const wkCard = document.getElementById('homeUpcomingCard');
+        if (wkCard) {
+          wkCard.querySelectorAll('.home-week-head button').forEach(b => b.remove());
+        }
+
+        const remBox = document.getElementById('inAppRemindersContainer');
+        if (remBox) {
+          remBox.querySelectorAll('.card').forEach(c => {
+            const isCal = /kalender-erinnerung/i.test(c.textContent || '');
+            c.querySelectorAll('button').forEach(b => b.remove());
+            c.classList.add('home-clickable-card');
+            c.onclick = () => {
+              if (isCal) {
+                navigate('calendar');
+              } else {
+                bibleSubTab = 'plan';
+                if (typeof setBibleSubTab === 'function') setBibleSubTab('plan');
+                navigate('bible');
+              }
+            };
+          });
+        }
+
+        const notesBox = document.getElementById('activeEventNotesContainer');
+        if (notesBox) {
+          notesBox.querySelectorAll('.card').forEach(c => {
+            const btn = c.querySelector('button[onclick*="openEventNotesModal"]');
+            const oc = btn ? (btn.getAttribute('onclick') || '') : '';
+            const m = oc.match(new RegExp("openEventNotesModal\\('([^']+)'\\)"));
+            const evId = m ? m[1] : '';
+            c.querySelectorAll('button').forEach(b => b.remove());
+            c.classList.add('home-clickable-card');
+            c.onclick = () => {
+              if (evId && typeof openEventNotesModal === 'function') openEventNotesModal(evId);
+              else navigate('calendar');
+            };
+          });
+        }
+
+        const drvReqBox = document.getElementById('activeDriverRequestsContainer');
+        if (drvReqBox) {
+          drvReqBox.querySelectorAll('.card').forEach(c => {
+            const btn = c.querySelector('button[onclick*="openDriverModalForEvent"]');
+            const oc = btn ? (btn.getAttribute('onclick') || '') : '';
+            const m = oc.match(new RegExp("openDriverModalForEvent\\('([^']+)'\\)"));
+            const evId = m ? m[1] : '';
+            c.querySelectorAll('button').forEach(b => b.remove());
+            c.classList.add('home-clickable-card');
+            c.onclick = () => {
+              if (evId && typeof openDriverModalForEvent === 'function') openDriverModalForEvent(evId);
+              else navigate('drivers');
+            };
+          });
+        }
+
+        const drvCard = document.getElementById('homeDriversCard');
+        if (drvCard) {
+          drvCard.querySelectorAll('.section-head button').forEach(b => b.remove());
+          drvCard.onclick = () => navigate('drivers');
+        }
+
+        const runBox = document.getElementById('homeRunningEventsContainer');
+        if (runBox) {
+          runBox.querySelectorAll('.running-event-banner').forEach(el => {
+            const calBtn = el.querySelector('button[onclick*="calendar"]');
+            const oc = calBtn ? (calBtn.getAttribute('onclick') || '') : '';
+            const m = oc.match(/(\d{4}-\d{2}-\d{2})/);
+            const iso = m ? m[1] : '';
+            el.querySelectorAll('button').forEach(b => b.remove());
+            el.onclick = (e) => {
+              if (e.target.closest('img, .event-flyer-wrap')) return;
+              if (typeof openEventInAppCalendarV287 === 'function') openEventInAppCalendarV287(iso);
+              else navigate('calendar');
+            };
+          });
+        }
+
+        const accBox = document.getElementById('homeEventsAccordionContainer');
+        if (accBox) {
+          accBox.querySelectorAll('.home-ev-acc-item-actions, .home-ev-acc-foot').forEach(el => el.remove());
+        }
+      };
+
+      // 6. NAVIGATE-HOOK
+      const _origNavigateV303 = navigate;
+      navigate = function(viewId, fromPopstate) {
+        if (viewId === 'feedback') {
+          activeUserSettingsSubV303 = 'feedback';
+          viewId = 'profile';
+        } else if (viewId !== 'profile') {
+          activeUserSettingsSubV303 = null;
+        }
+        const res = _origNavigateV303(viewId, fromPopstate);
+        syncHomeHeaderVisibilityV303(currentView);
+        if (currentView === 'profile') {
+          window.renderUserSettingsHubV303();
+        }
+        if (currentView === 'fastchat') {
+          refreshFastChatsDirectV303();
+        }
+        return res;
+      };
+
+      syncHomeHeaderVisibilityV303(currentView || 'home');
+
+      // 7. HORIZONTALES WISCHEN ZWISCHEN DEN REITERN
+      const SWIPE_TABS_V303 = ['home', 'chats', 'fastchat', 'files', 'more'];
+      let swStartX = 0, swStartY = 0, swStartTime = 0, swActive = false;
+
+      function isSwipeBlockedTargetV303(target) {
+        if (document.body.classList.contains('auth-locked') ||
+            document.body.classList.contains('chat-fullscreen-active') ||
+            document.body.classList.contains('bible-fullscreen-active') ||
+            document.body.classList.contains('games-fullscreen-active')) {
+          return true;
+        }
+        if (document.querySelector('.modal-backdrop.open, #wordSongsSheet.open, #songFullscreenModal.open, .circle-video-overlay.open')) {
+          return true;
+        }
+        if (!target || !target.closest) return false;
+        if (target.closest('input, textarea, select, canvas, [data-no-swipe], .msg-row, .hotkey-bar, .collab-table-wrap, .bible-parallel, .av-crop-stage, .camera-box, .mobile-bottom-nav, .sheet-card')) {
+          return true;
+        }
+        let el = target;
+        while (el && el !== document.body && el !== document.documentElement) {
+          if (el.scrollWidth > el.clientWidth + 10) {
+            const ov = window.getComputedStyle(el).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      }
+
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) { swActive = false; return; }
+        const bottomNav = document.getElementById('mobileBottomNav');
+        const mobileNavVisible = bottomNav && window.getComputedStyle(bottomNav).display !== 'none';
+        if (!mobileNavVisible && window.innerWidth > 860) { swActive = false; return; }
+        if (isSwipeBlockedTargetV303(e.target)) { swActive = false; return; }
+        swStartX = e.touches[0].clientX;
+        swStartY = e.touches[0].clientY;
+        swStartTime = Date.now();
+        swActive = true;
+      }, { passive: true });
+
+      document.addEventListener('touchcancel', () => { swActive = false; }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!swActive || !e.changedTouches || !e.changedTouches.length) return;
+        swActive = false;
+        const dx = e.changedTouches[0].clientX - swStartX;
+        const dy = e.changedTouches[0].clientY - swStartY;
+        const dt = Date.now() - swStartTime;
+
+        if (dt > 700 || Math.abs(dx) < 62 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+        const moreOpen = !!document.getElementById('mobileMoreSheet')?.classList.contains('open');
+        let curIdx = moreOpen ? 4 : SWIPE_TABS_V303.indexOf(currentView);
+        if (curIdx === -1) curIdx = 4;
+
+        if (dx < 0) {
+          if (curIdx < 3) {
+            navigate(SWIPE_TABS_V303[curIdx + 1]);
+          } else if (curIdx === 3) {
+            openMoreSheet();
+          }
+        } else {
+          if (moreOpen) {
+            closeMoreSheet();
+            navigate('files');
+          } else if (curIdx === 4) {
+            navigate('files');
+          } else if (curIdx > 0) {
+            navigate(SWIPE_TABS_V303[curIdx - 1]);
+          }
+        }
+      }, { passive: true });
     })();
 
 
@@ -44311,4 +45103,5 @@ end $$;`;
 
 
 
-<!-- Junef v30.2 -->
+<!-- Junef v30.3 -->
+

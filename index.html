@@ -9527,12 +9527,13 @@
 
 
   <!-- 13. IN-APP AUSWAHL-POPUP (STATT GRAUEM BROWSER-MENUE) -->
-  <div class="modal-backdrop" id="appPickerModal" style="z-index:160;">
+  <div class="modal-backdrop" id="appPickerModal" style="z-index:160;" onclick="if(event.target===this) closeModal('appPickerModal')">
     <div class="modal-box" style="max-width:440px;">
       <div class="modal-head">
         <div class="modal-title" id="appPickerTitle" style="font-size:23px;">Auswählen</div>
         <button type="button" class="btn-icon" onclick="closeModal('appPickerModal')">&times;</button>
       </div>
+      <div id="appPickerSubtitle" style="display:none; font-size:12.5px; color:var(--muted); margin:-6px 0 10px;"></div>
       <div id="appPickerSearchWrap" style="display:none; margin-bottom:8px;">
         <input class="input" id="appPickerSearchInput" placeholder="Suchen..." oninput="filterAppPickerList()" />
       </div>
@@ -10376,9 +10377,18 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.29-v30.3';
-    const APP_VERSION_LABEL = 'Update v30.3';
+    const APP_VERSION = '2026.12.29-v30.4';
+    const APP_VERSION_LABEL = 'Update v30.4';
     const APP_UPDATE_GUIDE = [
+      {
+        id: 'v304_multiplayer_picker_fix',
+        title: 'Multiplayer Gegner-Auswahl behoben',
+        howTo: 'Das Auswahlfeld „Mitglied aus der App auswählen…“ klappt jetzt wieder bei allen Online-Spielen und Duellen auf — inkl. Online-Status und Suchfunktion.',
+        view: 'quiz',
+        selector: '#duelOpponentBtn',
+        actionLabel: 'Zum Multiplayer',
+        actionView: 'quiz'
+      },
       {
         id: 'v303_floating_nav_swipe',
         title: 'Schwebende Navigationsleiste & Wischen zwischen Reitern',
@@ -12861,18 +12871,59 @@
     let appPickerSelectedVal = '';
     let appPickerOnSelect = null;
 
-    function openAppPicker(title, options, currentVal, onSelect, showSearch) {
-      appPickerOptions = options || [];
+    function openAppPicker(title, options, currentVal, onSelect, showSearch, subtitle) {
+      appPickerOptions = Array.isArray(options) ? options : [];
       appPickerSelectedVal = String(currentVal ?? '');
       appPickerOnSelect = onSelect;
-      document.getElementById('appPickerTitle').textContent = title || 'Auswählen';
+      const titleEl = document.getElementById('appPickerTitle');
+      if (titleEl) titleEl.textContent = title || 'Auswählen';
+      const subEl = document.getElementById('appPickerSubtitle');
+      if (subEl) {
+        if (subtitle) {
+          subEl.textContent = String(subtitle);
+          subEl.style.display = 'block';
+        } else {
+          subEl.textContent = '';
+          subEl.style.display = 'none';
+        }
+      }
       const sw = document.getElementById('appPickerSearchWrap');
       const si = document.getElementById('appPickerSearchInput');
-      sw.style.display = (showSearch || appPickerOptions.length > 7) ? 'block' : 'none';
-      si.value = '';
+      if (sw) sw.style.display = (showSearch || appPickerOptions.length > 7) ? 'block' : 'none';
+      if (si) si.value = '';
       renderAppPickerOptions(appPickerOptions);
       openModal('appPickerModal');
     }
+
+    function openAppPickerModal(cfg) {
+      const c = cfg || {};
+      const opts = Array.isArray(c.options) ? c.options : [];
+      const cur = c.selectedValue !== undefined ? c.selectedValue : (c.currentVal !== undefined ? c.currentVal : '');
+      const showSearch = c.showSearch !== undefined ? !!c.showSearch : (opts.length > 5);
+      openAppPicker(c.title || 'Auswählen', opts, cur, (val, label) => {
+        if (typeof c.onSelect === 'function') {
+          const matched = opts.find(o => String(o.value) === String(val)) || { value: val, label: label || val };
+          c.onSelect(matched, val, label);
+        }
+      }, showSearch, c.subtitle || '');
+    }
+    window.openAppPickerModal = openAppPickerModal;
+
+    function refreshUpgradedNativeSelect(selOrId) {
+      const id = typeof selOrId === 'string' ? selOrId : (selOrId && selOrId.id);
+      if (id && typeof refreshSingleCustomTrigger === 'function') {
+        refreshSingleCustomTrigger(id);
+      }
+    }
+    window.refreshUpgradedNativeSelect = refreshUpgradedNativeSelect;
+
+    function openAppConfirm(title, text, okLabel, onConfirm) {
+      if (typeof showAppConfirm === 'function') {
+        return showAppConfirm(title, text, okLabel, onConfirm);
+      }
+      if (typeof onConfirm === 'function') return onConfirm();
+    }
+    window.openAppConfirm = openAppConfirm;
 
     function filterAppPickerList() {
       const q = (document.getElementById('appPickerSearchInput')?.value || '').toLowerCase();
@@ -21328,6 +21379,7 @@ end $$;`;
           }
           sel.value = targetVal;
         }
+        if (typeof refreshSingleCustomTrigger === 'function') refreshSingleCustomTrigger('bcEditPartner');
       }
       document.getElementById('bcEditModalTitle').textContent = ch ? 'Bibel-Challenge bearbeiten' : 'Bibel-Challenge erstellen (KI)';
       document.getElementById('bcEditId').value = ch ? ch.id : '';
@@ -36880,40 +36932,59 @@ end $$;`;
       // Patch Multiplayer Opponent Picker: text-only "Online" / "Offline" (NO bullet dot!), also shows Chat-Admin!
       openMultiplayerOpponentPicker = function() {
         const me = ((state.user && state.user.name) || '').trim().toLowerCase();
-        const members = (state.allProfiles && state.allProfiles.length)
-          ? state.allProfiles.filter(p => p && p.approvalStatus === 'approved' && String(p.name || '').trim().toLowerCase() !== me)
-          : (state.approvedUsers || []).filter(n => String(n || '').trim().toLowerCase() !== me).map(n => ({ id: '', name: n, avatar: '', role: 'member' }));
+        const meId = (state.user && state.user.id) ? String(state.user.id) : '';
+        let members = [];
+        if (Array.isArray(state.allProfiles) && state.allProfiles.length) {
+          members = state.allProfiles.filter(p => {
+            if (!p || !p.name) return false;
+            const st = p.approvalStatus || p.approval_status || 'approved';
+            if (st !== 'approved') return false;
+            if (meId && p.id && String(p.id) === meId) return false;
+            if (me && String(p.name).trim().toLowerCase() === me) return false;
+            return true;
+          });
+        }
+        if (!members.length && Array.isArray(state.approvedUsers) && state.approvedUsers.length) {
+          members = state.approvedUsers
+            .filter(n => n && String(n).trim().toLowerCase() !== me)
+            .map(n => ({ id: '', name: n, avatar: '', role: 'member' }));
+        }
         if (!members.length) return showToast('Noch keine weiteren freigegebenen Mitglieder gefunden.');
 
+        const isOnlineFn = (id, name) => (typeof isUserOnlineStrict === 'function')
+          ? isUserOnlineStrict(id, name)
+          : ((typeof window.isUserOnlineNow === 'function') ? !!window.isUserOnlineNow(id, name) : false);
+
         const sorted = members.slice().sort((a, b) => {
-          const ao = isUserOnlineStrict(a.id, a.name) ? 1 : 0;
-          const bo = isUserOnlineStrict(b.id, b.name) ? 1 : 0;
+          const ao = isOnlineFn(a.id, a.name) ? 1 : 0;
+          const bo = isOnlineFn(b.id, b.name) ? 1 : 0;
           if (bo !== ao) return bo - ao;
           return String(a.name || '').localeCompare(String(b.name || ''));
         });
-        const onlineCnt = sorted.filter(m => isUserOnlineStrict(m.id, m.name)).length;
+        const onlineCnt = sorted.filter(m => isOnlineFn(m.id, m.name)).length;
         const opts = sorted.map(m => {
-          const on = isUserOnlineStrict(m.id, m.name);
+          const on = isOnlineFn(m.id, m.name);
           const roleTag = m.role === 'admin' ? ' · Admin' : (m.role === 'group_admin' ? ' · Chat-Admin' : '');
           return {
             value: m.name,
             label: m.name,
             sub: (on ? 'Online' : 'Offline') + roleTag,
-            avatarHtml: renderAvatarEl(m.name, m.avatar || '', 34)
+            avatarHtml: (typeof renderAvatarEl === 'function') ? renderAvatarEl(m.name, m.avatar || '', 34) : ''
           };
         });
-        openAppPickerModal({
-          title: `Gegner auswählen (${onlineCnt} Online)`,
-          subtitle: 'Mitglieder, die gerade online sind, stehen ganz oben.',
-          selectedValue: document.getElementById('duelOpponentInput')?.value || '',
-          options: opts,
-          onSelect: (opt) => {
+        openAppPicker(
+          `Gegner auswählen (${onlineCnt} Online)`,
+          opts,
+          document.getElementById('duelOpponentInput')?.value || '',
+          (val) => {
             const inp = document.getElementById('duelOpponentInput');
             const lbl = document.getElementById('duelOpponentLabel');
-            if (inp) inp.value = opt.value;
-            if (lbl) lbl.textContent = opt.value;
-          }
-        });
+            if (inp) inp.value = val;
+            if (lbl) lbl.textContent = val;
+          },
+          true,
+          'Mitglieder, die gerade online sind, stehen ganz oben.'
+        );
       };
 
       // Also add text-only Online / Offline badge in Profile -> Mitglieder-Verwaltung (including Chat-Admins!)
@@ -42888,6 +42959,8 @@ end $$;`;
         const box = document.getElementById('appPickerList');
         if (!box) return;
         if (titleEl) titleEl.textContent = `Angepinnte Nachrichten (${items.length})`;
+        const subEl = document.getElementById('appPickerSubtitle');
+        if (subEl) { subEl.textContent = ''; subEl.style.display = 'none'; }
         if (sw) sw.style.display = 'none';
         box.innerHTML = items.map(it => `
           <div class="chat-pinned-list-item" onclick="closeModal('appPickerModal'); ${it.msgId ? `scrollToChatMessage('${escapeHtml(it.msgId)}')` : ''}">
@@ -45103,5 +45176,4 @@ end $$;`;
 
 
 
-<!-- Junef v30.3 -->
-
+<!-- Junef v30.4 -->

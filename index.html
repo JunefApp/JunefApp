@@ -7347,6 +7347,65 @@
       }
     }
 
+  
+    /* =====================================================================
+       JUNEF V30.1 — BIBEL-REIHENFOLGE & GLOBAL ANTI-CLUMPING BUTTONS
+       ===================================================================== */
+    .sort-item {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 11px 12px !important;
+      margin-bottom: 9px !important;
+      flex-wrap: nowrap !important;
+    }
+    .sort-item > div:first-child {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      line-height: 1.38 !important;
+    }
+    .sort-item > div:first-child span {
+      display: inline-block !important;
+      margin-top: 3px !important;
+      padding: 2px 7px !important;
+      border-radius: 6px !important;
+      background: rgba(168, 50, 50, 0.12) !important;
+      font-weight: 700 !important;
+    }
+    .sort-item > div:last-child {
+      flex-shrink: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      margin-left: 6px !important;
+    }
+    .sort-item .btn-icon {
+      width: 34px !important;
+      height: 34px !important;
+      flex-shrink: 0 !important;
+    }
+    .quiz-opt-btn {
+      line-height: 1.38 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      margin-bottom: 9px !important;
+    }
+    /* Ensure action bars in games & modals always wrap with generous spacing */
+    #quizPanel-single .btn,
+    #quizPanel-multi .btn,
+    .modal-box .btn {
+      margin: 0 !important;
+    }
+    .btn-row-safe {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -10017,25 +10076,34 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.28-v30.0';
-    const APP_VERSION_LABEL = 'Update v30.0';
+    const APP_VERSION = '2026.12.28-v30.1';
+    const APP_VERSION_LABEL = 'Update v30.1';
     const APP_UPDATE_GUIDE = [
       {
-        id: 'v300_wordle_strict_de',
-        title: 'Strenge deutsche Wordle-Wortprüfung (Duden-Ebene)',
-        howTo: 'Wordle akzeptiert ausschließlich echte deutsche Wörter (inkl. Ä, Ö, Ü) per Wörterbuch & Live-Wiktionary-Prüfung. Zufällige Buchstabenfolgen sowie englische und französische Wörter werden konsequent blockiert.',
+        id: 'v301_wordle_umlauts',
+        title: 'Ä, Ö & Ü Tasten bei Wordle (Wortsuche)',
+        howTo: 'Die Wordle-Tastatur enthält jetzt eigene Tasten für Ä, Ö und Ü — zusammen mit der strengen deutschen Wortprüfung (Duden-Ebene). Zufällige Buchstabenfolgen sowie englische und französische Wörter bleiben blockiert.',
         view: 'quiz',
         selector: '#gamesHubOverview',
         actionLabel: 'Wordle öffnen',
         actionView: 'quiz'
       },
       {
-        id: 'v300_fullsize_no_overlap',
-        title: 'Volle Bildschirm-Ausnutzung & null Button-Überschneidungen',
-        howTo: 'Alle Ansichten, Topbars, Buttons und die 11-Tasten-Wordle-Tastatur nutzen jetzt den gesamten Bildschirm optimal aus — ohne Überschneidungen auf iOS, Samsung und Desktop.',
+        id: 'v301_sort_and_buttons',
+        title: 'Saubere Button-Abstände in Bibel-Reihenfolge & der ganzen App',
+        howTo: 'Bei Bibel-Reihenfolge (auch bei falschen Antworten) und überall in der App wurden alle Buttons gegen Überschneidung und Zusammenkleben abgesichert — auf iOS, Samsung und Desktop.',
+        view: 'quiz',
+        selector: '#gamesHubOverview',
+        actionLabel: 'Spiele ansehen',
+        actionView: 'quiz'
+      },
+      {
+        id: 'v301_auto_update_tour',
+        title: 'Automatischer Neuheiten-Rundgang bei jedem Update',
+        howTo: 'Nach jedem neuen Update wird dir jetzt wieder zuverlässig der interaktive Rundgang mit allen Neuigkeiten angeboten — und du kannst ihn jederzeit auch über „Mehr“ neu starten.',
         view: 'home',
         selector: '#view-home',
-        actionLabel: 'Verstanden',
+        actionLabel: 'Alles klar',
         actionView: 'home'
       }
     ];
@@ -13903,7 +13971,8 @@ end $$;`;
         }
         rowsHtml += '</div>';
       }
-      const kb = [['Q','W','E','R','T','Z','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['ENTER','Y','X','C','V','B','N','M','DEL']];
+      const kb = [['Q','W','E','R','T','Z','U','I','O','P','Ü'],
+          ['A','S','D','F','G','H','J','K','L','Ö','Ä'],['ENTER','Y','X','C','V','B','N','M','DEL']];
       el.innerHTML = `
         <div style="text-align:center;">
           <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -29661,7 +29730,8 @@ end $$;`;
         }
         rowsHtml += '</div>';
       }
-      const kb = [['Q','W','E','R','T','Z','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['ENTER','Y','X','C','V','B','N','M','DEL']];
+      const kb = [['Q','W','E','R','T','Z','U','I','O','P','Ü'],
+          ['A','S','D','F','G','H','J','K','L','Ö','Ä'],['ENTER','Y','X','C','V','B','N','M','DEL']];
       const canHint = !ws.duelCallback && !ws.hintShown && ws.diff !== 'extreme';
       el.innerHTML = `
         <div style="text-align:center;">
@@ -34410,8 +34480,8 @@ end $$;`;
           rowsHtml += '</div>';
         }
         const kb = [
-          ['Q','W','E','R','T','Z','U','I','O','P'],
-          ['A','S','D','F','G','H','J','K','L'],
+          ['Q','W','E','R','T','Z','U','I','O','P','Ü'],
+          ['A','S','D','F','G','H','J','K','L','Ö','Ä'],
           ['ENTER','Y','X','C','V','B','N','M','DEL']
         ];
         const canHint = !ws.duelCallback && !ws.hintShown && ws.diff !== 'extreme';
@@ -44008,6 +44078,53 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V30.1 — GUARANTEED UPDATE-RUNDGANG ON EVERY NEW VERSION
+       Always offers the interactive Neuheiten-Rundgang once per APP_VERSION.
+       ===================================================================== */
+    (function initJunefV301GuaranteedUpdateTour() {
+      const OFFERED_KEY = 'junef_tour_offered_ver_v301';
+
+      function triggerGuaranteedUpdateTourV301() {
+        if (!state || !state.user || state.user.approvalStatus !== 'approved') return;
+        const offeredVer = localStorage.getItem(OFFERED_KEY) || '';
+        if (offeredVer === APP_VERSION) return;
+
+        // Mark as offered for this version as soon as we queue it
+        try { localStorage.setItem(OFFERED_KEY, APP_VERSION); } catch (e) {}
+
+        // If brand-new user hasn't seen full tour yet, let full tour run
+        if (!state.tourSeen) return;
+
+        // Launch the interactive Neuheiten-Rundgang for ALL items of the new update!
+        if (typeof enqueueInfoPopup === 'function') {
+          enqueueInfoPopup('v301_rundgang_' + APP_VERSION, () => {
+            if (typeof startAppTour === 'function') {
+              startAppTour(true, 'whatsnew');
+            } else if (typeof showWhatsNewModal === 'function') {
+              showWhatsNewModal(true);
+            }
+          });
+        } else if (typeof startAppTour === 'function') {
+          setTimeout(() => startAppTour(true, 'whatsnew'), 700);
+        }
+      }
+
+      // Hook into boot completion & checkPostLoginPopups so it ALWAYS fires on new updates
+      if (typeof checkPostLoginPopups === 'function') {
+        const _origCheckPopupsV301 = checkPostLoginPopups;
+        checkPostLoginPopups = function() {
+          _origCheckPopupsV301();
+          triggerGuaranteedUpdateTourV301();
+        };
+      }
+      window.addEventListener('load', () => {
+        setTimeout(triggerGuaranteedUpdateTourV301, 1400);
+      });
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -44138,4 +44255,5 @@ end $$;`;
 
 
 
-<!-- Junef v30.0 -->
+
+<!-- Junef v30.1 -->

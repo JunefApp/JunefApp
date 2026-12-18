@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v30.6
+ * Junef PWA Service Worker v30.7
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
  * - Deep-Link Notification Clicks (works both when app is open AND closed!)
@@ -10,7 +10,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v30-6';
+const CACHE_VERSION = 'junef-shell-v30-7';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -105,6 +105,7 @@ function buildDeepLinkUrl(data) {
   if (d.duelId) qs.set('n_duel', String(d.duelId));
   if (d.duelCode) qs.set('n_code', String(d.duelCode));
   if (d.roomCode) qs.set('n_room', String(d.roomCode));
+  if (d.eventId) qs.set('n_event', String(d.eventId));
   const queryStr = qs.toString();
   return './index.html' + (queryStr ? ('?' + queryStr) : '');
 }
@@ -163,6 +164,11 @@ self.addEventListener('message', (event) => {
 
   if (data.type === 'SYNC_CONFIG' && data.config) {
     event.waitUntil(saveSwMeta('config', data.config));
+    return;
+  }
+
+  if (data.type === 'SYNC_UPCOMING_EVENTS' && Array.isArray(data.events)) {
+    event.waitUntil(saveSwMeta('upcoming_events', { events: data.events, updatedAt: Date.now() }));
     return;
   }
 
@@ -458,6 +464,97 @@ async function checkBackgroundUpdatesInSW() {
       }
     } catch (e) {}
 
+    // 6. V30.7 Timed Notifications when App is Closed:
+    //    - 5 hours before: Autofahrer-Anfrage an alle (for askDrivers events)
+    //    - 3 hours before: Termin-Erinnerung an alle (for every event)
+    try {
+      const nowMs = Date.now();
+      const timedSent = (await loadSwMeta('timed_ev_notifs')) || {};
+      let timedChanged = false;
+      const upMeta = (await loadSwMeta('upcoming_events')) || { events: [] };
+      const eventPool = Array.isArray(upMeta.events) ? upMeta.events.slice() : [];
+
+      // Also refresh today's/tomorrow's events directly from Supabase if online!
+      try {
+        const d0 = new Date(nowMs);
+        const todayIso = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+        const d1 = new Date(nowMs + 86400000);
+        const tomIso = `${d1.getFullYear()}-${String(d1.getMonth() + 1).padStart(2, '0')}-${String(d1.getDate()).padStart(2, '0')}`;
+        const qUrl = `${cfg.url}/rest/v1/events?select=id,title,event_date,event_time,location,ask_drivers,group_id&event_date=gte.${todayIso}&event_date=lte.${tomIso}&limit=20`;
+        const qRes = await fetch(qUrl, { headers, cache: 'no-store' });
+        if (qRes.ok) {
+          const rows = await qRes.json();
+          (Array.isArray(rows) ? rows : []).forEach((r) => {
+            if (!r || !r.id || r.group_id === 'private') return;
+            const hasClock = !!(r.event_time && /^\d{1,2}:\d{2}/.test(String(r.event_time).trim()));
+            const tStr = hasClock ? String(r.event_time).trim().slice(0, 5).replace(/^(\d):/, '0$1:') : '09:00';
+            const sMs = new Date(`${r.event_date}T${tStr}:00`).getTime();
+            if (isNaN(sMs)) return;
+            const exists = eventPool.some((x) => x && String(x.id) === String(r.id) && x.occDate === r.event_date);
+            if (!exists) {
+              eventPool.push({
+                id: String(r.id),
+                title: r.title || 'Termin',
+                occDate: r.event_date,
+                startMs: sMs,
+                timeStr: tStr,
+                hasClock,
+                location: r.location || 'Jugendetage',
+                askDrivers: !!r.ask_drivers,
+                groupId: r.group_id || 'public'
+              });
+            }
+          });
+        }
+      } catch (e) {}
+
+      for (const ev of eventPool) {
+        if (!ev || !ev.id || !ev.startMs) continue;
+        if (ev.groupId && ev.groupId !== 'public' && ev.groupId !== 'g_all' && !cfg.isAdmin && myGroups.length && !myGroups.includes(ev.groupId)) {
+          continue;
+        }
+        const diffMs = Number(ev.startMs) - nowMs;
+        const tLbl = ev.hasClock ? `${ev.timeStr} Uhr` : 'heute';
+
+        // 5-hour Autofahrer-Anfrage
+        const k5 = `drv5h_${ev.id}_${ev.occDate}`;
+        if (ev.askDrivers && diffMs <= 5 * 3600 * 1000 && diffMs >= -15 * 60 * 1000 && !timedSent[k5]) {
+          timedSent[k5] = nowMs;
+          timedChanged = true;
+          collected.push({
+            title: `Autofahrer-Anfrage · ${ev.title}`,
+            summaryLabel: `Fahrdienst: ${ev.title}`,
+            body: `Heute um ${tLbl}${ev.location ? ' · ' + ev.location : ''}: Bist du Autofahrer und fährst hin?`,
+            tag: 'junef-drv5h-' + ev.id,
+            data: { view: 'drivers', action: 'driver_offer', eventId: String(ev.id), date: ev.occDate }
+          });
+        }
+
+        // 3-hour Termin-Erinnerung
+        const k3 = `ev3h_${ev.id}_${ev.occDate}`;
+        if (diffMs <= 3 * 3600 * 1000 && diffMs >= -15 * 60 * 1000 && !timedSent[k3]) {
+          timedSent[k3] = nowMs;
+          timedChanged = true;
+          collected.push({
+            title: `Termin in Kürze: ${ev.title}`,
+            summaryLabel: ev.title,
+            body: `Heute um ${tLbl}${ev.location ? ' · ' + ev.location : ''} — gleich geht's los!`,
+            tag: 'junef-ev3h-' + ev.id,
+            data: { view: 'calendar', eventId: String(ev.id), date: ev.occDate }
+          });
+        }
+      }
+
+      if (timedChanged) {
+        // Keep only recent 14 days in SW cache
+        const cleanSent = {};
+        Object.keys(timedSent).forEach((k) => {
+          if (nowMs - Number(timedSent[k] || 0) < 14 * 86400 * 1000) cleanSent[k] = timedSent[k];
+        });
+        await saveSwMeta('timed_ev_notifs', cleanSent);
+      }
+    } catch (e) {}
+
     if (collected.length) {
       await showBundledNotificationInSW(collected);
     }
@@ -501,7 +598,8 @@ self.addEventListener('push', (event) => {
         subTab: mergedP.subTab || '',
         duelId: mergedP.duelId || mergedP.duel_id || '',
         duelCode: mergedP.duelCode || mergedP.duel_code || '',
-        roomCode: mergedP.roomCode || mergedP.room_code || ''
+        roomCode: mergedP.roomCode || mergedP.room_code || '',
+        eventId: mergedP.eventId || mergedP.event_id || ''
       };
 
       await showBundledNotificationInSW([{
@@ -640,4 +738,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v30.6
+// Junef SW v30.7

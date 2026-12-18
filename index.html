@@ -7963,6 +7963,182 @@
       }
     }
 
+  
+    /* =====================================================================
+       JUNEF V30.7 — KOMPAKTE AUFKLAPPBARE START-EVENTS, 5H AUTOFAHRER-
+       ANFRAGE & AUTO-LIVE STATUS
+       ===================================================================== */
+    #homeEventsAccordionContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .home-ev-mini-card {
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: hidden;
+      border-left: 3px solid var(--copper) !important;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .home-ev-mini-card.running {
+      border-left-color: #1f8a4c !important;
+    }
+    .home-ev-mini-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+    }
+    .home-ev-mini-head:active {
+      background: var(--pine-tint);
+    }
+    .home-ev-mini-date {
+      width: 38px;
+      height: 38px;
+      border-radius: 3px 10px 3px 10px;
+      background: var(--pine-deep);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    [data-theme="dark"] .home-ev-mini-date {
+      color: #111b15;
+    }
+    .home-ev-mini-card.running .home-ev-mini-date {
+      background: #1f8a4c;
+      color: #fff;
+    }
+    .home-ev-mini-date .d-day {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .home-ev-mini-date .d-mon {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 1px;
+      opacity: 0.9;
+    }
+    .home-ev-mini-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .home-ev-mini-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .home-ev-mini-title {
+      font-size: 14px;
+      font-weight: 750;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-ev-mini-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-ev-mini-chev {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: transform 0.2s ease, background 0.16s ease;
+    }
+    .home-ev-mini-card.expanded .home-ev-mini-chev {
+      transform: rotate(180deg);
+      background: var(--copper-tint);
+      color: var(--copper);
+    }
+    .home-ev-mini-body {
+      display: none;
+      padding: 0 12px 12px 12px;
+      border-top: 1px dashed var(--border);
+      background: rgba(252, 250, 245, 0.36);
+      animation: fadeIn 0.16s ease;
+    }
+    [data-theme="dark"] .home-ev-mini-body {
+      background: rgba(15, 29, 28, 0.36);
+    }
+    .home-ev-mini-card.expanded .home-ev-mini-body {
+      display: block;
+    }
+    .home-ev-mini-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 9px;
+      line-height: 1.4;
+    }
+    .home-ev-mini-desc {
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.48;
+      white-space: pre-line;
+    }
+    .home-ev-mini-actions {
+      display: flex !important;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .home-ev-mini-actions .btn {
+      display: inline-flex !important;
+    }
+    .home-ev-more-toggle {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 3px 12px 3px 12px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .home-ev-more-toggle:hover {
+      border-color: var(--copper);
+      color: var(--ink);
+    }
+
+    /* Keep driver request action buttons cleanly visible on Start (override V30.3 button hide) */
+    #view-home #activeDriverRequestsContainer .drv-5h-actions {
+      display: flex !important;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    #view-home #activeDriverRequestsContainer .drv-5h-actions .btn {
+      display: inline-flex !important;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -10765,9 +10941,18 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.30-v30.6';
-    const APP_VERSION_LABEL = 'Update v30.6';
+    const APP_VERSION = '2026.12.30-v30.7';
+    const APP_VERSION_LABEL = 'Update v30.7';
     const APP_UPDATE_GUIDE = [
+      {
+        id: 'v307_compact_events_5h_drv_3h_rem_autolive',
+        title: 'Kompakte Events, 5h-Fahrdienst & 3h-Termin-Push + Auto-Live',
+        howTo: 'Events auf Start sind jetzt kompakt und lassen sich einzeln aufklappen. Autofahrer-Anfragen erscheinen erst 5 Std. vor Beginn (inkl. Push an alle), 3 Std. vor jedem Termin gibt es automatisch eine Erinnerung an alle, und Live-Sync + Push verbinden sich beim Öffnen komplett selbstständig.',
+        view: 'home',
+        selector: '#homeEventsAccordionContainer',
+        actionLabel: 'Zum Start',
+        actionView: 'home'
+      },
       {
         id: 'v306_ios_keyboard_viewport_push_teleport',
         title: 'iOS Tastatur- & Bild-Fix + Push-Teleport',
@@ -47112,6 +47297,814 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V30.7 — KOMPAKTE AUFKLAPPBARE START-EVENTS, 5H AUTOFAHRER-PUSH
+       (AN ALLE), 3H TERMIN-PUSH (AN ALLE) & AUTO-LIVE RECONNECT/SYNC ENGINE
+       ===================================================================== */
+    (function initJunefV307AutoLiveAndEventsEngine() {
+      const FIVE_HOURS_MS = 5 * 3600 * 1000;
+      const THREE_HOURS_MS = 3 * 3600 * 1000;
+      const DISMISSED_DRV_LS = 'junef_dismissed_drv_5h_v307';
+      const LOCAL_SENT_5H_LS = 'junef_sent_5h_drv_v307';
+      const LOCAL_SENT_3H_LS = 'junef_sent_3h_ev_v307';
+
+      let _expandedHomeEventIds = new Set();
+      let _showAllHomeEventsV307 = false;
+      let _lastHiddenAtV307 = 0;
+      let _autoHealBusyV307 = false;
+      let _lastAutoHealTsV307 = 0;
+      let _timedPushBusyV307 = false;
+
+      function toLocalIsoV307(d) {
+        const dt = d instanceof Date ? d : new Date();
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function addDaysLocalIsoV307(iso, days) {
+        const p = String(iso || '').split('-').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return iso;
+        const dt = new Date(p[0], p[1] - 1, p[2] + days);
+        return toLocalIsoV307(dt);
+      }
+
+      function loadJsonMapV307(key) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(key) || '{}');
+          return (obj && typeof obj === 'object') ? obj : {};
+        } catch (e) { return {}; }
+      }
+
+      function saveJsonMapV307(key, map) {
+        try {
+          // Prune entries older than 14 days so localStorage stays tiny
+          const cutoff = Date.now() - 14 * 86400 * 1000;
+          const clean = {};
+          Object.keys(map || {}).forEach(k => {
+            if (!map[k] || Number(map[k]) > cutoff) clean[k] = map[k];
+          });
+          localStorage.setItem(key, JSON.stringify(clean));
+        } catch (e) {}
+      }
+
+      function formatEtaGermanV307(msAhead) {
+        const mins = Math.max(0, Math.round(msAhead / 60000));
+        if (mins <= 5) return 'jetzt gleich';
+        if (mins < 60) return `ca. ${mins} Min.`;
+        const hrs = Math.floor(mins / 60);
+        const rem = mins % 60;
+        if (rem >= 45) return `ca. ${hrs + 1} Std.`;
+        if (rem >= 15) return `ca. ${hrs} Std. ${rem} Min.`;
+        return `ca. ${hrs} Std.`;
+      }
+
+      // -------------------------------------------------------------------
+      // 1. EXACT NEXT OCCURRENCE CALCULATOR (SINGLE, MULTI-DAY & WEEKLY!)
+      // -------------------------------------------------------------------
+      function getNextEventOccurrenceV307(ev, nowMs) {
+        if (!ev || !ev.date) return null;
+        const now = nowMs || Date.now();
+        const todayIso = toLocalIsoV307(new Date(now));
+        const baseStart = normalizeIsoDate(ev.date);
+        if (!baseStart) return null;
+        const baseEnd = getEventEndDate(ev) || baseStart;
+        const hasClock = !!(ev.time && /^\d{1,2}:\d{2}/.test(String(ev.time).trim()));
+        const timeStr = hasClock
+          ? String(ev.time).trim().slice(0, 5).replace(/^(\d):/, '0$1:')
+          : '09:00';
+
+        const rep = (typeof getEventRepeatInfo === 'function')
+          ? getEventRepeatInfo(ev)
+          : { weekly: false, scope: 'forever', until: '' };
+
+        let occDate = '';
+        let occEndDate = baseEnd;
+
+        if (rep && rep.weekly) {
+          // Scan today..today+35 days for the first valid weekly occurrence not yet expired!
+          for (let offset = 0; offset <= 35; offset++) {
+            const cand = addDaysLocalIsoV307(todayIso, offset);
+            if (cand < baseStart) continue;
+            if (rep.scope === 'until' && rep.until && cand > rep.until) break;
+            if (typeof eventCoversDate === 'function' && eventCoversDate(ev, cand)) {
+              const candStartMs = new Date(cand + 'T' + timeStr + ':00').getTime();
+              // Allow up to 2h after start on today so active events stay visible
+              if (offset === 0 && !isNaN(candStartMs) && now > candStartMs + 2 * 3600 * 1000 && hasClock) {
+                continue;
+              }
+              occDate = cand;
+              occEndDate = cand;
+              break;
+            }
+          }
+          // If baseStart is further than 35 days in the future
+          if (!occDate && baseStart > todayIso) {
+            occDate = baseStart;
+            occEndDate = baseEnd;
+          }
+        } else {
+          if (baseEnd < todayIso) return null;
+          occDate = (baseStart <= todayIso && baseEnd >= todayIso) ? todayIso : baseStart;
+          occEndDate = baseEnd;
+        }
+
+        if (!occDate) return null;
+        const startMs = new Date(occDate + 'T' + timeStr + ':00').getTime();
+        const endMs = hasClock
+          ? (startMs + 2 * 3600 * 1000)
+          : new Date(occEndDate + 'T23:59:00').getTime();
+        if (isNaN(startMs)) return null;
+
+        const isRunningToday = (occDate === todayIso) || (baseStart <= todayIso && baseEnd >= todayIso);
+        return {
+          occDate,
+          occEndDate,
+          startMs,
+          endMs,
+          timeStr,
+          hasClock,
+          isRunningToday,
+          isWeekly: !!(rep && rep.weekly)
+        };
+      }
+      window.getNextEventOccurrenceV307 = getNextEventOccurrenceV307;
+
+      function isInDriver5hWindowV307(ev, nowMs) {
+        if (!ev || !ev.askDrivers) return null;
+        const now = nowMs || Date.now();
+        const occ = getNextEventOccurrenceV307(ev, now);
+        if (!occ) return null;
+        // Show/notify ONLY from 5 hours before start until 2 hours after start!
+        if (now >= (occ.startMs - FIVE_HOURS_MS) && now <= (occ.startMs + 2 * 3600 * 1000)) {
+          return occ;
+        }
+        return null;
+      }
+
+      function isInReminder3hWindowV307(ev, nowMs) {
+        if (!ev || ev.groupId === 'private') return null;
+        const now = nowMs || Date.now();
+        const occ = getNextEventOccurrenceV307(ev, now);
+        if (!occ) return null;
+        // Show/notify from 3 hours before start until 15 min after start!
+        if (now >= (occ.startMs - THREE_HOURS_MS) && now <= (occ.startMs + 15 * 60 * 1000)) {
+          return occ;
+        }
+        return null;
+      }
+
+      // -------------------------------------------------------------------
+      // 2. COMPACT, INDIVIDUALLY EXPANDABLE START EVENTS + 5H DRIVER CARDS
+      // -------------------------------------------------------------------
+      window.toggleHomeEventCardV307 = function(evId) {
+        const key = String(evId || '');
+        if (!key) return;
+        if (_expandedHomeEventIds.has(key)) _expandedHomeEventIds.delete(key);
+        else _expandedHomeEventIds.add(key);
+        renderCompactHomeEventsV307();
+      };
+
+      window.toggleShowAllHomeEventsV307 = function() {
+        _showAllHomeEventsV307 = !_showAllHomeEventsV307;
+        renderCompactHomeEventsV307();
+      };
+
+      window.dismissDriverReq5hV307 = function(evId, occDate) {
+        const map = loadJsonMapV307(DISMISSED_DRV_LS);
+        map[`${evId}_${occDate}`] = Date.now();
+        saveJsonMapV307(DISMISSED_DRV_LS, map);
+        renderHomeDriverRequests5hV307();
+        showToast('Alles klar — Anfrage für diesen Termin ausgeblendet.');
+      };
+
+      function renderCompactHomeEventsV307() {
+        const accBox = document.getElementById('homeEventsAccordionContainer');
+        const runBox = document.getElementById('homeRunningEventsContainer');
+        if (!accBox) return;
+
+        const now = Date.now();
+        const todayIso = toLocalIsoV307(new Date(now));
+        const visEv = getVisibleEvents();
+
+        // Collect all upcoming/running marked Events with their next exact occurrence
+        const eventRows = [];
+        const shownIds = new Set();
+        visEv.forEach(ev => {
+          if (!ev || !ev.showInEvents) return;
+          const occ = getNextEventOccurrenceV307(ev, now);
+          if (!occ) return;
+          eventRows.push({ ev, occ });
+          shownIds.add(String(ev.id));
+        });
+
+        eventRows.sort((a, b) => a.occ.startMs - b.occ.startMs);
+
+        if (!eventRows.length) {
+          accBox.innerHTML = '';
+        } else {
+          const limit = _showAllHomeEventsV307 ? eventRows.length : 3;
+          const visibleSlice = eventRows.slice(0, limit);
+          const hiddenCount = Math.max(0, eventRows.length - visibleSlice.length);
+
+          let cardsHtml = visibleSlice.map(({ ev, occ }) => {
+            const eid = String(ev.id);
+            const isOpen = _expandedHomeEventIds.has(eid);
+            const badge = formatDateBadge(occ.occDate);
+            const running = occ.isRunningToday;
+            const untilLbl = running ? 'Heute' : (formatDaysUntilBadge(occ.occDate) || occ.occDate.split('-').reverse().join('.'));
+            const timeLbl = occ.hasClock ? `${escapeHtml(occ.timeStr)} Uhr` : 'Ganztägig';
+            const dateRangeLbl = (occ.occEndDate && occ.occEndDate !== occ.occDate)
+              ? `${occ.occDate.split('-').reverse().join('.')} – ${occ.occEndDate.split('-').reverse().join('.')}`
+              : occ.occDate.split('-').reverse().join('.');
+            const drvActiveNow = !!isInDriver5hWindowV307(ev, now);
+            const safeEid = escapeHtml(eid).replace(/'/g, "\\'");
+
+            return `<div class="card home-ev-mini-card ${running ? 'running' : ''} ${isOpen ? 'expanded' : ''}">
+              <button type="button" class="home-ev-mini-head" onclick="toggleHomeEventCardV307('${safeEid}')" aria-expanded="${isOpen ? 'true' : 'false'}">
+                <div class="home-ev-mini-date">
+                  <span class="d-day">${escapeHtml(badge.day)}</span>
+                  <span class="d-mon">${escapeHtml(badge.mon)}</span>
+                </div>
+                <div class="home-ev-mini-info">
+                  <div class="home-ev-mini-title-row">
+                    <span class="home-ev-mini-title">${escapeHtml(ev.title)}</span>
+                    <span class="pill ${running ? 'pill-green' : 'pill-copper'}" style="font-size:10px; padding:2px 7px; flex-shrink:0;">${escapeHtml(untilLbl)}</span>
+                  </div>
+                  <div class="home-ev-mini-sub">${timeLbl}${ev.location ? ' · ' + escapeHtml(ev.location) : ''}</div>
+                </div>
+                <span class="home-ev-mini-chev" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="home-ev-mini-body">
+                <div class="home-ev-mini-meta">
+                  <span><strong>Datum:</strong> ${escapeHtml(dateRangeLbl)}${occ.isWeekly ? ' (wöchentlich)' : ''}</span>
+                  <span><strong>Zeit:</strong> ${timeLbl}</span>
+                  <span><strong>Ort:</strong> ${escapeHtml(ev.location || 'Jugendetage')}</span>
+                </div>
+                ${ev.desc ? `<div class="home-ev-mini-desc">${escapeHtml(ev.desc)}</div>` : ''}
+                ${ev.imageUrl ? `<div style="margin-top:8px;" onclick="event.stopPropagation();">${renderEventFlyerHtml(ev)}</div>` : ''}
+                <div class="home-ev-mini-actions" onclick="event.stopPropagation();">
+                  <button type="button" class="btn btn-soft btn-xs" onclick="openEventInAppCalendarV287('${escapeHtml(occ.occDate)}')">Im Kalender</button>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="exportEventToDeviceCalendar('${safeEid}', event)">+ Handy-Kalender</button>
+                  ${drvActiveNow ? `<button type="button" class="btn btn-primary btn-xs" onclick="openDriverModalForEvent('${safeEid}')">Als Fahrer melden</button>` : ''}
+                </div>
+              </div>
+            </div>`;
+          }).join('');
+
+          if (hiddenCount > 0 || (_showAllHomeEventsV307 && eventRows.length > 3)) {
+            cardsHtml += `<button type="button" class="home-ev-more-toggle" onclick="toggleShowAllHomeEventsV307()">
+              ${_showAllHomeEventsV307 ? 'Weniger Events anzeigen ▲' : `+ ${hiddenCount} weitere${hiddenCount === 1 ? 's' : ''} Event${hiddenCount === 1 ? '' : 's'} anzeigen ⌄`}
+            </button>`;
+          }
+
+          accBox.innerHTML = cardsHtml;
+        }
+
+        // Remove duplicate big running-event banners for events already rendered compactly above!
+        if (runBox) {
+          const otherRunning = visEv.filter(ev => {
+            if (!ev || shownIds.has(String(ev.id))) return false;
+            const occ = getNextEventOccurrenceV307(ev, now);
+            return !!(occ && occ.isRunningToday && occ.occDate === todayIso);
+          });
+          if (!otherRunning.length) {
+            runBox.innerHTML = '';
+          } else {
+            runBox.innerHTML = otherRunning.map(ev => {
+              const eid = String(ev.id);
+              const occ = getNextEventOccurrenceV307(ev, now);
+              const isOpen = _expandedHomeEventIds.has('run_' + eid);
+              const timeLbl = occ && occ.hasClock ? `${escapeHtml(occ.timeStr)} Uhr` : 'Heute';
+              const safeEid = escapeHtml(eid).replace(/'/g, "\\'");
+              return `<div class="card home-ev-mini-card running ${isOpen ? 'expanded' : ''}" style="margin-bottom:8px !important;">
+                <button type="button" class="home-ev-mini-head" onclick="toggleHomeEventCardV307('run_${safeEid}')" aria-expanded="${isOpen ? 'true' : 'false'}">
+                  <div class="home-ev-mini-info">
+                    <div class="home-ev-mini-title-row">
+                      <span class="pill pill-green" style="font-size:10px; padding:2px 7px; flex-shrink:0;">Heute</span>
+                      <span class="home-ev-mini-title">${escapeHtml(ev.title)}</span>
+                    </div>
+                    <div class="home-ev-mini-sub">${timeLbl}${ev.location ? ' · ' + escapeHtml(ev.location) : ''}</div>
+                  </div>
+                  <span class="home-ev-mini-chev" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </button>
+                <div class="home-ev-mini-body">
+                  <div class="home-ev-mini-meta">
+                    <span><strong>Zeit:</strong> ${timeLbl}</span>
+                    <span><strong>Ort:</strong> ${escapeHtml(ev.location || 'Jugendetage')}</span>
+                  </div>
+                  ${ev.desc ? `<div class="home-ev-mini-desc">${escapeHtml(ev.desc)}</div>` : ''}
+                  ${ev.imageUrl ? `<div style="margin-top:8px;" onclick="event.stopPropagation();">${renderEventFlyerHtml(ev)}</div>` : ''}
+                  <div class="home-ev-mini-actions" onclick="event.stopPropagation();">
+                    <button type="button" class="btn btn-soft btn-xs" onclick="openEventInAppCalendarV287('${escapeHtml(todayIso)}')">Im Kalender</button>
+                  </div>
+                </div>
+              </div>`;
+            }).join('');
+          }
+        }
+      }
+
+      function renderHomeDriverRequests5hV307() {
+        const drvReqBox = document.getElementById('activeDriverRequestsContainer');
+        if (!drvReqBox) return;
+
+        const now = Date.now();
+        const me = (state.user && state.user.name) || '';
+        const meId = (state.user && state.user.id) || '';
+        const dismissed = loadJsonMapV307(DISMISSED_DRV_LS);
+        const visEv = getVisibleEvents();
+
+        let html = '';
+
+        // 1. Incoming passenger requests for MY registered rides
+        const myDrivesWithReqs = (state.driversToday || []).filter(d => {
+          if (!d || isGlobalDeleted('drivers', d.id)) return false;
+          const isMe = (meId && d.creatorId === meId) || (me && d.name === me);
+          return isMe && Array.isArray(d.pendingRequests) && d.pendingRequests.length > 0;
+        });
+        myDrivesWithReqs.forEach(d => {
+          d.pendingRequests.forEach(r => {
+            html += `<div class="card" style="margin-bottom:10px; border:1.5px solid var(--copper); background:linear-gradient(135deg, var(--surface), var(--copper-tint));">
+              <div class="page-kicker" style="margin-bottom:2px;">Neue Mitfahr-Anfrage</div>
+              <strong style="font-size:14.5px;">${escapeHtml(r.name)} möchte bei dir (${escapeHtml(d.eventTitle || d.route)}) mitfahren!</strong>
+              <div class="drv-5h-actions">
+                <button type="button" class="btn btn-primary btn-xs" onclick="respondRideRequest('${d.id}','${r.id}',true)">Annehmen</button>
+                <button type="button" class="btn btn-danger btn-xs" onclick="respondRideRequest('${d.id}','${r.id}',false)">Ablehnen</button>
+              </div>
+            </div>`;
+          });
+        });
+
+        // 2. Autofahrer-Anfragen NUR im 5-Stunden-Fenster vor Terminbeginn (kein Heiligabend Tage vorher!)
+        const urgentDriverEvs = [];
+        visEv.forEach(ev => {
+          const occ = isInDriver5hWindowV307(ev, now);
+          if (!occ) return;
+          if (typeof userAlreadyDrivingForEvent === 'function' && userAlreadyDrivingForEvent(ev)) return;
+          if (dismissed[`${ev.id}_${occ.occDate}`]) return;
+          urgentDriverEvs.push({ ev, occ });
+        });
+        urgentDriverEvs.sort((a, b) => a.occ.startMs - b.occ.startMs);
+
+        urgentDriverEvs.forEach(({ ev, occ }) => {
+          const eta = formatEtaGermanV307(occ.startMs - now);
+          const timeLbl = occ.hasClock ? `${escapeHtml(occ.timeStr)} Uhr` : 'Heute';
+          const safeEid = escapeHtml(String(ev.id)).replace(/'/g, "\\'");
+          const safeOcc = escapeHtml(occ.occDate).replace(/'/g, "\\'");
+          html += `<div class="card" style="margin-bottom:10px; border:1.5px solid var(--pine-deep);">
+            <div class="page-kicker" style="margin-bottom:2px;">Autofahrer-Anfrage · in ${escapeHtml(eta)}</div>
+            <strong style="font-size:14.5px;">Bist du Autofahrer und fährst zu „${escapeHtml(ev.title)}“ (${timeLbl})?</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escapeHtml(ev.location || 'Jugendetage')}</div>
+            <div class="drv-5h-actions">
+              <button type="button" class="btn btn-primary btn-xs" onclick="openDriverModalForEvent('${safeEid}')">Ich fahre hin</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="dismissDriverReq5hV307('${safeEid}','${safeOcc}')">Fahre nicht</button>
+            </div>
+          </div>`;
+        });
+
+        // 3. Unanswered driver polls in my chats (within last 24h)
+        if (state.user && state.user.isDriver) {
+          const myGrps = (state.user.groups || [DEFAULT_MAIN_GROUP_ID]);
+          let newPollMatch = null;
+          myGrps.forEach(gid => {
+            (state.messages[gid] || []).slice(-20).forEach(m => {
+              if (!m || m.deletedBy || !m.poll) return;
+              if (m.createdAt && (now - Number(m.createdAt)) > 24 * 3600 * 1000) return;
+              const q = String(m.poll.question || '') + ' ' + (m.poll.options || []).map(o => o.label).join(' ');
+              if (!/auto|fahr|mitfahr/i.test(q)) return;
+              const voted = (m.poll.options || []).some(o => (o.votes || []).includes(me));
+              if (!voted && (!newPollMatch || (m.createdAt || 0) > (newPollMatch.createdAt || 0))) {
+                newPollMatch = { gid, msg: m };
+              }
+            });
+          });
+          if (newPollMatch) {
+            html += `<div class="card" style="margin-bottom:10px; border:1px solid var(--copper);">
+              <div class="page-kicker" style="margin-bottom:2px;">Fahrdienst-Umfrage im Chat</div>
+              <strong style="font-size:14.5px;">${escapeHtml(newPollMatch.msg.poll.question)}</strong>
+              <div class="drv-5h-actions">
+                <button type="button" class="btn btn-copper btn-xs" onclick="navigate('chats'); setTimeout(() => openChatGroup('${newPollMatch.gid}'), 60);">Abstimmen</button>
+              </div>
+            </div>`;
+          }
+        }
+
+        drvReqBox.innerHTML = html;
+      }
+
+      // Override renderInAppReminders -> exact 3-hour window + weekly recurrence support!
+      const _origRenderInAppRemV307 = renderInAppReminders;
+      renderInAppReminders = function() {
+        const box = document.getElementById('inAppRemindersContainer');
+        if (!box) return;
+        const alerts = [];
+        const now = Date.now();
+        const todayIso = toLocalIsoV307(new Date(now));
+
+        // 1. Reading Plan due today
+        const p = state.readingPlan;
+        if (p && p.remind && p.days && p.days.length) {
+          const due = p.days.find(d => d.date <= todayIso && d.status !== 'done');
+          if (due) {
+            alerts.push(`
+              <div class="card reminder-alert-card" onclick="bibleSubTab='plan'; if(typeof setBibleSubTab==='function') setBibleSubTab('plan'); navigate('bible');" style="cursor:pointer;">
+                <div>
+                  <div class="page-kicker" style="margin-bottom:2px; color:#1f8a4c;">Bibelleseplan-Erinnerung</div>
+                  <strong style="font-size:14.5px;">Heute dran: ${escapeHtml(due.label)}</strong>
+                  <div style="font-size:12px; color:var(--muted);">ca. ${due.estMin} Min. · Erinnerungszeit: ${escapeHtml(p.remindTime || '20:00')} Uhr</div>
+                </div>
+              </div>`);
+          }
+        }
+
+        // 2. Upcoming Calendar events within 3 hours!
+        getVisibleEvents().forEach(ev => {
+          const occ = isInReminder3hWindowV307(ev, now);
+          if (!occ) return;
+          const eta = formatEtaGermanV307(occ.startMs - now);
+          const timeLbl = occ.hasClock ? `${escapeHtml(occ.timeStr)} Uhr` : 'Heute';
+          alerts.push(`
+            <div class="card reminder-alert-card" onclick="openEventInAppCalendarV287('${escapeHtml(occ.occDate)}')" style="cursor:pointer;">
+              <div>
+                <div class="page-kicker" style="margin-bottom:2px; color:#1f8a4c;">Termin in Kürze · ${escapeHtml(eta)}</div>
+                <strong style="font-size:14.5px;">${escapeHtml(ev.title)} · ${timeLbl}</strong>
+                <div style="font-size:12px; color:var(--muted);">${escapeHtml(ev.location || 'Jugendetage')}</div>
+              </div>
+            </div>`);
+        });
+
+        box.innerHTML = alerts.join('');
+      };
+
+      // Hook renderHome so V30.7 always owns compact Start Events & 5h Driver Requests!
+      const _origRenderHomeV307 = renderHome;
+      renderHome = function() {
+        const res = _origRenderHomeV307();
+        try { renderCompactHomeEventsV307(); } catch (e) {}
+        try { renderHomeDriverRequests5hV307(); } catch (e) {}
+        try { renderInAppReminders(); } catch (e) {}
+        return res;
+      };
+
+      // -------------------------------------------------------------------
+      // 3. TIMED SERVER WEB-PUSH DISPATCHER:
+      //    - 5h BEFORE: Autofahrer-Anfrage an ALLE (für askDrivers-Termine)
+      //    - 3h BEFORE: Termin-Erinnerung an ALLE (für alle Termine)
+      // -------------------------------------------------------------------
+      async function claimGlobalTimedPushKeyV307(settingKey) {
+        // Fast check against cached app_settings
+        const rows = Array.isArray(window.__lastSyncAppSettings) ? window.__lastSyncAppSettings : [];
+        if (rows.some(r => r && r.key === settingKey)) return false;
+        if (!sbClient) return false;
+        try {
+          const { data } = await sbClient.from('app_settings').select('key').eq('key', settingKey).maybeSingle();
+          if (data && data.key) {
+            rows.push({ key: settingKey, value: '1' });
+            return false;
+          }
+          await upsertAppSetting(settingKey, {
+            ts: Date.now(),
+            by: (state.user && state.user.id) || 'client'
+          });
+          rows.push({ key: settingKey, value: '1' });
+          window.__lastSyncAppSettings = rows;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function checkAndDispatchTimedEventPushesV307() {
+        if (_timedPushBusyV307 || !isStrictApprovedUser()) return;
+        _timedPushBusyV307 = true;
+        try {
+          const now = Date.now();
+          const visEv = getVisibleEvents();
+          const local5h = loadJsonMapV307(LOCAL_SENT_5H_LS);
+          const local3h = loadJsonMapV307(LOCAL_SENT_3H_LS);
+          let changed5h = false;
+          let changed3h = false;
+
+          for (const ev of visEv) {
+            if (!ev || !ev.id || ev.groupId === 'private') continue;
+            const safeId = String(ev.id).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48);
+            const isGroupScoped = !!(ev.groupId && ev.groupId !== 'public' && ev.groupId !== 'g_all' && ev.groupId !== DEFAULT_MAIN_GROUP_ID);
+
+            // A) 5 Stunden vor Termin: Autofahrer-Anfrage an ALLE!
+            const occ5h = isInDriver5hWindowV307(ev, now);
+            if (occ5h) {
+              const localKey = `${safeId}_${occ5h.occDate}`;
+              const settingKey = `drv_push_5h_${safeId}_${occ5h.occDate}`;
+              const timeLbl = occ5h.hasClock ? `${occ5h.timeStr} Uhr` : 'heute';
+              const etaTxt = formatEtaGermanV307(occ5h.startMs - now);
+
+              if (!local5h[localKey]) {
+                local5h[localKey] = now;
+                changed5h = true;
+
+                // Send global Server Web-Push to ALL members (once per occurrence!)
+                const claimed = await claimGlobalTimedPushKeyV307(settingKey);
+                if (claimed && typeof window.triggerServerWebPush === 'function') {
+                  window.triggerServerWebPush({
+                    scope: isGroupScoped ? 'group' : 'all',
+                    groupId: isGroupScoped ? ev.groupId : '',
+                    includeSender: true,
+                    title: `Autofahrer-Anfrage · ${ev.title}`,
+                    body: `In ${etaTxt} (${timeLbl}${ev.location ? ' · ' + ev.location : ''}): Bist du Autofahrer und fährst hin? Tippe hier!`,
+                    view: 'drivers',
+                    action: 'driver_offer',
+                    eventId: String(ev.id),
+                    date: occ5h.occDate
+                  }).catch(() => {});
+                } else if (!document.hidden && typeof window.showTopActionPopup === 'function') {
+                  // Also show subtle clickable top banner locally if not yet seen on this device
+                  window.showTopActionPopup({
+                    kicker: 'Autofahrer-Anfrage · in ' + etaTxt,
+                    title: `Fährst du zu „${ev.title}“?`,
+                    body: `${timeLbl}${ev.location ? ' · ' + ev.location : ''} — Tippen zum Melden`,
+                    action: () => handleNotificationDeepLink({ view: 'drivers', action: 'driver_offer', eventId: String(ev.id), date: occ5h.occDate })
+                  });
+                }
+              }
+            }
+
+            // B) 3 Stunden vor Termin: Termin-Erinnerung an ALLE!
+            const occ3h = isInReminder3hWindowV307(ev, now);
+            if (occ3h) {
+              const localKey = `${safeId}_${occ3h.occDate}`;
+              const settingKey = `ev_push_3h_${safeId}_${occ3h.occDate}`;
+              const timeLbl = occ3h.hasClock ? `${occ3h.timeStr} Uhr` : 'heute';
+              const etaTxt = formatEtaGermanV307(occ3h.startMs - now);
+
+              if (!local3h[localKey]) {
+                local3h[localKey] = now;
+                changed3h = true;
+
+                const claimed = await claimGlobalTimedPushKeyV307(settingKey);
+                if (claimed && typeof window.triggerServerWebPush === 'function') {
+                  window.triggerServerWebPush({
+                    scope: isGroupScoped ? 'group' : 'all',
+                    groupId: isGroupScoped ? ev.groupId : '',
+                    includeSender: true,
+                    title: `Termin in Kürze: ${ev.title}`,
+                    body: `Heute um ${timeLbl}${ev.location ? ' · ' + ev.location : ''} (${etaTxt}) — der Termin steht an!`,
+                    view: 'calendar',
+                    eventId: String(ev.id),
+                    date: occ3h.occDate
+                  }).catch(() => {});
+                } else if (typeof sendDeviceNotification === 'function') {
+                  sendDeviceNotification(
+                    `Termin in Kürze: ${ev.title}`,
+                    `Heute um ${timeLbl}${ev.location ? ' · ' + ev.location : ''} (${etaTxt})`,
+                    'ev3h-' + localKey,
+                    { view: 'calendar', date: occ3h.occDate, eventId: String(ev.id) }
+                  );
+                }
+              }
+            }
+          }
+
+          if (changed5h) saveJsonMapV307(LOCAL_SENT_5H_LS, local5h);
+          if (changed3h) saveJsonMapV307(LOCAL_SENT_3H_LS, local3h);
+        } catch (e) {} finally {
+          _timedPushBusyV307 = false;
+        }
+      }
+      window.checkAndDispatchTimedEventPushesV307 = checkAndDispatchTimedEventPushesV307;
+
+      // Also support deep-linking directly into Driver Offer Modal (eventId / n_event)!
+      try {
+        const sp = new URLSearchParams(location.search);
+        const nEv = sp.get('n_event') || '';
+        if (nEv) {
+          if (window.__pendingNotifDeepLink) {
+            window.__pendingNotifDeepLink.eventId = nEv;
+          } else {
+            window.__pendingNotifDeepLink = { view: sp.get('n_view') || 'drivers', eventId: nEv, date: sp.get('n_date') || '' };
+          }
+          const clean = new URL(location.href);
+          clean.searchParams.delete('n_event');
+          history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
+        }
+      } catch (e) {}
+
+      const _origDeepLinkV307 = window.handleNotificationDeepLink;
+      window.handleNotificationDeepLink = async function(rawInfo) {
+        if (!rawInfo) return;
+        const d = Object.assign({}, (rawInfo.data && typeof rawInfo.data === 'object') ? rawInfo.data : {}, rawInfo);
+        const evId = d.eventId || d.event_id || d.n_event || '';
+        if (d.view === 'drivers' && evId) {
+          if (typeof isStrictApprovedUser === 'function' && !isStrictApprovedUser()) {
+            window.__pendingNotifDeepLink = Object.assign({}, d, { eventId: evId });
+            return;
+          }
+          window.__suppressTourForDeepLinkUntil = Date.now() + 8000;
+          navigate('drivers');
+          setTimeout(() => {
+            if (typeof openDriverModalForEvent === 'function') openDriverModalForEvent(evId);
+          }, 160);
+          return;
+        }
+        return _origDeepLinkV307(d);
+      };
+
+      // -------------------------------------------------------------------
+      // 4. ENHANCE SYNC_CONFIG TO PASS UPCOMING EVENTS TO SERVICE WORKER
+      //    (So SW sends 5h driver & 3h event notifications even when closed!)
+      // -------------------------------------------------------------------
+      const _origSyncSwCfgV307 = syncSwNotificationConfig;
+      syncSwNotificationConfig = async function() {
+        await _origSyncSwCfgV307();
+        try {
+          if (!('serviceWorker' in navigator)) return;
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sw = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
+          if (!sw) return;
+          const now = Date.now();
+          const upcomingEvents = getVisibleEvents()
+            .filter(ev => ev && ev.id && ev.groupId !== 'private')
+            .map(ev => {
+              const occ = getNextEventOccurrenceV307(ev, now);
+              if (!occ) return null;
+              return {
+                id: String(ev.id),
+                title: ev.title || 'Termin',
+                occDate: occ.occDate,
+                startMs: occ.startMs,
+                timeStr: occ.timeStr,
+                hasClock: occ.hasClock,
+                location: ev.location || 'Jugendetage',
+                askDrivers: !!ev.askDrivers,
+                groupId: ev.groupId || 'public'
+              };
+            })
+            .filter(Boolean)
+            .slice(0, 40);
+          sw.postMessage({ type: 'SYNC_UPCOMING_EVENTS', events: upcomingEvents });
+        } catch (e) {}
+      };
+
+      // -------------------------------------------------------------------
+      // 5. AUTOMATIC LIVE RECONNECT + AUTO SYNC + AUTO PUSH SELF-HEAL
+      //    (Never forces manual "Verbinden" or re-enabling Push on resume!)
+      // -------------------------------------------------------------------
+      function updateLiveBadgesUiV307(connecting) {
+        const pEl = document.getElementById('sbConnPill');
+        if (pEl) {
+          if (sbClient) {
+            pEl.textContent = 'Live verbunden';
+            pEl.className = 'pill pill-green';
+          } else if (connecting || navigator.onLine) {
+            pEl.textContent = 'Verbindet automatisch…';
+            pEl.className = 'pill pill-copper';
+          }
+        }
+        const dot = document.getElementById('liveSyncDotMob');
+        if (dot && sbClient) {
+          dot.classList.remove('offline');
+        }
+      }
+
+      window.autoHealLiveAndPushV307 = async function(reason) {
+        if (_autoHealBusyV307) return;
+        const now = Date.now();
+        if (reason !== 'boot' && reason !== 'resume' && (now - _lastAutoHealTsV307) < 3500) return;
+        _autoHealBusyV307 = true;
+        _lastAutoHealTsV307 = now;
+        try {
+          if (!navigator.onLine) return;
+          updateLiveBadgesUiV307(true);
+
+          // 1. Ensure sbClient exists automatically (zero manual button clicks!)
+          if (!sbClient) {
+            if (typeof window.ensureSupabaseConnectedV291 === 'function') {
+              await window.ensureSupabaseConnectedV291(true);
+            } else if (window.supabase) {
+              let conf = null;
+              try { conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null'); } catch (e) {}
+              if (!conf || !conf.url || !conf.key || !/^https?:\/\//.test(conf.url)) {
+                conf = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+              }
+              await initSupabase(conf.url, conf.key, true);
+            }
+          }
+          updateLiveBadgesUiV307(false);
+          if (!sbClient) return;
+
+          // 2. Keep auth token fresh silently on app resume (so RLS & Realtime never stall!)
+          try {
+            const { data: sData } = await sbClient.auth.getSession();
+            const sess = sData && sData.session;
+            const expAt = sess && sess.expires_at ? (Number(sess.expires_at) * 1000) : 0;
+            if (!sess || (expAt && expAt - Date.now() < 5 * 60 * 1000)) {
+              await sbClient.auth.refreshSession().catch(() => {});
+            }
+          } catch (e) {}
+
+          // 3. Re-establish Realtime WebSocket if returning from background or channel dropped!
+          const wasAwayMs = _lastHiddenAtV307 ? (Date.now() - _lastHiddenAtV307) : 0;
+          const chState = sbRealtimeChannel && (sbRealtimeChannel.state || '');
+          const needsRtRebuild = !sbRealtimeChannel ||
+            chState === 'closed' || chState === 'errored' ||
+            (reason === 'resume' && wasAwayMs > 5000);
+          if (needsRtRebuild && typeof setupRealtimeSubscriptions === 'function') {
+            setupRealtimeSubscriptions();
+          }
+
+          // 4. Keep periodic live auto-sync timer running
+          if (typeof startLiveAutoSync === 'function') startLiveAutoSync();
+
+          // 5. Pull latest live data right away
+          await syncFromSupabase(true).catch(() => {});
+          if (currentView === 'chats' && typeof syncChatMessagesFast === 'function') {
+            syncChatMessagesFast().catch(() => {});
+          }
+
+          // 6. Auto-heal Push subscription & SW config silently (never asks user to re-enable!)
+          if (('Notification' in window) && Notification.permission === 'granted') {
+            try {
+              if (typeof window.ensureWebPushSubscriptionV283 === 'function') {
+                await window.ensureWebPushSubscriptionV283();
+              }
+              if (typeof syncSwNotificationConfig === 'function') {
+                await syncSwNotificationConfig();
+              }
+            } catch (e) {}
+          }
+
+          // 7. Refresh diagnostics / connection pills automatically if user is on profile/settings
+          updateLiveBadgesUiV307(false);
+          if (currentView === 'profile') {
+            try { if (typeof renderPushDiagnosticsV286 === 'function') renderPushDiagnosticsV286(); } catch (e) {}
+          }
+
+          // 8. Check 5h driver request & 3h event reminder pushes!
+          await checkAndDispatchTimedEventPushesV307();
+        } catch (e) {} finally {
+          _autoHealBusyV307 = false;
+        }
+      };
+
+      // Make sure renderProfile never flashes "Nicht verbunden" while auto-connecting!
+      const _origRenderProfileV307 = renderProfile;
+      renderProfile = function() {
+        const res = _origRenderProfileV307();
+        if (!sbClient && navigator.onLine) {
+          updateLiveBadgesUiV307(true);
+          window.autoHealLiveAndPushV307('profile').catch(() => {});
+        } else {
+          updateLiveBadgesUiV307(false);
+        }
+        return res;
+      };
+
+      // Lifecycle listeners: seamless instant auto-reconnect & live sync on every app return!
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          _lastHiddenAtV307 = Date.now();
+        } else {
+          window.autoHealLiveAndPushV307('resume').catch(() => {});
+        }
+      });
+      window.addEventListener('pageshow', (ev) => {
+        window.autoHealLiveAndPushV307(ev && ev.persisted ? 'resume' : 'pageshow').catch(() => {});
+      });
+      window.addEventListener('focus', () => {
+        window.autoHealLiveAndPushV307('focus').catch(() => {});
+      });
+      window.addEventListener('online', () => {
+        window.autoHealLiveAndPushV307('online').catch(() => {});
+      });
+
+      // Boot self-heal & continuous watchdog (checks connection + 5h/3h timed pushes!)
+      setTimeout(() => { window.autoHealLiveAndPushV307('boot').catch(() => {}); }, 1800);
+      setTimeout(() => {
+        if (!sbClient && navigator.onLine) window.autoHealLiveAndPushV307('boot').catch(() => {});
+        else checkAndDispatchTimedEventPushesV307().catch(() => {});
+      }, 6500);
+      setInterval(() => {
+        if (document.hidden) return;
+        if (!sbClient && navigator.onLine) {
+          window.autoHealLiveAndPushV307('watchdog').catch(() => {});
+        } else if (sbClient) {
+          const chState = sbRealtimeChannel && (sbRealtimeChannel.state || '');
+          if (!sbRealtimeChannel || chState === 'closed' || chState === 'errored') {
+            if (typeof setupRealtimeSubscriptions === 'function') setupRealtimeSubscriptions();
+          }
+          checkAndDispatchTimedEventPushesV307().catch(() => {});
+          if (currentView === 'home') {
+            try { renderHomeDriverRequests5hV307(); } catch (e) {}
+            try { renderInAppReminders(); } catch (e) {}
+          }
+        }
+      }, 30000);
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -47251,4 +48244,4 @@ end $$;`;
 
 
 
-<!-- Junef v30.6 -->
+<!-- Junef v30.7 -->

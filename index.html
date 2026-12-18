@@ -7812,6 +7812,157 @@
       transition: box-shadow 0.3s ease;
     }
 
+  
+    /* =====================================================================
+       JUNEF V30.6 — KOMPLETTES iOS DEBUGGING (TASTATUR, BILD/VIEWPORT,
+       KEIN AUTO-ZOOM, STABILER HINTERGRUND) & PUSH-TELEPORT UI
+       ===================================================================== */
+
+    /* 1. iOS Safari/PWA Anti-Auto-Zoom: ALL inputs/textareas/selects >= 16px on iOS! */
+    body.ios-device input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    body.ios-device textarea,
+    body.ios-device select,
+    body.ios-device .input,
+    body.ios-device .textarea,
+    body.ios-device .select,
+    body.ios-device .snap-comment-form input,
+    body.ios-device .collab-table input,
+    body.ios-device .qty-stepper input {
+      font-size: 16px !important;
+      -webkit-text-size-adjust: 100% !important;
+    }
+
+    /* 2. Rock-solid Background Image on iOS (never stretches, jumps, or shows white/black bars when keyboard opens!) */
+    body.ios-device #appForestBackdrop {
+      position: fixed !important;
+      top: -80px !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: -80px !important;
+      width: 100vw !important;
+      height: auto !important;
+      min-height: calc(100vh + 160px) !important;
+      transform: none !important;
+      will-change: auto !important;
+      background-size: cover !important;
+      background-position: center center !important;
+    }
+    @media (max-width: 860px) {
+      body.ios-device #appForestBackdrop {
+        background-position: center bottom !important;
+      }
+    }
+
+    /* 3. iOS Fullscreen Chat + Keyboard: single authoritative viewport geometry, zero header/image jump! */
+    body.ios-device.chat-fullscreen-active {
+      position: static !important;
+      overflow: hidden !important;
+      height: 100% !important;
+    }
+    body.ios-device.chat-fullscreen-active #chatLayout {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: var(--junef-vv-top, 0px) !important;
+      bottom: auto !important;
+      width: 100% !important;
+      height: var(--junef-vv-height, 100dvh) !important;
+      min-height: 0 !important;
+      max-height: var(--junef-vv-height, 100dvh) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      z-index: 92 !important;
+    }
+    body.ios-device.chat-fullscreen-active #chatLayout .chat-main {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    body.ios-device.chat-fullscreen-active .chat-header {
+      flex-shrink: 0 !important;
+      padding-top: calc(10px + var(--safe-top, 0px)) !important;
+    }
+    body.ios-device.chat-fullscreen-active.keyboard-open .chat-header {
+      padding-top: calc(10px + max(0px, var(--safe-top, 0px) - var(--junef-vv-top, 0px))) !important;
+    }
+    body.ios-device.chat-fullscreen-active .chat-messages {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior: contain !important;
+    }
+    body.ios-device.chat-fullscreen-active .chat-composer {
+      flex-shrink: 0 !important;
+      padding: 8px 10px calc(10px + var(--safe-bottom, 0px)) !important;
+    }
+    body.ios-device.chat-fullscreen-active.keyboard-open .chat-composer {
+      padding-bottom: 8px !important;
+    }
+
+    /* 4. iOS Modals & Fullscreen Games: never trapped behind keyboard or iPhone notch! */
+    body.ios-device.keyboard-open .modal-backdrop.open {
+      position: fixed !important;
+      top: var(--junef-vv-top, 0px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: auto !important;
+      height: var(--junef-vv-height, 100dvh) !important;
+      align-items: flex-start !important;
+      padding: calc(8px + max(0px, var(--safe-top, 0px) - var(--junef-vv-top, 0px))) 12px 12px !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    body.ios-device.keyboard-open .modal-backdrop.open .modal-box {
+      max-height: calc(var(--junef-vv-height, 100dvh) - 24px) !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      margin: 0 auto !important;
+    }
+    body.ios-device.games-fullscreen-active #view-quiz {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: var(--junef-vv-top, 0px) !important;
+      bottom: auto !important;
+      height: var(--junef-vv-height, 100dvh) !important;
+      max-height: var(--junef-vv-height, 100dvh) !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      padding-top: calc(8px + max(0px, var(--safe-top, 0px) - var(--junef-vv-top, 0px))) !important;
+    }
+    body.ios-device .kb-key,
+    body.ios-device .quiz-opt-btn,
+    body.ios-device .top-live-popup {
+      touch-action: manipulation !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+    }
+
+    /* 5. Top In-App Push Banner: crisp iOS tap target, never blocked by safe-area or swipe jitter */
+    .top-live-popup-host {
+      top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 10px) !important;
+      z-index: 9999 !important;
+    }
+    .top-live-popup {
+      touch-action: manipulation !important;
+      -webkit-tap-highlight-color: rgba(166, 116, 76, 0.20) !important;
+      min-height: 58px !important;
+    }
+
+    /* 6. Online Duels on Mobile: show "Deine Online-Duelle" (with Accept/Play buttons!) ABOVE the request form! */
+    @media (max-width: 1100px) {
+      #quizPanel-multi > .dashboard-cols {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      #quizPanel-multi > .dashboard-cols > .card:nth-child(2) {
+        order: -1 !important;
+      }
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -10614,9 +10765,18 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.30-v30.5';
-    const APP_VERSION_LABEL = 'Update v30.5';
+    const APP_VERSION = '2026.12.30-v30.6';
+    const APP_VERSION_LABEL = 'Update v30.6';
     const APP_UPDATE_GUIDE = [
+      {
+        id: 'v306_ios_keyboard_viewport_push_teleport',
+        title: 'iOS Tastatur- & Bild-Fix + Push-Teleport',
+        howTo: 'Komplett für iPhone & iPad überarbeitet: kein Auto-Zoom oder verrutschtes Bild mehr bei der Tastatur, und Tippen auf Push-Benachrichtigungen (in und außerhalb der App) teleportiert jetzt direkt zum Spiel, zur Anfrage, zum Chat oder Termin.',
+        view: 'quiz',
+        selector: '#gamesHubOverview',
+        actionLabel: 'Zu den Spielen',
+        actionView: 'quiz'
+      },
       {
         id: 'v305_games_explain_multi_more_auto',
         title: 'Spiele-Fix, Bibel-Erklärungen, Mehr-Tab & Auto-Sync',
@@ -25159,10 +25319,7 @@ end $$;`;
       }
     }
 
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncMobileChatKeyboardViewport);
-      window.visualViewport.addEventListener('scroll', syncMobileChatKeyboardViewport);
-    }
+    /* visualViewport unified in V30.6 iOS keyboard engine */
     document.getElementById('chatInput')?.addEventListener('focus', () => {
       setTimeout(() => {
         syncMobileChatKeyboardViewport();
@@ -31229,15 +31386,7 @@ end $$;`;
         }
       }, true);
 
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-          syncKeyboardMetrics();
-          if (document.body.classList.contains('keyboard-open')) {
-            clearTimeout(kbScrollTimeout);
-            kbScrollTimeout = setTimeout(ensureFocusedFieldVisible, 80);
-          }
-        });
-      }
+      /* visualViewport resize unified in V30.6 iOS keyboard engine */
     })();
 
 
@@ -32169,8 +32318,7 @@ end $$;`;
         });
       }
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncChatKeyboardLiftV2612);
-        window.visualViewport.addEventListener('scroll', syncChatKeyboardLiftV2612);
+        /* visualViewport unified in V30.6 iOS keyboard engine */
       }
       window.addEventListener('resize', syncChatKeyboardLiftV2612);
       window.addEventListener('orientationchange', () => {
@@ -32365,7 +32513,7 @@ end $$;`;
                 kicker: (grp && grp.name) || 'Neuer Chat',
                 title: m.sender || 'Neue Nachricht',
                 body: m.media ? (m.media.isVoice ? 'Sprachnachricht' : 'Neues Medium hochgeladen') : (m.text || 'Neue Nachricht'),
-                action: () => { navigate('chats'); setTimeout(() => openChatGroup(gid), 40); }
+                action: () => handleNotificationDeepLink({ view: 'chats', groupId: gid })
               });
             }
           }
@@ -32379,11 +32527,11 @@ end $$;`;
             kicker: 'Schnell-Chat · Neu hochgeladen',
             title: `${sp.sender || 'Mitglied'} hat einen Moment geteilt`,
             body: sp.postCaption || 'Tippen zum direkten Ansehen',
-            action: () => { navigate('fastchat'); setTimeout(() => openSnapViewer(sp.id), 140); }
+            action: () => handleNotificationDeepLink({ view: 'fastchat', snapId: sp.id })
           });
         }
 
-        // Online Duel Invite popup -> opens Online Duels directly to accept!
+        // Online Duel Invite popup -> teleports straight to the exact duel invite to accept!
         const newDuels = (state.duels || []).filter(d => d && d.id && !prevDuels.has(String(d.id)) && d.status === 'pending' && String(d.opponent || '').trim().toLowerCase() === meName);
         if (newDuels.length) {
           const dl = newDuels[0];
@@ -32391,7 +32539,7 @@ end $$;`;
             kicker: 'Online-Spielanfrage',
             title: `${dl.challenger} fordert dich heraus!`,
             body: 'Tippen zum Annehmen & direkt spielen',
-            action: () => { navigate('quiz'); setTimeout(() => enterGameArena('multi'), 60); }
+            action: () => handleNotificationDeepLink({ view: 'quiz', arena: 'multi', duelId: dl.id, duelCode: dl.code || '' })
           });
         }
 
@@ -32403,7 +32551,7 @@ end $$;`;
             kicker: 'Kalender · Neuer Termin',
             title: ev.title || 'Neuer Termin',
             body: `${formatEventDateRange(ev)}${ev.time ? ' · ' + ev.time + ' Uhr' : ''}`,
-            action: () => { calSelectedDate = ev.date; navigate('calendar'); }
+            action: () => handleNotificationDeepLink({ view: 'calendar', date: ev.date })
           });
         }
 
@@ -32415,7 +32563,7 @@ end $$;`;
               kicker: 'Admin · Account-Anfrage',
               title: `${newP[0].name || 'Neues Mitglied'} wartet auf Freigabe`,
               body: 'Tippen zum Prüfen & Freigeben',
-              action: () => navigate('profile')
+              action: () => handleNotificationDeepLink({ view: 'admin', action: 'pending' })
             });
           }
         }
@@ -46575,6 +46723,395 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V30.6 — ROCK-SOLID PUSH-TELEPORT (IN-APP & OUTSIDE-APP) +
+       KOMPLETTES iOS KEYBOARD & VIEWPORT DEBUGGING
+       ===================================================================== */
+    (function initJunefV306PushAndIosEngine() {
+      // -------------------------------------------------------------------
+      // 1. RELIABLE iOS DETECTION (iPhone, iPad, iPadOS desktop UA, PWA)
+      // -------------------------------------------------------------------
+      const isIosDeviceV306 = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIosDeviceV306) {
+        document.documentElement.classList.add('ios-device');
+        document.body.classList.add('ios-device');
+      }
+
+      // -------------------------------------------------------------------
+      // 2. SINGLE UNIFIED iOS-SAFE KEYBOARD & VISUALVIEWPORT ENGINE
+      //    (Replaces all 3 fighting listeners; zero screen/image jump!)
+      // -------------------------------------------------------------------
+      let _baseViewportH = Math.max(window.innerHeight || 0, (window.visualViewport ? window.visualViewport.height : 0));
+      let _vvRaf = 0;
+      let _lastKbState = false;
+      let _lastScrollTimer = null;
+
+      function isEditableNodeV306(el) {
+        if (!el) return false;
+        const tag = el.tagName;
+        if (tag === 'TEXTAREA') return true;
+        if (el.isContentEditable) return true;
+        if (tag === 'INPUT') {
+          const t = (el.type || 'text').toLowerCase();
+          return !['checkbox', 'radio', 'file', 'color', 'range', 'hidden', 'button', 'submit', 'reset'].includes(t);
+        }
+        return false;
+      }
+
+      function applyUnifiedViewportV306() {
+        _vvRaf = 0;
+        const vv = window.visualViewport;
+        const winH = window.innerHeight || document.documentElement.clientHeight || 0;
+        const vvH = vv ? Math.round(vv.height) : winH;
+        const vvTop = vv ? Math.max(0, Math.round(vv.offsetTop || 0)) : 0;
+        const activeEl = document.activeElement;
+        const editable = isEditableNodeV306(activeEl);
+
+        if (!editable && vvH > 340) {
+          _baseViewportH = Math.max(_baseViewportH, vvH);
+        }
+
+        const deltaInner = Math.max(0, Math.round(winH - vvH - vvTop));
+        const deltaBase = Math.max(0, Math.round(_baseViewportH - vvH));
+        const kbInset = Math.max(deltaInner, deltaBase);
+        const kbOpen = editable && kbInset > 95;
+
+        const root = document.documentElement.style;
+        root.setProperty('--junef-vv-height', vvH + 'px');
+        root.setProperty('--junef-vv-top', vvTop + 'px');
+        root.setProperty('--junef-kb-inset', (kbOpen ? kbInset : 0) + 'px');
+        document.body.classList.toggle('keyboard-open', kbOpen);
+
+        // Clean any stale inline styles left by legacy code on #chatLayout
+        const lay = document.getElementById('chatLayout');
+        if (lay) {
+          if (lay.style.height) lay.style.height = '';
+          if (lay.style.top) lay.style.top = '';
+          if (lay.style.bottom) lay.style.bottom = '';
+        }
+
+        if (document.body.classList.contains('chat-fullscreen-active')) {
+          if (kbOpen) {
+            root.setProperty('--junef-chat-h', vvH + 'px');
+            root.setProperty('--junef-chat-top', vvTop + 'px');
+          } else {
+            root.removeProperty('--junef-chat-h');
+            root.removeProperty('--junef-chat-top');
+          }
+          if (kbOpen && !_lastKbState) {
+            const msgs = document.getElementById('chatMessages');
+            if (msgs) {
+              setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 90);
+            }
+          }
+        } else if (kbOpen && !_lastKbState && editable) {
+          // Gently ensure focused field inside normal view or modal is above iOS keyboard
+          clearTimeout(_lastScrollTimer);
+          _lastScrollTimer = setTimeout(() => {
+            try {
+              const ae = document.activeElement;
+              if (!isEditableNodeV306(ae)) return;
+              const rect = ae.getBoundingClientRect();
+              const curVv = window.visualViewport;
+              const visTop = (curVv ? curVv.offsetTop : 0) + 18;
+              const visBot = (curVv ? (curVv.offsetTop + curVv.height) : window.innerHeight) - 18;
+              if (rect.bottom > visBot || rect.top < visTop) {
+                ae.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            } catch (e) {}
+          }, 120);
+        }
+
+        // On iOS, when keyboard closes, reset any residual page offset so fixed bars & background snap back cleanly!
+        if (!kbOpen && _lastKbState && isIosDeviceV306) {
+          setTimeout(() => {
+            if (!isEditableNodeV306(document.activeElement)) {
+              if (document.body.classList.contains('chat-fullscreen-active') ||
+                  document.body.classList.contains('games-fullscreen-active')) {
+                try { window.scrollTo(0, 0); } catch (e) {}
+              }
+              root.setProperty('--junef-vv-top', '0px');
+              root.setProperty('--junef-vv-height', (window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight) + 'px');
+            }
+          }, 120);
+        }
+
+        _lastKbState = kbOpen;
+      }
+
+      function scheduleUnifiedViewportV306() {
+        if (_vvRaf) return;
+        _vvRaf = requestAnimationFrame(applyUnifiedViewportV306);
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleUnifiedViewportV306);
+        window.visualViewport.addEventListener('scroll', scheduleUnifiedViewportV306);
+      }
+      window.addEventListener('resize', scheduleUnifiedViewportV306);
+      window.addEventListener('orientationchange', () => {
+        _baseViewportH = 0;
+        setTimeout(scheduleUnifiedViewportV306, 200);
+      });
+      document.addEventListener('focusin', (e) => {
+        if (!isEditableNodeV306(e.target)) return;
+        // Never keep body position:fixed scroll lock while typing on iOS!
+        if (isIosDeviceV306 && document.body.classList.contains('junef-scroll-locked')) {
+          document.documentElement.classList.remove('junef-scroll-locked');
+          document.body.classList.remove('junef-scroll-locked');
+          document.body.style.top = '';
+        }
+        setTimeout(scheduleUnifiedViewportV306, 80);
+        setTimeout(scheduleUnifiedViewportV306, 280);
+      }, true);
+      document.addEventListener('focusout', () => {
+        setTimeout(scheduleUnifiedViewportV306, 120);
+        setTimeout(scheduleUnifiedViewportV306, 320);
+      }, true);
+      applyUnifiedViewportV306();
+
+      // -------------------------------------------------------------------
+      // 3. CLICK-PROOF IN-APP TOP POPUP (ZERO SWIPE-VS-TAP CONFLICT ON iOS!)
+      // -------------------------------------------------------------------
+      window.showTopActionPopup = function(opts) {
+        if (!opts || !opts.title) return;
+        let host = document.getElementById('topLivePopupHost');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'topLivePopupHost';
+          host.className = 'top-live-popup-host';
+          document.body.appendChild(host);
+        }
+        while (host.children.length >= 2) host.removeChild(host.firstElementChild);
+
+        const card = document.createElement('div');
+        card.className = 'top-live-popup';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.innerHTML = `
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:10.5px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--copper);">${escapeHtml(opts.kicker || 'Neu in Junef')}</div>
+            <div style="font-size:13.5px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(opts.title)}</div>
+            ${opts.body ? `<div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(opts.body)}</div>` : ''}
+          </div>
+          <span class="pill pill-copper" style="font-size:11px; padding:5px 10px; flex-shrink:0;">Öffnen &rarr;</span>`;
+
+        let gone = false;
+        let swipedAway = false;
+        let startY = 0;
+        let maxMoveY = 0;
+        let tracking = false;
+
+        const kill = () => {
+          if (gone) return;
+          gone = true;
+          card.remove();
+        };
+
+        const fireAction = () => {
+          if (gone || swipedAway) return;
+          kill();
+          if (typeof opts.action === 'function') {
+            try { opts.action(); } catch (e) {}
+          }
+        };
+
+        // Only dismiss on an intentional upward swipe (> 38px); any tap fires immediately!
+        card.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          tracking = true;
+          startY = e.touches[0].clientY;
+          maxMoveY = 0;
+          card.style.transition = 'none';
+        }, { passive: true });
+        card.addEventListener('touchmove', (e) => {
+          if (!tracking || !e.touches || !e.touches.length) return;
+          const dy = e.touches[0].clientY - startY;
+          maxMoveY = Math.max(maxMoveY, Math.abs(dy));
+          if (dy < -16) {
+            card.style.transform = `translateY(${dy}px)`;
+            card.style.opacity = String(Math.max(0.2, 1 - Math.abs(dy) / 110));
+          }
+        }, { passive: true });
+        card.addEventListener('touchend', (e) => {
+          if (!tracking) return;
+          tracking = false;
+          const endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : startY;
+          const dy = endY - startY;
+          if (dy < -38) {
+            swipedAway = true;
+            card.style.transition = 'transform 0.16s ease, opacity 0.16s ease';
+            card.style.transform = 'translateY(-120px)';
+            card.style.opacity = '0';
+            setTimeout(kill, 170);
+          } else {
+            card.style.transition = 'transform 0.14s ease, opacity 0.14s ease';
+            card.style.transform = '';
+            card.style.opacity = '1';
+            if (maxMoveY < 16) {
+              // Instant iOS tap teleport (don't wait for flaky click!)
+              fireAction();
+            }
+          }
+        }, { passive: true });
+
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          fireAction();
+        });
+
+        host.appendChild(card);
+        setTimeout(() => {
+          if (gone) return;
+          card.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(-18px)';
+          setTimeout(kill, 230);
+        }, 6500);
+      };
+
+      // -------------------------------------------------------------------
+      // 4. ROCK-SOLID TELEPORT DEEP-LINKER (IN-APP, WARM PUSH & COLD PUSH!)
+      // -------------------------------------------------------------------
+      let _lastDeepLinkFp = '';
+      let _lastDeepLinkTs = 0;
+
+      function normalizeDeepLinkInfoV306(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const merged = Object.assign({}, (raw.data && typeof raw.data === 'object') ? raw.data : {}, raw);
+        const d = {
+          view: merged.view || merged.n_view || '',
+          groupId: merged.groupId || merged.group_id || merged.n_group || '',
+          date: merged.date || merged.event_date || merged.n_date || '',
+          arena: merged.arena || merged.n_arena || '',
+          snapId: merged.snapId || merged.snap_id || merged.n_snap || '',
+          action: merged.action || merged.n_action || '',
+          subTab: merged.subTab || merged.n_sub || '',
+          duelId: merged.duelId || merged.duel_id || merged.n_duel || '',
+          duelCode: merged.duelCode || merged.duel_code || merged.n_code || '',
+          roomCode: merged.roomCode || merged.room_code || merged.n_room || ''
+        };
+        if (!d.view) {
+          if (d.groupId) d.view = 'chats';
+          else if (d.duelId || d.duelCode || d.roomCode || d.arena) d.view = 'quiz';
+          else if (d.snapId) d.view = 'fastchat';
+          else if (d.date) d.view = 'calendar';
+          else if (d.action === 'pending') d.view = 'admin';
+          else return null;
+        }
+        return d;
+      }
+
+      const _origDeepLinkV306 = window.handleNotificationDeepLink;
+      window.handleNotificationDeepLink = async function(rawInfo) {
+        const d = normalizeDeepLinkInfoV306(rawInfo);
+        if (!d) return;
+
+        // Deduplicate rapid double-triggers (e.g. postMessage + SW cache handshake within 1.5s)
+        const fp = JSON.stringify(d);
+        if (fp === _lastDeepLinkFp && (Date.now() - _lastDeepLinkTs) < 1800) return;
+        _lastDeepLinkFp = fp;
+        _lastDeepLinkTs = Date.now();
+
+        // If auth isn't ready yet, queue it so boot()/renderAll() executes it right after auth!
+        if (typeof isStrictApprovedUser === 'function' && !isStrictApprovedUser()) {
+          window.__pendingNotifDeepLink = d;
+          return;
+        }
+
+        // Prevent WhatsNew/Tour modal from hijacking the user right after a notification teleport!
+        window.__suppressTourForDeepLinkUntil = Date.now() + 8000;
+
+        // Dismiss keyboard cleanly on iOS before teleporting
+        try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+
+        // Close any blocking sheets or modals
+        document.getElementById('mobileMoreSheet')?.classList.remove('open');
+        document.getElementById('wordSongsSheet')?.classList.remove('open');
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+          if (m.id !== 'authModal') m.classList.remove('open');
+        });
+
+        // Delegate to V30.5 async deep linker
+        await _origDeepLinkV306(d);
+
+        // Extra guarantee for Online Duels: make sure duel list is expanded if target card is below index 3,
+        // and scroll the exact duel card right to the top of #view-quiz!
+        if (d.view === 'quiz' && (d.arena === 'multi' || !d.arena) && !d.roomCode) {
+          setTimeout(() => {
+            try {
+              document.body.classList.add('games-fullscreen-active');
+              document.body.classList.remove('duel-round-active', 'wordle-active-mode');
+              if (typeof setQuizTab === 'function') setQuizTab('multi');
+              safeCall(renderMultiplayerLobby);
+
+              const box = document.getElementById('multiDuelsList');
+              let card = null;
+              if (d.duelId) card = document.querySelector(`[data-duel-id="${CSS.escape(String(d.duelId))}"]`);
+              if (!card && d.duelCode) card = document.querySelector(`[data-duel-code="${CSS.escape(String(d.duelCode))}"]`);
+              if (!card && box) {
+                // Find the first actionable pending duel card for the current user!
+                card = box.querySelector('button[onclick*="respondToDuelInvite"], button[onclick*="playMultiplayerDuelRound"]')?.closest('[data-duel-id]');
+              }
+              if (card && card.style.display === 'none' && typeof window.toggleExpandDuelsV27 === 'function') {
+                window.toggleExpandDuelsV27();
+                card = (d.duelId && document.querySelector(`[data-duel-id="${CSS.escape(String(d.duelId))}"]`)) ||
+                       (d.duelCode && document.querySelector(`[data-duel-code="${CSS.escape(String(d.duelCode))}"]`)) || card;
+              }
+              const target = card || box;
+              if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                target.classList.remove('notif-target-highlight');
+                void target.offsetWidth;
+                target.classList.add('notif-target-highlight');
+                setTimeout(() => target.classList.remove('notif-target-highlight'), 3200);
+              }
+            } catch (e) {}
+          }, 260);
+        }
+      };
+
+      // Suppress tour/whatsnew popups briefly when arriving via push notification
+      if (typeof maybeShowWhatsNewOrTour === 'function') {
+        const _origTourV306 = maybeShowWhatsNewOrTour;
+        maybeShowWhatsNewOrTour = function() {
+          if (window.__pendingNotifDeepLink || (window.__suppressTourForDeepLinkUntil && Date.now() < window.__suppressTourForDeepLinkUntil)) {
+            return;
+          }
+          return _origTourV306();
+        };
+      }
+
+      // SW Pending Deep-Link Handshake: works even when iOS PWA drops postMessage or URL params!
+      async function pullPendingDeepLinkFromSwV306() {
+        try {
+          if (!('caches' in window)) return;
+          const cache = await caches.open('junef-sw-meta-v1');
+          const req = new Request('./__sw_meta_pending_deeplink');
+          const res = await cache.match(req);
+          if (!res) return;
+          const obj = await res.json().catch(() => null);
+          await cache.delete(req).catch(() => {});
+          if (obj && obj.data && obj.ts && (Date.now() - Number(obj.ts)) < 45000) {
+            handleNotificationDeepLink(obj.data);
+          }
+        } catch (e) {}
+      }
+
+      window.addEventListener('focus', () => { setTimeout(pullPendingDeepLinkFromSwV306, 80); });
+      window.addEventListener('pageshow', () => { setTimeout(pullPendingDeepLinkFromSwV306, 80); });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) setTimeout(pullPendingDeepLinkFromSwV306, 80);
+      });
+      window.addEventListener('load', () => {
+        setTimeout(pullPendingDeepLinkFromSwV306, 250);
+        setTimeout(pullPendingDeepLinkFromSwV306, 1100);
+      });
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -46714,4 +47251,4 @@ end $$;`;
 
 
 
-<!-- Junef v30.5 -->
+<!-- Junef v30.6 -->

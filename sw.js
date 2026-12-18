@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v30.5
+ * Junef PWA Service Worker v30.6
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
  * - Deep-Link Notification Clicks (works both when app is open AND closed!)
@@ -10,7 +10,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v30-5';
+const CACHE_VERSION = 'junef-shell-v30-6';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -488,18 +488,20 @@ self.addEventListener('push', (event) => {
       const isTestPush = /test|funktioniert/i.test(String(payload.title || ''));
       if (appVisible && !isTestPush) return;
 
-      const pushTitle = payload.groupName || payload.chatName || payload.title || 'Junef';
+      const pData = (payload.data && typeof payload.data === 'object') ? payload.data : {};
+      const mergedP = Object.assign({}, pData, payload);
+      const pushTitle = mergedP.groupName || mergedP.chatName || mergedP.title || 'Junef';
       const navData = {
-        view: payload.view || 'home',
-        groupId: payload.groupId || '',
-        date: payload.date || '',
-        arena: payload.arena || '',
-        snapId: payload.snapId || '',
-        action: payload.action || '',
-        subTab: payload.subTab || '',
-        duelId: payload.duelId || '',
-        duelCode: payload.duelCode || '',
-        roomCode: payload.roomCode || ''
+        view: mergedP.view || (mergedP.groupId ? 'chats' : ((mergedP.duelId || mergedP.duelCode || mergedP.roomCode || mergedP.arena) ? 'quiz' : (mergedP.snapId ? 'fastchat' : (mergedP.date ? 'calendar' : 'home')))),
+        groupId: mergedP.groupId || mergedP.group_id || '',
+        date: mergedP.date || mergedP.event_date || '',
+        arena: mergedP.arena || ((mergedP.duelId || mergedP.duelCode) ? 'multi' : (mergedP.roomCode ? 'jerusalem' : '')),
+        snapId: mergedP.snapId || mergedP.snap_id || '',
+        action: mergedP.action || '',
+        subTab: mergedP.subTab || '',
+        duelId: mergedP.duelId || mergedP.duel_id || '',
+        duelCode: mergedP.duelCode || mergedP.duel_code || '',
+        roomCode: mergedP.roomCode || mergedP.room_code || ''
       };
 
       await showBundledNotificationInSW([{
@@ -529,19 +531,25 @@ self.addEventListener('sync', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = (event.notification && event.notification.data) || {};
-  const deepUrl = buildDeepLinkUrl(data);
+  const relUrl = buildDeepLinkUrl(data);
+  const absUrl = new URL(relUrl, self.registration.scope).href;
   event.waitUntil(
     (async () => {
       await saveSwMeta('push_bundle', { items: [], updatedAt: Date.now() });
+      // Persist pending deep link in META_CACHE so iOS PWA ALWAYS teleports on wake even if postMessage is dropped!
+      await saveSwMeta('pending_deeplink', { data, ts: Date.now() });
       const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of clientList) {
         if ('focus' in client) {
-          client.focus();
-          client.postMessage({ type: 'NAVIGATE_FROM_NOTIF', data });
+          try { await client.focus(); } catch (e) {}
+          try { client.postMessage({ type: 'NAVIGATE_FROM_NOTIF', data }); } catch (e) {}
+          setTimeout(() => {
+            try { client.postMessage({ type: 'NAVIGATE_FROM_NOTIF', data }); } catch (e) {}
+          }, 350);
           return;
         }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(deepUrl);
+      if (self.clients.openWindow) return self.clients.openWindow(absUrl);
     })()
   );
 });
@@ -632,4 +640,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v30.5
+// Junef SW v30.6

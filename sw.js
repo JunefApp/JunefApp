@@ -1,5 +1,5 @@
 /* ============================================================================
- * Junef PWA Service Worker v30.4
+ * Junef PWA Service Worker v30.5
  * - Strictly excludes Auth, Supabase, R2 uploads, private chat media
  * - Network-First for HTML navigations
  * - Deep-Link Notification Clicks (works both when app is open AND closed!)
@@ -10,7 +10,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'junef-shell-v30-4';
+const CACHE_VERSION = 'junef-shell-v30-5';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const META_CACHE = 'junef-sw-meta-v1';
 
@@ -103,6 +103,8 @@ function buildDeepLinkUrl(data) {
   if (d.action) qs.set('n_action', String(d.action));
   if (d.subTab) qs.set('n_sub', String(d.subTab));
   if (d.duelId) qs.set('n_duel', String(d.duelId));
+  if (d.duelCode) qs.set('n_code', String(d.duelCode));
+  if (d.roomCode) qs.set('n_room', String(d.roomCode));
   const queryStr = qs.toString();
   return './index.html' + (queryStr ? ('?' + queryStr) : '');
 }
@@ -395,7 +397,7 @@ async function checkBackgroundUpdatesInSW() {
     // 3. New Online Game Duel Requests
     if (meName) {
       try {
-        const duelUrl = `${cfg.url}/rest/v1/quiz_duels?select=id,challenger_name,opponent_name,mode,created_at&status=eq.pending&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=5`;
+        const duelUrl = `${cfg.url}/rest/v1/quiz_duels?select=id,duel_code,challenger_name,opponent_name,mode,created_at&status=eq.pending&created_at=gt.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=5`;
         const duelRes = await fetch(duelUrl, { headers, cache: 'no-store' });
         if (duelRes.ok) {
           const duels = await duelRes.json();
@@ -408,7 +410,7 @@ async function checkBackgroundUpdatesInSW() {
               summaryLabel: 'Spielanfrage',
               body: `${mine.challenger_name || 'Jemand'} fordert dich zum Duell heraus!`,
               tag: 'junef-duel',
-              data: { view: 'quiz', arena: 'multi', duelId: mine.id }
+              data: { view: 'quiz', arena: 'multi', duelId: mine.id, duelCode: mine.duel_code || '' }
             });
           }
         }
@@ -495,7 +497,9 @@ self.addEventListener('push', (event) => {
         snapId: payload.snapId || '',
         action: payload.action || '',
         subTab: payload.subTab || '',
-        duelId: payload.duelId || ''
+        duelId: payload.duelId || '',
+        duelCode: payload.duelCode || '',
+        roomCode: payload.roomCode || ''
       };
 
       await showBundledNotificationInSW([{
@@ -628,4 +632,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// Junef SW v30.4
+// Junef SW v30.5

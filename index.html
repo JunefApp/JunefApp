@@ -7587,6 +7587,231 @@
         display: none !important;
       }
     }
+  
+    /* =====================================================================
+       JUNEF V30.5 — VOLLBILD "MEHR"-TAB, SPIELE-LAYOUT OHNE ÜBERLAPPUNG,
+       BIBELQUIZ-ERKLÄRUNGSBOXEN & AKTIVES ONLINE-DUELL IM VOLLBILD-FOKUS
+       ===================================================================== */
+    .more-full-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 11px;
+      padding-bottom: 24px;
+    }
+    @media (max-width: 520px) {
+      .more-full-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+    .more-full-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 15px 14px;
+      border-radius: 4px 16px 4px 16px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      width: 100%;
+      min-height: 98px;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .more-full-card:hover {
+      border-color: var(--copper);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .more-full-card.active {
+      background: var(--pine-deep);
+      color: #fff;
+      border-color: var(--pine-deep);
+    }
+    [data-theme="dark"] .more-full-card.active { color: #101d1b; }
+    .more-full-card.accent-card {
+      border-color: var(--copper);
+      background: linear-gradient(145deg, var(--surface), var(--copper-tint));
+    }
+    .more-full-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 3px 12px 3px 12px;
+      background: var(--pine-tint);
+      color: var(--pine-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .more-full-card.active .more-full-ico {
+      background: rgba(255,255,255,0.20);
+      color: inherit;
+    }
+    .more-full-ico svg { width: 20px; height: 20px; stroke-width: 1.9; }
+    .more-full-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .more-full-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .more-full-card.active .more-full-sub { color: inherit; opacity: 0.85; }
+    .more-full-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #c44536;
+      color: #fff;
+    }
+
+    body.games-fullscreen-active #quizPanel-single,
+    body.games-fullscreen-active #quizPanel-multi,
+    body.games-fullscreen-active #quizPanel-jerusalem,
+    body.games-fullscreen-active #quizPanel-rank {
+      max-width: min(1080px, 100%) !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #singleGameStage,
+    body.games-fullscreen-active:not(.wordle-active-mode) #activeDuelPlayCard {
+      min-height: calc(100dvh - 96px) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      padding: 18px 16px 28px !important;
+      gap: 12px;
+    }
+    body.games-fullscreen-active:not(.wordle-active-mode) #singleGameStage > *,
+    body.games-fullscreen-active:not(.wordle-active-mode) #activeDuelPlayCard > * {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      width: 100%;
+    }
+    body.games-fullscreen-active.duel-round-active #quizPanel-multi > .dashboard-cols {
+      display: none !important;
+    }
+    body.games-fullscreen-active.duel-round-active #activeDuelPlayCard {
+      display: flex !important;
+      margin-top: 0 !important;
+    }
+    .duel-card-actions,
+    .game-action-bar {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      align-items: center !important;
+      margin-top: 10px !important;
+    }
+    .duel-card-actions .btn,
+    .game-action-bar .btn {
+      flex: 1 1 auto;
+      min-width: 120px;
+      white-space: normal !important;
+      text-align: center;
+      line-height: 1.25;
+      padding: 9px 12px !important;
+    }
+    .who-opts-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+      gap: 9px !important;
+      margin-bottom: 12px !important;
+    }
+    .tf-choice-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      margin-top: 10px !important;
+    }
+    .tf-choice-grid .btn {
+      min-height: 54px !important;
+      font-size: 15.5px !important;
+      width: 100% !important;
+    }
+    .game-arena-topbar {
+      flex-wrap: wrap !important;
+      row-gap: 6px !important;
+      padding: 8px 10px !important;
+      margin-bottom: 10px !important;
+    }
+    @media (max-width: 440px) {
+      .game-arena-topbar { gap: 5px !important; }
+      .game-arena-topbar > button {
+        padding: 6px 8px !important;
+        font-size: 11.5px !important;
+      }
+      #gameArenaTitle { font-size: 16px !important; }
+      #gameArenaSub { font-size: 10px !important; }
+    }
+
+    .quiz-explain-card {
+      margin-top: 14px;
+      padding: 14px 15px;
+      border-radius: 4px 16px 4px 16px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--copper);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quiz-explain-card.is-ok {
+      border-color: rgba(45, 122, 77, 0.45);
+      border-left-color: #2d7a4d;
+      background: linear-gradient(135deg, var(--surface-soft), rgba(45, 122, 77, 0.11));
+    }
+    .quiz-explain-card.is-wrong {
+      border-color: rgba(180, 48, 48, 0.45);
+      border-left-color: #b43030;
+      background: linear-gradient(135deg, var(--surface-soft), rgba(180, 48, 48, 0.10));
+    }
+    .quiz-explain-status {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .quiz-explain-card.is-ok .quiz-explain-status { color: #1f8a4c; }
+    [data-theme="dark"] .quiz-explain-card.is-ok .quiz-explain-status { color: #6ee7a0; }
+    .quiz-explain-card.is-wrong .quiz-explain-status { color: #b43030; }
+    [data-theme="dark"] .quiz-explain-card.is-wrong .quiz-explain-status { color: #fca5a5; }
+    .quiz-explain-line {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+    .quiz-explain-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      padding: 4px 10px;
+      border-radius: 3px 10px 3px 10px;
+      background: var(--copper-tint);
+      color: var(--copper);
+      font-size: 12.5px;
+      font-weight: 800;
+      align-self: flex-start;
+    }
+    .notif-target-highlight {
+      outline: 2.5px solid var(--copper) !important;
+      box-shadow: 0 0 0 6px var(--copper-tint) !important;
+      transition: box-shadow 0.3s ease;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -8766,6 +8991,18 @@
             <div id="feedbackListWrap"></div>
           </div>
         </div>
+      </section>
+
+      <!-- VOLLBILD "MEHR"-TAB (STATT KLEINEM BOTTOM-SHEET) -->
+      <section class="view" id="view-more">
+        <div class="page-header" style="margin-bottom:14px;">
+          <div>
+            <div class="page-kicker">Junef · Übersicht</div>
+            <h1 class="page-title">Mehr &amp; Bereiche</h1>
+            <p class="page-subtitle">Alle Bereiche, Spiele, Einstellungen und Werkzeuge auf einen Blick.</p>
+          </div>
+        </div>
+        <div class="more-full-grid" id="moreFullPageGrid"></div>
       </section>
     </main>
   </div>
@@ -10377,9 +10614,18 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.29-v30.4';
-    const APP_VERSION_LABEL = 'Update v30.4';
+    const APP_VERSION = '2026.12.30-v30.5';
+    const APP_VERSION_LABEL = 'Update v30.5';
     const APP_UPDATE_GUIDE = [
+      {
+        id: 'v305_games_explain_multi_more_auto',
+        title: 'Spiele-Fix, Bibel-Erklärungen, Mehr-Tab & Auto-Sync',
+        howTo: 'Alle Bibelquizze zeigen jetzt direkt was richtig war, warum und die Bibelstelle. Online-Duelle & Push-Weiterleitungen führen direkt ins Spiel, „Mehr“ öffnet als voller Tab, Buttons überschneiden nicht mehr und Updates + Supabase-Sync laufen automatisch im Hintergrund.',
+        view: 'quiz',
+        selector: '#gamesHubOverview',
+        actionLabel: 'Zu den Spielen',
+        actionView: 'quiz'
+      },
       {
         id: 'v304_multiplayer_picker_fix',
         title: 'Multiplayer Gegner-Auswahl behoben',
@@ -19145,13 +19391,7 @@ end $$;`;
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('message', (ev) => {
-        const d = ev.data;
-        if (d && d.type === 'NAVIGATE_FROM_NOTIF' && d.data && d.data.view) {
-          navigate(d.data.view);
-          if (d.data.view === 'chats' && d.data.groupId) setTimeout(() => openChatGroup(d.data.groupId), 120);
-        }
-      });
+      /* NAVIGATE_FROM_NOTIF unified in V30.5 router */
     }
 
     // ---------------------------------------------------------------------
@@ -24745,7 +24985,7 @@ end $$;`;
         <div style="padding:11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:12px;">
           <div class="field-label" style="margin-bottom:6px;">Chat-Hintergrund &amp; Benachrichtigungen</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-            ${CHAT_WALLPAPER_PRESETS.map(wp => `<button type="button" class="chip-tab ${curWp.preset === wp.id ? 'active' : ''}" style="font-size:11.5px;padding:5px 9px;" onclick="setChatWallpaper('${grp.id}','${wp.id}')">${wp.label}</button>`).join('')}
+            ${CHAT_WALLPAPER_PRESETS.map(wp => `<button type="button" class="chip-tab ${curWp.preset === wp.id ? 'active' : ''}" style="font-size:11.5px;padding:5px 9px;" onclick="setChatWallpaperPreset('${grp.id}','${wp.id}')">${wp.label}</button>`).join('')}
             <label class="btn btn-soft btn-xs" style="cursor:pointer;">+ Eigenes Bild<input type="file" accept="image/*" style="display:none;" onchange="handleChatWallpaperUpload(event,'${grp.id}')" /></label>
           </div>
           <div class="switch-row" style="margin-bottom:0;">
@@ -32092,15 +32332,7 @@ end $$;`;
 
       // Handle Service Worker notification clicks (all deep links!)
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('message', (ev) => {
-          const d = ev.data;
-          if (!d || d.type !== 'NAVIGATE_FROM_NOTIF' || !d.data) return;
-          const info = d.data;
-          if (info.view) navigate(info.view);
-          if (info.view === 'chats' && info.groupId) setTimeout(() => openChatGroup(info.groupId), 120);
-          if (info.view === 'fastchat' && info.snapId) setTimeout(() => openSnapViewer(info.snapId), 160);
-          if (info.view === 'quiz' && info.arena) setTimeout(() => enterGameArena(info.arena), 120);
-        });
+        /* NAVIGATE_FROM_NOTIF unified in V30.5 router */
       }
 
       // Hook detectAndNotifyLiveUpdates -> also trigger clickable Top Pop-up!
@@ -37552,8 +37784,10 @@ end $$;`;
       const _origCreateDuelV285 = createMultiplayerDuel;
       createMultiplayerDuel = async function(e) {
         const opp = (document.getElementById('duelOpponentInput')?.value || '').trim();
+        const prevTopId = (state.duels && state.duels[0] && state.duels[0].id) || '';
         const res = await _origCreateDuelV285(e);
         if (opp) {
+          const created = (state.duels && state.duels[0] && state.duels[0].id !== prevTopId) ? state.duels[0] : null;
           const prof = (state.allProfiles || []).find(p => p && p.name === opp);
           triggerServerWebPush({
             scope: 'user',
@@ -37562,7 +37796,9 @@ end $$;`;
             title: 'Neue Online-Spielanfrage',
             body: `${(state.user && state.user.name) || 'Jemand'} fordert dich zum Duell heraus — tippen zum Annehmen!`,
             view: 'quiz',
-            arena: 'multi'
+            arena: 'multi',
+            duelId: created ? created.id : '',
+            duelCode: created ? created.code : ''
           });
         }
         return res;
@@ -43832,6 +44068,12 @@ end $$;`;
             pool,
             idx: 0,
             correct: 0,
+            streak: 0,
+            maxStreak: 0,
+            answered: false,
+            lastChosen: null,
+            timedOut: false,
+            log: [],
             startTime: Date.now(),
             targetElId: targetElId || 'singleGameStage',
             duelCb: null,
@@ -43839,8 +44081,8 @@ end $$;`;
             qTimeLimit: qSec,
             qTimeLeft: qSec
           };
-          if (typeof startVerseSprintTimer === 'function') startVerseSprintTimer();
-          renderVerseSprint();
+          if (typeof startVerseTimer === 'function') startVerseTimer();
+          if (typeof renderVerseSprintGame === 'function') renderVerseSprintGame();
         };
       }
     })();
@@ -44055,7 +44297,7 @@ end $$;`;
       // Hook into all singleplayer renderers to auto-save every move!
       [
         'renderWordleUI', 'renderMcqGame', 'renderWhoAmIGame',
-        'renderSortGame', 'renderVerseSprint', 'renderMemoryGame'
+        'renderSortGame', 'renderVerseSprintGame', 'renderMemoryGame'
       ].forEach(fnName => {
         if (typeof window[fnName] === 'function') {
           const orig = window[fnName];
@@ -44098,9 +44340,9 @@ end $$;`;
               showToast('Gespeicherter Spielstand geladen!');
               return;
             }
-            if (mode === 'verse' && typeof renderVerseSprint === 'function') {
+            if (mode === 'verse' && typeof renderVerseSprintGame === 'function') {
               verseSprintState = saved;
-              renderVerseSprint();
+              renderVerseSprintGame();
               showToast('Gespeicherter Spielstand geladen!');
               return;
             }
@@ -45044,6 +45286,1295 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V30.5 — MASTER ENGINE:
+       1. Vollständige Bibelquiz-Erklärungen (Richtig · Warum · Bibelstelle)
+       2. Multiplayer-Einladungen, Vollbild-Duell-Arena & Spiel-Bugfixes
+       3. Einheitliche Push-Weiterleitung (Deep-Linking für alle Bereiche)
+       4. "Mehr" als vollwertiger Vollbild-Tab statt kleinem Fenster
+       5. Automatischer Supabase-Reconnect/-Sync & automatisches App-Update
+       6. Dauerhafte Benachrichtigungs-Speicherung über Updates hinweg
+       ===================================================================== */
+    (function initJunefV305MasterEngine() {
+      if (typeof window.setChatWallpaper !== 'function' && typeof setChatWallpaperPreset === 'function') {
+        window.setChatWallpaper = setChatWallpaperPreset;
+      }
+
+      // -------------------------------------------------------------------
+      // 1. BIBELQUIZ-DATENBANKEN MIT VOLLSTÄNDIGEN ERKLÄRUNGEN & BIBELSTELLEN
+      // -------------------------------------------------------------------
+      const TF_DETAILS_V305 = {
+        'David besiegte Goliat mit einer Schleuder und einem Stein.': {
+          exp: 'David traf Goliat mit einem glatten Stein aus seiner Schleuder an der Stirn und brachte ihn zu Fall.',
+          ref: '1. Samuel 17,49–50'
+        },
+        'Mose führte das Volk Israel direkt bis nach Jerusalem hinein.': {
+          exp: 'Mose durfte das verheißene Land nur vom Berg Nebo aus sehen. Josua führte Israel hinein, und erst König David eroberte Jerusalem.',
+          ref: '5. Mose 34,1–5; 2. Samuel 5,6–7'
+        },
+        'Das Buch der Psalmen hat genau 150 Kapitel.': {
+          exp: 'Die biblische Psalmensammlung umfasst genau 150 Lieder und Gebete.',
+          ref: 'Psalm 1–150'
+        },
+        'Paulus schrieb den Brief an die Römer.': {
+          exp: 'Paulus nennt sich gleich im ersten Vers selbst als Absender des Briefes an die Gemeinde in Rom.',
+          ref: 'Römer 1,1–7'
+        },
+        'Jona war fünf Tage und fünf Nächte im Bauch des großen Fisches.': {
+          exp: 'Jona war drei Tage und drei Nächte im Bauch des großen Fisches — nicht fünf.',
+          ref: 'Jona 2,1'
+        },
+        'Die Bergpredigt steht im Matthäusevangelium in den Kapiteln 5 bis 7.': {
+          exp: 'Jesu bekannte Bergpredigt mit den Seligpreisungen und dem Vaterunser umfasst genau die Kapitel 5 bis 7.',
+          ref: 'Matthäus 5,1–7,29'
+        },
+        'Lukas war von Beruf Zöllner.': {
+          exp: 'Lukas war von Beruf Arzt. Der Zöllner unter den Aposteln war Matthäus.',
+          ref: 'Kolosser 4,14; Matthäus 9,9'
+        },
+        'Stephanus war der erste christliche Märtyrer in der Apostelgeschichte.': {
+          exp: 'Stephanus wurde wegen seines mutigen Bekenntnisses zu Jesus als erster Christ gesteinigt.',
+          ref: 'Apostelgeschichte 7,54–60'
+        },
+        'Der kürzeste Vers der Bibel steht in 1. Thessalonicher 5,16 bzw. Johannes 11,35.': {
+          exp: '„Seid allezeit fröhlich“ (im Griechischen 2 Wörter) und „Und Jesus gingen die Augen über“ gehören zu den kürzesten Versen der Bibel.',
+          ref: '1. Thessalonicher 5,16; Johannes 11,35'
+        },
+        'Im Buch Ester wird der Name „Gott“ kein einziges Mal direkt genannt.': {
+          exp: 'Tatsächlich taucht das Wort „Gott“ im Buch Ester nicht direkt auf — dennoch ist Gottes Bewahrung hinter allem spürbar.',
+          ref: 'Ester 1–10 (vgl. Ester 4,14)'
+        },
+        'Henoch lebte auf der Erde 969 Jahre.': {
+          exp: 'Henoch lebte 365 Jahre und wurde von Gott entrückt. 969 Jahre alt wurde sein Sohn Methusalah.',
+          ref: '1. Mose 5,23–24; 5,27'
+        },
+        'Die Offenbarung wurde von Johannes auf der Insel Patmos geschrieben.': {
+          exp: 'Johannes befand sich wegen seines Zeugnisses für Gottes Wort auf der Insel Patmos im Exil.',
+          ref: 'Offenbarung 1,9'
+        },
+        'Methusalah wurde laut 1. Mose 5 genau 969 Jahre alt — älter als jeder andere Mensch der Bibel.': {
+          exp: 'Methusalah erreichte das höchste in der Bibel überlieferte Lebensalter von 969 Jahren.',
+          ref: '1. Mose 5,27'
+        },
+        'Der Prophet Obadja ist mit nur einem Kapitel das kürzeste Buch des Alten Testaments.': {
+          exp: 'Das Prophetenbuch Obadja umfasst nur ein einziges Kapitel mit 21 Versen.',
+          ref: 'Obadja 1,1–21'
+        },
+        'Paulus hat alle vier Evangelien persönlich gegengelesen und unterzeichnet.': {
+          exp: 'Die Evangelien wurden von Matthäus, Markus, Lukas und Johannes verfasst; ein Gegenlesen durch Paulus wird nirgends berichtet.',
+          ref: 'Lukas 1,1–4'
+        },
+        'Im Buch Hohelied wird der Name „Gott“ (JHWH) kein einziges Mal direkt ausgeschrieben.': {
+          exp: 'Ähnlich wie im Buch Ester wird der Gottesname im Hohelied nicht direkt ausgeschrieben.',
+          ref: 'Hohelied 1–8'
+        },
+        'König Salomo ließ den Tempel in genau 40 Jahren errichten.': {
+          exp: 'Der Tempelbau dauerte 7 Jahre — 40 Jahre war Salomos gesamte Regierungszeit.',
+          ref: '1. Könige 6,38; 11,42'
+        },
+        'Der Brief an Philemon ist kürzer als der Brief an Titus.': {
+          exp: 'Der Philemonbrief hat nur 1 Kapitel mit 25 Versen, der Titusbrief hingegen 3 Kapitel.',
+          ref: 'Philemon 1,1–25; Titus 1–3'
+        },
+        'Abraham hatte neben Sara und Hagar später noch eine Frau namens Ketura.': {
+          exp: 'Nach Saras Tod nahm Abraham Ketura zur Frau, mit der er sechs weitere Söhne hatte.',
+          ref: '1. Mose 25,1–2'
+        },
+        'Johannes der Täufer war laut Lukas ein Cousin (Verwandter) von Jesus.': {
+          exp: 'Der Engel Gabriel nennt Elisabeth, die Mutter des Johannes, ausdrücklich eine Verwandte Marias.',
+          ref: 'Lukas 1,36'
+        },
+        'Das Buch der Richter steht in der Bibel direkt nach den Büchern der Könige.': {
+          exp: 'Das Buch der Richter steht direkt nach Josua und deutlich vor den Samuel- und Königebüchern.',
+          ref: 'Josua 24; Richter 1,1'
+        },
+        'In der Apostelgeschichte wird Paulus auf Malta von einer giftigen Schlange gebissen, bleibt aber unverletzt.': {
+          exp: 'Eine Otter biss sich an Paulus’ Hand fest, doch er schüttelte sie ins Feuer und erlitt keinen Schaden.',
+          ref: 'Apostelgeschichte 28,3–6'
+        }
+      };
+
+      const VERSE_DETAILS_V305 = {
+        '„Der HERR ist mein Hirte, mir wird nichts mangeln.“': {
+          ref: 'Psalm 23,1',
+          exp: 'Eröffnungsvers von Davids bekanntem Hirtenpsalm über Gottes treue Fürsorge.'
+        },
+        '„Ich vermag alles durch den, der mich mächtig macht, Christus.“': {
+          ref: 'Philipper 4,13',
+          exp: 'Paulus schreibt aus der Gefangenschaft, dass Christus ihm in jeder Lebenslage Kraft schenkt.'
+        },
+        '„Denn also hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab…“': {
+          ref: 'Johannes 3,16',
+          exp: 'Kernaussage des Evangeliums im Gespräch Jesu mit Nikodemus über Gottes rettende Liebe.'
+        },
+        '„Denn also hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab...“': {
+          ref: 'Johannes 3,16',
+          exp: 'Kernaussage des Evangeliums im Gespräch Jesu mit Nikodemus über Gottes rettende Liebe.'
+        },
+        '„Befiehl dem HERRN deine Wege und hoffe auf ihn, er wird’s wohlmachen.“': {
+          ref: 'Psalm 37,5',
+          exp: 'Ermutigung Davids, die eigenen Wege vertrauensvoll in Gottes Hände zu legen.'
+        },
+        '„Alle eure Sorge werft auf ihn; denn er sorgt für euch.“': {
+          ref: '1. Petrus 5,7',
+          exp: 'Petrus ermutigt verfolgte Gemeinden, jede Angst an Gott abzugeben, weil er sich um sie kümmert.'
+        },
+        '„Seid stark in dem Herrn und in der Macht seiner Stärke.“': {
+          ref: 'Epheser 6,10',
+          exp: 'Einleitung zur geistlichen Waffenrüstung: wahre Stärke kommt nicht aus eigener Kraft, sondern von Gott.'
+        },
+        '„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Wege.“': {
+          ref: 'Psalm 119,105',
+          exp: 'Im längsten Kapitel der Bibel wird Gottes Wort als Lampe beschrieben, die den nächsten Schritt erhellt.'
+        },
+        '„Nun aber bleiben Glaube, Hoffnung, Liebe, diese drei; aber die Liebe ist die größte unter ihnen.“': {
+          ref: '1. Korinther 13,13',
+          exp: 'Schlussvers des „Hohelieds der Liebe“, in dem Paulus den Vorrang der Liebe betont.'
+        },
+        '„Es ist dir gesagt, Mensch, was gut ist und was der HERR von dir fordert: nämlich Gottes Wort halten und Liebe üben und demütig sein vor deinem Gott.“': {
+          ref: 'Micha 6,8',
+          exp: 'Der Prophet Micha fasst zusammen, worauf es Gott wirklich ankommt: Recht, Güte und Demut statt leerer Rituale.'
+        },
+        '„Die Güte des HERRN ist’s, dass wir nicht gar aus sind, seine Barmherzigkeit hat noch kein Ende, sondern sie ist alle Morgen neu.“': {
+          ref: 'Klagelieder 3,22–23',
+          exp: 'Mitten in der Klage über das zerstörte Jerusalem bezeugt der Autor Gottes täglich neue Treue.'
+        },
+        '„Es soll nicht durch Heer oder Kraft, sondern durch meinen Geist geschehen, spricht der HERR Zebaoth.“': {
+          ref: 'Sacharja 4,6',
+          exp: 'Zusage an Serubbabel beim Wiederaufbau des Tempels: Gottes Geist vollbringt, was Menschen nicht schaffen.'
+        },
+        '„Lass dir an meiner Gnade genügen; denn meine Kraft ist in den Schwachen mächtig.“': {
+          ref: '2. Korinther 12,9',
+          exp: 'Jesu Antwort auf Paulus’ dreimaliges Gebet um Heilung: Gottes Kraft zeigt sich gerade in menschlicher Schwachheit.'
+        },
+        '„Es ist aber der Glaube eine feste Zuversicht dessen, was man hofft, und ein Nichtzweifeln an dem, was man nicht sieht.“': {
+          ref: 'Hebräer 11,1',
+          exp: 'Die klassische Definition des Glaubens am Anfang des großen Kapitels über die Glaubensvorbilder.'
+        },
+        '„Ein jegliches hat seine Zeit, und alles Vorhaben unter dem Himmel hat seine Stunde.“': {
+          ref: 'Prediger 3,1',
+          exp: 'Einleitung zum berühmten Gedicht über die verschiedenen Zeiten im menschlichen Leben.'
+        },
+        '„Der Gerechte aber wird durch seinen Glauben leben.“': {
+          ref: 'Habakuk 2,4',
+          exp: 'Zentrale Verheißung im Propheten Habakuk, die Paulus später in Römer 1,17 aufgreift.'
+        },
+        '„Denn ich habe Lust an der Liebe und nicht am Opfer, an der Erkenntnis Gottes und nicht am Brandopfer.“': {
+          ref: 'Hosea 6,6',
+          exp: 'Gott sucht echte Hingabe und Liebe statt rein äußerlicher Opfer — auch Jesus zitiert diesen Vers (Matthäus 9,13).'
+        },
+        '„Furcht ist nicht in der Liebe, sondern die vollkommene Liebe treibt die Furcht aus.“': {
+          ref: '1. Johannes 4,18',
+          exp: 'Johannes erklärt, dass Gottes vollkommene Liebe uns von Angst vor Gericht und Strafe befreit.'
+        },
+        '„Alles, was ihr tut mit Worten oder mit Werken, das tut alles im Namen des Herrn Jesus.“': {
+          ref: 'Kolosser 3,17',
+          exp: 'Praktisches Leitwort des Paulus für ein dankbares christliches Leben im Alltag.'
+        },
+        '„Fürchte dich nicht, ich bin mit dir; weiche nicht, denn ich bin dein Gott.“': {
+          ref: 'Jesaja 41,10',
+          exp: 'Trost- und Mutwort Gottes durch Jesaja an Israel: Gott stärkt, hilft und hält mit seiner Hand.'
+        },
+        '„Verlass dich auf den HERRN von ganzem Herzen, und verlass dich nicht auf deinen Verstand.“': {
+          ref: 'Sprüche 3,5',
+          exp: 'Weisheitswort über tiefes Vertrauen in Gottes Führung statt bloßes Vertrauen auf eigene Klugheit.'
+        },
+        '„Ich bin der Weg und die Wahrheit und das Leben; niemand kommt zum Vater denn durch mich.“': {
+          ref: 'Johannes 14,6',
+          exp: 'Eines der sieben großen „Ich-bin“-Worte Jesu in seinen Abschiedsreden an die Jünger.'
+        },
+        '„Seid stark und mutig! Fürchtet euch nicht und erschreckt nicht...“': {
+          ref: '5. Mose 31,6',
+          exp: 'Mose ermutigt das gesamte Volk Israel kurz vor dem Einzug ins verheißene Land (ähnlich klingt Josua 1,9 an Josua persönlich).'
+        },
+        '„Die Frucht aber des Geistes ist Liebe, Freude, Friede, Geduld, Freundlichkeit...“': {
+          ref: 'Galater 5,22',
+          exp: 'Paulus beschreibt die neun Wesenszüge, die der Heilige Geist im Leben von Gläubigen wachsen lässt.'
+        },
+        '„Denn Gott hat uns nicht gegeben den Geist der Furcht, sondern der Kraft und der Liebe und der Besonnenheit.“': {
+          ref: '2. Timotheus 1,7',
+          exp: 'Paulus stärkt seinen jungen Mitarbeiter Timotheus für mutigen Dienst in der Gemeinde.'
+        },
+        '„Trachtet zuerst nach dem Reich Gottes und nach seiner Gerechtigkeit...“': {
+          ref: 'Matthäus 6,33',
+          exp: 'Teil der Bergpredigt: Wer Gottes Reich an erste Stelle setzt, darf auf Gottes Versorgung vertrauen.'
+        },
+        '„Kommt her zu mir, alle, die ihr mühselig und beladen seid; ich will euch erquicken.“': {
+          ref: 'Matthäus 11,28',
+          exp: 'Jesu persönliche Einladung an alle Erschöpften, bei ihm Ruhe und neue Kraft zu finden.'
+        },
+        '„Der HERR segne dich und behüte dich; der HERR lasse sein Angesicht leuchten über dir...“': {
+          ref: '4. Mose 6,24–25',
+          exp: 'Der aaronitische Segen, mit dem Aaron und seine Söhne das Volk Israel segnen sollten.'
+        },
+        '„Denn wo zwei oder drei versammelt sind in meinem Namen, da bin ich mitten unter ihnen.“': {
+          ref: 'Matthäus 18,20',
+          exp: 'Jesu Zusage seiner Gegenwart im gemeinsamen Gebet und in der Gemeinschaft der Gläubigen.'
+        },
+        '„Denn ich weiß wohl, was ich für Gedanken über euch habe, spricht der HERR: Gedanken des Friedens und nicht des Leides.“': {
+          ref: 'Jeremia 29,11',
+          exp: 'Brief des Propheten Jeremia an die Verschleppten in Babylon mit der Zusage einer Zukunft voller Hoffnung.'
+        },
+        '„Lass dich nicht vom Bösen überwinden, sondern überwinde das Böse mit Gutem.“': {
+          ref: 'Römer 12,21',
+          exp: 'Schlussvers von Paulus’ Kapitel über praktische Nächstenliebe und Friedfertigkeit.'
+        }
+      };
+
+      const WHO_DETAILS_V305 = {
+        'David': { ref: '1. Samuel 16–17; 2. Samuel 5; Psalmen', exp: 'Vom jüngsten Schafhirten Isais über den Sieg gegen Goliat wurde David König über ganz Israel und dichtete viele Psalmen.' },
+        'Paulus': { ref: 'Apostelgeschichte 9; 13–28', exp: 'Als Saulus verfolgte er die Gemeinde, begegnete vor Damaskus Jesus und wurde zum großen Völkerapostel.' },
+        'Mose': { ref: '2. Mose 2–3; 14; 20', exp: 'Als Baby im Nil gerettet, am Dornbusch berufen, führte Mose Israel aus Ägypten und empfing am Sinai die Zehn Gebote.' },
+        'Ester': { ref: 'Ester 2; 4–7', exp: 'Als jüdische Königin am persischen Hof wagte sie ihr Leben vor dem König und rettete ihr Volk vor Hamans Vernichtungsplan.' },
+        'Petrus': { ref: 'Matthäus 4,18; 14,28–29; Apostelgeschichte 2', exp: 'Der Fischer Simon Petrus ging Jesus auf dem Wasser entgegen und hielt an Pfingsten die große Predigt in Jerusalem.' },
+        'Daniel': { ref: 'Daniel 1–2; 6', exp: 'In Babylon blieb Daniel Gott treu, deutete Nebukadnezars Träume und wurde in der Löwengrube wunderbar bewahrt.' },
+        'Josef': { ref: '1. Mose 37; 41; 45', exp: 'Von seinen Brüdern nach Ägypten verkauft, stieg Josef durch Gottes Weisheit zum Verwalter auf und rettete seine Familie vor dem Hunger.' },
+        'Elia': { ref: '1. Könige 17–18; 2. Könige 2,11', exp: 'Raben ernährten Elia am Bach Krit, auf dem Karmel antwortete Gott mit Feuer, und er fuhr im Sturmwind gen Himmel.' },
+        'Jona': { ref: 'Jona 1–3', exp: 'Jona floh vor Gottes Auftrag nach Ninive, verbrachte drei Tage im großen Fisch und predigte danach doch in Ninive.' },
+        'Abraham': { ref: '1. Mose 12; 15; 21', exp: 'Gott berief Abraham aus Ur, versprach ihm Nachkommen wie die Sterne und schenkte ihm im hohen Alter den Sohn Isaak.' },
+        'Johannes': { ref: 'Johannes 13,23; 1.–3. Johannes; Offenbarung 1,9', exp: 'Der Apostel Johannes schrieb Evangelium und Briefe über Gottes Liebe und empfing auf Patmos die Offenbarung.' },
+        'Noah': { ref: '1. Mose 6–9', exp: 'Noah baute im Vertrauen auf Gott die Arche vor der Sintflut und erhielt danach den Regenbogen als Bundeszeichen.' },
+        'Melchisedek': { ref: '1. Mose 14,18–20; Hebräer 7', exp: 'König von Salem und Priester Gottes des Höchsten; er segnete Abraham und dient im Hebräerbrief als Vorbild für Christus.' },
+        'Gideon': { ref: 'Richter 6–7', exp: 'Gott bestätigte Gideons Berufung mit dem Vlies-Zeichen und schenkte ihm mit nur 300 Mann den Sieg über Midian.' },
+        'Nehemia': { ref: 'Nehemia 1–2; 6,15', exp: 'Der Mundschenk des Perserkönigs reiste nach Jerusalem und leitete den Wiederaufbau der Stadtmauer in nur 52 Tagen.' },
+        'Lydia': { ref: 'Apostelgeschichte 16,14–15', exp: 'Die Purpurhändlerin aus Thyatira war die erste Christin in Europa, die sich mit ihrem Haus in Philippi taufen ließ.' },
+        'Hiskia': { ref: '2. Könige 18–20', exp: 'Der gottesfürchtige König von Juda vertraute Gott im Gebet gegen Sanherib und erlebte das Wunder an der Sonnenuhr.' },
+        'Bileam': { ref: '4. Mose 22–24', exp: 'Obwohl König Balak ihn zum Verfluchen Israels rief, stoppte Gott ihn durch eine sprechende Eselin und ließ ihn Israel segnen.' },
+        'Elisa': { ref: '1. Könige 19,19; 2. Könige 2,9; 5,10–14', exp: 'Nachfolger Elias mit doppeltem Anteil seines Geistes; durch sein Wort wurde der aussätzige Feldherr Naeman im Jordan geheilt.' },
+        'Barnabas': { ref: 'Apostelgeschichte 4,36–37; 9,26–27', exp: 'Der „Sohn des Trostes“ aus Zypern half den Armen und verbürgte sich in Jerusalem für den bekehrten Paulus.' },
+        'Priszilla': { ref: 'Apostelgeschichte 18,2–3; 18,24–26', exp: 'Zeltmacherin und treue Mitarbeiterin des Paulus, die mit ihrem Mann Aquila dem Redner Apollos das Evangelium genauer erklärte.' },
+        'Jeremia': { ref: 'Jeremia 1,5–8; 31,31–33; 38,6', exp: 'Schon jung berufen, litt Jeremia für Gottes Botschaft in einer Zisterne und verhieß den Neuen Bund im Herzen.' }
+      };
+
+      const SORT_DETAILS_V305 = {
+        'Ordne diese 5 Bücher des Alten Testaments (von vorne nach hinten):': {
+          ref: 'Kanon des Alten Testaments',
+          exp: 'Die Reihenfolge im Alten Testament: Mose-Bücher (1. & 2. Mose) → Geschichtsbücher (Josua) → Poetische Bücher (Psalmen) → Große Propheten (Jesaja).'
+        },
+        'Ordne diese 5 Bücher des Neuen Testaments:': {
+          ref: 'Kanon des Neuen Testaments',
+          exp: 'Das Neue Testament beginnt mit den Evangelien (Matthäus), gefolgt von Apostelgeschichte, Briefen (Römer, Philipper) und endet mit der Offenbarung.'
+        },
+        'Ordne diese biblischen Ereignisse zeitlich (frühestes zuerst):': {
+          ref: '1. Mose 1; 1. Mose 6; 2. Mose 12; 2. Sam 5; Apg 2',
+          exp: 'Schöpfung am Anfang → Sintflut/Arche Noah → Auszug aus Ägypten unter Mose → Königtum Davids → Ausgießung des Geistes an Pfingsten.'
+        },
+        'Ordne die Schöpfungstage von Tag 1 bis Tag 5:': {
+          ref: '1. Mose 1,3–23',
+          exp: 'Tag 1: Licht · Tag 2: Himmelsgewölbe · Tag 3: Land & Pflanzen · Tag 4: Sonne, Mond & Sterne · Tag 5: Fische & Vögel.'
+        },
+        'Ordne diese Stationen im Leben Jesu:': {
+          ref: 'Lukas 2; Matthäus 3; 5–7; 26; 28',
+          exp: 'Geburt in Bethlehem → Taufe im Jordan zu Beginn seines Dienstes → Bergpredigt → Letztes Abendmahl vor der Kreuzigung → Auferstehung.'
+        },
+        'Ordne diese 6 Kleinen Propheten in ihrer biblischen Reihenfolge:': {
+          ref: 'Zwölfprophetenbuch (AT)',
+          exp: 'Im Kanon des Alten Testaments stehen sie genau in dieser Reihenfolge: Hosea → Amos → Jona → Habakuk → Haggai → Maleachi (letztes AT-Buch).'
+        },
+        'Ordne diese 6 Briefe des Paulus in kanonischer Reihenfolge:': {
+          ref: 'Paulusbriefe (NT)',
+          exp: 'Erst kommen die Gemeindebriefe (Römer, Galater, Epheser, Kolosser), danach die persönlichen Briefe (1. Timotheus, Philemon).'
+        },
+        'Ordne diese 6 Könige von Israel/Juda zeitlich (frühester zuerst):': {
+          ref: '1. Sam 10; 2. Sam 5; 1. Kön 2; 16,29; 2. Kön 18; 22',
+          exp: 'Vereintes Reich: Saul → David → Salomo · Geteiltes Reich: Ahab (Nordreich) → Hiskia (Juda) → Reformkönig Josia (Juda).'
+        },
+        'Ordne diese 6 ägyptischen Plagen in der richtigen Reihenfolge:': {
+          ref: '2. Mose 7,20–12,29',
+          exp: '1. Blut · 2. Frösche · 3. Stechmücken · 8. Heuschrecken · 9. Dreitägige Finsternis · 10. Tod der Erstgeburt.'
+        },
+        'Ordne diese 6 Bücher des Alten Testaments (von vorne nach hinten):': {
+          ref: 'Kanon des Alten Testaments',
+          exp: 'Gesetz (3. Mose) → Geschichtsbücher (Richter, Esra) → Lehrbücher (Hiob, Prediger) → Propheten (Daniel).'
+        }
+      };
+
+      const MCQ_EXTRA_REF_V305 = {
+        'Welches Buch steht direkt nach den vier Evangelien im Neuen Testament?': 'Apostelgeschichte 1,1–2',
+        'Wer schrieb die meisten Briefe im Neuen Testament?': 'Römer bis Philemon (13 Briefe)',
+        'Welcher Psalm beginnt mit „Der Herr ist mein Hirte“?': 'Psalm 23,1',
+        'Wer verleugnete Jesus dreimal, bevor der Hahn krähte?': 'Lukas 22,54–62',
+        'Wie viele Bücher hat die gesamte protestantische Bibel (AT + NT)?': '39 Bücher AT + 27 Bücher NT',
+        'Welches ist das längste Kapitel der gesamten Bibel?': 'Psalm 119,1–176',
+        'Wie viele Kapitel umfasst das Buch des Propheten Jesaja?': 'Jesaja 1–66',
+        'Welches Buch der Bibel steht direkt nach den vier Evangelien?': 'Apostelgeschichte 1,1–2',
+        'Welches Buch des Neuen Testaments hat die meisten Kapitel?': 'Matthäus 1–28 & Apostelgeschichte 1–28'
+      };
+
+      function extractBibleRefFromTextV305(text) {
+        const s = String(text || '');
+        const m = s.match(/(?:[1-5]\.\s*)?(?:Mose|Samuel|Könige|Chronik|Korinther|Thessalonicher|Timotheus|Petrus|Johannes|Josua|Richter|Rut|Esra|Nehemia|Ester|Hiob|Psalm(?:en)?|Sprüche|Prediger|Hohelied|Jesaja|Jeremia|Klagelieder|Hesekiel|Daniel|Hosea|Joel|Amos|Obadja|Jona|Micha|Nahum|Habakuk|Zefanja|Haggai|Sacharja|Maleachi|Matthäus|Markus|Lukas|Apostelgeschichte|Römer|Galater|Epheser|Philipper|Kolosser|Titus|Philemon|Hebräer|Jakobus|Judas|Offenbarung)\s+\d+(?:[,:\.]\d+(?:[–\-]\d+)?)?(?:[–\-]\d+(?:,\d+)?)?/i);
+        return m ? m[0] : '';
+      }
+
+      if (Array.isArray(TF_BANK)) {
+        TF_BANK.forEach(item => {
+          const d = TF_DETAILS_V305[item.s];
+          if (d) { item.exp = d.exp; item.ref = d.ref; }
+        });
+      }
+      if (Array.isArray(TF_EXTREME_BANK)) {
+        TF_EXTREME_BANK.forEach(item => {
+          const d = TF_DETAILS_V305[item.s];
+          if (d) { item.exp = d.exp; item.ref = d.ref; }
+          else if (!item.ref) item.ref = extractBibleRefFromTextV305(item.exp || item.s);
+        });
+      }
+      [BIBLE_MCQ_POOL, BIBLE_MCQ_EXTREME].forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          if (!item.ref) item.ref = MCQ_EXTRA_REF_V305[item.q] || extractBibleRefFromTextV305(item.exp || '');
+        });
+      });
+      [VERSE_SPRINT_BANK, VERSE_SPRINT_EXTREME].forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          const d = VERSE_DETAILS_V305[item.v];
+          if (d) {
+            item.exp = d.exp;
+            item.ref = d.ref;
+          } else {
+            item.ref = item.ref || (item.opts && item.opts[item.ans]) || '';
+            item.exp = item.exp || `Dieser bekannte Bibelvers steht in ${item.ref}.`;
+          }
+        });
+      });
+      [BIBLE_WHO_POOL, BIBLE_WHO_EXTREME].forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          const d = WHO_DETAILS_V305[item.name];
+          if (d) { item.exp = d.exp; item.ref = d.ref; }
+        });
+      });
+      [BIBLE_SORT_SETS, BIBLE_SORT_EXTREME_SETS].forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          const d = SORT_DETAILS_V305[item.title];
+          if (d) { item.exp = d.exp; item.ref = d.ref; }
+        });
+      });
+
+      function buildQuizExplainBoxHtmlV305(opts) {
+        const isOk = !!opts.ok;
+        const timedOut = !!opts.timedOut;
+        const statusText = timedOut ? 'Zeit abgelaufen!' : (isOk ? 'Richtig beantwortet!' : 'Leider falsch!');
+        const correctLabel = opts.correct ? String(opts.correct) : '';
+        const whyText = opts.exp ? String(opts.exp) : '';
+        const refText = opts.ref || extractBibleRefFromTextV305(whyText);
+        return `
+          <div class="quiz-explain-card ${isOk ? 'is-ok' : 'is-wrong'}">
+            <div class="quiz-explain-status">${escapeHtml(statusText)}</div>
+            ${(!isOk && correctLabel) ? `<div class="quiz-explain-line"><strong>Richtig war:</strong> ${escapeHtml(correctLabel)}</div>` : ''}
+            ${whyText ? `<div class="quiz-explain-line"><strong>Warum:</strong> ${escapeHtml(whyText)}</div>` : ''}
+            ${refText ? `<div class="quiz-explain-ref">Bibelstelle: ${escapeHtml(refText)}</div>` : ''}
+            ${opts.extraHtml || ''}
+          </div>`;
+      }
+
+      // 1a. MCQ Render with structured explanation (Was war richtig · Warum · Bibelstelle)
+      renderMcqGame = function() {
+        const ms = mcqState; if (!ms) return;
+        const el = document.getElementById(ms.targetElId); if (!el) return;
+        const total = ms.questions.length;
+        if (ms.idx >= total) {
+          el.innerHTML = `<div style="text-align:center; padding:18px 8px;">
+            ${wcIcon('trophy', 42)}
+            <h3 style="font-family:var(--font-serif); font-size:28px; margin-top:6px;">${ms.duelCallback ? `Ergebnis: ${ms.score} Duell-Punkte` : `${ms.correctCount} von ${total} richtig!`}</h3>
+            <p style="font-size:13.5px; color:var(--muted); margin:6px 0 14px;">${DIFF_LABEL[ms.diff]} · ${ms.duelCallback ? 'Online-Ergebnis gespeichert.' : 'Solo-Training abgeschlossen (Ranking-Punkte gibt es nur im Online-Modus).'}</p>
+            <div class="game-action-bar" style="justify-content:center;">
+              ${!ms.duelCallback ? `<button type="button" class="btn btn-primary btn-sm" onclick="startMcqGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde spielen</button>` : `<button type="button" class="btn btn-primary btn-sm" onclick="closeActiveDuelPlayCardV305()">Zurück zu den Online-Duellen</button>`}
+              ${ms.lastHistoryId ? `<button type="button" class="btn btn-soft btn-sm" onclick="openGameHistoryDetail('${ms.lastHistoryId}')">Antworten &amp; Erklärungen</button>` : ''}
+            </div>
+          </div>`;
+          return;
+        }
+        const q = ms.questions[ms.idx];
+        const isRight = ms.answered && !ms.timedOut && ms.lastChosen === q.a;
+        const qRef = q.ref || MCQ_EXTRA_REF_V305[q.q] || extractBibleRefFromTextV305(q.exp || '');
+        const expHtml = ms.answered ? buildQuizExplainBoxHtmlV305({
+          ok: isRight,
+          timedOut: ms.timedOut,
+          correct: q.opts[q.a],
+          exp: q.exp || `Die richtige Antwort lautet „${q.opts[q.a]}“.`,
+          ref: qRef,
+          extraHtml: `<div class="game-action-bar"><button type="button" class="btn btn-primary btn-sm" onclick="nextMcqQuestion()">${ms.idx < total - 1 ? 'Nächste Frage &rarr;' : 'Auswertung zeigen'}</button></div>`
+        }) : '';
+        el.innerHTML = `<div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <span class="pill ${ms.duelCallback ? 'pill-green' : 'pill-copper'}">${ms.duelCallback ? 'Online-Duell' : 'Wissens-Quiz'} · ${DIFF_LABEL[ms.diff]} · ${ms.idx + 1}/${total}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              ${ms.qTimeLimit ? `<span class="pill game-timer-pill ${ms.qTimeLeft <= 5 ? 'urgent' : ''}" id="mcqTimerPill">${ms.qTimeLeft}s</span>` : ''}
+              <strong>${ms.duelCallback ? (ms.score + ' Pkt') : (ms.correctCount + '/' + total + ' richtig')}</strong>
+            </div>
+          </div>
+          <h3 style="font-family:var(--font-serif); font-size:24px; margin-bottom:14px;">${escapeHtml(q.q)}</h3>
+          ${q.opts.map((o, i) => `<button type="button" class="quiz-opt-btn ${ms.answered ? (i === q.a ? 'ok' : (i === ms.lastChosen ? 'bad' : '')) : ''}" onclick="answerMcq(${i})">${escapeHtml(o)}</button>`).join('')}
+          ${expHtml}
+        </div>`;
+      };
+
+      const _prevAnswerMcqV305 = answerMcq;
+      answerMcq = function(optIdx) {
+        const res = _prevAnswerMcqV305(optIdx);
+        if (mcqState && Array.isArray(mcqState.log) && mcqState.log.length) {
+          const q = mcqState.questions[mcqState.idx];
+          const last = mcqState.log[mcqState.log.length - 1];
+          if (q && last && !last.ref) last.ref = q.ref || MCQ_EXTRA_REF_V305[q.q] || extractBibleRefFromTextV305(q.exp || '');
+        }
+        return res;
+      };
+
+      // 1b. Wahr oder Falsch Render with structured explanation (Richtig · Warum · Bibelstelle)
+      renderTrueFalseGame = function() {
+        const s = tfState; if (!s) return;
+        const el = document.getElementById(s.targetElId); if (!el) return;
+        if (s.idx >= s.pool.length) {
+          el.innerHTML = `<div style="text-align:center; padding:14px 8px;">
+            ${wcIcon('trophy', 42)}
+            <h3 style="font-family:var(--font-serif); font-size:26px; margin:6px 0;">Runde beendet!</h3>
+            <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} richtig · ${DIFF_LABEL[s.diff]}${s.duelCb ? ` · <strong>${s.finalPts || 0} Duell-Punkte</strong>` : ' · Solo-Training (Ranking-Punkte nur online)'}</p>
+            <div class="game-action-bar" style="justify-content:center;">
+              ${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" onclick="startTrueFalseGame(null,'singleGameStage',null,gameDifficulty)">Neue Runde</button>` : `<button type="button" class="btn btn-primary btn-sm" onclick="closeActiveDuelPlayCardV305()">Zurück zu den Online-Duellen</button>`}
+              ${s.lastHistoryId ? `<button type="button" class="btn btn-soft btn-sm" onclick="openGameHistoryDetail('${s.lastHistoryId}')">Antworten &amp; Erklärungen</button>` : ''}
+            </div>
+          </div>`;
+          return;
+        }
+        const cur = s.pool[s.idx];
+        const detail = TF_DETAILS_V305[cur.s] || {};
+        const whyTxt = cur.exp || detail.exp || `Diese biblische Aussage ist ${cur.a ? 'wahr' : 'falsch'}.`;
+        const refTxt = cur.ref || detail.ref || extractBibleRefFromTextV305(whyTxt);
+        el.innerHTML = `<div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <span class="pill pill-copper">Wahr oder Falsch · ${DIFF_LABEL[s.diff]}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              ${s.qTimeLimit ? `<span class="pill game-timer-pill ${s.qTimeLeft <= 4 ? 'urgent' : ''}" id="tfTimerPill">${s.qTimeLeft}s</span>` : ''}
+              <span class="pill">Frage ${s.idx + 1}/${s.pool.length}</span>
+            </div>
+          </div>
+          <div style="font-family:var(--font-serif); font-size:23px; line-height:1.4; margin:14px 0 18px; text-align:center;">${escapeHtml(cur.s)}</div>
+          ${!s.answered ? `
+            <div class="tf-choice-grid">
+              <button type="button" class="btn btn-primary" onclick="answerTrueFalse(true)">${wcIcon('check', 18)} Wahr</button>
+              <button type="button" class="btn btn-danger" onclick="answerTrueFalse(false)">Falsch</button>
+            </div>` : buildQuizExplainBoxHtmlV305({
+              ok: s.lastOk && !s.timedOut,
+              timedOut: s.timedOut,
+              correct: cur.a ? 'Wahr' : 'Falsch',
+              exp: whyTxt,
+              ref: refTxt,
+              extraHtml: `<div class="game-action-bar"><button type="button" class="btn btn-primary btn-sm" onclick="nextTrueFalseQuestion()">${s.idx < s.pool.length - 1 ? 'Nächste Aussage &rarr;' : 'Auswertung zeigen'}</button></div>`
+            })}
+        </div>`;
+      };
+
+      const _prevAnswerTfV305 = answerTrueFalse;
+      answerTrueFalse = function(choice) {
+        const res = _prevAnswerTfV305(choice);
+        if (tfState && Array.isArray(tfState.log) && tfState.log.length) {
+          const cur = tfState.pool[tfState.idx];
+          const detail = (cur && TF_DETAILS_V305[cur.s]) || {};
+          const last = tfState.log[tfState.log.length - 1];
+          if (last) {
+            last.exp = (cur && cur.exp) || detail.exp || last.exp;
+            last.ref = (cur && cur.ref) || detail.ref || extractBibleRefFromTextV305(last.exp || '');
+          }
+        }
+        return res;
+      };
+
+      // 1c. Bibelstellen-Sprint: show full explanation box + Next button instead of instant-skip!
+      startVerseTimer = function() {
+        clearAllSingleGameTimers();
+        if (!verseSprintState || !verseSprintState.qTimeLimit || verseSprintState.answered || verseSprintState.idx >= verseSprintState.pool.length) return;
+        verseSprintState.qTimeLeft = verseSprintState.qTimeLimit;
+        const t0 = Date.now();
+        activeGameCountdownTimer = setInterval(() => {
+          if (!verseSprintState || verseSprintState.answered) return clearAllSingleGameTimers();
+          verseSprintState.qTimeLeft = Math.max(0, verseSprintState.qTimeLimit - Math.floor((Date.now() - t0) / 1000));
+          const el = document.getElementById('vsTimerPill');
+          if (el) { el.textContent = `${verseSprintState.qTimeLeft}s`; el.classList.toggle('urgent', verseSprintState.qTimeLeft <= 4); }
+          if (verseSprintState.qTimeLeft <= 0) {
+            clearAllSingleGameTimers();
+            const cur = verseSprintState.pool[verseSprintState.idx];
+            const det = (cur && VERSE_DETAILS_V305[cur.v]) || {};
+            verseSprintState.answered = true;
+            verseSprintState.timedOut = true;
+            verseSprintState.lastChosen = -1;
+            verseSprintState.streak = 0;
+            verseSprintState.log = verseSprintState.log || [];
+            if (cur) {
+              verseSprintState.log.push({
+                prompt: cur.v,
+                yours: 'Zeit abgelaufen',
+                correct: det.ref || cur.ref || cur.opts[cur.ans],
+                ok: false,
+                exp: cur.exp || det.exp || `Dieser Vers steht in ${cur.opts[cur.ans]}.`,
+                ref: det.ref || cur.ref || cur.opts[cur.ans]
+              });
+            }
+            renderVerseSprintGame();
+          }
+        }, 250);
+      };
+
+      answerVerseSprint = function(choiceIdx) {
+        if (!verseSprintState || verseSprintState.answered || verseSprintState.idx >= verseSprintState.pool.length) return;
+        clearAllSingleGameTimers();
+        const cur = verseSprintState.pool[verseSprintState.idx];
+        const det = VERSE_DETAILS_V305[cur.v] || {};
+        const ok = (cur.ans === choiceIdx);
+        verseSprintState.answered = true;
+        verseSprintState.lastChosen = choiceIdx;
+        verseSprintState.timedOut = false;
+        verseSprintState.streak = verseSprintState.streak || 0;
+        verseSprintState.maxStreak = verseSprintState.maxStreak || 0;
+        if (ok) {
+          verseSprintState.correct += 1;
+          verseSprintState.streak += 1;
+          if (verseSprintState.streak > verseSprintState.maxStreak) verseSprintState.maxStreak = verseSprintState.streak;
+        } else {
+          verseSprintState.streak = 0;
+        }
+        verseSprintState.log = verseSprintState.log || [];
+        verseSprintState.log.push({
+          prompt: cur.v,
+          yours: cur.opts[choiceIdx] || '–',
+          correct: det.ref || cur.ref || cur.opts[cur.ans],
+          ok,
+          exp: cur.exp || det.exp || `Dieser Vers steht in ${det.ref || cur.opts[cur.ans]}.`,
+          ref: det.ref || cur.ref || cur.opts[cur.ans]
+        });
+        renderVerseSprintGame();
+      };
+
+      advanceVerseSprint = function() {
+        if (!verseSprintState) return;
+        verseSprintState.idx += 1;
+        verseSprintState.answered = false;
+        verseSprintState.lastChosen = null;
+        verseSprintState.timedOut = false;
+        if (verseSprintState.idx >= verseSprintState.pool.length) {
+          clearAllSingleGameTimers();
+          const sec = Math.max(1, Math.round((Date.now() - verseSprintState.startTime) / 1000));
+          const mult = DIFF_MULT[verseSprintState.diff] || 1;
+          const pts = Math.round((verseSprintState.correct * 24 + (verseSprintState.maxStreak || 0) * 8 + (verseSprintState.correct > 0 ? Math.max(0, 35 - Math.floor(sec / 2)) : 0)) * mult);
+          verseSprintState.finalPts = pts;
+          const saved = savePlayedGameHistory({
+            title: `Bibelstellen-Sprint · ${DIFF_LABEL[verseSprintState.diff] || ''}`,
+            summary: `${verseSprintState.correct}/${verseSprintState.pool.length} richtig · ${sec}s`,
+            isOnline: !!verseSprintState.duelCb,
+            items: verseSprintState.log || []
+          });
+          verseSprintState.lastHistoryId = saved && saved.id;
+          if (verseSprintState.duelCb) verseSprintState.duelCb(pts, sec);
+        } else {
+          startVerseTimer();
+        }
+        renderVerseSprintGame();
+      };
+      window.advanceVerseSprint = advanceVerseSprint;
+
+      renderVerseSprintGame = function() {
+        const s = verseSprintState; if (!s) return;
+        const el = document.getElementById(s.targetElId); if (!el) return;
+        if (s.idx >= s.pool.length) {
+          el.innerHTML = `<div style="text-align:center; padding:14px 8px;">
+            ${wcIcon('bible', 42)}
+            <h3 style="font-family:var(--font-serif); font-size:26px; margin:6px 0;">Bibelstellen-Sprint fertig!</h3>
+            <p style="font-size:14px; color:var(--muted);">${s.correct} von ${s.pool.length} erkannt · Beste Serie: ${s.maxStreak || 0} · ${DIFF_LABEL[s.diff]}${s.duelCb ? ` · <strong>${s.finalPts || 0} Duell-Punkte</strong>` : ' · Solo-Training (Ranking-Punkte nur online)'}</p>
+            <div class="game-action-bar" style="justify-content:center;">
+              ${!s.duelCb ? `<button type="button" class="btn btn-primary btn-sm" onclick="startVerseSprintGame(null,'singleGameStage',null,gameDifficulty)">Nochmal spielen</button>` : `<button type="button" class="btn btn-primary btn-sm" onclick="closeActiveDuelPlayCardV305()">Zurück zu den Online-Duellen</button>`}
+              ${s.lastHistoryId ? `<button type="button" class="btn btn-soft btn-sm" onclick="openGameHistoryDetail('${s.lastHistoryId}')">Antworten &amp; Bibelstellen</button>` : ''}
+              ${!s.duelCb ? `<button type="button" class="btn btn-copper btn-sm" onclick="openQuickOnlineInviteForGame('verses')">Online-Anfrage senden</button>` : ''}
+            </div>
+          </div>`;
+          return;
+        }
+        const cur = s.pool[s.idx];
+        const det = VERSE_DETAILS_V305[cur.v] || {};
+        const exactRef = det.ref || cur.ref || cur.opts[cur.ans];
+        const isOk = s.answered && !s.timedOut && s.lastChosen === cur.ans;
+        const expHtml = s.answered ? buildQuizExplainBoxHtmlV305({
+          ok: isOk,
+          timedOut: s.timedOut,
+          correct: exactRef,
+          exp: cur.exp || det.exp || `Dieser Vers steht in ${exactRef}.`,
+          ref: exactRef,
+          extraHtml: `<div class="game-action-bar"><button type="button" class="btn btn-primary btn-sm" onclick="advanceVerseSprint()">${s.idx < s.pool.length - 1 ? 'Nächster Vers &rarr;' : 'Auswertung zeigen'}</button></div>`
+        }) : '';
+        el.innerHTML = `<div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <span class="pill pill-copper">Bibelstellen-Sprint · ${DIFF_LABEL[s.diff]}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              ${s.qTimeLimit ? `<span class="pill game-timer-pill ${s.qTimeLeft <= 4 ? 'urgent' : ''}" id="vsTimerPill">${s.qTimeLeft}s</span>` : ''}
+              <span class="pill">${s.idx + 1}/${s.pool.length}</span>
+            </div>
+          </div>
+          <div style="font-family:var(--font-serif); font-size:21px; font-style:italic; text-align:center; margin:12px 0 16px; line-height:1.45;">${escapeHtml(cur.v)}</div>
+          ${cur.opts.map((o, i) => `<button type="button" class="quiz-opt-btn ${s.answered ? (i === cur.ans ? 'ok' : (i === s.lastChosen ? 'bad' : '')) : ''}" onclick="answerVerseSprint(${i})">${escapeHtml(o)}</button>`).join('')}
+          ${expHtml}
+        </div>`;
+      };
+
+      // 1d. Wer bin ich? Render with direct explanation & Bible ref
+      renderWhoAmIGame = function() {
+        const ws = whoState; if (!ws) return;
+        const el = document.getElementById('singleGameStage'); if (!el) return;
+        const det = WHO_DETAILS_V305[ws.target.name] || {};
+        const whoExp = ws.target.exp || det.exp || (ws.target.hints || []).join(' ');
+        const whoRef = ws.target.ref || det.ref || '';
+        el.innerHTML = `<div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span class="pill pill-copper">Wer bin ich? · ${DIFF_LABEL[ws.diff]} · Hinweis ${ws.cluesShown}/${ws.maxClues}</span>
+            <span class="pill">Solo-Training</span>
+          </div>
+          <h3 style="font-family:var(--font-serif); font-size:25px; margin-bottom:12px;">Welche biblische Person wird gesucht?</h3>
+          ${ws.diff === 'extreme' ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Sehr schwer: 6 Optionen, max. 2 Hinweise — ein Fehlversuch beendet die Runde!</p>` : ''}
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+            ${ws.target.hints.slice(0, ws.cluesShown).map((h, i) => `
+              <div style="padding:11px 14px; border-radius:12px; background:var(--surface-soft); border-left:3px solid var(--copper); font-size:14px;">
+                <strong>Hinweis ${i + 1}:</strong> ${escapeHtml(h)}
+              </div>`).join('')}
+          </div>
+          ${!ws.solved && !ws.failed ? `
+            <div class="who-opts-grid">
+              ${ws.options.map((n, idx) => `<button type="button" class="quiz-opt-btn" style="margin-bottom:0;" onclick="guessWhoAmI(${idx})">${escapeHtml(n)}</button>`).join('')}
+            </div>
+            ${ws.cluesShown < ws.maxClues ? `<div class="game-action-bar"><button type="button" class="btn btn-soft btn-sm" onclick="revealNextWhoClue()">Weiteren Hinweis aufdecken</button></div>` : ''}
+          ` : buildQuizExplainBoxHtmlV305({
+            ok: !!ws.solved,
+            timedOut: false,
+            correct: ws.target.name,
+            exp: whoExp,
+            ref: whoRef,
+            extraHtml: `<div class="game-action-bar">
+              <button type="button" class="btn btn-primary btn-sm" onclick="startWhoAmIGame()">Nächste Person</button>
+              <button type="button" class="btn btn-copper btn-sm" onclick="openQuickOnlineInviteForGame('who')">Online-Duell anfragen</button>
+            </div>`
+          })}
+        </div>`;
+      };
+
+      // 1e. Bibel-Reihenfolge Render with full correct order + explanation + Bible ref
+      renderSortGame = function() {
+        const st = sortState; if (!st) return;
+        const el = document.getElementById('singleGameStage'); if (!el) return;
+        const rightCount = st.current.filter((x, i) => x === st.correct[i]).length;
+        const allRight = rightCount === st.correct.length;
+        const det = SORT_DETAILS_V305[st.title] || {};
+        const sortExp = st.exp || det.exp || 'Richtige biblische Abfolge gemäß der Heiligen Schrift.';
+        const sortRef = st.ref || det.ref || '';
+        el.innerHTML = `<div>
+          <span class="pill pill-copper" style="margin-bottom:8px;">Bibel-Reihenfolge · ${DIFF_LABEL[st.diff]}</span>
+          <h3 style="font-family:var(--font-serif); font-size:23px; margin-bottom:12px;">${escapeHtml(st.title)}</h3>
+          ${st.diff === 'extreme' && !st.checked ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Sehr schwer: Ordne alle ${st.correct.length} Einträge exakt richtig! (Solo-Training)</p>` : ''}
+          ${st.current.map((item, i) => {
+            const bg = st.checked ? (item === st.correct[i] ? 'background:rgba(45,122,77,0.16); border-color:#2d7a4d;' : 'background:rgba(168,50,50,0.14); border-color:#a83232;') : '';
+            return `<div class="sort-item" style="${bg}"><div><strong>${i + 1}.</strong> ${escapeHtml(item)}${st.checked && item !== st.correct[i] ? ` <span style="font-size:11.5px; color:var(--muted);">(richtig: #${st.correct.indexOf(item) + 1})</span>` : ''}</div><div style="display:flex; gap:6px;"><button type="button" class="btn-icon" onclick="moveSortItem(${i},-1)" aria-label="Nach oben">&uarr;</button><button type="button" class="btn-icon" onclick="moveSortItem(${i},1)" aria-label="Nach unten">&darr;</button></div></div>`;
+          }).join('')}
+          ${!st.checked ? `
+            <div class="game-action-bar">
+              <button type="button" class="btn btn-primary btn-sm" onclick="checkSortGame()">Reihenfolge prüfen</button>
+            </div>` : buildQuizExplainBoxHtmlV305({
+              ok: allRight,
+              timedOut: false,
+              correct: st.correct.map((x, idx) => `${idx + 1}. ${x}`).join(' → '),
+              exp: `${rightCount} von ${st.correct.length} richtig eingeordnet. ${sortExp}`,
+              ref: sortRef,
+              extraHtml: `<div class="game-action-bar">
+                <button type="button" class="btn btn-primary btn-sm" onclick="startSortGame()">Neue Runde</button>
+                <button type="button" class="btn btn-copper btn-sm" onclick="openQuickOnlineInviteForGame('sort')">Online-Duell anfragen</button>
+              </div>`
+            })}
+        </div>`;
+      };
+
+      // 1f. History Detail modal also displays Bible ref cleanly
+      const _origOpenHistDetailV305 = window.openGameHistoryDetail;
+      window.openGameHistoryDetail = function(histId) {
+        const res = _origOpenHistDetailV305 ? _origOpenHistDetailV305(histId) : undefined;
+        const item = (state.gameHistory || []).find(x => x.id === histId || x.duelId === histId);
+        const bodyEl = document.getElementById('gameHistoryModalBody');
+        if (!item || !bodyEl) return res;
+        const qa = Array.isArray(item.items) ? item.items : [];
+        const boxes = bodyEl.querySelectorAll('.quiz-exp-box');
+        boxes.forEach((box, idx) => {
+          const q = qa[idx];
+          if (!q) return;
+          const ref = q.ref || extractBibleRefFromTextV305(q.exp || q.correct || '');
+          if (ref && !box.querySelector('.quiz-explain-ref')) {
+            const rDiv = document.createElement('div');
+            rDiv.className = 'quiz-explain-ref';
+            rDiv.textContent = 'Bibelstelle: ' + ref;
+            box.appendChild(rDiv);
+          }
+        });
+        return res;
+      };
+
+      // -------------------------------------------------------------------
+      // 2. MULTIPLAYER-EINLADUNGEN & VOLLBILD-DUELL-ARENA FIXEN
+      // -------------------------------------------------------------------
+      const DUEL_MODE_LABELS_V305 = {
+        wordle: 'Bibel-Wordle',
+        quiz: 'Wissens-Quiz',
+        tf: 'Wahr oder Falsch',
+        memory: 'Bibel-Memory',
+        verses: 'Bibelstellen-Sprint'
+      };
+      function formatDuelModeTextV305(rawMode) {
+        const parts = String(rawMode || 'quiz:medium').split(':');
+        const m = DUEL_MODE_LABELS_V305[parts[0]] || 'Wissens-Quiz';
+        const d = (typeof DIFF_LABEL !== 'undefined' && DIFF_LABEL[parts[1]]) ? (' · ' + DIFF_LABEL[parts[1]]) : '';
+        return m + d;
+      }
+
+      window.closeActiveDuelPlayCardV305 = function() {
+        clearAllSingleGameTimers();
+        document.body.classList.remove('duel-round-active', 'wordle-active-mode');
+        const card = document.getElementById('activeDuelPlayCard');
+        if (card) { card.style.display = 'none'; card.innerHTML = ''; }
+        safeCall(renderMultiplayerLobby);
+      };
+
+      const _origExitArenaV305 = exitGameArena;
+      exitGameArena = function() {
+        document.body.classList.remove('duel-round-active', 'wordle-active-mode');
+        const card = document.getElementById('activeDuelPlayCard');
+        if (card) card.style.display = 'none';
+        return _origExitArenaV305();
+      };
+
+      respondToDuelInvite = async function(duelId, accept) {
+        let duel = (state.duels || []).find(d => d.id === duelId);
+        if (!duel && sbClient) {
+          await syncFromSupabase(true).catch(() => {});
+          duel = (state.duels || []).find(d => d.id === duelId);
+        }
+        if (!duel) return showToast('Duell nicht mehr gefunden oder bereits abgelaufen.');
+
+        const newOScore = accept ? null : -2;
+        const newStatus = accept ? 'pending' : 'completed';
+        const newWinner = accept ? null : 'Abgelehnt';
+        duel.oScore = newOScore;
+        duel.status = newStatus;
+        duel.winner = newWinner;
+        saveState();
+        if (sbClient) {
+          const { error } = isUuid(duel.id)
+            ? await sbClient.from('quiz_duels').update({ opponent_score: newOScore, status: newStatus, winner_name: newWinner }).eq('id', duel.id)
+            : { error: true };
+          if (error) {
+            await sbClient.from('quiz_duels').update({ opponent_score: newOScore, status: newStatus, winner_name: newWinner }).eq('duel_code', duel.code).catch(() => {});
+            await upsertAppSetting('duel_sync_' + duel.id, duel);
+          }
+        }
+        renderMultiplayerLobby();
+        renderHome();
+
+        if (accept) {
+          const chProf = (state.allProfiles || []).find(p => p && p.name === duel.challenger);
+          if (typeof triggerServerWebPush === 'function') {
+            triggerServerWebPush({
+              scope: 'user',
+              targetUserIds: chProf && chProf.id ? [chProf.id] : [],
+              targetUserNames: [duel.challenger],
+              title: 'Online-Duell angenommen!',
+              body: `${duel.opponent} hat angenommen (${formatDuelModeTextV305(duel.mode)}) — tippen um deine Runde zu starten!`,
+              view: 'quiz',
+              arena: 'multi',
+              duelId: duel.id,
+              duelCode: duel.code
+            });
+          }
+          showToast('Duell angenommen — deine Runde startet jetzt!');
+          navigate('quiz');
+          enterGameArena('multi');
+          setTimeout(() => playMultiplayerDuelRound(duel.id, 'opponent'), 80);
+        } else {
+          showToast('Duell-Anfrage abgelehnt.');
+        }
+      };
+
+      openDuelFromInvite = async function(code) {
+        const cleanCode = String(code || '').trim().toUpperCase();
+        if (!cleanCode) return showToast('Bitte einen Duell-Code eingeben.');
+        let duel = (state.duels || []).find(d => String(d.code || '').toUpperCase() === cleanCode && d.status === 'pending');
+        if (!duel && sbClient) {
+          await syncFromSupabase(true).catch(() => {});
+          duel = (state.duels || []).find(d => String(d.code || '').toUpperCase() === cleanCode && d.status === 'pending');
+        }
+        if (!duel) return showToast('Kein offenes Online-Duell mit diesem Code gefunden.');
+        const me = ((state.user && state.user.name) || '').trim().toLowerCase();
+        navigate('quiz');
+        enterGameArena('multi');
+        setTimeout(() => {
+          if (String(duel.challenger || '').trim().toLowerCase() === me && duel.cScore === null) {
+            playMultiplayerDuelRound(duel.id, 'challenger');
+          } else if (String(duel.opponent || '').trim().toLowerCase() === me) {
+            if (duel.oScore === -1) respondToDuelInvite(duel.id, true);
+            else if (duel.oScore === null) playMultiplayerDuelRound(duel.id, 'opponent');
+            else showToast('Du hast deine Runde in diesem Duell bereits gespielt.');
+          } else {
+            showToast(`Dieses Duell läuft zwischen ${duel.challenger} und ${duel.opponent}.`);
+          }
+        }, 90);
+      };
+
+      const _origPlayDuelV305 = playMultiplayerDuelRound;
+      playMultiplayerDuelRound = function(duelId, role) {
+        const duel = (state.duels || []).find(d => d.id === duelId);
+        if (!duel) return showToast('Duell nicht gefunden.');
+        const me = ((state.user && state.user.name) || '').trim().toLowerCase();
+        if (role === 'challenger' && String(duel.challenger || '').trim().toLowerCase() !== me) {
+          return showToast('Nur der Herausforderer spielt diese Runde auf seinem Handy.');
+        }
+        if (role === 'opponent' && String(duel.opponent || '').trim().toLowerCase() !== me) {
+          return showToast('Nur der eingeladene Gegner spielt diese Runde auf seinem Handy.');
+        }
+        if (currentView !== 'quiz') navigate('quiz');
+        if (!document.body.classList.contains('games-fullscreen-active') || activeQuizTab !== 'multi') {
+          enterGameArena('multi');
+        }
+        document.body.classList.add('duel-round-active');
+        const tEl = document.getElementById('gameArenaTitle');
+        const sEl = document.getElementById('gameArenaSub');
+        if (tEl) tEl.textContent = `Duell vs. ${role === 'challenger' ? duel.opponent : duel.challenger}`;
+        if (sEl) sEl.textContent = formatDuelModeTextV305(duel.mode);
+
+        const res = _origPlayDuelV305(duelId, role);
+        const vq = document.getElementById('view-quiz');
+        if (vq) vq.scrollTop = 0;
+        window.scrollTo(0, 0);
+        return res;
+      };
+
+      const _origRenderMultiV305 = renderMultiplayerLobby;
+      renderMultiplayerLobby = function() {
+        const res = _origRenderMultiV305();
+        const box = document.getElementById('multiDuelsList');
+        if (!box) return res;
+        const list = (state.duels || []).filter(d => d.oScore !== -2);
+        Array.from(box.children).forEach((card, idx) => {
+          const d = list[idx];
+          if (!d) return;
+          card.setAttribute('data-duel-id', d.id || '');
+          card.setAttribute('data-duel-code', d.code || '');
+          card.querySelectorAll('div').forEach(div => {
+            if (div.querySelector('button[onclick*="respondToDuelInvite"], button[onclick*="playMultiplayerDuelRound"], button[onclick*="cancelMultiplayerDuel"]')) {
+              div.classList.add('duel-card-actions');
+            }
+          });
+        });
+        return res;
+      };
+
+      const _origRenderHomeDuelV305 = renderHome;
+      renderHome = function() {
+        const res = _origRenderHomeDuelV305();
+        const me = ((state.user && state.user.name) || '').trim().toLowerCase();
+        const invBox = document.getElementById('homeGameInvitesContainer');
+        if (invBox) {
+          const pendingDuels = (state.duels || []).filter(d => d && d.status === 'pending' && d.oScore === -1 && String(d.opponent || '').trim().toLowerCase() === me);
+          const cards = invBox.querySelectorAll('.event-notes-banner');
+          let di = 0;
+          cards.forEach(c => {
+            if (c.textContent.includes('Online-Duell Anfrage') && pendingDuels[di]) {
+              const d = pendingDuels[di++];
+              const strong = c.querySelector('strong');
+              if (strong) strong.textContent = `${d.challenger} fordert dich heraus (${formatDuelModeTextV305(d.mode)})!`;
+              const btnRow = c.querySelector('button')?.parentElement;
+              if (btnRow) btnRow.classList.add('duel-card-actions');
+            }
+          });
+        }
+        return res;
+      };
+
+      // -------------------------------------------------------------------
+      // 3. EINHEITLICHE PUSH-WEITERLEITUNG (DEEP-LINKING FÜR ALLE PUSHES)
+      // -------------------------------------------------------------------
+      const _origHandleDeepLinkV305 = window.handleNotificationDeepLink;
+      window.handleNotificationDeepLink = async function(info) {
+        if (!info) return;
+        const d = Object.assign({}, info);
+        if (!d.view) {
+          if (d.groupId) d.view = 'chats';
+          else if (d.duelId || d.duelCode || d.roomCode || d.arena) d.view = 'quiz';
+          else if (d.snapId) d.view = 'fastchat';
+          else if (d.date) d.view = 'calendar';
+          else d.view = 'home';
+        }
+        try { closeMoreSheet(); } catch (e) {}
+        try { if (typeof closeWordSongsSheet === 'function') closeWordSongsSheet(); } catch (e) {}
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+          if (m.id !== 'authModal') m.classList.remove('open');
+        });
+
+        const v = String(d.view);
+        if (v !== 'quiz' && document.body.classList.contains('games-fullscreen-active')) {
+          try { exitGameArena(); } catch (e) {}
+        }
+
+        if (sbClient && ['chats', 'quiz', 'fastchat', 'calendar', 'profile', 'admin', 'drivers', 'bible'].includes(v)) {
+          try {
+            await Promise.race([syncFromSupabase(true), new Promise(r => setTimeout(r, 900))]);
+          } catch (e) {}
+        }
+
+        if (v === 'quiz') {
+          navigate('quiz');
+          if (d.roomCode) {
+            enterGameArena('jerusalem');
+            setTimeout(() => {
+              if (typeof joinJerusalemOnlineRoom === 'function') joinJerusalemOnlineRoom(d.roomCode);
+            }, 120);
+            return;
+          }
+          const arena = d.arena || 'multi';
+          setTimeout(() => {
+            if (typeof enterGameArena === 'function') enterGameArena(arena);
+            if (arena === 'multi') {
+              document.body.classList.remove('duel-round-active');
+              safeCall(renderMultiplayerLobby);
+              setTimeout(() => {
+                let targetCard = null;
+                if (d.duelId) targetCard = document.querySelector(`[data-duel-id="${CSS.escape(String(d.duelId))}"]`);
+                if (!targetCard && d.duelCode) targetCard = document.querySelector(`[data-duel-code="${CSS.escape(String(d.duelCode))}"]`);
+                const hl = targetCard || document.getElementById('multiDuelsList');
+                if (hl) {
+                  try {
+                    hl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    hl.classList.remove('notif-target-highlight');
+                    void hl.offsetWidth;
+                    hl.classList.add('notif-target-highlight');
+                    setTimeout(() => hl.classList.remove('notif-target-highlight'), 2600);
+                  } catch (e) {}
+                }
+              }, 140);
+            }
+          }, 90);
+          return;
+        }
+
+        if (v === 'chats') {
+          navigate('chats');
+          if (d.groupId) {
+            setTimeout(() => {
+              if (typeof openChatGroup === 'function') openChatGroup(d.groupId);
+            }, 100);
+          }
+          return;
+        }
+
+        if (v === 'fastchat') {
+          navigate('fastchat');
+          if (d.snapId) {
+            setTimeout(() => {
+              if (typeof openSnapViewer === 'function') openSnapViewer(d.snapId);
+            }, 150);
+          }
+          return;
+        }
+
+        if (v === 'calendar') {
+          if (d.date && /^\d{4}-\d{2}-\d{2}$/.test(d.date)) {
+            calSelectedDate = d.date;
+            const p = d.date.split('-');
+            calYear = parseInt(p[0], 10);
+            calMonth = parseInt(p[1], 10) - 1;
+          }
+          navigate('calendar');
+          setTimeout(() => {
+            safeCall(renderCalendar);
+            const target = document.getElementById('calDayEvents');
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              target.classList.add('notif-target-highlight');
+              setTimeout(() => target.classList.remove('notif-target-highlight'), 2400);
+            }
+          }, 120);
+          return;
+        }
+
+        if (_origHandleDeepLinkV305) return _origHandleDeepLinkV305(d);
+        navigate(v);
+      };
+
+      try {
+        const sp = new URLSearchParams(location.search);
+        const nCode = sp.get('n_code') || sp.get('n_duel_code') || '';
+        const nRoom = sp.get('n_room') || '';
+        if (window.__pendingNotifDeepLink) {
+          if (nCode) window.__pendingNotifDeepLink.duelCode = nCode;
+          if (nRoom) window.__pendingNotifDeepLink.roomCode = nRoom;
+        } else if (nCode || nRoom) {
+          window.__pendingNotifDeepLink = { view: 'quiz', arena: nRoom ? 'jerusalem' : 'multi', duelCode: nCode, roomCode: nRoom };
+        }
+        if (nCode || nRoom) {
+          const clean = new URL(location.href);
+          ['n_code', 'n_duel_code', 'n_room'].forEach(k => clean.searchParams.delete(k));
+          history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
+        }
+      } catch (e) {}
+
+      // -------------------------------------------------------------------
+      // 4. "MEHR" ALS VOLLBILD-TAB (STATT KLEINEM BOTTOM-SHEET)
+      // -------------------------------------------------------------------
+      const MORE_SUBS_V305 = {
+        profile: 'Account, Design, Push & Feedback',
+        admin: 'Freigaben, Mitglieder & Server',
+        quiz: 'Bibelquiz, Online-Duelle & Jerusalem',
+        calendar: 'Alle Termine & Wochenansicht',
+        events: 'Aktionen, Projekte & Planung',
+        services: 'Teams, Aufgaben & Mitarbeit',
+        drivers: 'Mitfahrgelegenheiten & Fahrer',
+        bible: 'Bibel lesen, Notizen & Leseplan',
+        songs: 'Jugend-Liederbuch & Favoriten'
+      };
+
+      window.renderMoreFullPageV305 = function() {
+        const grid = document.getElementById('moreFullPageGrid');
+        if (!grid) return;
+        const isAnyAdmin = (typeof isAppAdmin === 'function') ? isAppAdmin() : !!(state.user && (state.user.role === 'admin' || state.user.role === 'group_admin'));
+        const pendCnt = isAnyAdmin ? (state.pendingUsers || []).length : 0;
+        const meName = (state.user && state.user.name) || '';
+        const openDuels = (state.duels || []).filter(d => d && d.status === 'pending' && d.oScore === -1 && String(d.opponent || '').trim().toLowerCase() === meName.trim().toLowerCase()).length;
+
+        const tiles = [
+          {
+            id: 'quiz', label: 'Spiele & Duelle', sub: MORE_SUBS_V305.quiz, accent: openDuels > 0, badge: openDuels,
+            icon: '<rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16.5" cy="10.5" r="1"/><circle cx="18.5" cy="13.5" r="1"/>'
+          },
+          {
+            id: 'calendar', label: 'Kalender', sub: MORE_SUBS_V305.calendar,
+            icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'
+          },
+          {
+            id: 'bible', label: 'Bibel & Leseplan', sub: MORE_SUBS_V305.bible,
+            icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'
+          },
+          {
+            id: 'songs', label: 'Liederbuch', sub: MORE_SUBS_V305.songs,
+            icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+          },
+          {
+            id: 'events', label: 'Events & Projekte', sub: MORE_SUBS_V305.events,
+            icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+          },
+          {
+            id: 'services', label: 'Dienste', sub: MORE_SUBS_V305.services,
+            icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
+          },
+          {
+            id: 'drivers', label: 'Fahrdienst', sub: MORE_SUBS_V305.drivers,
+            icon: '<rect x="1" y="10" width="22" height="8" rx="2"/><path d="M5 10l2-5h10l2 5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'
+          },
+          {
+            id: 'profile', label: 'Einstellungen & Profil', sub: MORE_SUBS_V305.profile,
+            icon: '<circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>'
+          }
+        ];
+
+        if (isAnyAdmin) {
+          tiles.unshift({
+            id: 'admin', label: 'Admin-Einstellungen', sub: MORE_SUBS_V305.admin, accent: true, badge: pendCnt,
+            icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+          });
+        }
+
+        grid.innerHTML = tiles.map(t => `
+          <button type="button" class="more-full-card ${t.accent ? 'accent-card' : ''}" onclick="navigate('${t.id}')">
+            <span class="more-full-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${t.icon}</svg></span>
+            <div class="more-full-title">${escapeHtml(t.label)}</div>
+            <div class="more-full-sub">${escapeHtml(t.sub)}</div>
+            ${t.badge > 0 ? `<span class="more-full-badge">${t.badge}</span>` : ''}
+          </button>`).join('');
+      };
+
+      openMoreSheet = function() {
+        document.getElementById('mobileMoreSheet')?.classList.remove('open');
+        document.getElementById('wordSongsSheet')?.classList.remove('open');
+        navigate('more');
+      };
+
+      const _origNavV305 = navigate;
+      navigate = function(viewId, fromPopstate) {
+        if (viewId !== 'quiz') {
+          document.body.classList.remove('duel-round-active');
+        }
+        const res = _origNavV305(viewId, fromPopstate);
+        if (currentView === 'more') {
+          window.renderMoreFullPageV305();
+        }
+        return res;
+      };
+
+      const _origRenderNavV305 = renderNav;
+      renderNav = function() {
+        const res = _origRenderNavV305();
+        if (currentView === 'more') {
+          window.renderMoreFullPageV305();
+        }
+        const moreBtn = document.querySelector('#mobileBottomNav .mnav-btn[data-mnav="more"]');
+        if (moreBtn) {
+          const onMoreOrSub = !['home', 'chats', 'fastchat', 'files'].includes(currentView);
+          moreBtn.classList.toggle('active', onMoreOrSub);
+        }
+        return res;
+      };
+
+      // -------------------------------------------------------------------
+      // 5. AUTOMATISCHER SUPABASE-RECONNECT/-SYNC & AUTO-UPDATE FÜR ALLE
+      // -------------------------------------------------------------------
+      async function ensureSupabaseConnectedV305() {
+        if (sbClient) return true;
+        try {
+          if (!window.supabase && typeof window.ensureSupabaseLibraryLoadedV291 === 'function') {
+            await window.ensureSupabaseLibraryLoadedV291();
+          }
+          if (!window.supabase) return false;
+          let conf = null;
+          try { conf = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null'); } catch (e) {}
+          if (!conf || !conf.url || !conf.key || !/^https?:\/\//.test(conf.url)) {
+            conf = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+          }
+          return await initSupabase(conf.url, conf.key, true);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      const _origSyncV305 = syncFromSupabase;
+      syncFromSupabase = async function(isBackground) {
+        if (!sbClient) {
+          const ok = await ensureSupabaseConnectedV305();
+          if (!ok) return;
+        }
+        return _origSyncV305(isBackground);
+      };
+
+      setInterval(() => {
+        if (document.hidden || navigator.onLine === false) return;
+        if (!sbClient) {
+          ensureSupabaseConnectedV305().then(ok => {
+            if (ok) syncFromSupabase(true).catch(() => {});
+          });
+        }
+      }, 30000);
+
+      const AUTO_UPD_GUARD_KEY = 'junef_auto_upd_guard_v305';
+      let pendingSilentAutoUpdateVer = '';
+
+      function isUserBusyForAutoReloadV305() {
+        if (document.body.classList.contains('games-fullscreen-active')) return true;
+        if (document.querySelector('.modal-backdrop.open')) return true;
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && String(ae.value || '').trim().length > 0) return true;
+        return false;
+      }
+
+      function canAutoReloadForVerV305(targetVer) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(AUTO_UPD_GUARD_KEY) || 'null');
+          if (raw && raw.ver === targetVer && (Date.now() - Number(raw.ts || 0)) < 120000) {
+            return false;
+          }
+          localStorage.setItem(AUTO_UPD_GUARD_KEY, JSON.stringify({ ver: targetVer, ts: Date.now() }));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function performAutoAppUpdateV305(targetVer, label) {
+        const verKey = String(targetVer || ('sw-' + APP_VERSION));
+        if (isUserBusyForAutoReloadV305()) {
+          pendingSilentAutoUpdateVer = verKey;
+          return;
+        }
+        if (!canAutoReloadForVerV305(verKey)) return;
+        showToast(`Junef wird automatisch aktualisiert (${label || 'neueste Version'})…`);
+        setTimeout(() => {
+          applyPendingAppUpdate();
+        }, 600);
+      }
+
+      checkForLiveGitHubUpdate = async function() {
+        if (!location.protocol.startsWith('http') || navigator.onLine === false) return;
+        try {
+          const res = await fetch('./index.html?vcheck=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) return;
+          const txt = await res.text();
+          const mVer = txt.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+          const mLbl = txt.match(/const APP_VERSION_LABEL\s*=\s*['"]([^'"]+)['"]/);
+          if (mVer && mVer[1] && mVer[1] !== APP_VERSION) {
+            const newVer = mVer[1];
+            const newLbl = (mLbl && mLbl[1]) ? mLbl[1] : newVer;
+            if (!isUserBusyForAutoReloadV305()) {
+              performAutoAppUpdateV305(newVer, newLbl);
+              return;
+            }
+            pendingSilentAutoUpdateVer = newVer;
+            const b = document.getElementById('appUpdateBanner');
+            if (b) {
+              b.innerHTML = `<div style="font-size:12.5px; line-height:1.35;">
+                  <strong>Junef-Update (${escapeHtml(newLbl)}) bereit</strong><br>
+                  <span style="opacity:0.88;">Lädt automatisch nach deiner Eingabe — oder direkt jetzt.</span>
+                </div>
+                <button type="button" class="btn btn-copper btn-xs" onclick="applyPendingAppUpdate()">Jetzt</button>`;
+              b.classList.add('show');
+            }
+          }
+        } catch (e) {}
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && pendingSilentAutoUpdateVer && !isUserBusyForAutoReloadV305()) {
+          const v = pendingSilentAutoUpdateVer;
+          pendingSilentAutoUpdateVer = '';
+          performAutoAppUpdateV305(v, 'Update');
+        }
+      });
+
+      if ('serviceWorker' in navigator) {
+        let _hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!_hadController) { _hadController = true; return; }
+          performAutoAppUpdateV305('sw-ctrl-' + APP_VERSION, 'Update');
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 6. DAUERHAFTE BENACHRICHTIGUNGS-SPEICHERUNG & STILLE RE-AKTIVIERUNG
+      // -------------------------------------------------------------------
+      const PERSIST_NOTIF_KEY = 'junef_notif_pref_persistent_v1';
+      function rehydratePersistentNotificationsV305() {
+        try {
+          const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+          const saved = localStorage.getItem(PERSIST_NOTIF_KEY) || '';
+          if (perm === 'granted') {
+            if (saved !== 'granted') localStorage.setItem(PERSIST_NOTIF_KEY, 'granted');
+            state.notifPromptDismissed = true;
+            if (typeof syncConfigToServiceWorker === 'function') syncConfigToServiceWorker();
+            if (typeof window.ensureWebPushSubscriptionV283 === 'function') {
+              window.ensureWebPushSubscriptionV283().catch(() => {});
+            }
+          }
+        } catch (e) {}
+      }
+      window.addEventListener('load', () => {
+        setTimeout(rehydratePersistentNotificationsV305, 1600);
+        setTimeout(rehydratePersistentNotificationsV305, 5500);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) setTimeout(rehydratePersistentNotificationsV305, 800);
+      });
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -45111,10 +46642,17 @@ end $$;`;
           const { data: sessData } = await sbClient.auth.getSession();
           const authUser = sessData && sessData.session && sessData.session.user;
           if (!authUser) {
-            __junefAuthSessionVerified = false;
-            __junefAuthUserId = null;
-            state.user = null;
-            saveState();
+            let hasStoredTok = false;
+            try {
+              const rawTok = JSON.parse(localStorage.getItem('junef_sb_auth_v1') || 'null');
+              hasStoredTok = !!(rawTok && (rawTok.access_token || rawTok.refresh_token));
+            } catch (e) {}
+            if (navigator.onLine !== false && !hasStoredTok) {
+              __junefAuthSessionVerified = false;
+              __junefAuthUserId = null;
+              state.user = null;
+              saveState();
+            }
           }
         }
       } catch (e) {
@@ -45176,4 +46714,4 @@ end $$;`;
 
 
 
-<!-- Junef v30.4 -->
+<!-- Junef v30.5 -->

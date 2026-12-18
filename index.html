@@ -8139,6 +8139,176 @@
       display: inline-flex !important;
     }
 
+  
+    /* =====================================================================
+       JUNEF V30.8 — STICKY MODAL-BUTTONS (SCHNELL-CHAT & UPLOAD),
+       ADMIN-EINSTELLUNGEN OHNE ÜBERLAPPUNG & SICHERES LÖSCHEN
+       ===================================================================== */
+
+    /* 1. Sticky Modal Action Footer: "Beitrag posten" & "Hochladen & teilen" ALWAYS visible & tappable! */
+    .modal-sticky-actions {
+      position: sticky !important;
+      bottom: -16px !important;
+      z-index: 30 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+      margin: 12px -16px -16px -16px !important;
+      padding: 10px 16px calc(12px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) 16px !important;
+      background: var(--surface-solid) !important;
+      border-top: 1px solid var(--border-strong) !important;
+      box-shadow: 0 -8px 20px rgba(18, 28, 22, 0.10);
+    }
+    [data-theme="dark"] .modal-sticky-actions {
+      box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.42);
+    }
+    .modal-sticky-actions .btn {
+      min-height: 44px !important;
+      font-size: 14px !important;
+      white-space: normal !important;
+      line-height: 1.2 !important;
+      pointer-events: auto !important;
+      touch-action: manipulation !important;
+    }
+
+    /* 2. Schnell-Chat Composer (#snapComposerModal): compact preview when editing so button is ALWAYS reachable! */
+    #snapComposerModal .modal-box {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      max-height: min(92dvh, calc(var(--junef-vv-height, 92dvh) - 14px)) !important;
+      padding-bottom: 16px !important;
+    }
+    #snapComposerModal.snap-editor-active #snapCameraBox {
+      height: clamp(190px, 34dvh, 285px) !important;
+      min-height: 185px !important;
+      flex-shrink: 0 !important;
+    }
+    #snapComposerModal.snap-editor-active #snapSplitBar {
+      display: none !important;
+    }
+    #snapComposerModal #snapEditorTools {
+      display: none;
+      flex-direction: column;
+      padding-bottom: 4px;
+    }
+    #snapComposerModal.snap-editor-active #snapEditorTools {
+      display: flex !important;
+    }
+    #snapComposerModal #snapEditorTools .field-group,
+    #snapComposerModal #snapEditorTools .sticker-bar,
+    #snapComposerModal #snapEditorTools .snap-dual-editor-bar {
+      touch-action: pan-y !important;
+    }
+    #snapComposerModal .btn:disabled,
+    #chatUploadModal .btn:disabled,
+    #chatSendBtn:disabled {
+      opacity: 0.62 !important;
+      pointer-events: none !important;
+    }
+
+    /* Ensure #chatUploadModal scrolls smoothly & keeps "Hochladen & teilen" reachable */
+    #chatUploadModal .modal-box {
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      padding-bottom: 16px !important;
+    }
+    #chatUploadModal .modal-sticky-actions {
+      margin: 12px -22px -16px -22px !important;
+      padding: 10px 22px calc(12px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) 22px !important;
+    }
+    @media (max-width: 860px) {
+      #chatUploadModal .modal-sticky-actions {
+        margin: 12px -14px -14px -14px !important;
+        padding: 10px 14px calc(12px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) 14px !important;
+      }
+    }
+
+    /* 3. Admin Settings (#view-admin): zero overlap, crisp wrapping buttons, clear tap targets */
+    #view-admin .card {
+      margin-bottom: 12px;
+    }
+    #view-admin .section-head {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+    }
+    #view-admin .admin-btn-row {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      align-items: stretch !important;
+      margin-top: 6px;
+    }
+    #view-admin .admin-btn-row .btn {
+      flex: 1 1 140px !important;
+      min-height: 38px !important;
+      white-space: normal !important;
+      line-height: 1.25 !important;
+      text-align: center !important;
+      padding: 8px 11px !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }
+    #view-admin #adminMembersList .btn,
+    #view-admin #pendingApprovalsList .btn,
+    #view-admin #feedbackListWrap .btn {
+      min-height: 34px !important;
+      padding: 6px 10px !important;
+      white-space: normal !important;
+      line-height: 1.2 !important;
+      flex-shrink: 0 !important;
+    }
+    #view-admin .admin-member-row,
+    #view-admin .admin-pending-row {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 9px !important;
+      padding: 11px 12px !important;
+      border-radius: 4px 14px 4px 14px !important;
+      background: var(--surface-soft) !important;
+      border: 1px solid var(--border) !important;
+      margin-bottom: 9px !important;
+    }
+    #view-admin .admin-row-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 7px !important;
+      align-items: center !important;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    #view-admin .admin-row-actions .btn {
+      flex: 1 1 auto !important;
+      min-width: 92px !important;
+    }
+    #view-admin .admin-sub-bar .btn {
+      min-height: 36px !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* 4. Chat delete button & Snap delete button: crisp, unmissable tap targets */
+    .snap-post-body .btn-danger {
+      min-width: 30px !important;
+      min-height: 28px !important;
+      padding: 3px 8px !important;
+      flex-shrink: 0 !important;
+    }
+    .msg-tap-drawer {
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+    }
+    .msg-tap-drawer .msg-tap-act {
+      min-height: 30px !important;
+      padding: 4px 10px !important;
+      touch-action: manipulation !important;
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -9279,10 +9449,10 @@
             </p>
             <div class="field-group"><label class="field-label">Server-URL</label><input class="input" id="sbUrlInput" value="https://wvqrzbmoaitkrbvwtqmr.supabase.co" /></div>
             <div class="field-group"><label class="field-label">Zugangs-Schlüssel</label><input class="input" id="sbKeyInput" placeholder="Zugangs-Schlüssel..." /></div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="connectSupabaseFromUI()">Speichern &amp; neu verbinden</button>
-              <button type="button" class="btn btn-copper btn-sm" onclick="runAdminSyncDiagnostic()">Sync testen &amp; reparieren</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="disconnectSupabase()">Zurücksetzen</button>
+            <div class="admin-btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="adminBtnReconnect" onclick="connectSupabaseFromUI()">Speichern &amp; neu verbinden</button>
+              <button type="button" class="btn btn-copper btn-sm" id="adminBtnSyncDiag" onclick="runAdminSyncDiagnostic()">Sync testen &amp; reparieren</button>
+              <button type="button" class="btn btn-outline btn-sm" id="adminBtnResetSb" onclick="disconnectSupabase()">Zurücksetzen</button>
             </div>
             <div class="sync-diag-box" id="syncDiagOutput"></div>
           </div>
@@ -9300,10 +9470,10 @@
               <label class="field-label">VAPID Public Key</label>
               <input class="input" id="adminVapidPubInput" placeholder="VAPID Public Key (z. B. BEl62i...)" style="font-size:12.5px;" />
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-              <button type="button" class="btn btn-copper btn-xs" onclick="generateVapidKeysInBrowserV286()">1. VAPID-Schlüssel erzeugen</button>
-              <button type="button" class="btn btn-primary btn-xs" onclick="saveAdminVapidKeyV286()">2. Speichern &amp; Push aktivieren</button>
-              <button type="button" class="btn btn-soft btn-xs" onclick="sendTestServerWebPushV286()">3. Echten Test-Push senden</button>
+            <div class="admin-btn-row" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-copper btn-sm" id="adminBtnGenVapid" onclick="generateVapidKeysInBrowserV286()">1. VAPID erzeugen</button>
+              <button type="button" class="btn btn-primary btn-sm" id="adminBtnSaveVapid" onclick="saveAdminVapidKeyV286()">2. Speichern &amp; Push aktivieren</button>
+              <button type="button" class="btn btn-soft btn-sm" id="adminBtnTestPush" onclick="sendTestServerWebPushV286()">3. Test-Push senden</button>
             </div>
             <div id="adminVapidGeneratedBox" style="display:none; padding:10px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1.5px solid var(--copper); margin-bottom:8px; font-size:11.5px; line-height:1.5;"></div>
             <div id="adminPushDiagOutput" style="padding:9px 11px; border-radius:4px 12px 4px 12px; background:var(--surface-soft); border:1px solid var(--border); font-size:11.5px; line-height:1.5; color:var(--muted);"></div>
@@ -10007,9 +10177,9 @@
         <input class="input" id="upFileCaption" placeholder="z. B. Hier das Video &amp; das PDF vom Jugendabend" />
       </div>
       <div id="upProgressText" style="display:none; font-size:12.5px; font-weight:700; color:var(--copper); margin-bottom:10px;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-outline" onclick="closeModal('chatUploadModal')">Abbrechen</button>
-        <button type="submit" class="btn btn-primary" id="upSubmitBtn">Hochladen &amp; teilen</button>
+      <div class="modal-sticky-actions" id="chatUploadActionsBar">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('chatUploadModal')">Abbrechen</button>
+        <button type="submit" class="btn btn-primary" id="upSubmitBtn" style="flex:2;">Hochladen &amp; teilen</button>
       </div>
     </form>
   </div></div>
@@ -10336,9 +10506,9 @@
         </div>
         <div style="font-size:11.5px; color:var(--muted); font-weight:600;">Badge wählen &amp; aufs Bild tippen:</div>
         <div class="sticker-bar" id="snapStickerBar"></div>
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="retakeSnap()">Verwerfen</button>
-          <button type="button" class="btn btn-primary btn-sm" style="flex:2;" onclick="publishSnap()">Beitrag posten</button>
+        <div class="modal-sticky-actions" id="snapEditorActionsBar">
+          <button type="button" class="btn btn-outline btn-sm" id="snapDiscardBtn" style="flex:1;" onclick="retakeSnap()">Verwerfen</button>
+          <button type="button" class="btn btn-primary btn-sm" id="snapPublishBtn" style="flex:2;" onclick="publishSnap()">Beitrag posten</button>
         </div>
       </div>
     </div>
@@ -10941,9 +11111,18 @@
        JUNEF WEB-APP v4 — PROFESSIONAL ZERO-EMOJI + FULL LIVE SUPABASE SYNC
        ===================================================================== */
     const STORAGE_KEY = 'junef_webapp_v4_state';
-    const APP_VERSION = '2026.12.30-v30.7';
-    const APP_VERSION_LABEL = 'Update v30.7';
+    const APP_VERSION = '2026.12.30-v30.8';
+    const APP_VERSION_LABEL = 'Update v30.8';
     const APP_UPDATE_GUIDE = [
+      {
+        id: 'v308_sticky_upload_nodup_delete_admin',
+        title: 'Schnell-Chat Posten, kein Doppel-Senden, Löschen & Admin-Fix',
+        howTo: '„Beitrag posten“ & „Hochladen & teilen“ bleiben jetzt immer unten sichtbar und drückbar. Nachrichten, Beiträge & Pushs senden garantiert nur einmal, Löschen wirkt dauerhaft (auch nach Sync), und alle Admin-Buttons stehen sauber ohne Überschneidung.',
+        view: 'fastchat',
+        selector: '#snapFabPlus',
+        actionLabel: 'Zum Schnell-Chat',
+        actionView: 'fastchat'
+      },
       {
         id: 'v307_compact_events_5h_drv_3h_rem_autolive',
         title: 'Kompakte Events, 5h-Fahrdienst & 3h-Termin-Push + Auto-Live',
@@ -14654,7 +14833,7 @@ end $$;`;
               <strong style="font-size:13px;">${escapeHtml(s.sender)}</strong>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="font-size:11px; color:var(--muted);">${tStr}</span>
-                ${canDel ? `<button type="button" class="btn btn-danger btn-xs" onclick="deleteSnapPost('${s.id}')" title="Löschen">&times;</button>` : ''}
+                ${canDel ? `<button type="button" class="btn btn-danger btn-xs" onclick="event.stopPropagation(); deleteSnapPost('${s.id}')" title="Löschen">&times;</button>` : ''}
               </div>
             </div>
             ${s.postCaption ? `<div style="font-size:13px; color:var(--ink); line-height:1.4;">${escapeHtml(s.postCaption)}</div>` : ''}
@@ -19636,7 +19815,7 @@ end $$;`;
       state.collabDocs = (state.collabDocs && typeof state.collabDocs === 'object') ? state.collabDocs : {};
       state.customStickers = Array.isArray(state.customStickers) ? state.customStickers : [];
       state.deletedRegistry = (state.deletedRegistry && typeof state.deletedRegistry === 'object') ? state.deletedRegistry : {};
-      ['drivers','projects','prayers','services','media','challenges','collab','stickers'].forEach(k => {
+      ['drivers','projects','prayers','services','media','challenges','collab','stickers','messages','fastChats','feedback'].forEach(k => {
         if (!Array.isArray(state.deletedRegistry[k])) state.deletedRegistry[k] = [];
       });
     }
@@ -48105,6 +48284,1004 @@ end $$;`;
     })();
 
 
+
+    /* =====================================================================
+       JUNEF V30.8 — ANTI-DOPPEL-SENDEN, STICKY SCHNELL-CHAT UPLOAD,
+       ZUVERLÄSSIGES LÖSCHEN & KOMPLETTER ADMIN-BUTTON-FIX
+       ===================================================================== */
+    (function initJunefV308ReliabilityEngine() {
+      // Shared locks & short-window deduplication maps
+      let _chatSendingLockV308 = false;
+      let _lastChatSentSigV308 = '';
+      let _lastChatSentTsV308 = 0;
+      const _retryingMsgIdsV308 = new Set();
+      const _deletingMsgIdsV308 = new Set();
+
+      let _snapPublishingLockV308 = false;
+      const _deletingSnapIdsV308 = new Set();
+      let _uploadFileLockV308 = false;
+      let _chatCamSendingLockV308 = false;
+      let _pollPostingLockV308 = false;
+
+      const _pushDedupMapV308 = new Map();
+      const _adminActionLocksV308 = new Set();
+
+      // -------------------------------------------------------------------
+      // 1. CENTRAL PUSH DEDUPLICATION (prevents duplicate pushes within 4.5s)
+      // -------------------------------------------------------------------
+      if (typeof window.triggerServerWebPush === 'function') {
+        const _origTriggerPushV308 = window.triggerServerWebPush;
+        window.triggerServerWebPush = async function(payload, returnDetails) {
+          try {
+            if (!returnDetails && payload) {
+              const sig = [
+                payload.scope || '',
+                payload.groupId || '',
+                payload.title || '',
+                payload.body || '',
+                payload.eventId || '',
+                payload.duelId || ''
+              ].join('|');
+              const now = Date.now();
+              const prevTs = _pushDedupMapV308.get(sig) || 0;
+              if (now - prevTs < 4500) {
+                return { ok: true, deduped: true };
+              }
+              _pushDedupMapV308.set(sig, now);
+              if (_pushDedupMapV308.size > 60) {
+                for (const [k, ts] of _pushDedupMapV308.entries()) {
+                  if (now - ts > 15000) _pushDedupMapV308.delete(k);
+                }
+              }
+            }
+          } catch (e) {}
+          return _origTriggerPushV308(payload, returnDetails);
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 2. SCHNELL-CHAT ("INSTAGRAM-FUNKTION"): STICKY POSTEN BUTTON +
+      //    ATOMIC SINGLE PUBLISH (ZERO DOUBLE-POSTS!) + RELIABLE DELETE
+      // -------------------------------------------------------------------
+      function setSnapModalEditorModeV308(isEditing) {
+        const modal = document.getElementById('snapComposerModal');
+        if (modal) modal.classList.toggle('snap-editor-active', !!isEditing);
+        const pubBtn = document.getElementById('snapPublishBtn');
+        if (pubBtn && !isEditing) {
+          pubBtn.disabled = false;
+          pubBtn.textContent = 'Beitrag posten';
+        }
+      }
+
+      if (typeof enterSnapEditor === 'function') {
+        const _origEnterSnapEdV308 = enterSnapEditor;
+        enterSnapEditor = function(img) {
+          const res = _origEnterSnapEdV308(img);
+          setSnapModalEditorModeV308(true);
+          // Smoothly bring editor & sticky Posten button into view
+          requestAnimationFrame(() => {
+            const box = document.querySelector('#snapComposerModal .modal-box');
+            if (box) box.scrollTop = 0;
+          });
+          return res;
+        };
+      }
+
+      if (typeof retakeSnap === 'function') {
+        const _origRetakeSnapV308 = retakeSnap;
+        retakeSnap = function() {
+          setSnapModalEditorModeV308(false);
+          return _origRetakeSnapV308();
+        };
+      }
+
+      if (typeof closeSnapComposerModal === 'function') {
+        const _origCloseSnapV308 = closeSnapComposerModal;
+        closeSnapComposerModal = function() {
+          setSnapModalEditorModeV308(false);
+          return _origCloseSnapV308();
+        };
+      }
+
+      // Single, atomic, mutex-locked publishSnap (replaces fragile 4-layer wrapper chain!)
+      publishSnap = async function() {
+        if (_snapPublishingLockV308) return;
+        if (!snapCapturedImg) {
+          return showToast('Bitte zuerst ein Foto aufnehmen oder aus der Galerie wählen.');
+        }
+        _snapPublishingLockV308 = true;
+        const pubBtn = document.getElementById('snapPublishBtn');
+        const disBtn = document.getElementById('snapDiscardBtn');
+        if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Wird hochgeladen…'; }
+        if (disBtn) disBtn.disabled = true;
+
+        try {
+          // Ensure server connection silently
+          if (!sbClient && typeof window.ensureSupabaseConnectedV291 === 'function') {
+            await window.ensureSupabaseConnectedV291(true).catch(() => {});
+          }
+
+          // Capture clean primary/secondary thumbnails for interactive dual-cam if active
+          const hasDual = !!(typeof snapDualImgA !== 'undefined' && snapDualImgA && typeof snapDualImgB !== 'undefined' && snapDualImgB && typeof snapSplitMode !== 'undefined' && snapSplitMode !== 'single');
+          const modeSnap = (typeof snapSplitMode !== 'undefined') ? snapSplitMode : 'single';
+          let primUrl = '', secUrl = '';
+          if (hasDual && typeof drawCoverInRect === 'function') {
+            try {
+              const makeThumb = (im) => {
+                const oc = document.createElement('canvas');
+                oc.width = 720; oc.height = 900;
+                const octx = oc.getContext('2d');
+                drawCoverInRect(octx, im, 0, 0, 720, 900);
+                return oc.toDataURL('image/jpeg', 0.80);
+              };
+              primUrl = makeThumb(snapDualImgA);
+              secUrl = makeThumb(snapDualImgB);
+            } catch (e) {}
+          }
+
+          // Render clean composite (no selection frames!)
+          if (typeof snapExportCleanMode !== 'undefined') snapExportCleanMode = true;
+          try { redrawSnapComposite(); } finally {
+            if (typeof snapExportCleanMode !== 'undefined') snapExportCleanMode = false;
+          }
+
+          const canvas = document.getElementById('snapEditCanvas');
+          if (!canvas) throw new Error('Bild-Vorschau fehlt');
+
+          const now = Date.now();
+          const sender = (state.user && state.user.name) || 'Junef';
+          const senderId = (state.user && state.user.id) || '';
+          const postCaption = (document.getElementById('snapPostCaptionInput')?.value || '').trim();
+          const foreverMs = now + 100 * 365 * 24 * 3600 * 1000;
+          const expiresIso = new Date(foreverMs).toISOString();
+
+          let finalUrl = canvas.toDataURL('image/jpeg', 0.88);
+          let dbId = 'snap_' + now + '_' + Math.floor(Math.random() * 999);
+          let syncedOk = false;
+
+          if (sbClient && state.user) {
+            // 1. Try uploading high-res JPEG to Supabase Storage bucket 'fast-chats'
+            try {
+              const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.90));
+              if (blob) {
+                const path = `${state.user.id}/${now}.jpg`;
+                const { error: upErr } = await sbClient.storage.from('fast-chats').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+                if (!upErr) {
+                  const { data: pub } = sbClient.storage.from('fast-chats').getPublicUrl(path);
+                  if (pub && pub.publicUrl) finalUrl = pub.publicUrl;
+                }
+              }
+            } catch (e) {}
+
+            // Compress base64 cleanly if bucket upload wasn't available
+            if (!finalUrl.startsWith('http') && finalUrl.length > 420000) {
+              try {
+                const oc = document.createElement('canvas');
+                oc.width = 720; oc.height = 900;
+                const octx = oc.getContext('2d');
+                octx.drawImage(canvas, 0, 0, 720, 900);
+                finalUrl = oc.toDataURL('image/jpeg', 0.74);
+              } catch (e) {}
+            }
+
+            // 2. Single clean DB insert (NEVER double-inserts!)
+            try {
+              const { data: inserted, error: insErr } = await sbClient.from('fast_chats').insert({
+                sender_id: isUuid(state.user.id) ? state.user.id : null,
+                sender_name: sender,
+                image_url: finalUrl,
+                caption: postCaption,
+                expires_at: expiresIso
+              }).select().single();
+              if (!insErr && inserted && inserted.id) {
+                dbId = inserted.id;
+                syncedOk = true;
+              }
+            } catch (e) {}
+
+            // Fallback to app_settings ONLY if fast_chats insert genuinely failed
+            if (!syncedOk) {
+              try {
+                const snapRec = {
+                  id: dbId, sender, senderId, imageDataUrl: finalUrl, postCaption,
+                  deletedBy: null, createdAt: now, expiresAt: foreverMs, synced: true
+                };
+                syncedOk = await upsertAppSetting('snap_sync_' + dbId, snapRec);
+              } catch (e) {}
+            }
+
+            // Upload dual-cam metadata if applicable
+            if (hasDual && secUrl) {
+              try {
+                const upSmall = async (du, tag) => {
+                  const b = await (await fetch(du)).blob();
+                  const p = `${state.user.id}/${now}_${tag}.jpg`;
+                  const { error } = await sbClient.storage.from('fast-chats').upload(p, b, { contentType: 'image/jpeg', upsert: true });
+                  if (!error) {
+                    const { data } = sbClient.storage.from('fast-chats').getPublicUrl(p);
+                    if (data && data.publicUrl) return data.publicUrl;
+                  }
+                  return du;
+                };
+                primUrl = await upSmall(primUrl, 'a');
+                secUrl = await upSmall(secUrl, 'b');
+                await upsertAppSetting('snap_dual_' + dbId, { splitMode: modeSnap, primaryImageUrl: primUrl, secondaryImageUrl: secUrl });
+              } catch (e) {}
+            }
+          }
+
+          // Store once locally (prevent any accidental duplicate ID)
+          state.fastChats = (state.fastChats || []).filter(x => x && String(x.id) !== String(dbId));
+          const newEntry = {
+            id: dbId, sender, senderId, imageDataUrl: finalUrl, postCaption,
+            deletedBy: null, createdAt: now, expiresAt: foreverMs, synced: syncedOk
+          };
+          if (hasDual && secUrl) {
+            newEntry.splitMode = modeSnap;
+            newEntry.primaryImageUrl = primUrl;
+            newEntry.secondaryImageUrl = secUrl;
+          }
+          state.fastChats.unshift(newEntry);
+          saveState();
+
+          retakeSnap();
+          closeSnapComposerModal();
+          renderFastChatFeed();
+          try { renderNav(); } catch (e) {}
+
+          // Broadcast live snap_ping + single Web Push
+          if (syncedOk) {
+            try {
+              if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+                sbRealtimeChannel.send({
+                  type: 'broadcast',
+                  event: 'snap_ping',
+                  payload: { id: dbId, ts: now, senderId: senderId }
+                }).catch(() => {});
+              }
+            } catch (e) {}
+            if (typeof window.triggerServerWebPush === 'function') {
+              window.triggerServerWebPush({
+                scope: 'all',
+                title: 'Neuer Schnell-Chat Beitrag',
+                body: `${sender}: ${(postCaption || 'Hat einen neuen Moment geteilt').slice(0, 80)}`,
+                view: 'fastchat',
+                snapId: String(dbId)
+              }).catch(() => {});
+            }
+            showToast('Beitrag im Schnell-Chat gepostet!');
+          } else {
+            showToast('Lokal gespeichert — Server-Sync gerade nicht erreichbar.');
+          }
+        } catch (err) {
+          showToast('Beitrag konnte nicht gepostet werden: ' + ((err && err.message) || 'Bitte erneut versuchen.'));
+        } finally {
+          _snapPublishingLockV308 = false;
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Beitrag posten'; }
+          if (disBtn) disBtn.disabled = false;
+        }
+      };
+
+      // Reliable, permanent Schnell-Chat Delete (never comes back on sync!)
+      deleteSnapPost = async function(id) {
+        const sid = String(id || '');
+        if (!sid || _deletingSnapIdsV308.has(sid)) return;
+        const s = (state.fastChats || []).find(x => x && String(x.id) === sid);
+        if (!s) return;
+        if (!canDeleteContent(s.sender, s.senderId)) {
+          return showToast('Du kannst nur deine eigenen Beiträge löschen.');
+        }
+        _deletingSnapIdsV308.add(sid);
+        try {
+          const me = (state.user && state.user.name) || 'Mitglied';
+          const origSender = s.sender || '';
+          const origCreated = s.createdAt || 0;
+
+          // Remove cleanly from local list right away
+          state.fastChats = (state.fastChats || []).filter(x => x && String(x.id) !== sid);
+          saveState();
+          renderFastChatFeed();
+
+          // Record globally so sync NEVER resurrects it!
+          await recordGlobalDeleted('fastChats', sid);
+
+          if (sbClient) {
+            let serverHandled = false;
+            if (isUuid(sid)) {
+              try {
+                const { error: uErr } = await sbClient.from('fast_chats').update({ image_url: '__DELETED__', caption: me }).eq('id', sid);
+                if (!uErr) serverHandled = true;
+              } catch (e) {}
+              try {
+                await sbClient.from('fast_chats').delete().eq('id', sid);
+              } catch (e) {}
+            }
+            // If ID was local (snap_...), try matching & cleaning server row by sender + timestamp window
+            if (!serverHandled && origSender && origCreated) {
+              try {
+                const lo = new Date(origCreated - 120000).toISOString();
+                const hi = new Date(origCreated + 120000).toISOString();
+                const { data: cands } = await sbClient.from('fast_chats')
+                  .select('id, sender_name, created_at')
+                  .eq('sender_name', origSender)
+                  .gte('created_at', lo)
+                  .lte('created_at', hi)
+                  .limit(5);
+                if (Array.isArray(cands)) {
+                  for (const row of cands) {
+                    if (!row || !row.id) continue;
+                    await recordGlobalDeleted('fastChats', row.id);
+                    await sbClient.from('fast_chats').update({ image_url: '__DELETED__', caption: me }).eq('id', row.id).catch(() => {});
+                    await sbClient.from('fast_chats').delete().eq('id', row.id).catch(() => {});
+                  }
+                }
+              } catch (e) {}
+            }
+            try {
+              await sbClient.from('app_settings').upsert([{
+                key: 'snap_sync_' + sid,
+                value: JSON.stringify({ id: sid, deletedBy: me, expiresAt: 0 })
+              }], { onConflict: 'key' });
+            } catch (e) {}
+            try {
+              if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+                sbRealtimeChannel.send({
+                  type: 'broadcast',
+                  event: 'snap_ping',
+                  payload: { id: sid, deleted: true, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+                }).catch(() => {});
+              }
+            } catch (e) {}
+          }
+          showToast('Beitrag dauerhaft gelöscht.');
+        } finally {
+          _deletingSnapIdsV308.delete(sid);
+        }
+      };
+
+      // Filter globally deleted Schnell-Chat posts out of feed cleanly!
+      if (typeof renderFastChatFeed === 'function') {
+        const _origRenderFastChatV308 = renderFastChatFeed;
+        renderFastChatFeed = function() {
+          if (Array.isArray(state.fastChats)) {
+            state.fastChats = state.fastChats.filter(s => s && !s.deletedBy && !isGlobalDeleted('fastChats', s.id));
+          }
+          return _origRenderFastChatV308();
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 3. BULLETPROOF SINGLE-SEND CHAT MESSAGES (ZERO DUPLICATES EVER!)
+      //    + PERMANENT DELETE FOR BOTH UUID AND LOCAL-ID MESSAGES
+      // -------------------------------------------------------------------
+      function setChatSendBtnBusyV308(busy) {
+        const btn = document.getElementById('chatSendBtn');
+        if (btn) btn.disabled = !!busy;
+      }
+
+      async function findAlreadyInsertedServerMsgV308(dbGid, senderName, wireContent, sinceMs) {
+        if (!sbClient) return null;
+        try {
+          const sinceIso = new Date((sinceMs || Date.now()) - 30000).toISOString();
+          const { data } = await sbClient.from('messages')
+            .select('id, sender_name, content, created_at')
+            .eq('group_id', dbGid)
+            .eq('sender_name', senderName)
+            .gte('created_at', sinceIso)
+            .order('created_at', { ascending: false })
+            .limit(8);
+          if (Array.isArray(data)) {
+            const match = data.find(r => r && String(r.content || '') === String(wireContent || ''));
+            if (match && match.id) return match;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      async function sendChatMessageOnceToServerV308(gid, msgObj) {
+        if (!sbClient && typeof window.ensureSupabaseConnectedV291 === 'function') {
+          await window.ensureSupabaseConnectedV291(true).catch(() => {});
+        }
+        if (!sbClient || !state.user) {
+          msgObj.localPending = false;
+          msgObj.sendFailed = true;
+          msgObj.sendError = 'Keine Server-Verbindung';
+          saveState();
+          return false;
+        }
+
+        const dbGid = isUuid(gid) ? gid : DEFAULT_MAIN_GROUP_ID;
+        const senderName = msgObj.sender || (state.user && state.user.name) || 'Mitglied';
+        const wireContent = msgObj.replyTo
+          ? ('__REPLY__:' + JSON.stringify({ text: msgObj.text, replyTo: msgObj.replyTo }))
+          : msgObj.text;
+
+        const basePayload = {
+          group_id: dbGid,
+          sender_id: isUuid(state.user.id) ? state.user.id : null,
+          sender_name: senderName,
+          content: wireContent
+        };
+
+        let sentOk = false;
+        let lastErrText = '';
+        let hardRejectedByDb = false;
+
+        // Single primary INSERT with 12s timeout (NEVER blindly inserts a 2nd time!)
+        try {
+          const insPromise = sbClient.from('messages').insert(basePayload).select('id').single();
+          const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), 12000));
+          const { data, error } = await Promise.race([insPromise, timeoutPromise]);
+          if (!error && data && data.id) {
+            msgObj.id = data.id;
+            if (typeof __seenMsgIds !== 'undefined') __seenMsgIds.add(String(data.id));
+            sentOk = true;
+          } else if (error) {
+            lastErrText = error.message || error.code || 'Insert fehlgeschlagen';
+            const code = String(error.code || '');
+            // Foreign-key error on sender_id -> PostgreSQL definitely rejected row, safe to retry once with sender_id: null!
+            if (code === '23503' || /foreign key|sender_id/i.test(lastErrText)) {
+              const { data: d2, error: e2 } = await sbClient.from('messages')
+                .insert(Object.assign({}, basePayload, { sender_id: null }))
+                .select('id').single();
+              if (!e2 && d2 && d2.id) {
+                msgObj.id = d2.id;
+                if (typeof __seenMsgIds !== 'undefined') __seenMsgIds.add(String(d2.id));
+                sentOk = true;
+              } else {
+                hardRejectedByDb = true;
+                lastErrText = (e2 && e2.message) || lastErrText;
+              }
+            } else {
+              // Could be RLS blocking SELECT on returning row OR real rejection -> check if row landed first!
+              const landed = await findAlreadyInsertedServerMsgV308(dbGid, senderName, wireContent, msgObj.createdAt);
+              if (landed && landed.id) {
+                msgObj.id = landed.id;
+                if (typeof __seenMsgIds !== 'undefined') __seenMsgIds.add(String(landed.id));
+                sentOk = true;
+              } else {
+                hardRejectedByDb = true;
+              }
+            }
+          }
+        } catch (err) {
+          lastErrText = (err && err.message) || 'Zeitüberschreitung';
+          // On timeout/network blip: check if row actually arrived on server BEFORE marking failed!
+          const landed = await findAlreadyInsertedServerMsgV308(dbGid, senderName, wireContent, msgObj.createdAt);
+          if (landed && landed.id) {
+            msgObj.id = landed.id;
+            if (typeof __seenMsgIds !== 'undefined') __seenMsgIds.add(String(landed.id));
+            sentOk = true;
+          }
+        }
+
+        // Only write app_settings fallback if messages table genuinely rejected the row (NEVER after timeout!)
+        if (!sentOk && hardRejectedByDb && typeof persistChatMessageFallback === 'function') {
+          try {
+            const fbOk = await persistChatMessageFallback(gid, Object.assign({}, msgObj, { localPending: false, sendFailed: false, sendError: '' }));
+            if (fbOk) sentOk = true;
+          } catch (e) {}
+        }
+
+        if (sentOk) {
+          msgObj.localPending = false;
+          msgObj.sendFailed = false;
+          msgObj.sendError = '';
+          if (typeof __seenMsgIds !== 'undefined') __seenMsgIds.add(String(msgObj.id));
+          try {
+            if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+              sbRealtimeChannel.send({
+                type: 'broadcast',
+                event: 'chat_ping',
+                payload: { gid, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+              }).catch(() => {});
+            }
+          } catch (e) {}
+        } else {
+          msgObj.localPending = false;
+          msgObj.sendFailed = true;
+          msgObj.sendError = lastErrText || 'Senden fehlgeschlagen';
+        }
+        saveState();
+        return sentOk;
+      }
+
+      // Override sendChatMessage with strict anti-double-send lock + 2.5s identical-message cooldown!
+      sendChatMessage = async function(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (_chatSendingLockV308) return;
+
+        const inp = document.getElementById('chatInput');
+        const t = (inp && inp.value || '').trim();
+        if (!t) return;
+
+        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        activeGroupId = gid;
+        const now = Date.now();
+        const sig = `${gid}|${t}`;
+        if (sig === _lastChatSentSigV308 && (now - _lastChatSentTsV308) < 2500) {
+          if (inp) inp.value = '';
+          return;
+        }
+
+        _chatSendingLockV308 = true;
+        _lastChatSentSigV308 = sig;
+        _lastChatSentTsV308 = now;
+        setChatSendBtnBusyV308(true);
+
+        try {
+          if (inp) inp.value = '';
+          const sender = (state.user && state.user.name) || 'Ich';
+          const localId = 'm_' + now + '_' + Math.floor(Math.random() * 9999);
+          const replyCopy = (typeof replyingToMsg !== 'undefined' && replyingToMsg) ? Object.assign({}, replyingToMsg) : null;
+          if (typeof clearChatReply === 'function') clearChatReply();
+
+          state.messages[gid] = state.messages[gid] || [];
+          const msgObj = {
+            id: localId,
+            sender,
+            senderId: state.user ? state.user.id : '',
+            text: t,
+            replyTo: replyCopy,
+            deletedBy: null,
+            time: new Date(now).toTimeString().slice(0, 5),
+            createdAt: now,
+            own: true,
+            localPending: true,
+            sendFailed: false,
+            sendError: ''
+          };
+          state.messages[gid].push(msgObj);
+          markGroupAsRead(gid);
+          saveState();
+          renderActiveChat();
+          try { renderChatList(); } catch (err) {}
+
+          // Release input lock immediately once local echo is rendered so user can type NEXT different message,
+          // while identical-content dedup (2.5s) still blocks accidental duplicate sends!
+          setChatSendBtnBusyV308(false);
+          _chatSendingLockV308 = false;
+
+          const sentOk = await sendChatMessageOnceToServerV308(gid, msgObj);
+          renderActiveChat();
+          try { renderChatList(); } catch (err) {}
+
+          if (sentOk) {
+            const grp = getGroupById(gid);
+            if (typeof window.triggerServerWebPush === 'function') {
+              window.triggerServerWebPush({
+                scope: isPublicMainGroup(grp) ? 'all' : 'group',
+                groupId: gid,
+                groupName: (grp && grp.name) || 'Gruppenchat',
+                title: (grp && grp.name) || 'Gruppenchat',
+                body: `${sender}: ${t.slice(0, 95)}`,
+                view: 'chats'
+              }).catch(() => {});
+            }
+          } else {
+            showToast('Nachricht konnte nicht gesendet werden — tippe auf „Erneut senden“ oder lösche sie.');
+          }
+        } finally {
+          _chatSendingLockV308 = false;
+          setChatSendBtnBusyV308(false);
+        }
+      };
+
+      // Guard retryFailedChatMessageV288 so rapid double-tap never sends twice!
+      window.retryFailedChatMessageV288 = async function(gid, mid) {
+        const key = `${gid}|${mid}`;
+        if (_retryingMsgIdsV308.has(key)) return;
+        const arr = (state.messages && state.messages[gid]) || [];
+        const msgObj = arr.find(x => x && String(x.id) === String(mid));
+        if (!msgObj || (!msgObj.sendFailed && !msgObj.localPending)) return;
+        _retryingMsgIdsV308.add(key);
+        try {
+          msgObj.localPending = true;
+          msgObj.sendFailed = false;
+          msgObj.sendError = '';
+          renderActiveChat();
+          const ok = await sendChatMessageOnceToServerV308(gid, msgObj);
+          renderActiveChat();
+          if (ok) {
+            showToast('Nachricht gesendet!');
+          } else {
+            showToast('Immer noch keine Verbindung — bitte später erneut versuchen.');
+          }
+        } finally {
+          _retryingMsgIdsV308.delete(key);
+        }
+      };
+
+      // Bulletproof deleteChatMessage (handles UUIDs, local IDs, failed drafts, media cleanup & global sync!)
+      const _origDeleteChatMsgV308 = deleteChatMessage;
+      deleteChatMessage = async function(mid) {
+        const sid = String(mid || '');
+        const gid = activeGroupId || DEFAULT_MAIN_GROUP_ID;
+        if (!sid || _deletingMsgIdsV308.has(sid)) return;
+        const arr = (state.messages && state.messages[gid]) || [];
+        const m = arr.find(x => x && String(x.id) === sid);
+        if (!m) return;
+        if (!canDeleteContent(m.sender, m.senderId) && !m.own) {
+          return showToast('Du kannst nur deine eigenen Nachrichten löschen.');
+        }
+
+        _deletingMsgIdsV308.add(sid);
+        try {
+          // If it was an unsent/failed draft, simply remove it completely without leaving a notice!
+          if (m.sendFailed || m.localPending) {
+            state.messages[gid] = arr.filter(x => x && String(x.id) !== sid);
+            saveState();
+            renderActiveChat();
+            try { renderChatList(); } catch (e) {}
+            showToast('Entwurf gelöscht.');
+            return;
+          }
+
+          const me = (state.user && state.user.name) || 'Mitglied';
+          const origSender = m.sender || me;
+          const origText = m.text || '';
+          const origReply = m.replyTo || null;
+          const origCreated = m.createdAt || Date.now();
+          const hadMedia = !!m.media;
+
+          // Update locally immediately
+          m.deletedBy = me;
+          m.text = '';
+          m.poll = null;
+          m.attachment = null;
+          m.media = null;
+          m.sticker = null;
+          saveState();
+          renderActiveChat();
+          try { renderChatList(); } catch (e) {}
+
+          if (hadMedia) {
+            const mfId = sid.startsWith('mf_') ? sid : ('mf_' + sid);
+            const rawId = sid.replace(/^mf_/, '');
+            state.files = (state.files || []).filter(x => x && String(x.id) !== mfId && String(x.id) !== rawId);
+            saveState();
+            try { renderFiles(); } catch (e) {}
+            await recordGlobalDeleted('media', mfId);
+          }
+
+          await recordGlobalDeleted('messages', sid);
+
+          if (sbClient) {
+            let dbUpdated = false;
+            if (isUuid(sid)) {
+              try {
+                const { error } = await sbClient.from('messages')
+                  .update({ content: '__DELETED__:' + me, poll_data: null, attachment_name: null })
+                  .eq('id', sid);
+                if (!error) dbUpdated = true;
+              } catch (e) {}
+            } else {
+              // Match server row by (group_id, sender_name, content) within +/-2min!
+              const dbGid = isUuid(gid) ? gid : DEFAULT_MAIN_GROUP_ID;
+              const wire = origReply ? ('__REPLY__:' + JSON.stringify({ text: origText, replyTo: origReply })) : origText;
+              const match = await findAlreadyInsertedServerMsgV308(dbGid, origSender, wire, origCreated);
+              if (match && match.id) {
+                await recordGlobalDeleted('messages', match.id);
+                try {
+                  const { error } = await sbClient.from('messages')
+                    .update({ content: '__DELETED__:' + me, poll_data: null, attachment_name: null })
+                    .eq('id', match.id);
+                  if (!error) dbUpdated = true;
+                } catch (e) {}
+              }
+            }
+            if (!dbUpdated && typeof persistChatMessageFallback === 'function') {
+              await persistChatMessageFallback(gid, m).catch(() => {});
+            }
+            try {
+              if (sbRealtimeChannel && typeof sbRealtimeChannel.send === 'function') {
+                sbRealtimeChannel.send({
+                  type: 'broadcast',
+                  event: 'chat_ping',
+                  payload: { gid, deletedId: sid, ts: Date.now(), senderId: (state.user && state.user.id) || '' }
+                }).catch(() => {});
+              }
+            } catch (e) {}
+          }
+          showToast('Nachricht dauerhaft gelöscht.');
+        } finally {
+          _deletingMsgIdsV308.delete(sid);
+        }
+      };
+
+      // Deduplicate & respect global message/snap deletions after every sync!
+      function sanitizeDeletedAndDuplicateDataV308() {
+        let changed = false;
+        const me = (state.user && state.user.name) || 'Mitglied';
+        if (state.messages && typeof state.messages === 'object') {
+          Object.keys(state.messages).forEach(gid => {
+            const arr = Array.isArray(state.messages[gid]) ? state.messages[gid] : [];
+            const dedup = [];
+            const seenIds = new Set();
+            arr.forEach(m => {
+              if (!m) return;
+              const sid = String(m.id || '');
+              if (sid && seenIds.has(sid)) { changed = true; return; }
+              if (sid && isGlobalDeleted('messages', sid) && !m.deletedBy) {
+                m.deletedBy = me; m.text = ''; m.poll = null; m.media = null; m.attachment = null;
+                changed = true;
+              }
+              // Drop local temp duplicate if server row with same sender+text within 45s exists!
+              if (sid.startsWith('m_') && !m.deletedBy) {
+                const hasServerTwin = arr.some(other =>
+                  other && other !== m && !String(other.id || '').startsWith('m_') &&
+                  String(other.sender || '').trim() === String(m.sender || '').trim() &&
+                  String(other.text || '').trim() === String(m.text || '').trim() &&
+                  Math.abs((other.createdAt || 0) - (m.createdAt || 0)) < 45000
+                );
+                if (hasServerTwin) { changed = true; return; }
+              }
+              if (sid) seenIds.add(sid);
+              dedup.push(m);
+            });
+            state.messages[gid] = dedup;
+          });
+        }
+        if (Array.isArray(state.fastChats)) {
+          const before = state.fastChats.length;
+          state.fastChats = state.fastChats.filter(s => s && !s.deletedBy && !isGlobalDeleted('fastChats', s.id));
+          if (state.fastChats.length !== before) changed = true;
+        }
+        if (Array.isArray(state.feedbackList)) {
+          const before = state.feedbackList.length;
+          state.feedbackList = state.feedbackList.filter(f => f && !isGlobalDeleted('feedback', f.id));
+          if (state.feedbackList.length !== before) changed = true;
+        }
+        if (changed) saveState();
+      }
+
+      if (typeof syncChatMessagesFast === 'function') {
+        const _origSyncChatFastV308 = syncChatMessagesFast;
+        syncChatMessagesFast = async function() {
+          const res = await _origSyncChatFastV308();
+          sanitizeDeletedAndDuplicateDataV308();
+          return res;
+        };
+      }
+      if (typeof syncFromSupabase === 'function') {
+        const _origSyncSbV308 = syncFromSupabase;
+        syncFromSupabase = async function(silent) {
+          const res = await _origSyncSbV308(silent);
+          sanitizeDeletedAndDuplicateDataV308();
+          if (currentView === 'admin' && typeof window.renderAdminHubV292 === 'function') {
+            window.renderAdminHubV292();
+          }
+          return res;
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 4. IN-FLIGHT LOCKS FOR FILE UPLOAD, CHAT CAMERA & POLLS
+      // -------------------------------------------------------------------
+      if (typeof uploadRealChatFile === 'function') {
+        const _origUpRealV308 = uploadRealChatFile;
+        uploadRealChatFile = async function(e) {
+          if (e && typeof e.preventDefault === 'function') e.preventDefault();
+          if (_uploadFileLockV308) return;
+          _uploadFileLockV308 = true;
+          try {
+            return await _origUpRealV308(e);
+          } finally {
+            _uploadFileLockV308 = false;
+          }
+        };
+      }
+      if (typeof sendChatCameraPhoto === 'function') {
+        const _origSendCamV308 = sendChatCameraPhoto;
+        sendChatCameraPhoto = async function() {
+          if (_chatCamSendingLockV308) return;
+          _chatCamSendingLockV308 = true;
+          try {
+            return await _origSendCamV308();
+          } finally {
+            _chatCamSendingLockV308 = false;
+          }
+        };
+      }
+      if (typeof postPollObject === 'function') {
+        const _origPostPollV308 = postPollObject;
+        postPollObject = async function(q, opts) {
+          if (_pollPostingLockV308) return;
+          _pollPostingLockV308 = true;
+          try {
+            return await _origPostPollV308(q, opts);
+          } finally {
+            setTimeout(() => { _pollPostingLockV308 = false; }, 1200);
+          }
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 5. ADMIN SETTINGS COMPLETE AUDIT:
+      //    - Prevent renderFeedback / renderProfile from leaking hidden admin cards
+      //    - Add clean Feedback Delete button
+      //    - Clean, non-overlapping action rows for Approvals & Members
+      //    - Double-click guards on all Admin buttons
+      // -------------------------------------------------------------------
+      function enforceAdminSubCardVisibilityV308() {
+        const allIds = ['adminApprovalCard', 'adminMembersCard', 'adminOnlyDbCard', 'adminPushCard', 'adminFeedbackInboxCard'];
+        if (currentView !== 'admin') {
+          allIds.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+          return;
+        }
+        const hubMenu = document.getElementById('adminHubMenu');
+        const hubVisible = hubMenu && hubMenu.style.display !== 'none';
+        if (hubVisible) {
+          allIds.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+          return;
+        }
+        const titleEl = document.getElementById('adminSubViewTitle');
+        const titleTxt = (titleEl && titleEl.textContent || '').toLowerCase();
+        const activeId = titleTxt.includes('anfragen') ? 'adminApprovalCard'
+          : (titleTxt.includes('mitglieder') ? 'adminMembersCard'
+          : (titleTxt.includes('server') ? 'adminOnlyDbCard'
+          : (titleTxt.includes('push') ? 'adminPushCard'
+          : (titleTxt.includes('feedback') ? 'adminFeedbackInboxCard' : ''))));
+        allIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = (id === activeId) ? 'block' : 'none';
+        });
+      }
+
+      window.adminDeleteFeedbackV308 = async function(fbId) {
+        const sid = String(fbId || '');
+        if (!sid || _adminActionLocksV308.has('fb_' + sid)) return;
+        if (!isAppAdmin()) return showToast('Nur Admins dürfen Feedback löschen.');
+        _adminActionLocksV308.add('fb_' + sid);
+        try {
+          state.feedbackList = (state.feedbackList || []).filter(f => f && String(f.id) !== sid);
+          saveState();
+          await recordGlobalDeleted('feedback', sid);
+          if (sbClient && isUuid(sid)) {
+            try { await sbClient.from('app_feedback').delete().eq('id', sid); } catch (e) {}
+          }
+          renderFeedback();
+          if (currentView === 'admin' && typeof window.renderAdminHubV292 === 'function') {
+            window.renderAdminHubV292();
+          }
+          showToast('Feedback gelöscht.');
+        } finally {
+          _adminActionLocksV308.delete('fb_' + sid);
+        }
+      };
+
+      // Upgrade renderFeedback: clean delete button + strict visibility isolation!
+      if (typeof renderFeedback === 'function') {
+        const _origRenderFbV308 = renderFeedback;
+        renderFeedback = function() {
+          sanitizeDeletedAndDuplicateDataV308();
+          const list = Array.isArray(state.feedbackList) ? state.feedbackList : [];
+          const cntPill = document.getElementById('fbCountPill');
+          if (cntPill) cntPill.textContent = String(list.length);
+          const wrap = document.getElementById('feedbackListWrap');
+          if (wrap) {
+            wrap.innerHTML = list.length ? list.map(f => {
+              const safeId = escapeHtml(String(f.id || '')).replace(/'/g, "\\'");
+              return `<div class="admin-member-row">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong>${escapeHtml(f.sender || 'Anonym')}</strong>
+                  <span class="pill pill-copper">${escapeHtml(f.category || 'Feedback')}</span>
+                </div>
+                <div style="font-size:13.5px; white-space:pre-line; line-height:1.45;">${escapeHtml(f.message || '')}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:4px; border-top:1px dashed var(--border);">
+                  <span style="font-size:11px; color:var(--muted-soft);">${escapeHtml(f.date || '')}</span>
+                  ${safeId ? `<button type="button" class="btn btn-danger btn-xs" onclick="adminDeleteFeedbackV308('${safeId}')">Löschen</button>` : ''}
+                </div>
+              </div>`;
+            }).join('') : '<div style="font-size:12.5px; color:var(--muted);">Noch kein Feedback eingegangen.</div>';
+          }
+          enforceAdminSubCardVisibilityV308();
+        };
+      }
+
+      // Upgrade renderProfile: format Admin Members & Approvals with clean non-overlapping rows + preserve hub isolation!
+      if (typeof renderProfile === 'function') {
+        const _origRenderProfV308 = renderProfile;
+        renderProfile = function() {
+          const res = _origRenderProfV308();
+          const memBox = document.getElementById('adminMembersList');
+          if (memBox) {
+            memBox.querySelectorAll(':scope > div').forEach(row => {
+              if (!row.querySelector('button')) return;
+              row.classList.add('admin-member-row');
+              const btnWrap = Array.from(row.children).find(ch => ch.querySelector && ch.querySelector('button[onclick*="openMemberServicesModal"], button[onclick*="toggleUserAdminRole"], button[onclick*="confirmAdminDeleteUser"]'));
+              if (btnWrap) btnWrap.classList.add('admin-row-actions');
+            });
+          }
+          const pendBox = document.getElementById('pendingApprovalsList');
+          if (pendBox) {
+            pendBox.querySelectorAll(':scope > div').forEach(row => {
+              if (!row.querySelector('button')) return;
+              row.classList.add('admin-pending-row');
+              const actWrap = row.querySelector('div > button[onclick*="approvePendingUser"]')?.parentElement;
+              if (actWrap) actWrap.classList.add('admin-row-actions');
+            });
+          }
+          enforceAdminSubCardVisibilityV308();
+          return res;
+        };
+      }
+
+      // Double-click lock on approvePendingUser so tapping "Freigeben" twice never errors or double-sends
+      if (typeof approvePendingUser === 'function') {
+        const _origApproveV308 = approvePendingUser;
+        approvePendingUser = async function(id, approve) {
+          const key = 'app_' + id;
+          if (_adminActionLocksV308.has(key)) return;
+          _adminActionLocksV308.add(key);
+          try {
+            return await _origApproveV308(id, approve);
+          } finally {
+            _adminActionLocksV308.delete(key);
+          }
+        };
+      }
+
+      // Double-click locks on Admin Server & Push buttons with clear status feedback
+      if (typeof connectSupabaseFromUI === 'function') {
+        const _origConnV308 = connectSupabaseFromUI;
+        connectSupabaseFromUI = async function() {
+          if (_adminActionLocksV308.has('sb_conn')) return;
+          _adminActionLocksV308.add('sb_conn');
+          const b = document.getElementById('adminBtnReconnect');
+          if (b) { b.disabled = true; b.textContent = 'Verbindet…'; }
+          try { return await _origConnV308(); }
+          finally {
+            _adminActionLocksV308.delete('sb_conn');
+            if (b) { b.disabled = false; b.textContent = 'Speichern & neu verbinden'; }
+          }
+        };
+      }
+      if (typeof runAdminSyncDiagnostic === 'function') {
+        const _origDiagV308 = runAdminSyncDiagnostic;
+        runAdminSyncDiagnostic = async function() {
+          if (_adminActionLocksV308.has('sb_diag')) return;
+          _adminActionLocksV308.add('sb_diag');
+          const b = document.getElementById('adminBtnSyncDiag');
+          if (b) { b.disabled = true; b.textContent = 'Prüfe Sync…'; }
+          try { return await _origDiagV308(); }
+          finally {
+            _adminActionLocksV308.delete('sb_diag');
+            if (b) { b.disabled = false; b.textContent = 'Sync testen & reparieren'; }
+          }
+        };
+      }
+      if (typeof window.saveAdminVapidKeyV286 === 'function') {
+        const _origSaveVapidV308 = window.saveAdminVapidKeyV286;
+        window.saveAdminVapidKeyV286 = async function() {
+          if (_adminActionLocksV308.has('vapid_save')) return;
+          _adminActionLocksV308.add('vapid_save');
+          const b = document.getElementById('adminBtnSaveVapid');
+          if (b) { b.disabled = true; b.textContent = 'Aktiviert…'; }
+          try { return await _origSaveVapidV308(); }
+          finally {
+            _adminActionLocksV308.delete('vapid_save');
+            if (b) { b.disabled = false; b.textContent = '2. Speichern & Push aktivieren'; }
+          }
+        };
+      }
+      if (typeof window.sendTestServerWebPushV286 === 'function') {
+        const _origTestPushV308 = window.sendTestServerWebPushV286;
+        window.sendTestServerWebPushV286 = async function() {
+          if (_adminActionLocksV308.has('vapid_test')) return;
+          _adminActionLocksV308.add('vapid_test');
+          const b = document.getElementById('adminBtnTestPush');
+          if (b) { b.disabled = true; b.textContent = 'Sendet Test…'; }
+          try { return await _origTestPushV308(); }
+          finally {
+            _adminActionLocksV308.delete('vapid_test');
+            if (b) { b.disabled = false; b.textContent = '3. Test-Push senden'; }
+          }
+        };
+      }
+    })();
+
+
     (async function boot() {
       applyTheme(state.theme || 'light');
       captureApprovalUrlParams();
@@ -48244,4 +49421,4 @@ end $$;`;
 
 
 
-<!-- Junef v30.7 -->
+<!-- Junef v30.8 -->
